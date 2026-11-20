@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from project_memory import catalog, cli, codex, store
+from project_memory import catalog, cli, codex, policy, store
 from project_memory.codex import MODEL, binary, task
 from project_memory.store import Store, git
 
@@ -220,7 +220,7 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
             m.__name__: hashlib.sha256(
                 Path(inspect.getfile(m)).read_bytes()
             ).hexdigest()
-            for m in (catalog, cli, codex, store)
+            for m in (catalog, cli, codex, policy, store)
         },
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "active_rules": len(ids),
@@ -259,7 +259,9 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
                 "passed": passed,
                 "expected_ids": [ids[i] for i in indices],
                 "initial_ids": r["recalled"],
-                "initial_context_bytes": len(cli.context(events[0]).encode()),
+                "initial_context_bytes": len(cli.context(events[0]).encode())
+                if mode != "off"
+                else 0,
                 "recall_calls_after_start": len(events) - 1,
                 "labels": r["labels"],
                 "usage": usage,

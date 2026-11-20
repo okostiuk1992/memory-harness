@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from project_memory import catalog, cli, codex, store
+from project_memory import catalog, cli, codex, policy, store
 from project_memory.codex import MODEL, binary, task, uncached_tokens
 from project_memory.store import Store, git
 
@@ -220,7 +220,7 @@ def evaluate(root, mode, suite, *, run_task=task):
         "codex": subprocess.check_output([binary(), "--version"], text=True).strip(),
         "source_sha256": {
             m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-            for m in (catalog, cli, codex, store)
+            for m in (catalog, cli, codex, policy, store)
         },
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "cases": [],

@@ -2,10 +2,15 @@ POETRY ?= poetry
 PYTHON_VERSION := $(shell cat .python-version)
 PYTHON ?= $(shell PYENV_VERSION=$(PYTHON_VERSION) pyenv which python 2>/dev/null || command -v python3)
 EXTRAS ?=
+BASELINE ?= fixed
+CANDIDATE ?= learned
+SUITE ?= print
+ROUNDS ?= 2
+COMPARE_OUTPUT ?= runs/comparison
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval docker-test docker-eval docker-simulate
+.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval compare docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -44,6 +49,9 @@ runs:
 
 eval-retrieval: | runs
 	MEMORY_CLASSIFIER=rules $(POETRY) run python benchmarks/retrieval.py runs/retrieval-local.json
+
+compare:
+	$(POETRY) run python benchmarks/fixed_rounds.py "$(COMPARE_OUTPUT)" --suite "$(SUITE)" --baseline "$(BASELINE)" --candidate "$(CANDIDATE)" --rounds "$(ROUNDS)"
 
 docker-test: | runs
 	$(CONTAINER_RUN)

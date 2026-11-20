@@ -6,7 +6,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from project_memory import catalog, store
+from project_memory import catalog, policy, store
 from project_memory.cli import context
 from project_memory.store import Store, git
 
@@ -69,6 +69,9 @@ CASES = [
         [],
     ),
     ("unrelated", ["Compute the median of three floats."], []),
+    ("superseded_contract", ["Find the current rule for case CEDAR274."], [8]),
+    ("cross_domain_prefix", ["Find the exhibitions gallery accession prefix XF."], [5]),
+    ("self_contained_logging", ["Add logging. Keep behavior unchanged."], []),
 ]
 
 
@@ -130,7 +133,7 @@ if __name__ == "__main__":
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "source_sha256": {
             m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-            for m in (store, catalog)
+            for m in (store, catalog, policy)
         },
         "runs": runs,
     }

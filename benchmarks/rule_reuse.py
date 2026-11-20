@@ -88,7 +88,7 @@ def read_run(folder):
     )
     if (
         run["suite"] not in ("print", "library", "dispatch")
-        or run["mode"] not in ("fixed", "rules", "laya", "domain")
+        or run["mode"] not in ("off", "fixed", "rules", "laya", "domain")
         or len(rows) != len(expected_tasks)
         or {r["task"] for r in rows} != expected_tasks
     ):
@@ -145,7 +145,7 @@ def totals(rows):
     }
 
 
-def compare(folders):
+def compare(folders, *, compare_modes=False):
     runs = []
     hashes = set()
     versions = {}
@@ -154,6 +154,7 @@ def compare(folders):
         if any(
             before[k] != after[k]
             for k in ("suite", "mode", "fixture_sha256", "model", "codex")
+            if k != "mode" or not compare_modes
         ):
             raise ValueError(f"The paired conditions differ in {folder}.")
         for version, run in (("before", before), ("after", after)):
@@ -173,11 +174,22 @@ def compare(folders):
         }
 
     suites = sorted({p["before"]["suite"] for p in runs})
-    modes = sorted({p["before"]["mode"] for p in runs})
+    arms = ("before", "after")
+    modes = sorted({p[arm]["mode"] for p in runs for arm in arms})
     return {
         "scores": scores(runs),
         "by_mode": {
-            mode: scores([p for p in runs if p["before"]["mode"] == mode])
+            mode: {
+                arm: totals(
+                    [
+                        row
+                        for pair in runs
+                        if pair[arm]["mode"] == mode
+                        for row in pair[arm]["cases"]
+                    ]
+                )
+                for arm in arms
+            }
             for mode in modes
         },
         "by_suite": {

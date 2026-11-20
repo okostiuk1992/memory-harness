@@ -12,6 +12,8 @@ import uuid
 from pathlib import Path
 from typing import Any, NotRequired, TypedDict
 
+from .policy import choose_adaptive_action
+
 from .catalog import (
     catalog,
     classify,
@@ -487,42 +489,13 @@ class Store:
         )
         return {r["action"]: r for r in rows if r["action"] in available}
 
-    def _ucb_action(self, known, available):
-        """Select like the MemCon paper: UCB over the mean reward with an efficiency bonus."""
-        # MemCon rewards success with +1 and failure with -0.5. It adds 0.3 * (1 - T / T_max).
-        # Here T is the mean uncached input, and T_max is the largest mean among compared actions.
-        costs = [r["cost"] for r in known.values() if r["cost"] is not None]
-        ceiling = max(costs) if costs and len(costs) == len(known) else None
-        total = sum(r["n"] for r in known.values())
-
-        def score(action):
-            row = known.get(action)
-            if row is None:
-                return math.inf
-            value = 1.5 * row["rate"] - 0.5
-            if ceiling:
-                value += 0.3 * max(0.0, 1 - row["cost"] / ceiling)
-            return value + 1.4 * math.sqrt(math.log(total) / row["n"])
-
-        return max(available, key=score)
-
     def _adaptive_action(self, task_state, available):
         policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "greedy")
         if policy not in ("greedy", "ucb"):
             raise ValueError("MEMORY_ADAPTIVE_POLICY must be greedy or ucb.")
-        known = self._credited(task_state, available)
-        if policy == "ucb":
-            return self._ucb_action(known, available)
-        if not known:
-            return available[0]
-        best_rate = max(r["rate"] for r in known.values())
-        trials = sum(r["n"] for r in known.values())
-        if not best_rate or trials % 8 == 0:
-            return min(available, key=lambda a: known[a]["n"] if a in known else 0)
-        tied = [a for a in available if a in known and known[a]["rate"] == best_rate]
-        if all(known[a]["cost"] is not None for a in tied):
-            return min(tied, key=lambda a: known[a]["cost"])
-        return tied[0]
+        return choose_adaptive_action(
+            policy, self._credited(task_state, available), available
+        )
 
     def _select(self, ranked, count, cover):
         # UTF-8 bytes conservatively bound byte-tokenized text without a tokenizer download.

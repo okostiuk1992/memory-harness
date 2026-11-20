@@ -1,0 +1,38 @@
+{
+  "dataset": "Tongyi-ConvAI/VibeMemBench",
+  "revision": "11164976b4f920cdb0d0cd570ca572e49acea1e8",
+  "split": "test",
+  "parquet_sha256": "22238743ca143276e3ff4616f569b3921c42945bfee1a6aa8fa376a02feebb98",
+  "cases": [
+    {
+      "instance_id": "adamchainz__flake8-comprehensions-553",
+      "base_commit": "226a7e0e58b231d8ae47080a4459172b9a29b708",
+      "history_prs": [
+        195,
+        197,
+        200,
+        205
+      ]
+    },
+    {
+      "instance_id": "alteryx__woodwork-1557",
+      "base_commit": "5ac90a788d92769243f3003852b60d2a9ac33591",
+      "history_prs": [
+        1356,
+        1363,
+        1366,
+        1533
+      ]
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-2387",
+      "base_commit": "1c42cb657b3c65690b957d944fbf3bdfd62adb7c",
+      "history_prs": [
+        2208,
+        2226,
+        2230,
+        2253
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from project_memory.catalog import classify
+from project_memory.policy import choose_adaptive_action
 from test_store import ProjectFixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
@@ -311,6 +312,17 @@ class LongRunFixtureTests(unittest.TestCase):
         self.assertEqual(len(log), 240)
 
 
+class PolicyDecisionTests(unittest.TestCase):
+    def test_alternative_policies_reuse_the_same_outcome_evidence(self):
+        known = {
+            "recall1": {"n": 2, "rate": 1.0, "cost": 80},
+            "recall2": {"n": 2, "rate": 1.0, "cost": 40},
+        }
+        available = ["recall1", "recall2", "recall3"]
+        self.assertEqual(choose_adaptive_action("greedy", known, available), "recall2")
+        self.assertEqual(choose_adaptive_action("ucb", known, available), "recall3")
+
+
 class LiveResumeTests(unittest.TestCase):
     def fake(self, fail_at=None):
         calls = []
@@ -331,7 +343,7 @@ class LiveResumeTests(unittest.TestCase):
 
     def state(self, root):
         manifest = json.loads((root / "report.json").read_text())
-        store = live_longrun.Store(root / "repo")
+        store = live_longrun.Store(root / "repo", root / "state")
         active = sorted(
             tuple(r)
             for r in store.db.execute(
@@ -354,6 +366,37 @@ class LiveResumeTests(unittest.TestCase):
                 root, "fixed", 12, 0, max_input, run_task=self.fake(fail_at)
             )
             return self.state(root)
+
+    def test_resume_drops_partial_lookups_and_rejects_model_changes(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "run"
+
+            def interrupted(path, prompt, name, mode, trace):
+                store = live_longrun.Store(path)
+                store.start(name, prompt, mode)
+                store.recall(name, prompt, "initial")
+                store.recall(name, "Unfinished search.", "failed")
+                store.db.close()
+                raise RuntimeError("Interrupted after writing events.")
+
+            with self.assertRaises(RuntimeError):
+                live_longrun.evaluate(root, "fixed", 4, 0, 100, run_task=interrupted)
+            with patch.object(live_longrun, "MODEL", "different-model"):
+                with self.assertRaisesRegex(ValueError, "model"):
+                    live_longrun.evaluate(
+                        root, "fixed", 4, 0, 100, run_task=self.fake()
+                    )
+            report = live_longrun.evaluate(
+                root, "fixed", 4, 0, 100, run_task=self.fake()
+            )
+            self.assertEqual(report["cases"][0]["recall_calls_after_start"], 0)
+            store = live_longrun.Store(root / "repo", root / "state")
+            self.assertEqual(
+                store.db.execute("SELECT count(*) FROM events").fetchone()[0], 0
+            )
+            store.db.close()
 
     def test_resumed_runs_match_an_uninterrupted_run(self):
         import tempfile

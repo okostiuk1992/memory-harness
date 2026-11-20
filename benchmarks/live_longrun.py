@@ -15,13 +15,17 @@ import json
 import os
 import random
 import re
+import sqlite3
+import uuid
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import longrun  # noqa: E402
-from project_memory.codex import MODEL, task  # noqa: E402
+from project_memory import catalog, cli, codex, policy, store  # noqa: E402
+from project_memory.codex import MODEL, binary, task  # noqa: E402
 from project_memory.store import MODES, Store, git  # noqa: E402
 
 VERBS = ("Fix", "Implement")
@@ -30,6 +34,9 @@ POLICY_KEYS = (
     "MEMORY_ADAPTIVE_INITIAL",
     "MEMORY_CLASSIFIER",
     "MEMORY_RECALL_TOKEN_BUDGET",
+    "MEMORY_LAYA_MIN_KIND_CONFIDENCE",
+    "MEMORY_CLASSIFY_TIMEOUT",
+    "MEMORY_SOCKET",
 )
 
 
@@ -122,9 +129,64 @@ def save(path, manifest):
     os.replace(temporary, path)
 
 
-def evaluate(root, mode, count, seed, max_input, *, run_task=task):
+def fingerprint(mode, count, seed, oracle, run_task):
+    return {
+        "model": MODEL,
+        "codex": codex_version() if run_task is task else "test runner",
+        "mode": mode,
+        "suite": "longrun",
+        "tasks": count,
+        "seed": seed,
+        "oracle": oracle,
+        "settings": {key: os.environ.get(key) for key in POLICY_KEYS},
+        "fixture_sha256": hashlib.sha256(
+            Path(longrun.__file__).read_bytes() + Path(__file__).read_bytes()
+        ).hexdigest(),
+        "source_sha256": {
+            module.__name__: hashlib.sha256(
+                Path(module.__file__).read_bytes()
+            ).hexdigest()
+            for module in (catalog, cli, codex, policy, store)
+        },
+    }
+
+
+def codex_version():
+    return subprocess.check_output([binary(), "--version"], text=True).strip()
+
+
+def checkpoint(db, path):
+    temporary = path.with_suffix(".tmp")
+    temporary.unlink(missing_ok=True)
+    with closing(sqlite3.connect(temporary)) as snapshot:
+        db.backup(snapshot)
+    os.replace(temporary, path)
+
+
+def recover(db, root, case_count):
+    checkpoints = list(root.glob("pending-*.sqlite"))
+    if not checkpoints:
+        return
+    if len(checkpoints) != 1:
+        raise ValueError("More than one attempt checkpoint exists.")
+    path = checkpoints[0]
+    saved = int(path.stem.removeprefix("pending-"))
+    if saved == case_count:
+        with closing(sqlite3.connect(path)) as snapshot:
+            snapshot.backup(db)
+    elif saved != case_count - 1:
+        raise ValueError("The checkpoint and benchmark report disagree.")
+    path.unlink()
+
+
+def evaluate(root, mode, count, seed, max_input, *, run_task=task, oracle=False):
+    state = str(root.resolve() / "state")
+    with longrun.environment({"MEMORY_STATE": state}):
+        return evaluate_store(root, mode, count, seed, max_input, run_task, oracle)
+
+
+def evaluate_store(root, mode, count, seed, max_input, run_task, oracle):
     root = root.resolve()
-    os.environ["MEMORY_STATE"] = str(root / "state")
     setup = random.Random(seed)
     rules = longrun.build_rules(setup)
     shapes = longrun.build_tasks(setup, rules, count)
@@ -134,14 +196,12 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
     verb_list = [verbs.choice(VERBS) for _ in range(count)]
     report_path = root / "report.json"
     repo = root / "repo"
-    settings = {k: os.environ.get(k) for k in POLICY_KEYS}
+    expected = fingerprint(mode, count, seed, oracle, run_task)
     if report_path.exists():
         manifest = json.loads(report_path.read_text())
-        expected = {"mode": mode, "tasks": count, "seed": seed, "settings": settings}
-        if {k: manifest[k] for k in expected} != expected:
-            raise ValueError(
-                "Resume with the same mode, task count, seed, and settings."
-            )
+        different = [k for k, v in expected.items() if manifest.get(k) != v]
+        if different:
+            raise ValueError(f"Run settings changed: {', '.join(different)}.")
         db = Store(repo)
         ids = manifest["ids"]
     else:
@@ -152,14 +212,7 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
         if len(set(ids)) != len(rules):
             raise AssertionError("Distinct fixture rules received the same record.")
         manifest = {
-            "model": MODEL,
-            "mode": mode,
-            "tasks": count,
-            "seed": seed,
-            "settings": settings,
-            "fixture_sha256": hashlib.sha256(
-                Path(longrun.__file__).read_bytes() + Path(__file__).read_bytes()
-            ).hexdigest(),
+            **expected,
             "ids": ids,
             "contract_change_before_task": change_at,
             "contract_change_applied": False,
@@ -167,6 +220,7 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
         }
         save(report_path, manifest)
     rows = manifest["cases"]
+    recover(db.db, root, len(rows))
     # The manifest records whether the store already holds the changed contracts.
     # A resumed run then restores the changed values once and never applies the change again.
     if manifest["contract_change_applied"]:
@@ -179,6 +233,8 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
                 f"Stopped before task {item['index']}: input limit reached.", flush=True
             )
             break
+        pending = root / f"pending-{len(rows)}.sqlite"
+        checkpoint(db.db, pending)
         if item["index"] >= change_at and not manifest["contract_change_applied"]:
             for index in changed:
                 rules[index]["value"] += 1
@@ -187,16 +243,21 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
                 raise AssertionError("A contract change merged two rules.")
             manifest["ids"] = ids
             manifest["contract_change_applied"] = True
-            save(report_path, manifest)
         name = f"t{item['index']:04d}"
         needed = [rules[i] for i in item["needed"]]
         prompt = live_prompt(item["shape"], verb_list[item["index"]], needed)
+        if oracle and needed:
+            prompt += "\n\nVerified project rules:\n" + "\n".join(
+                longrun.rule_text(rule) + " " + longrun.rule_example(rule)
+                for rule in needed
+            )
         path = root / "worktrees" / name
         if path.exists():
             # An interrupted task leaves its worktree. Start that task again from HEAD.
             git(repo, "worktree", "remove", "--force", str(path))
         git(repo, "worktree", "add", "-q", "--detach", str(path), "HEAD")
-        trace = root / "traces" / (name + ".jsonl")
+        attempt = f"{name}-{uuid.uuid4().hex}"
+        trace = root / "traces" / (attempt + ".jsonl")
         trace.parent.mkdir(exist_ok=True)
         result = run_task(path, prompt, name, mode, trace)
         passed = check(path, item["shape"], needed)
@@ -212,6 +273,8 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
         rows.append(
             {
                 "task": name,
+                "attempt": attempt,
+                "trace": str(trace.relative_to(root)),
                 "shape": item["shape"],
                 "prompt": prompt,
                 "passed": passed,
@@ -229,6 +292,7 @@ def evaluate(root, mode, count, seed, max_input, *, run_task=task):
         )
         spent += usage["input_tokens"]
         save(report_path, manifest)
+        pending.unlink()
         print(item["index"], item["shape"], passed, cost, flush=True)
     return manifest
 
@@ -268,8 +332,16 @@ if __name__ == "__main__":
         default=25_000_000,
         help="Stop before a task when the run has used this many input tokens, cached included.",
     )
+    parser.add_argument(
+        "--oracle", action="store_true", help="Supply the known rules directly."
+    )
     args = parser.parse_args()
     manifest = evaluate(
-        args.output, args.mode, args.tasks, args.seed, args.max_input_tokens
+        args.output,
+        args.mode,
+        args.tasks,
+        args.seed,
+        args.max_input_tokens,
+        oracle=args.oracle,
     )
     print(json.dumps(windows(manifest["cases"], args.window), indent=2))

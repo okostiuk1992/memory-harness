@@ -101,7 +101,7 @@ The keyword rules always run first. In `laya` and `domain` modes, the worker the
 
 Both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
 
-The adaptive modes use this success-then-cost rule. They do not use the UCB bandit from the MemCon paper. Only the `rules` mode selects actions with UCB and the learned Q-values. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. The initial lookup of a single-domain task always uses one record, or no record when nothing matches. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.
+The adaptive modes use this success-then-cost rule. Set `MEMORY_ADAPTIVE_POLICY=ucb` to enable the adaptive UCB policy. Only the `rules` mode uses the learned Q-values for UCB. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. By default, a single-domain lookup returns one record when it finds a match. Set `MEMORY_ADAPTIVE_INITIAL=learned` to let the policy choose retrieval depth. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.
 
 Rule labels use the business terms in the prompt. A filename alone does not establish a domain. The Laya task-only mode skips the model's domain questions. The DDD mode also ranks records by their domain and subdomain.
 
@@ -169,6 +169,71 @@ Compose writes these reports as your user. Each command replaces its previous re
 The image build downloads dependencies. The container runs each check without network access.
 The retrieval fixtures and simulation use the keyword classifier.
 Run Laya classifier evaluations and live Codex benchmarks from the host environment.
+
+### Compare memory policies
+
+Run a paired comparison with local Codex.
+
+```sh
+make compare BASELINE=fixed CANDIDATE=learned SUITE=print ROUNDS=1 COMPARE_OUTPUT=runs/fixed-vs-learned
+```
+
+The presets are `off`, `fixed`, `learned`, and `learned-laya`. Both learned presets use domain ranking and UCB.
+Start the local classifier worker before using `learned-laya`. Check the classifier labels in the report for fallback.
+Each arm has its own store. The runner alternates arm order and writes `comparison.json` with trace checks and paired differences.
+Use a new output directory for each comparison. A one-round comparison checks the workflow.
+
+Use `benchmarks/live_longrun.py` to train a policy over successive tasks in one store.
+Resume with the same model, CLI, fixture, source files, and policy settings.
+The runner restores the store checkpoint before retrying an interrupted attempt.
+Use `--mode off --oracle` in a separate run to test execution when Codex receives the known-correct rules.
+The input limit counts completed attempts. An interrupted turn can incur usage before it writes a completed trace.
+
+### VibeMemBench comparison
+
+The [public smoke manifest](benchmarks/vibemembench-smoke.json) pins three Python cases, their base commits, and four earlier pull requests per case.
+Both arms receive the same merged pull request titles and changed files.
+The learned arm uses keyword classification, domain ranking, and UCB. Eight labeled retrieval examples per case train UCB on the preceding history.
+Hindsight extracts facts from the same text and uses the verified merge dates. It searches as of the target issue date.
+Run Hindsight on a loopback address.
+See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/installation).
+
+The local run used Hindsight 1.2.3, pgvector on PostgreSQL 17, and Qwen2.5-7B-Instruct Q4_K_M.
+Run the [Qwen model](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) with [llama.cpp b12590](https://github.com/ggml-org/llama.cpp/releases/tag/b12590).
+Bind the model to loopback and set its alias to `qwen2.5-7b-instruct`.
+Install `hindsight-api==1.2.3` in a separate Python 3.13 environment.
+Set `HINDSIGHT_API_DATABASE_URL` to the pgvector database URL.
+Set `HINDSIGHT_API_LLM_PROVIDER=openai` and point `HINDSIGHT_API_LLM_BASE_URL` at the local model's `/v1` endpoint.
+Set `HINDSIGHT_API_LLM_MODEL=qwen2.5-7b-instruct` and `HINDSIGHT_API_LLM_API_KEY=local`.
+Start Hindsight with `hindsight-api --host 127.0.0.1 --port 8888`. Hindsight downloads its default local embedding and reranking models.
+
+Download `test.parquet` from the [pinned dataset revision](https://huggingface.co/datasets/Tongyi-ConvAI/VibeMemBench/tree/11164976b4f920cdb0d0cd570ca572e49acea1e8).
+Use an interpreter with PyArrow to prepare the fixtures. The runner uses the project's normal environment.
+
+```sh
+PYTHONPATH=src /path/to/pyarrow/bin/python benchmarks/vibemembench.py prepare /tmp/test.parquet /tmp/vmb/prepared
+```
+
+Create a clean checkout for each case at its pinned base commit. Name each directory with the case's `instance_id`.
+Pull each prepared case's `spec.image_name` with `docker pull --platform linux/amd64`.
+Check out [the upstream evaluator revision](https://github.com/AlibabaResearch/DAMO-ConvAI/tree/faf754671f5b850e1b4d1ff870db37a6a2480df6/VibeMemBench).
+
+```sh
+poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 \
+  --prepared /tmp/vmb/prepared --bases /tmp/vmb/bases \
+  --upstream /tmp/DAMO-ConvAI/VibeMemBench \
+  --hindsight-url http://127.0.0.1:8888 \
+  --hindsight-version '1.2.3, local Qwen2.5-7B-Instruct'
+```
+
+Each arm gets one target lookup, up to 2,048 UTF-8 bytes of memory, and one fresh Sol 6.2 turn.
+The turn has a 240-second timeout. The runner checks the 80,000 uncached input token limit after the turn.
+Codex leaves test files unchanged so the verifier can apply its independent tests.
+The verifier runs with Docker networking disabled. It scores the published reference patch before either solver attempt.
+Read `comparison.json` for per-case test results, memory latency, and uncached input per verified success.
+The report calculates uncached input per verified success when every attempt in the arm reports usage.
+Codex token totals exclude Hindsight's extraction model. The report records its retain usage separately.
+One trial per task measures the smoke suite only.
 
 ### Repeated runs
 

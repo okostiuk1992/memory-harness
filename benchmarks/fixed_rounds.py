@@ -2,10 +2,20 @@
 
 import argparse
 import json
+import os
+import random
 import subprocess
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
+
+
+PRESETS = {
+    "off": ("off", "rules", "fixed"),
+    "fixed": ("fixed", "rules", "fixed"),
+    "learned": ("domain", "rules", "learned"),
+    "learned-laya": ("domain", "laya", "learned"),
+}
 
 
 def worker(output, suite):
@@ -23,20 +33,31 @@ def worker(output, suite):
         return task(cwd, prompt, task_id, mode, trace)
 
     with redirect_stdout(sys.stderr):
-        evaluate(output, mode="fixed", suite=suite, run_task=on_release)
+        mode = os.environ.get("MEMORY_BENCHMARK_MODE", "fixed")
+        evaluate(output, mode=mode, suite=suite, run_task=on_release)
 
 
-def paired_round(folder, suite, pythons, start):
+def paired_round(folder, suite, pythons, start, presets=None):
     folder.mkdir(parents=True, exist_ok=False)
     processes = {}
     schedule = []
     try:
         for arm, python in pythons.items():
+            env = os.environ.copy()
+            if presets:
+                mode, classifier, initial = PRESETS[presets[arm]]
+                env.update(
+                    MEMORY_BENCHMARK_MODE=mode,
+                    MEMORY_CLASSIFIER=classifier,
+                    MEMORY_ADAPTIVE_INITIAL=initial,
+                    MEMORY_ADAPTIVE_POLICY="ucb",
+                )
             processes[arm] = subprocess.Popen(
                 [python, __file__, str(folder / arm), "--suite", suite, "--worker"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 text=True,
+                env=env,
             )
         pending = {
             arm: proc.stdout.readline().strip() for arm, proc in processes.items()
@@ -78,16 +99,53 @@ if __name__ == "__main__":
     parser.add_argument("--before-python", type=Path)
     parser.add_argument("--after-python", type=Path)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--baseline", choices=PRESETS)
+    parser.add_argument("--candidate", choices=PRESETS)
+    parser.add_argument("--rounds", type=int, default=2)
     args = parser.parse_args()
     if args.worker:
         worker(args.output.resolve(), args.suite)
     else:
-        if not (args.before_python and args.after_python):
+        presets = None
+        if args.baseline or args.candidate:
+            if not (args.baseline and args.candidate):
+                parser.error("Supply both comparison presets.")
+            presets = {"before": args.baseline, "after": args.candidate}
+        elif not (args.before_python and args.after_python):
             parser.error("Supply both Python interpreters.")
-        for i in range(2):
+        if args.rounds < 1:
+            parser.error("Choose at least one round.")
+        folders = []
+        for i in range(args.rounds):
+            folder = args.output / f"r{i + 1}-fixed-{args.suite}"
             paired_round(
-                args.output / f"r{i + 1}-fixed-{args.suite}",
+                folder,
                 args.suite,
-                {"before": args.before_python, "after": args.after_python},
+                {
+                    "before": args.before_python or sys.executable,
+                    "after": args.after_python or sys.executable,
+                },
                 i + suites.index(args.suite),
+                presets,
+            )
+            folders.append(folder)
+        if presets:
+            from rule_reuse import compare
+            from stats import difference, load_rows
+
+            report = compare(folders, compare_modes=True)
+            report["presets"] = presets
+            groups = {
+                arm: [
+                    row
+                    for folder in folders
+                    for row in load_rows(folder / arm / "report.json")
+                ]
+                for arm in presets
+            }
+            report["paired_difference"] = difference(
+                groups["before"], groups["after"], random.Random(0), 10000
+            )
+            (args.output / "comparison.json").write_text(
+                json.dumps(report, indent=2) + "\n"
             )

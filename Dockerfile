@@ -1,0 +1,33 @@
+FROM python:3.15.2-slim-trixie
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    POETRY_NO_INTERACTION=1 \
+    RUFF_NO_CACHE=true
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git make \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-cache-dir poetry==2.5.1
+
+COPY .python-version pyproject.toml poetry.toml poetry.lock ./
+RUN test "$(python -c 'from platform import python_version; print(python_version())')" = "$(cat .python-version)" \
+    && poetry check --lock \
+    && poetry sync --with dev --no-root
+
+COPY src/ src/
+RUN poetry install --only-root \
+    && mkdir runs \
+    && chown 1000:1000 runs
+
+COPY Makefile ./
+COPY benchmarks/ benchmarks/
+COPY checks/ checks/
+COPY tests/ tests/
+COPY results/coding/ results/coding/
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    HOME=/tmp
+USER 1000:1000
+CMD ["make", "test"]

@@ -4,18 +4,29 @@ The harness stores verified project knowledge across tasks. It classifies each t
 
 ## Install
 
-Use Python 3.11 or later with SQLite FTS5 support. Run these commands from this package directory.
+Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. The interpreter must support SQLite FTS5.
+If Poetry is absent, install it with `pipx install 'poetry==2.5.1'`.
+Run these commands from this package directory.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[laya]'
-.venv/bin/project-memory download-model .model
-.venv/bin/project-memory worker .model
+pyenv install -s "$(cat .python-version)"
+make setup
+make test
+```
+
+If you use a different Python manager, pass the path to its Python 3.15.2 executable as `PYTHON`.
+Poetry installs dependencies from `poetry.lock` in `.venv`.
+To install the optional Laya classifier and run its worker, use these commands.
+
+```sh
+make setup EXTRAS=laya
+poetry run project-memory download-model .model
+poetry run project-memory worker .model
 ```
 
 Keep the worker running while Codex uses memory. The worker loads the pinned checkpoint into memory. It serves local requests through a private Unix socket. Model inference works offline after download. If the worker is unavailable, the harness uses local rules.
 
-Activate the environment in another terminal. In the target Git repository, run:
+Activate `.venv/bin/activate` from this package directory in another terminal. In the target Git repository, run the following commands.
 
 ```sh
 project-memory install
@@ -114,10 +125,11 @@ When the initial lookup supplies a verified rule, both headless modes can provid
 
 ## Checks and evaluations
 
-Run these commands from this package with the environment active. Use new output directories for live runs. Live checks consume the account's Codex model quota.
+Run `make test` for lint and automated tests. Run `make lock` after changes to dependency requirements. Run `make build` to create distribution files.
+Run `make eval-retrieval` for the host retrieval check with keyword classification. It writes `runs/retrieval-local.json`.
+Run the following evaluations from this package directory with the environment active. Use new output directories for live runs. Live checks consume the account's Codex model quota.
 
 ```sh
-python -m unittest discover -s tests -v
 python checks/readiness.py runs/readiness
 python benchmarks/classification.py runs/classifier.json
 python benchmarks/classification.py runs/classifier-comparison.json --compare
@@ -126,11 +138,30 @@ python benchmarks/coding.py runs/coding --jobs 2
 python benchmarks/cross_domain.py runs/coding --jobs 2
 python benchmarks/heldout.py runs/print-domain --mode domain --suite print
 python benchmarks/followup.py runs/library-domain --mode domain --suite library
-python benchmarks/retrieval.py runs/museum.json
 python benchmarks/history.py --rules 2000 --tasks 240
 ```
 
 The classification report compares each Laya label with the keyword rules on the same prompt. It reports `keyword_kind_accuracy`, `keyword_scope_accuracy`, `cases_model_fixed`, and `cases_model_broke`. The original eight prompts start with a kind verb and name a catalog domain. The keywords alone label all eight kinds and seven of eight scopes correctly. The `heldout` suite has ten prompts without these cues. The keywords alone label zero of ten kinds and two of ten scopes correctly. Use the `heldout` suite to decide whether Laya adds value for your project. The held-out labels reflect one author's judgment. Have a second person review them before you rely on the result.
+
+### Run checks in Docker
+
+Use Docker with the Compose plugin to run the same locked Python environment on Linux.
+Run these commands from this package directory.
+
+```sh
+make docker-test
+make docker-eval
+make docker-simulate
+```
+
+`docker-test` runs lint and the automated tests.
+`docker-eval` writes the retrieval fixture results to `runs/retrieval.json`.
+`docker-simulate` runs the policy simulation with 80 tasks per seed and writes `runs/simulation.json`.
+Compose writes these reports as your user. Each command replaces its previous report.
+
+The image build downloads dependencies. The container runs each check without network access.
+The retrieval fixtures and simulation use the keyword classifier.
+Run Laya classifier evaluations and live Codex benchmarks from the host environment.
 
 ### Repeated runs
 

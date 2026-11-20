@@ -1,0 +1,11 @@
+services:
+  harness:
+    build: .
+    network_mode: none
+    user: "${HARNESS_UID:-1000}:${HARNESS_GID:-1000}"
+    volumes:
+      - type: bind
+        source: ./runs
+        target: /app/runs
+        bind:
+          create_host_path: false

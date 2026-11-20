@@ -29,6 +29,8 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 
 ## Validation
 
+- Run `make pre-commit` after editing the hook configuration.
+- Run `make typecheck` to check the package types.
 - Run `make test` for code changes. Use `make docker-test` for the Linux environment.
 - Exercise changed behavior through its normal entry point. Use raw inputs when testing CLI, hook, or MCP parsing.
 - For changed persistence or state transitions, cover relevant older stores, retries, partial failures, and project isolation.

@@ -9,9 +9,11 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from pathlib import Path
+from typing import TypedDict
 
 from .catalog import MODEL, REV, worker
-from .store import MODES, Store
+from .store import MODES, RecallResult, Store
 
 RULE_USE = (
     "A matching rule or example reference completes that lookup. Apply it and test. "
@@ -24,16 +26,16 @@ MEMORY_POLICY = (
 )
 
 
-def has_rule(result):
+def has_rule(result: RecallResult) -> bool:
     return any(r["kind"] == "rule" and r.get("example") for r in result["records"])
 
 
-def memory_data(result):
+def memory_data(result: RecallResult) -> str:
     records = [
         [r["id"], r["kind"], json.loads(r["scopes"]), r["text"], r.get("example")]
         for r in result["records"]
     ]
-    packet = {"task": result["task"], "records": records}
+    packet: dict[str, object] = {"task": result["task"], "records": records}
     if "document_rule_id" in result:
         packet["document_rule_id"] = result["document_rule_id"]
     return json.dumps(
@@ -43,7 +45,9 @@ def memory_data(result):
     )
 
 
-def prompt_recall(store, cwd, task, prompt, mode, event):
+def prompt_recall(
+    store: Store, cwd: str | Path, task: str, prompt: str, mode: str, event: str
+) -> RecallResult:
     query = store.prompt_query(cwd, prompt, mode)
     result = store.recall(task, query, event)
     suffix = query[len(prompt) :]
@@ -58,9 +62,45 @@ def prompt_recall(store, cwd, task, prompt, mode, event):
     return result
 
 
-def hook(payload, mode="domain"):
+class HookRequest(TypedDict):
+    cwd: str
+    session_id: str
+    turn_id: str
+    prompt: str
+    transcript_path: str | None
+
+
+def parse_hook_request(value: object) -> HookRequest:
+    if not isinstance(value, dict):
+        raise ValueError("The hook request must be a JSON object.")
+    cwd = value.get("cwd")
+    session_id = value.get("session_id")
+    turn_id = value.get("turn_id")
+    prompt = value.get("prompt")
+    transcript_path = value.get("transcript_path")
+    if not isinstance(cwd, str) or not cwd.strip():
+        raise ValueError("The hook request needs a working directory.")
+    if not isinstance(session_id, str) or not session_id.strip():
+        raise ValueError("The hook request needs a session ID.")
+    if not isinstance(turn_id, str) or not turn_id.strip():
+        raise ValueError("The hook request needs a turn ID.")
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("The hook request needs a prompt.")
+    if transcript_path is not None and not isinstance(transcript_path, str):
+        raise ValueError("The hook transcript path must be a string or null.")
+    return HookRequest(
+        cwd=cwd,
+        session_id=session_id,
+        turn_id=turn_id,
+        prompt=prompt,
+        transcript_path=transcript_path,
+    )
+
+
+def hook(request: object, mode: str = "domain") -> str:
     if mode == "off":
         return ""
+    payload = parse_hook_request(request)
     task = os.getenv("MEMORY_TASK") or payload["session_id"]
     store = Store(payload["cwd"])
     prompt = payload["prompt"]
@@ -82,7 +122,7 @@ def hook(payload, mode="domain"):
     return context(result)
 
 
-def context(result):
+def context(result: RecallResult) -> str:
     if result.get("mode") in ("fixed", "rules", "laya", "domain"):
         guidance = MEMORY_POLICY + (" " + RULE_USE if has_rule(result) else "")
         return guidance + "\nProject memory:\n" + memory_data(result)

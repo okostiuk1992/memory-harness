@@ -5,7 +5,7 @@ EXTRAS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint test_unit test build dist eval-retrieval docker-test docker-eval docker-simulate
+.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -20,10 +20,19 @@ lock:
 lint:
 	$(POETRY) run ruff check src benchmarks checks tests
 
+pre-commit:
+	$(POETRY) run pre-commit run --all-files
+
+install-hooks:
+	$(POETRY) run pre-commit install --install-hooks
+
 test_unit:
 	$(POETRY) run python -m unittest discover -s tests -v
 
-test: lint test_unit
+typecheck:
+	$(POETRY) run mypy
+
+test: lint typecheck test_unit
 
 build: dist
 

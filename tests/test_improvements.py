@@ -83,6 +83,23 @@ class ClassifierProvenanceTests(ProjectFixture):
             with self.assertRaises(ValueError):
                 classify("Add a refund preview", self.s.nodes, "laya")
 
+    def test_invalid_worker_confidence_uses_keyword_fallback(self):
+        for confidence in ("0.1", True, float("nan"), -0.1, 1.1):
+            reply = {
+                "kind": "other",
+                "scopes": ["unknown"],
+                "classifier": "laya",
+                "confidence": confidence,
+            }
+            with (
+                self.subTest(confidence=confidence),
+                patch.dict(os.environ, {"MEMORY_LAYA_MIN_KIND_CONFIDENCE": "0.2"}),
+                worker_reply(reply),
+            ):
+                labels = classify("Add a refund preview", self.s.nodes, "laya")
+                self.assertEqual(labels["classifier"], "rules")
+                self.assertEqual(labels["fallback"], "ValueError")
+
     def test_benchmark_reports_the_keyword_baseline(self):
         result = classification.evaluate(suite="heldout")
         self.assertEqual(len(result["cases"]), len(classification.HELDOUT))
@@ -108,6 +125,34 @@ class StoreImprovementTests(ProjectFixture):
             capture_output=True,
             text=True,
         )
+
+    def test_invalid_hook_request_does_not_write_state(self):
+        payload = {
+            "cwd": str(self.root),
+            "session_id": "invalid-hook",
+            "prompt": "Fix a refund",
+        }
+        command = [
+            sys.executable,
+            "-m",
+            "project_memory.cli",
+            "hook",
+            "--mode",
+            "fixed",
+        ]
+        result = subprocess.run(
+            command,
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertEqual(result.stdout, "")
+        self.assertIn("needs a turn ID", result.stderr)
+        saved = self.s.db.execute(
+            "SELECT count(*) FROM tasks WHERE id=?", ("invalid-hook",)
+        ).fetchone()
+        self.assertEqual(saved[0], 0)
 
     def test_pitfall_needs_verification_before_recall(self):
         claim = "The settlement helper stays unchanged in a fresh checkout."

@@ -10,6 +10,7 @@ import stat
 import subprocess
 import uuid
 from pathlib import Path
+from typing import Any, NotRequired, TypedDict
 
 from .catalog import (
     catalog,
@@ -106,6 +107,18 @@ def read_small_text(path, limit):
             os.close(fd)
     except (OSError, UnicodeError):
         return ""
+
+
+class RecallResult(TypedDict):
+    task: str
+    event: str
+    action: str
+    query: str
+    scopes: list[str]
+    records: list[dict[str, Any]]
+    mode: str
+    document_rule_id: NotRequired[int]
+    guidance: NotRequired[str]
 
 
 class Store:
@@ -602,7 +615,9 @@ class Store:
         result["mode"] = mode
         return {**result, "records": refreshed}
 
-    def recall(self, task, query, event=None, stuck=False):
+    def recall(
+        self, task: str, query: str, event: str | None = None, stuck: bool = False
+    ) -> RecallResult:
         if not query.strip():
             raise ValueError("Supply a recall query.")
         event = event or uuid.uuid4().hex
@@ -766,15 +781,15 @@ class Store:
             )
             if mode == "fixed" and not seq and not stuck:
                 records = self._fixed_initial(records, query, scopes)
-            result = {
+            result: RecallResult = {
                 "task": task,
                 "event": event,
                 "action": action,
                 "query": query[:2000],
                 "scopes": scopes,
                 "records": records,
+                "mode": mode,
             }
-            result["mode"] = mode
             self.db.execute(
                 "INSERT INTO events(task,event,state,action,records,result) VALUES(?,?,?,?,?,?)",
                 (

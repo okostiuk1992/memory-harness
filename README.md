@@ -125,7 +125,7 @@ When the initial lookup supplies a verified rule, both headless modes can provid
 
 ## Checks and evaluations
 
-Run `make test` for lint and automated tests. Run `make lock` after changes to dependency requirements. Run `make build` to create distribution files.
+Run `make test` for lint, type checking, and automated tests. Use `make typecheck` to check the package on its own. Run `make lock` after changes to dependency requirements. Run `make build` to create distribution files.
 Run `make eval-retrieval` for the host retrieval check with keyword classification. It writes `runs/retrieval-local.json`.
 Run the following evaluations from this package directory with the environment active. Use new output directories for live runs. Live checks consume the account's Codex model quota.
 
@@ -142,6 +142,13 @@ python benchmarks/history.py --rules 2000 --tasks 240
 ```
 
 The classification report compares each Laya label with the keyword rules on the same prompt. It reports `keyword_kind_accuracy`, `keyword_scope_accuracy`, `cases_model_fixed`, and `cases_model_broke`. The original eight prompts start with a kind verb and name a catalog domain. The keywords alone label all eight kinds and seven of eight scopes correctly. The `heldout` suite has ten prompts without these cues. The keywords alone label zero of ten kinds and two of ten scopes correctly. Use the `heldout` suite to decide whether Laya adds value for your project. The held-out labels reflect one author's judgment. Have a second person review them before you rely on the result.
+
+### Git hooks
+
+Run `make install-hooks` after `make setup` to enable the checks on each commit.
+Run `make pre-commit` to check all tracked files and staged additions.
+The first run downloads the shared hooks.
+Run `make test` for the full test suite.
 
 ### Run checks in Docker
 

@@ -7,6 +7,7 @@ import re
 import socket
 import time
 from pathlib import Path
+from typing import Any, NotRequired, TypedDict, cast
 
 MODEL = "convaiinnovations/laya-typed-decisions"
 REV = "3903ff997712bd73ccb2dc879262dac8f0d443bb"
@@ -141,7 +142,38 @@ def kind_threshold():
     return threshold
 
 
-def classify(prompt, nodes, mode, explicit=None):
+class ClassifierReply(TypedDict):
+    classifier: str
+    kind: str
+    scopes: list[str]
+    confidence: NotRequired[float | None]
+
+
+def parse_classifier_reply(value: object) -> ClassifierReply:
+    if not isinstance(value, dict):
+        raise ValueError("The classifier returned an invalid reply.")
+    confidence = value.get("confidence")
+    if (
+        value.get("classifier") != "laya"
+        or not isinstance(value.get("kind"), str)
+        or value["kind"] not in KINDS
+        or not isinstance(value.get("scopes"), list)
+        or not all(isinstance(scope, str) for scope in value["scopes"])
+        or (
+            confidence is not None
+            and (type(confidence) not in (int, float) or not 0 <= confidence <= 1)
+        )
+    ):
+        raise ValueError("The classifier returned invalid labels.")
+    return cast(ClassifierReply, value)
+
+
+def classify(
+    prompt: str,
+    nodes: dict[str, dict[str, Any]],
+    mode: str,
+    explicit: list[str] | None = None,
+) -> dict[str, object]:
     start = time.monotonic()
     kind, scopes = rule_labels(prompt, nodes)
     if explicit is None:
@@ -149,7 +181,7 @@ def classify(prompt, nodes, mode, explicit=None):
     requested = scope_ids(nodes, explicit if explicit is not None else scopes)
     model_nodes = nodes if mode == "domain" and explicit is None else {}
     # Each label records its source, so an evaluation can attribute it to Laya or to keywords.
-    result = {
+    result: dict[str, object] = {
         "kind": kind,
         "scopes": scopes,
         "classifier": "rules",
@@ -169,18 +201,11 @@ def classify(prompt, nodes, mode, explicit=None):
                     + b"\n"
                 )
                 with client.makefile("rb") as stream:
-                    reply = json.loads(stream.readline(1_000_000))
-            if (
-                not isinstance(reply, dict)
-                or reply.get("classifier") != "laya"
-                or not isinstance(reply.get("kind"), str)
-                or reply["kind"] not in KINDS
-                or not isinstance(reply.get("scopes"), list)
-                or not all(isinstance(s, str) for s in reply["scopes"])
-            ):
-                raise ValueError("The classifier returned invalid labels.")
+                    reply = parse_classifier_reply(
+                        json.loads(stream.readline(1_000_000))
+                    )
             reply["scopes"] = scope_ids(nodes, reply["scopes"])
-            result = reply
+            result = dict(reply)
             result["kind_source"] = "model"
             result["scope_source"] = "model" if model_nodes else "rules"
             if result["scopes"] == ["unknown"] and scopes != ["unknown"]:
@@ -188,7 +213,7 @@ def classify(prompt, nodes, mode, explicit=None):
                 result["scope_source"] = "catalog_alias"
             elif result["scopes"] == ["unknown"]:
                 result["scope_source"] = "rules"
-            confidence = result.get("confidence")
+            confidence = reply.get("confidence")
             if (
                 threshold is not None
                 and kind != "other"

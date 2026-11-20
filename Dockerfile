@@ -28,6 +28,7 @@ COPY tests/ tests/
 COPY results/coding/ results/coding/
 
 ENV PATH="/app/.venv/bin:$PATH" \
-    HOME=/tmp
+    HOME=/tmp \
+    MYPY_CACHE_DIR=/tmp/mypy-cache
 USER 1000:1000
 CMD ["make", "test"]

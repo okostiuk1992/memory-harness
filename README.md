@@ -189,7 +189,55 @@ The runner restores the store checkpoint before retrying an interrupted attempt.
 Use `--mode off --oracle` in a separate run to test execution when Codex receives the known-correct rules.
 The input limit counts completed attempts. An interrupted turn can incur usage before it writes a completed trace.
 
-### VibeMemBench comparison
+### Internal experiments
+
+Run `make experiment` to compare SQLite FTS5 BM25 with an in-memory keyword scan on the same verified records.
+The evaluator reports exact retrieval, missing and extra records, reciprocal rank, context bytes, and median lookup time.
+It uses the final query from each scenario as a standalone input. It measures lookup time after the index is ready.
+
+Each run publishes a static HTML page and raw JSON under `runs/experiments`.
+Each page links to the preceding experiment in its series when one exists.
+The report shows changes for matching protocols, arms, and trial counts.
+`make compare` publishes a separate series for each live Codex suite.
+Publish an existing internal report with `make experiment-report REPORT=path/to/report.json`.
+
+Export the ranking queries and eligible records before testing another store, embedder, or ranker.
+
+```sh
+poetry run python benchmarks/rank_eval.py runs/ranking.json --export-queries runs/ranking-queries.json
+poetry run python benchmarks/rank_eval.py runs/ranking-vector.json --predictions vector=runs/vector-predictions.json
+make experiment-report REPORT=runs/ranking-vector.json
+```
+
+The prediction file needs the exported `fixture_sha256` and `limit`, a `configuration` string, and `ranked_ids`.
+Set `ranked_ids` to a map from query ID to an ordered list of record IDs.
+The evaluator checks ranking quality for imported results. It measures lookup time for the built-in rankers.
+
+Use the held-out qualifier evaluator to compare task classes and domain labels from a classifier.
+
+```sh
+poetry run python benchmarks/qualifier_eval.py runs/qualifier.json --export-cases runs/qualifier-cases.json
+poetry run python benchmarks/qualifier_eval.py runs/qualifier-candidate.json --predictions candidate=runs/candidate-labels.json
+make experiment-report REPORT=runs/qualifier-candidate.json
+```
+
+The label file needs `fixture_sha256`, a `configuration` string, and a `labels` map keyed by case ID.
+Give each case a `kind` and a list of `scopes`. Use null for an abstained task class and an empty list for abstained scopes.
+Set `fallback` to a boolean when the classifier reports fallback provenance.
+
+### Memory boundaries and experiment order
+
+- Keep verification, supersession, and project ownership in the memory store. Project ownership limits access. Domain labels guide ranking within the project.
+- Give rankers the eligible records or IDs. Let the harness enforce the prompt budget after ranking.
+- Give classifiers the task text and the project's domain catalog. Score task class, domain or subdomain, abstention, and fallback separately.
+- Change one component per experiment. Compare stores with the same records and ranking method. Compare embedders with the same index and ranker.
+- Check qualifier candidates, including Jev or another implementation, against the keyword baseline on held-out task labels.
+- Advance promising configurations to paired Codex runs. Compare verified fixes, uncached input per verified fix, and repeat searches.
+- Freeze the selected internal configuration before comparing it with external memory systems.
+
+### External VibeMemBench comparison
+
+Run this comparison after internal experiments select a configuration.
 
 The [public smoke manifest](benchmarks/vibemembench-smoke.json) pins three Python cases, their base commits, and four earlier pull requests per case.
 Both arms receive the same merged pull request titles and changed files.

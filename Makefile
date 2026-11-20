@@ -7,10 +7,12 @@ CANDIDATE ?= learned
 SUITE ?= print
 ROUNDS ?= 2
 COMPARE_OUTPUT ?= runs/comparison
+EXPERIMENT_ROOT ?= runs/experiments
+REPORT ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval compare docker-test docker-eval docker-simulate
+.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -50,8 +52,17 @@ runs:
 eval-retrieval: | runs
 	MEMORY_CLASSIFIER=rules $(POETRY) run python benchmarks/retrieval.py runs/retrieval-local.json
 
+experiment: | runs
+	@set -e; tmp=$$(mktemp -d); trap 'rm -f "$$tmp/ranking.json"; rmdir "$$tmp"' EXIT; \
+	$(POETRY) run python benchmarks/rank_eval.py "$$tmp/ranking.json"; \
+	$(POETRY) run python benchmarks/experiment_report.py "$$tmp/ranking.json" --root "$(EXPERIMENT_ROOT)"
+
+experiment-report:
+	$(POETRY) run python benchmarks/experiment_report.py "$(REPORT)" --root "$(EXPERIMENT_ROOT)"
+
 compare:
 	$(POETRY) run python benchmarks/fixed_rounds.py "$(COMPARE_OUTPUT)" --suite "$(SUITE)" --baseline "$(BASELINE)" --candidate "$(CANDIDATE)" --rounds "$(ROUNDS)"
+	$(POETRY) run python benchmarks/experiment_report.py "$(COMPARE_OUTPUT)/comparison.json" --root "$(EXPERIMENT_ROOT)"
 
 docker-test: | runs
 	$(CONTAINER_RUN)

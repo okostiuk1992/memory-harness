@@ -45,6 +45,8 @@ RULES = [
         "CEDAR274: 40 triggers the alarm.",
     ),
 ]
+SUPERSEDED = {8: 4}
+
 # Each scenario specifies all required records for its last query.
 CASES = [
     ("deposit", ["What is the courier deposit deadline?"], [1]),
@@ -94,7 +96,7 @@ def evaluate(folder, mode):
                 mid,
                 "verify",
                 "Museum owner confirmed.",
-                replaces=4 if index == 8 else None,
+                replaces=SUPERSEDED.get(index),
                 example=example,
             )
         rows = []

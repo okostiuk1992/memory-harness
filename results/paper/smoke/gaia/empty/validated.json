@@ -1,0 +1,14 @@
+{
+  "framework": "lobster",
+  "memory": "empty",
+  "benchmark": "gaia",
+  "model": "gpt-6.2-sol",
+  "total_tasks": 1,
+  "accuracy": 0.0,
+  "tokens": {
+    "prompt": 22460,
+    "completion": 108,
+    "total": 22568
+  },
+  "avg_tokens_per_task": 22568
+}

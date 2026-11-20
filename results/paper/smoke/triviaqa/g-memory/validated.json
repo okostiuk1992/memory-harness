@@ -1,0 +1,14 @@
+{
+  "framework": "lobster",
+  "memory": "g-memory",
+  "benchmark": "triviaqa",
+  "model": "gpt-6.2-sol",
+  "total_tasks": 1,
+  "accuracy": 0.0,
+  "tokens": {
+    "prompt": 22391,
+    "completion": 10,
+    "total": 22401
+  },
+  "avg_tokens_per_task": 22401
+}

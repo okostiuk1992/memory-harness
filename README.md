@@ -1,0 +1,207 @@
+# Project memory for Codex
+
+The harness stores verified project knowledge across tasks. It classifies each task with keyword rules and, optionally, the local Laya model. It retrieves records with SQLite full-text search and a policy adapted from MemCon. [Related work](docs/related-work.md) describes which parts of the published methods the harness uses. Each Git repository has one store outside its worktree. Linked worktrees share the store.
+
+## Install
+
+Use Python 3.11 or later with SQLite FTS5 support. Run these commands from this package directory.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[laya]'
+.venv/bin/project-memory download-model .model
+.venv/bin/project-memory worker .model
+```
+
+Keep the worker running while Codex uses memory. The worker loads the pinned checkpoint into memory. It serves local requests through a private Unix socket. Model inference works offline after download. If the worker is unavailable, the harness uses local rules.
+
+Activate the environment in another terminal. In the target Git repository, run:
+
+```sh
+project-memory install
+project-memory doctor
+```
+
+Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. Inspect the resulting changes before sharing machine-specific executable paths. Run `project-memory uninstall` to remove the integration.
+
+The prompt hook recalls records automatically. Codex can call the local MCP tools `recall`, `submit`, and `inspect`. A new chat starts a new task by default. Further prompts in the same chat reuse its task ID. A caller can set `MEMORY_TASK` to group prompts explicitly. The headless runner passes the same context directly through the local Codex CLI.
+
+## Verify and correct knowledge
+
+A candidate stays outside recall until a project verifier or user confirms its claim. Select the check that proves the specific claim. For example, these commands verify memory 4 and record the task outcome separately.
+
+```sh
+project-memory list
+project-memory check 4 -- python -m unittest tests.test_refunds
+project-memory outcome settlement pass 'All settlement acceptance checks passed.'
+```
+
+```sh
+project-memory recheck
+project-memory stats
+```
+
+The `check` command stores its command when the check passes. The `recheck` command runs the stored command again for each active record, or for the IDs that you supply. It runs in the repository root and writes command output to standard error. It prints one JSON result per record and exits with status 1 when a check fails. A failed recheck does not change the record. Forget or replace the record after you review the failure. Run `recheck` after a contract change or before a release. Each stored command runs with your permissions, so review it with `inspect` first.
+
+The `stats` command shows the judged tasks that received each record before their verdict. It reports passed, failed, and unjudged tasks for each record. A record with a low pass rate can be out of date or out of scope. These counts show association only. They do not prove that a record caused an outcome.
+
+Use `verify ID 'evidence'` for an explicit user verdict. Add `--replaces OLD_ID` to supersede an older record. Use `scope ID DOMAIN_ID` to correct its scope. The CLI also supports `pin`, `unpin`, `forget`, `restore`, and `trace`. Forgetting removes a record from retrieval and preserves its audit history. Completion of a Codex turn alone earns no reward.
+
+Submit a verified failure cause with `--kind pitfall`. For example, a fresh checkout can leave a helper function unchanged that the task must also update. A pitfall needs verification before recall, the same as other records.
+
+Submit business rules with `--kind rule`. An agent can propose an input and expected result with `--example`. A verifier must confirm the example before Codex can retrieve the rule. Review the proposed example with `inspect ID`. Supply the example that the verifier actually checked.
+
+```sh
+project-memory check --example '18 refund cents settle to 17 cents.' 4 -- python -m unittest tests.test_refund_boundary
+```
+
+Search matches the verified claim and its confirmed example. An exact reference in a confirmed example takes priority over general wording and inferred scope. The reference must contain a letter and a digit and have at least four characters. Matching ignores letter case and preserves embedded hyphens and underscores. Repeated copies of the same evidence occupy one retrieval slot. Distinct confirmed examples remain eligible. Fixed retrieval returns up to two records. The harness indexes existing verified examples when it next opens the store. If you correct an example, the next search uses the correction.
+
+If Codex retries a prompt event, the hook follows any verified replacement and omits forgotten records. The event history preserves the original delivery.
+
+When you record a verdict, the CLI reads token counts for that task's completed turns from the local Codex transcript, when available. It stores only the usage total and turn references. For a headless run, pass its JSONL trace with `outcome TASK pass 'evidence' --usage-jsonl PATH`. Alternatively, supply the measured task total with `--uncached-input-tokens N`. Missing usage stays unknown. A corrected verdict retains the recorded usage unless you supply a replacement.
+
+## Domain catalog
+
+Create `.memory/domains.json` in the target repository, or point `MEMORY_CATALOG` at an existing file with this schema. Keep IDs stable when names change.
+
+```json
+{
+  "version": 1,
+  "domains": [
+    {"id": "billing", "name": "Billing", "description": "Customer accounts and payments"},
+    {"id": "refunds", "parent": "billing", "name": "Refunds", "aliases": ["refund"]},
+    {"id": "shipping", "name": "Shipping", "aliases": ["delivery"]}
+  ]
+}
+```
+
+Use an explicit label such as `@domain(refunds)` in a prompt to override inferred scope. A record can carry multiple IDs. Use `project` for an explicitly project-wide claim or `unknown` for uncertain scope. Domain matches boost ranking. Other records remain eligible through full-text search.
+
+The default mode is `domain`. Set `MEMORY_MODE` to `off`, `fixed`, `rules`, or `laya` for comparisons. The `laya` mode uses the task class without domain ranking. Set `MEMORY_STATE` to change the database directory or `MEMORY_SOCKET` to change the worker socket. Configure both the hook and MCP process with the same state directory. The default classifier timeout is eight seconds. Set `MEMORY_CLASSIFY_TIMEOUT` for slower hardware. The host hook also has a separate timeout.
+
+### Classifier options
+
+The keyword rules always run first. In `laya` and `domain` modes, the worker then asks Laya for the task kind. In `domain` mode, it also asks Laya for the domain. Each task label records its source in `kind_source` and `scope_source`. A `scope_source` of `catalog_alias` means that Laya returned `unknown` and a catalog name or alias supplied the scope. Use these fields to attribute accuracy to the model or to the keywords.
+
+- Set `MEMORY_CLASSIFIER=rules` to use the keyword rules in `laya` and `domain` modes. The labels then include `classifier_override`. Use this setting as an ablation that keeps the adaptive policy and removes the model.
+- Set `MEMORY_LAYA_DEVICE` before you start the worker to select the Laya device. The default is `cpu`, which the recorded results used. Laya also documents `mps` for Apple silicon. This harness has not measured `mps`.
+- Set `MEMORY_LAYA_MIN_KIND_CONFIDENCE` to a value from 0 to 1 to prefer the keyword kind over a low-confidence Laya kind. This applies only when the keywords find a kind and the two kinds differ. The label then keeps the model kind in `model_kind`. Laya reports confidence as one minus normalized entropy, and its documentation says the shipped checkpoints are over-confident. Fit the threshold on labeled prompts from your project. By default, the harness does not apply a threshold.
+
+Both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
+
+The adaptive modes use this success-then-cost rule. They do not use the UCB bandit from the MemCon paper. Only the `rules` mode selects actions with UCB and the learned Q-values. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. The initial lookup of a single-domain task always uses one record, or no record when nothing matches. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.
+
+Rule labels use the business terms in the prompt. A filename alone does not establish a domain. The Laya task-only mode skips the model's domain questions. The DDD mode also ranks records by their domain and subdomain.
+
+The rules-only mode also honors explicit domain tags during retrieval. If a query names several domains, it selects verified records for those domains within the configured budget.
+
+A follow-up search can name a different domain or search the whole project by a verified reference. Use `@domain(ID)` to request a specific catalog entry. If a search returns an unsuitable rule, Codex can repeat the query with `stuck=true` to request an unseen alternative.
+
+In each memory mode, Codex receives each verified rule with its scope and confirmed example. A matching rule or example reference completes the lookup. Codex can still search for missing requirements, contract changes, or conflicting evidence.
+
+The headless runner uses the same developer instructions across tasks and memory modes. It appends the task ID and verified records to the user request as JSON reference data. The prompt hook uses the same record format. Use `inspect` to retrieve a record's source revision. A self-contained request can proceed directly to implementation and tests.
+
+Fixed retrieval and MemCon + Laya can resolve an example reference before the first model call. For example, a request can say `Read contract.txt` or name a `reference in notes.md`. The lookup checks one named file in the working directory, up to 8 KiB. It uses the identifier only when the document contains one distinct reference and an active verified example matches it exactly. The harness supplies the verified memory. Codex can still open the named document when the task requires it.
+
+For fixed retrieval, a rule request can also name a document that contains no identifier. The harness checks the first 128 words for a phrase of three informative words. The last word can match a simple plural, such as `tag` and `tags`. Exactly one active rule with a confirmed example must match. The startup packet identifies the matching record with `document_rule_id`.
+
+Fixed retrieval still returns up to two records. On the initial lookup, it can omit a second rule from an unrelated domain. This requires a single named scope that matches the first rule. Every informative query word in the second rule must also match the first, which must match at least one more. Follow-up searches can still retrieve either rule.
+
+For an explicit edit request, the fixed headless runner can include the starting contents of one tracked source file in the user message. The file must be in the working directory, contain UTF-8 text, and fit within 2 KiB. Ambiguous targets, symlinks, and requests containing negation use normal file discovery.
+
+When the initial lookup supplies a verified rule, both headless modes can provide the user's base guidance at startup. For example, `~/.codex/AGENTS.override.md` can start with ``Read `~/.codex/AGENTS.md` before work.`` The runner reads the current base file and supplies it before the task in the user message. It accepts regular UTF-8 files up to 32 KiB under the active Codex home. Other required files retain their normal lookup.
+
+## Checks and evaluations
+
+Run these commands from this package with the environment active. Use new output directories for live runs. Live checks consume the account's Codex model quota.
+
+```sh
+python -m unittest discover -s tests -v
+python checks/readiness.py runs/readiness
+python benchmarks/classification.py runs/classifier.json
+python benchmarks/classification.py runs/classifier-comparison.json --compare
+python benchmarks/classification.py runs/classifier-heldout.json --compare --suite heldout
+python benchmarks/coding.py runs/coding --jobs 2
+python benchmarks/cross_domain.py runs/coding --jobs 2
+python benchmarks/heldout.py runs/print-domain --mode domain --suite print
+python benchmarks/followup.py runs/library-domain --mode domain --suite library
+python benchmarks/retrieval.py runs/museum.json
+python benchmarks/history.py --rules 2000 --tasks 240
+```
+
+The classification report compares each Laya label with the keyword rules on the same prompt. It reports `keyword_kind_accuracy`, `keyword_scope_accuracy`, `cases_model_fixed`, and `cases_model_broke`. The original eight prompts start with a kind verb and name a catalog domain. The keywords alone label all eight kinds and seven of eight scopes correctly. The `heldout` suite has ten prompts without these cues. The keywords alone label zero of ten kinds and two of ten scopes correctly. Use the `heldout` suite to decide whether Laya adds value for your project. The held-out labels reflect one author's judgment. Have a second person review them before you rely on the result.
+
+### Repeated runs
+
+Codex usage varies between fresh sessions with identical inputs. In one recorded control, four identical sessions used from 10,457 to 26,591 uncached input tokens. A single run per condition cannot separate a real change from this variation. Run each condition several times, then compare the reports with `benchmarks/stats.py`.
+
+```sh
+python benchmarks/stats.py runs/stats.json --baseline fixed \
+  --group fixed=runs/a/report.json,runs/b/report.json \
+  --group laya=runs/c/report.json,runs/d/report.json
+```
+
+The script reads `report.json` files and coding `tasks.json` files. It reports the pass rate, uncached input per success, mean input, and mean output, each with a 95% bootstrap interval. It identifies a task by its suite and its task name, because suites reuse names such as `handoff`. It reads the suite from the report, or the stream from a `manifest.json` beside a `tasks.json` file. It stops with an error when it finds neither. When two groups ran the same tasks, it pairs them by task and averages repeats within each task. It sets `ci_excludes_zero` for each difference. A difference with an interval that includes zero is not evidence of a change. Use at least ten trials per group. The `--seed` option makes the intervals reproducible.
+
+To compare two fixed-mode installations, supply a Python interpreter for each installation. Run this command for each of `library`, `dispatch`, and `print` with the same output root.
+
+```sh
+python benchmarks/fixed_rounds.py runs/fixed-comparison --suite library --before-python /path/to/before/bin/python --after-python /path/to/after/bin/python
+```
+
+The coordinator runs each task twice per version in fresh sessions. It pairs the versions within each suite and reverses their order in the second round. Each pair directory contains both reports, traces, and the actual execution order.
+
+Run the evaluator separately for each round to compare uncached input, accuracy, and repeat searches.
+
+```sh
+python benchmarks/rule_reuse.py runs/fixed-comparison/round1.json runs/fixed-comparison/r1-fixed-*
+python benchmarks/rule_reuse.py runs/fixed-comparison/round2.json runs/fixed-comparison/r2-fixed-*
+```
+
+Run the print suite in separate output directories for `fixed`, `rules`, `laya`, and `domain`. Aggregate their `report.json` files with `python benchmarks/metrics.py OUTPUT REPORT [REPORT ...]`. The report divides total uncached input, including failed attempts, by the number of verified successes. Use `--legacy` only with a harness installation that predates verified examples.
+
+The library suite checks domain changes, example references, corrected rules, and tasks that need no memory. Each task uses a fresh Codex session. The evaluator checks 213 inputs per task. To compare versions, run the same fixture with each installation. Keep each run's database and traces beside its report. From the revised installation, run `python benchmarks/metrics.py OUTPUT REVISED_REPORTS... --baseline PREVIOUS_REPORTS...`.
+
+To measure repeat calls, save each matched run under `PAIR/before` and `PAIR/after`. Use the same memory mode and suite in each pair. Run `python benchmarks/rule_reuse.py OUTPUT PAIR [PAIR ...]`. The evaluator counts calls that start after Codex receives every rule required by the fixture. It reports totals by suite and memory mode.
+
+The report also compares cached input, uncached input, and recorded shell output. Run `python benchmarks/cache_probe.py RUN_DIRECTORY` for a read-only cache control. It sends the same question four times from the same directory and records the usage for each fresh session.
+
+Add `--compare-guidance` to compare the same read-only question across eight fresh sessions. Four sessions receive the required base guidance at startup. Each group uses identical harness inputs.
+
+The museum fixture checks eight retrieval scenarios without invoking Codex. Run the Laya worker for both adaptive modes. The history benchmark measures local recall and verdict times as the project accumulates verified outcomes. It uses synthetic records and excludes model inference.
+
+The release check runs two fresh Sol 6.2 sessions against distinct worktrees. It tests whether a verified settlement rule transfers to a preview feature. Use `--mode` to select the memory mode for this check. The default is `domain`. The coding suite runs seven tasks per stream across five memory configurations and two streams. The cross-domain evaluation then checks whether Codex combines two different rounding rules in each stream. It uses the stores from the coding suite. The suite saves per-task model usage, retrieval IDs, elapsed time, and verifier results. Monetary cost depends on the account's pricing. Set `MEMORY_CODEX` to override the executable. The default on macOS prefers the CLI bundled with the ChatGPT app.
+
+The paper runner uses a separate Python environment and a pinned MemCon checkout. It stages each cell in its own temporary clone. Keep model data and benchmark results outside that checkout.
+
+```sh
+git clone https://github.com/ericjiang18/MemCon.git /tmp/MemCon
+git -C /tmp/MemCon checkout aa15afc9406aab8854b957ebfea08816997de882
+python3.12 -m venv /tmp/memcon-paper-env
+/tmp/memcon-paper-env/bin/pip install -r /tmp/MemCon/requirements.txt alfworld scikit-image
+/tmp/memcon-paper-env/bin/python -m nltk.downloader -d /tmp/memcon-paper-env/share/nltk_data punkt punkt_tab
+/tmp/memcon-paper-env/bin/alfworld-download
+/tmp/memcon-paper-env/bin/python benchmarks/paper.py /tmp/MemCon runs/paper --phase smoke
+/tmp/memcon-paper-env/bin/python benchmarks/paper.py /tmp/MemCon runs/paper --phase full
+```
+
+Start with a single workload if desired, for example `--workloads triviaqa --memories empty`. The full phase requires successful smoke checks for the selected cells. A full pass involves thousands of tasks and can make many more model requests. The paper's 100-task PDDL split differs from the 60 tasks enumerated by the pinned loader. The runner reports this discrepancy. The checkout also omits its PDDL annotation file. Set `MEMCON_PDDL_LABELS` to the [AgentBoard annotations](https://github.com/ECNU-ICALK/DiscernMem/blob/main/data/pddl/test.jsonl) to run a PDDL smoke check. Published QA scoring uses the bundled question and answer data. It does not reproduce browser navigation or missing GAIA attachments.
+
+The implementation adapts the [MemCon policy](https://github.com/ericjiang18/MemCon/tree/aa15afc9406aab8854b957ebfea08816997de882/hmf/mcp_framework) and uses [Laya](https://github.com/NandhaKishorM/laya) with its [typed-decisions checkpoint](https://huggingface.co/convaiinnovations/laya-typed-decisions).
+
+## Recorded results
+
+- The fixed retrieval investigation compares two rounds of paired tasks and traces the earlier increase in uncached input. [Fixed retrieval consistency](results/fixed-consistency.md)
+- The fixed retrieval and Laya comparison measures uncached input, verified rule delivery, and repeat searches over two rounds. [Fixed retrieval and Laya results](results/fixed-laya-cache.md)
+- The four-mode comparison measures verified rule reuse, coding accuracy, and uncached input. [Four-mode benchmark](results/all-modes.md)
+- The cache investigation compares print traces and measures uncached usage across three coding suites. [Cache results](results/cache-evaluation.md)
+- The DDD comparison measures repeat searches, inspections, task accuracy, and token usage. [Rule reuse results](results/rule-reuse.md)
+- The library evaluation measures follow-up retrieval, direct inspections, context size, and Codex token usage. [Follow-up results](results/followup-evaluation.md)
+- The revised evaluation compares both adaptive modes with their previous implementations and fixed retrieval. [Release comparison](results/adaptive-comparison.md)
+
+- Two fresh Codex sessions passed the refund transfer check. [Readiness evidence](results/readiness.json)
+- The coding evaluation covers 70 single-task trials and ten cross-domain trials. [Coding results](results/coding/report.md)
+- Local classification matched seven of eight task types and seven of eight domain labels. For five of the seven correct domain labels, Laya returned `unknown` and a catalog alias supplied the scope. The keyword rules alone match seven of eight domain labels and all eight task types. [Classifier results](results/classifier-local.json)
+- In a bootstrap comparison of the coding trials, fixed retrieval raised the pass rate from 8 of 14 to 14 of 14. No memory mode differed from fixed retrieval in uncached input. Domain ranking used more total input per trial than fixed retrieval. [Coding statistics](results/coding/bootstrap.json)
+- All 18 paper workload configurations completed a one-task smoke check. [Paper smoke scores](results/paper/smoke.md)

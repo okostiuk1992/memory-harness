@@ -1,0 +1,312 @@
+{
+  "method": "Percentile bootstrap with 10000 samples and seed 0. Uncached input per success resamples whole trials. Paired differences resample tasks and average repeats within each task.",
+  "groups": {
+    "off": {
+      "trials": 14,
+      "tasks": 14,
+      "passed": 8,
+      "pass_rate": 0.5714,
+      "uncached_input_per_success": 48760.0,
+      "uncached_input_per_success_ci95": [
+        31372.25,
+        94627.8
+      ],
+      "uncached_input_tokens": {
+        "mean": 27862.9,
+        "ci95": [
+          21479.2,
+          34626.9
+        ]
+      },
+      "input_tokens": {
+        "mean": 134203.4,
+        "ci95": [
+          124185.1,
+          144291.2
+        ]
+      },
+      "output_tokens": {
+        "mean": 395.8,
+        "ci95": [
+          352.1,
+          439.7
+        ]
+      },
+      "repeat_spread": {}
+    },
+    "fixed": {
+      "trials": 14,
+      "tasks": 14,
+      "passed": 14,
+      "pass_rate": 1.0,
+      "uncached_input_per_success": 27884.6,
+      "uncached_input_per_success_ci95": [
+        23810.071428571428,
+        32088.785714285714
+      ],
+      "uncached_input_tokens": {
+        "mean": 27884.6,
+        "ci95": [
+          23824.5,
+          32095.8
+        ]
+      },
+      "input_tokens": {
+        "mean": 169370.4,
+        "ci95": [
+          153975.2,
+          185426.9
+        ]
+      },
+      "output_tokens": {
+        "mean": 578.1,
+        "ci95": [
+          531.1,
+          626.7
+        ]
+      },
+      "repeat_spread": {}
+    },
+    "rules": {
+      "trials": 14,
+      "tasks": 14,
+      "passed": 13,
+      "pass_rate": 0.9286,
+      "uncached_input_per_success": 30778.6,
+      "uncached_input_per_success_ci95": [
+        23522.785714285714,
+        41141.0
+      ],
+      "uncached_input_tokens": {
+        "mean": 28580.1,
+        "ci95": [
+          23070.8,
+          34332.5
+        ]
+      },
+      "input_tokens": {
+        "mean": 176648.7,
+        "ci95": [
+          162021.8,
+          191795.4
+        ]
+      },
+      "output_tokens": {
+        "mean": 545.1,
+        "ci95": [
+          494.1,
+          591.9
+        ]
+      },
+      "repeat_spread": {}
+    },
+    "laya": {
+      "trials": 14,
+      "tasks": 14,
+      "passed": 14,
+      "pass_rate": 1.0,
+      "uncached_input_per_success": 26367.9,
+      "uncached_input_per_success_ci95": [
+        20076.071428571428,
+        33758.5
+      ],
+      "uncached_input_tokens": {
+        "mean": 26367.9,
+        "ci95": [
+          20166.3,
+          33650.5
+        ]
+      },
+      "input_tokens": {
+        "mean": 174518.7,
+        "ci95": [
+          155047.6,
+          193456.6
+        ]
+      },
+      "output_tokens": {
+        "mean": 518.6,
+        "ci95": [
+          461.0,
+          567.2
+        ]
+      },
+      "repeat_spread": {}
+    },
+    "domain": {
+      "trials": 14,
+      "tasks": 14,
+      "passed": 12,
+      "pass_rate": 0.8571,
+      "uncached_input_per_success": 33880.7,
+      "uncached_input_per_success_ci95": [
+        21859.285714285714,
+        55112.22222222222
+      ],
+      "uncached_input_tokens": {
+        "mean": 29040.6,
+        "ci95": [
+          20783.6,
+          38342.6
+        ]
+      },
+      "input_tokens": {
+        "mean": 204217.7,
+        "ci95": [
+          178382.4,
+          228424.0
+        ]
+      },
+      "output_tokens": {
+        "mean": 628.4,
+        "ci95": [
+          560.0,
+          700.2
+        ]
+      },
+      "repeat_spread": {}
+    }
+  },
+  "differences": {
+    "off": {
+      "paired_by_task": true,
+      "uncached_input_tokens": {
+        "difference": -21.8,
+        "ci95": [
+          -6303.4,
+          7084.5
+        ],
+        "ci_excludes_zero": false
+      },
+      "input_tokens": {
+        "difference": -35166.9,
+        "ci95": [
+          -50991.9,
+          -18005.9
+        ],
+        "ci_excludes_zero": true
+      },
+      "output_tokens": {
+        "difference": -182.3,
+        "ci95": [
+          -255.4,
+          -115.4
+        ],
+        "ci_excludes_zero": true
+      },
+      "pass_rate": {
+        "difference": -0.4286,
+        "ci95": [
+          -0.7143,
+          -0.1429
+        ],
+        "ci_excludes_zero": true
+      }
+    },
+    "rules": {
+      "paired_by_task": true,
+      "uncached_input_tokens": {
+        "difference": 695.5,
+        "ci95": [
+          -6345.8,
+          8345.7
+        ],
+        "ci_excludes_zero": false
+      },
+      "input_tokens": {
+        "difference": 7278.4,
+        "ci95": [
+          -3366.5,
+          17318.4
+        ],
+        "ci_excludes_zero": false
+      },
+      "output_tokens": {
+        "difference": -32.9,
+        "ci95": [
+          -76.4,
+          10.0
+        ],
+        "ci_excludes_zero": false
+      },
+      "pass_rate": {
+        "difference": -0.0714,
+        "ci95": [
+          -0.2143,
+          0.0
+        ],
+        "ci_excludes_zero": false
+      }
+    },
+    "laya": {
+      "paired_by_task": true,
+      "uncached_input_tokens": {
+        "difference": -1516.8,
+        "ci95": [
+          -9165.7,
+          7459.4
+        ],
+        "ci_excludes_zero": false
+      },
+      "input_tokens": {
+        "difference": 5148.4,
+        "ci95": [
+          -14016.3,
+          24520.9
+        ],
+        "ci_excludes_zero": false
+      },
+      "output_tokens": {
+        "difference": -59.5,
+        "ci95": [
+          -101.9,
+          -15.9
+        ],
+        "ci_excludes_zero": true
+      },
+      "pass_rate": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci_excludes_zero": false
+      }
+    },
+    "domain": {
+      "paired_by_task": true,
+      "uncached_input_tokens": {
+        "difference": 1155.9,
+        "ci95": [
+          -8824.6,
+          12331.4
+        ],
+        "ci_excludes_zero": false
+      },
+      "input_tokens": {
+        "difference": 34847.4,
+        "ci95": [
+          16795.2,
+          51879.1
+        ],
+        "ci_excludes_zero": true
+      },
+      "output_tokens": {
+        "difference": 50.3,
+        "ci95": [
+          7.4,
+          93.9
+        ],
+        "ci_excludes_zero": true
+      },
+      "pass_rate": {
+        "difference": -0.1429,
+        "ci95": [
+          -0.3571,
+          0.0
+        ],
+        "ci_excludes_zero": false
+      }
+    }
+  }
+}

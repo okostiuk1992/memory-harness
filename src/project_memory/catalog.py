@@ -1,0 +1,264 @@
+"""Classify work against stable IDs in the project's domain catalog."""
+
+import hashlib
+import json
+import os
+import re
+import socket
+import time
+from pathlib import Path
+
+MODEL = "convaiinnovations/laya-typed-decisions"
+REV = "3903ff997712bd73ccb2dc879262dac8f0d443bb"
+KINDS = {
+    "fix": "fix repair regression bug incorrect",
+    "feature": "add implement introduce support create",
+    "refactor": "refactor simplify reorganize",
+    "test": "test coverage assert verify",
+    "documentation": "document guide explain readme",
+    "other": "other work",
+}
+
+
+def terms(text):
+    return re.findall(r"[^\W_]+", text.casefold())
+
+
+def catalog(root):
+    path = root / os.environ.get("MEMORY_CATALOG", ".memory/domains.json")
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text())
+    if data.get("version") != 1:
+        raise ValueError("Unsupported domain catalog version.")
+    nodes = {n["id"]: n for n in data["domains"]}
+    if len(nodes) != len(data["domains"]):
+        raise ValueError("Duplicate domain ID.")
+    for key, node in nodes.items():
+        parent = node.get("parent")
+        if (
+            not node.get("name")
+            or key in ("project", "unknown")
+            or not re.fullmatch(r"[\w.-]+", key)
+        ):
+            raise ValueError(f"Invalid domain: {key}")
+        if parent and (parent not in nodes or nodes[parent].get("parent")):
+            raise ValueError(f"Invalid parent for {key}")
+    return nodes
+
+
+def description(node):
+    return " ".join(
+        [node["name"], node.get("description", ""), *node.get("aliases", [])]
+    )
+
+
+def scope_ids(nodes, values):
+    ids = sorted(set(values or ["unknown"]))
+    if set(ids) - nodes.keys() - {"project", "unknown"}:
+        raise ValueError("Unknown domain ID.")
+    if len(ids) > 1 and {"project", "unknown"}.intersection(ids):
+        raise ValueError("Use project or unknown as a single scope.")
+    return ids
+
+
+def scope_text(prompt):
+    prose = re.sub(r"(?<!\w)(?:[\w./-]+/)?[\w.-]+\.[a-zA-Z]{1,8}\b", " ", prompt)
+    # The verb in "return the result" does not name the Returns domain.
+    return re.sub(r"\breturn(?=\s+(?:the|a|an|its|both)\b)", " ", prose, flags=re.I)
+
+
+def tagged_scopes(prompt, nodes):
+    tags = re.findall(r"@domain\(([\w.-]+)\)", prompt)
+    return scope_ids(nodes, tags) if tags else None
+
+
+def rule_labels(prompt, nodes):
+    words = set(terms(prompt))
+    scores = {k: len(words.intersection(terms(v))) for k, v in KINDS.items()}
+    kind = max(scores, key=scores.get) if any(scores.values()) else "other"
+    # A filename alone does not establish the business scope of a task.
+    scope_words = set(terms(scope_text(prompt)))
+    labels = []
+    for key, node in nodes.items():
+        if any(
+            set(terms(alias)) <= scope_words
+            for alias in [node["name"], *node.get("aliases", [])]
+            if terms(alias)
+        ):
+            labels.append(key)
+    parents = {nodes[k].get("parent") for k in labels}
+    return kind, [k for k in labels if k not in parents] or ["unknown"]
+
+
+def model_labels(agent, prompt, nodes):
+    def choice(options, instruction):
+        return {"type": "choice", "criteria": options, "instructions": instruction}
+
+    questions = {"kind": choice(KINDS, "Which kind of engineering work is requested?")}
+    for key, node in nodes.items():
+        if not node.get("parent"):
+            questions["domain." + key] = {
+                "type": "noul",
+                "instructions": "Does the requested work concern this business domain? "
+                + description(node),
+            }
+    answers = agent.predict(prompt, questions)["answers"]
+    kind = answers["kind"]
+    labels = []
+    for key in nodes:
+        answer = answers.get("domain." + key, {})
+        if answer.get("noul", 0) >= 0.5 and not answer.get("abstain"):
+            children = {
+                k: description(n) for k, n in nodes.items() if n.get("parent") == key
+            }
+            if children:
+                options = {**children, "unknown": "No specific subdomain is clear."}
+                sub = agent.predict(
+                    prompt, {"sub": choice(options, "Which subdomain best applies?")}
+                )["answers"]["sub"]
+                if not sub.get("abstain") and sub["choice"] in children:
+                    labels.append(sub["choice"])
+                    continue
+            labels.append(key)
+    return {
+        "kind": "other" if kind.get("abstain") else kind["choice"],
+        "scopes": labels or ["unknown"],
+        "confidence": kind.get("confidence"),
+        "classifier": "laya",
+        "revision": REV,
+    }
+
+
+def kind_threshold():
+    """Return the opt-in Laya confidence below which a keyword kind is preferred."""
+    value = os.environ.get("MEMORY_LAYA_MIN_KIND_CONFIDENCE", "")
+    if not value:
+        return None
+    threshold = float(value)
+    if not 0 <= threshold <= 1:
+        raise ValueError("MEMORY_LAYA_MIN_KIND_CONFIDENCE must be between 0 and 1.")
+    return threshold
+
+
+def classify(prompt, nodes, mode, explicit=None):
+    start = time.monotonic()
+    kind, scopes = rule_labels(prompt, nodes)
+    if explicit is None:
+        explicit = tagged_scopes(prompt, nodes)
+    requested = scope_ids(nodes, explicit if explicit is not None else scopes)
+    model_nodes = nodes if mode == "domain" and explicit is None else {}
+    # Each label records its source, so an evaluation can attribute it to Laya or to keywords.
+    result = {
+        "kind": kind,
+        "scopes": scopes,
+        "classifier": "rules",
+        "confidence": None,
+        "kind_source": "rules",
+        "scope_source": "rules",
+    }
+    use_model = os.environ.get("MEMORY_CLASSIFIER", "laya") != "rules"
+    threshold = kind_threshold()
+    if mode in ("laya", "domain") and use_model:
+        try:
+            with socket.socket(socket.AF_UNIX) as client:
+                client.settimeout(float(os.environ.get("MEMORY_CLASSIFY_TIMEOUT", "8")))
+                client.connect(str(worker_socket()))
+                client.sendall(
+                    json.dumps([scope_text(prompt[:8000]), model_nodes]).encode()
+                    + b"\n"
+                )
+                with client.makefile("rb") as stream:
+                    reply = json.loads(stream.readline(1_000_000))
+            if (
+                not isinstance(reply, dict)
+                or reply.get("classifier") != "laya"
+                or not isinstance(reply.get("kind"), str)
+                or reply["kind"] not in KINDS
+                or not isinstance(reply.get("scopes"), list)
+                or not all(isinstance(s, str) for s in reply["scopes"])
+            ):
+                raise ValueError("The classifier returned invalid labels.")
+            reply["scopes"] = scope_ids(nodes, reply["scopes"])
+            result = reply
+            result["kind_source"] = "model"
+            result["scope_source"] = "model" if model_nodes else "rules"
+            if result["scopes"] == ["unknown"] and scopes != ["unknown"]:
+                result["scopes"] = scopes
+                result["scope_source"] = "catalog_alias"
+            elif result["scopes"] == ["unknown"]:
+                result["scope_source"] = "rules"
+            confidence = result.get("confidence")
+            if (
+                threshold is not None
+                and kind != "other"
+                and result["kind"] != kind
+                and (confidence is None or confidence < threshold)
+            ):
+                result["model_kind"] = result["kind"]
+                result["kind"] = kind
+                result["kind_source"] = "rules_low_confidence"
+        except (OSError, ValueError) as exc:
+            result["fallback"] = type(exc).__name__
+    elif mode in ("laya", "domain"):
+        result["classifier_override"] = "rules"
+    if explicit is not None:
+        result["scopes"] = requested
+        result["scope_source"] = "explicit_tag"
+    result["requested_scopes"] = requested
+    result["latency_ms"] = round((time.monotonic() - start) * 1000, 2)
+    return result
+
+
+def worker_socket():
+    return Path(
+        os.environ.get(
+            "MEMORY_SOCKET", str(Path.home() / ".local/state/project-memory/laya.sock")
+        )
+    )
+
+
+def worker(model_dir):
+    import fcntl
+    import socketserver
+
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    import laya
+    import torch
+
+    torch.set_num_threads(min(4, torch.get_num_threads()))
+
+    path = worker_socket()
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        checkpoint = Path(model_dir).resolve(strict=True) / "model.safetensors"
+        with checkpoint.open("rb") as weights:
+            if (
+                hashlib.file_digest(weights, "sha256").hexdigest()
+                != "4fa56de72383a9d3efa9cfa78955733c81b9fc8067a587ca4beb82c78107a24e"
+            ):
+                raise ValueError(
+                    "The local weights do not match the pinned Laya checkpoint."
+                )
+        # Laya also accepts "mps" on Apple silicon. The default keeps recorded results comparable.
+        agent = laya.load(
+            str(Path(model_dir).resolve(strict=True)),
+            device=os.environ.get("MEMORY_LAYA_DEVICE", "cpu"),
+            vegaml=False,
+        )
+
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                try:
+                    prompt, nodes = json.loads(self.rfile.readline(1_000_000))
+                    reply = model_labels(agent, prompt, nodes)
+                except Exception as exc:
+                    reply = {"error": type(exc).__name__}
+                self.wfile.write(json.dumps(reply).encode() + b"\n")
+
+        path.unlink(missing_ok=True)
+        with socketserver.UnixStreamServer(str(path), Handler) as server:
+            path.chmod(0o600)
+            server.serve_forever()

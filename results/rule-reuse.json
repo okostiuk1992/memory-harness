@@ -1,0 +1,1827 @@
+{
+  "scores": {
+    "before": {
+      "trials": 24,
+      "passed": 23,
+      "requiring_memory": 18,
+      "received_all": 17,
+      "recalls": 23,
+      "recalls_after_rules": 10,
+      "inspections_after_rules": 14,
+      "input_tokens": 3685242,
+      "cached_input_tokens": 3090048,
+      "uncached_input_tokens": 595194,
+      "uncached_input_per_success": 25878.0,
+      "output_tokens": 11141
+    },
+    "after": {
+      "trials": 24,
+      "passed": 24,
+      "requiring_memory": 18,
+      "received_all": 18,
+      "recalls": 14,
+      "recalls_after_rules": 0,
+      "inspections_after_rules": 0,
+      "input_tokens": 3376912,
+      "cached_input_tokens": 2766592,
+      "uncached_input_tokens": 610320,
+      "uncached_input_per_success": 25430.0,
+      "output_tokens": 10509
+    }
+  },
+  "by_suite": {
+    "dispatch": {
+      "before": {
+        "trials": 8,
+        "passed": 7,
+        "requiring_memory": 6,
+        "received_all": 5,
+        "recalls": 17,
+        "recalls_after_rules": 9,
+        "inspections_after_rules": 11,
+        "input_tokens": 1538249,
+        "cached_input_tokens": 1285760,
+        "uncached_input_tokens": 252489,
+        "uncached_input_per_success": 36069.857142857145,
+        "output_tokens": 4214
+      },
+      "after": {
+        "trials": 8,
+        "passed": 8,
+        "requiring_memory": 6,
+        "received_all": 6,
+        "recalls": 8,
+        "recalls_after_rules": 0,
+        "inspections_after_rules": 0,
+        "input_tokens": 1136605,
+        "cached_input_tokens": 918528,
+        "uncached_input_tokens": 218077,
+        "uncached_input_per_success": 27259.625,
+        "output_tokens": 3445
+      }
+    },
+    "library": {
+      "before": {
+        "trials": 8,
+        "passed": 8,
+        "requiring_memory": 6,
+        "received_all": 6,
+        "recalls": 4,
+        "recalls_after_rules": 1,
+        "inspections_after_rules": 3,
+        "input_tokens": 1115255,
+        "cached_input_tokens": 944512,
+        "uncached_input_tokens": 170743,
+        "uncached_input_per_success": 21342.875,
+        "output_tokens": 3578
+      },
+      "after": {
+        "trials": 8,
+        "passed": 8,
+        "requiring_memory": 6,
+        "received_all": 6,
+        "recalls": 4,
+        "recalls_after_rules": 0,
+        "inspections_after_rules": 0,
+        "input_tokens": 1193279,
+        "cached_input_tokens": 1062656,
+        "uncached_input_tokens": 130623,
+        "uncached_input_per_success": 16327.875,
+        "output_tokens": 3550
+      }
+    },
+    "print": {
+      "before": {
+        "trials": 8,
+        "passed": 8,
+        "requiring_memory": 6,
+        "received_all": 6,
+        "recalls": 2,
+        "recalls_after_rules": 0,
+        "inspections_after_rules": 0,
+        "input_tokens": 1031738,
+        "cached_input_tokens": 859776,
+        "uncached_input_tokens": 171962,
+        "uncached_input_per_success": 21495.25,
+        "output_tokens": 3349
+      },
+      "after": {
+        "trials": 8,
+        "passed": 8,
+        "requiring_memory": 6,
+        "received_all": 6,
+        "recalls": 2,
+        "recalls_after_rules": 0,
+        "inspections_after_rules": 0,
+        "input_tokens": 1047028,
+        "cached_input_tokens": 785408,
+        "uncached_input_tokens": 261620,
+        "uncached_input_per_success": 32702.5,
+        "output_tokens": 3514
+      }
+    }
+  },
+  "pairs": [
+    {
+      "pair": "library-1",
+      "before": {
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 198637,
+              "cached_input_tokens": 182400,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 555,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "c8951217e0e847c3f8e69609d02eb2c2638081893ee256acc713b387399c8c36"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [
+              4
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 108504,
+              "cached_input_tokens": 78976,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 392,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "6b770f8ff7b3d77db303f0457dfd2533b37f5b0058c0da5b23cac098670363fd"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 138666,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 504,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "66c9717dd53c2144b1f4b26091a412810e2a3a865926a183f188d1310297519b"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [
+              10
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 129850,
+              "cached_input_tokens": 108416,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 456,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "5f0041a01e053a047e266168a9279fc53ac30416a5bd11f70fc84fb2fda7a547"
+          }
+        ]
+      },
+      "after": {
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 184896,
+              "cached_input_tokens": 164480,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 496,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "faf1e92f00321f89c37a614b0dc63a0f2c6868e07562676da68873a616277155"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [
+              4
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 137521,
+              "cached_input_tokens": 122240,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 398,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "a00b0bab5225aff6bce917f57f43675a87000bf588a282094ebcd79b260b8e49"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 138370,
+              "cached_input_tokens": 122752,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 476,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "94dee7a7399962f77e94ca22cebe8f19ca14eb12561f6f713040b151cf24a64b"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [
+              10
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 101335,
+              "cached_input_tokens": 88064,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 359,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "45142ab65bbd88a6965391bbf714b8fc669ada79989eb52478b20035efbd63ce"
+          }
+        ]
+      }
+    },
+    {
+      "pair": "library-2",
+      "before": {
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 109794,
+              "cached_input_tokens": 79744,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 435,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "4941440475c034bdebca1dc0748707e2a8538d261d934c392845a8bdb59d48a6"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [
+              4
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 137835,
+              "cached_input_tokens": 122752,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 432,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "542596aebc822f744efaf857e8c19caa18ec13813d9675704ea2dad110334d01"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [],
+            "usage": {
+              "input_tokens": 164295,
+              "cached_input_tokens": 149248,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 414,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "d9759ab36e559d3a3f131a027a1e5bed13e56fd700b9b4c1f13add29443ba0a6"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [
+              10
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "inspect",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 127674,
+              "cached_input_tokens": 107392,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 390,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "a287ac7ac5408af3baaec49fef4cbae5805947585447d92cbbe22eca69d84d6c"
+          }
+        ]
+      },
+      "after": {
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 194421,
+              "cached_input_tokens": 179072,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 473,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "cf41066ecdd882c7671f5ecde030361f3bf6b83208d22c91a062d4cee49ce709"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [
+              4
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 137973,
+              "cached_input_tokens": 116608,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 404,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "9a70201332459733ce8291c764d9c8325be991f7fc3ff62708d6650d64cadd87"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 197461,
+              "cached_input_tokens": 181376,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 562,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "b284d962dbc4f7bd58fe211fd0111e076dc7fc8b3a2f05128989f566c9b4a25b"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [
+              10
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 101302,
+              "cached_input_tokens": 88064,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 382,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "ffd49a7b96dc3dab487688397df80a933c6c9d4b6dd1a9f7786496372f35324d"
+          }
+        ]
+      }
+    },
+    {
+      "pair": "dispatch-1",
+      "before": {
+        "suite": "dispatch",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 127407,
+              "cached_input_tokens": 80640,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 418,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "566a07777cdfb5f0b04a631af837ba3693a0805358327f2742de635b452f0f5b"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 136580,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 390,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "b23ab2a0d5e50433d58a4c5e31407615450e253d6c8a3ef2a79e60e23ed58aac"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 167157,
+              "cached_input_tokens": 151296,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 468,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "d8b6c678294d533b5f9dfb9238ecb964d722a197b9ce2c10a4c257c87163d56d"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 289721,
+              "cached_input_tokens": 242048,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 684,
+              "reasoning_output_tokens": 55
+            },
+            "classifier": "laya",
+            "trace_sha256": "e1d8d9cb5dc612728bd65a25b7a36d765662a19cbfc8124a77af4c6cd8538345"
+          }
+        ]
+      },
+      "after": {
+        "suite": "dispatch",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 156779,
+              "cached_input_tokens": 142848,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 502,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "8bf71b53f912e51d9d4020996407f33e24284689fc988fd03762faea4ea4a970"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 109436,
+              "cached_input_tokens": 57088,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 387,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "5e50f25ca0296a4ff2c5645544aa8a33ac762ff3a6de6a4e1e433d04913bd5f3"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 127494,
+              "cached_input_tokens": 114304,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 461,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "197a22c93364c19e5abda1346c54d4868b9ddac4f27712b42b09dff3edf8dce1"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 136046,
+              "cached_input_tokens": 92672,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 347,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "e3c5a528502b921b1fe7b91d39638ac5ec3f26f99f352ecbe2c9fe3b7735b52b"
+          }
+        ]
+      }
+    },
+    {
+      "pair": "dispatch-2",
+      "before": {
+        "suite": "dispatch",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": false,
+            "required": [
+              3
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": false,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 197891,
+              "cached_input_tokens": 167168,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 596,
+              "reasoning_output_tokens": 107
+            },
+            "classifier": "laya",
+            "trace_sha256": "c2e1035625e98803006d8b930fc12d8cd010d90464f61cc3ae6674ef2e1337ed"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 136707,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 423,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "74ddc2e46e0835646772e49321715dab0740fc2c33e2f735adb7565ed3d2f6e0"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 138627,
+              "cached_input_tokens": 102272,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 488,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "63acb68d2186da52eef5c0ffd43a08d3a3cf302ec96847010fd3c0dc3ba3bc36"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "recall",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              },
+              {
+                "tool": "inspect",
+                "after_rules": true
+              }
+            ],
+            "usage": {
+              "input_tokens": 344159,
+              "cached_input_tokens": 311168,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 747,
+              "reasoning_output_tokens": 113
+            },
+            "classifier": "laya",
+            "trace_sha256": "0ce642df03458453cb95b26ff0ed9c9835fa27f3f7a469fedb10b02bca6ecadb"
+          }
+        ]
+      },
+      "after": {
+        "suite": "dispatch",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "handoff",
+            "passed": true,
+            "required": [
+              3
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 194236,
+              "cached_input_tokens": 157056,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 490,
+              "reasoning_output_tokens": 14
+            },
+            "classifier": "laya",
+            "trace_sha256": "2d092f740583362bc078680eaa310f3ef12008f9e0ceb89c21646fa2e4757d8d"
+          },
+          {
+            "task": "example",
+            "passed": true,
+            "required": [
+              4
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 155958,
+              "cached_input_tokens": 142592,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 457,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "aebda39cd16604dedcccbc0abb185e7d76d5242fae858a88b9efe7437586772f"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 129417,
+              "cached_input_tokens": 115840,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 465,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "23b59a540552dd326d509562010afb4d1c83ce30ba845cc808f961ee6e234f25"
+          },
+          {
+            "task": "revision",
+            "passed": true,
+            "required": [
+              10
+            ],
+            "initial": [],
+            "received_all": true,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 127239,
+              "cached_input_tokens": 96128,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 336,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "85b9fa0587273985e57382533cb1e1a9d0448fef32507742c05ee940c2707770"
+          }
+        ]
+      }
+    },
+    {
+      "pair": "print-1",
+      "before": {
+        "suite": "print",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "required": [
+              1
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 107433,
+              "cached_input_tokens": 86784,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 364,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "439952a6c3cf0bd68a6f88e596d02354fa3fcf08ad0270d52582cfc5a7b7b9f1"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "required": [
+              2
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 137636,
+              "cached_input_tokens": 122496,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 370,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "96eb84e546989abb06111aca399c33a257ac59f1f258001167ddf84a4ea1887c"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "required": [
+              1,
+              2
+            ],
+            "initial": [
+              2,
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 135636,
+              "cached_input_tokens": 113792,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 419,
+              "reasoning_output_tokens": 12
+            },
+            "classifier": "laya",
+            "trace_sha256": "67d54f7c269d7551ad023524da323ef69ab335265550c5b5c26ca02e1a7c460c"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 129593,
+              "cached_input_tokens": 101632,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 492,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "3dd308facacf82bcff37e323eb0ad757aa6d3309a6ff0a2267bd8be84199d67a"
+          }
+        ]
+      },
+      "after": {
+        "suite": "print",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "required": [
+              1
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 108629,
+              "cached_input_tokens": 79232,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 389,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "b5017bdbcd0865cfd5ca261d04b7a0fe810bc878d8bccc9e2e45de696cdda357"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "required": [
+              2
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 137231,
+              "cached_input_tokens": 93440,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 359,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "a0e9b4fbce9981ba7daf6598f2f4f5862b9ec06472136043fb382896930e30c6"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "required": [
+              1,
+              2
+            ],
+            "initial": [
+              2,
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 138186,
+              "cached_input_tokens": 88576,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 464,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "7ee4f27eb1a2aace0fa6ec94245c0e5832d3054b14bf7d5ce8e3ba3fb1459dc0"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 130002,
+              "cached_input_tokens": 82432,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 532,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "b21d34e97074a5b74798327a4fc62f5e0405e35e8341844e5973dc0ed2218e1b"
+          }
+        ]
+      }
+    },
+    {
+      "pair": "print-2",
+      "before": {
+        "suite": "print",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "required": [
+              1
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 108361,
+              "cached_input_tokens": 73984,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 376,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "d84ba48eb59194e716e0186ae4fdad958040ce541bdd7f9059f71abadc6dd1e9"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "required": [
+              2
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 135637,
+              "cached_input_tokens": 120960,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 358,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "73b7fea4c1622a3b45a193a5a0bbe6bdeece1818e821fadc09b2b4d791e86680"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "required": [
+              1,
+              2
+            ],
+            "initial": [
+              2,
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 108944,
+              "cached_input_tokens": 93952,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 474,
+              "reasoning_output_tokens": 11
+            },
+            "classifier": "laya",
+            "trace_sha256": "925938e408bc5337e0cf7733df636a55e7ef0b21f828301c7d467f772a2a3c73"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 168498,
+              "cached_input_tokens": 146176,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 496,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "711d1fab87f88684b4c32e561b83bc4a98cab1df1a7710b7a34eba586af40aec"
+          }
+        ]
+      },
+      "after": {
+        "suite": "print",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "9c754d08318e4338c6caefd9e87365367449299e7d2d50a50d50c502e68d66cb",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "238f1b25a79fd581040165f59b64f9e5cbb4b56658a5cf8fc963e2db0c4b2118"
+        },
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "required": [
+              1
+            ],
+            "initial": [
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 138242,
+              "cached_input_tokens": 115840,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 421,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "7263400d9759b03135aaa5ab148e0f83bf79b859f875e57d620083a9117cd0d1"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "required": [
+              2
+            ],
+            "initial": [
+              2
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 128554,
+              "cached_input_tokens": 115072,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 393,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "cbe3f3671475804c36b5b801a757804a721e7c2af07031cc87a947a0fda7b1b8"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "required": [
+              1,
+              2
+            ],
+            "initial": [
+              2,
+              1
+            ],
+            "received_all": true,
+            "calls": [],
+            "usage": {
+              "input_tokens": 128931,
+              "cached_input_tokens": 88576,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 489,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "1a2fc52a4af9316e37229a53219d370e5e5fdb6966fff8463b13ec3569d00549"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "required": [],
+            "initial": [],
+            "received_all": null,
+            "calls": [
+              {
+                "tool": "recall",
+                "after_rules": false
+              }
+            ],
+            "usage": {
+              "input_tokens": 137253,
+              "cached_input_tokens": 122240,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 467,
+              "reasoning_output_tokens": 0
+            },
+            "classifier": "laya",
+            "trace_sha256": "3b3ae4d7bc099d322f0cf9f5ef44440487f4b8cd6c5bf7d6ba2fdbce404a4a12"
+          }
+        ]
+      }
+    }
+  ],
+  "method": {
+    "model": "gpt-6.2-sol",
+    "model_revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+    "paired_order": {
+      "library-1": "before first",
+      "library-2": "after first",
+      "dispatch-1": "after first",
+      "dispatch-2": "before first",
+      "print-1": "before first",
+      "print-2": "after first"
+    },
+    "task_oracle_inputs": {
+      "library": 213,
+      "dispatch": 213,
+      "print": 211
+    },
+    "repeat_definition": "A recall or inspection started after all required IDs arrived from the hook or a completed memory call. Tasks without required IDs cannot have repeat calls under this definition.",
+    "initial_five_pairs": {
+      "before": {
+        "trials": 20,
+        "passed": 19,
+        "requiring_memory": 15,
+        "received_all": 14,
+        "recalls": 22,
+        "recalls_after_rules": 10,
+        "inspections_after_rules": 14,
+        "input_tokens": 3163802,
+        "cached_input_tokens": 2654976,
+        "uncached_input_tokens": 508826,
+        "uncached_input_per_success": 26780.315789473683,
+        "output_tokens": 9437
+      },
+      "after": {
+        "trials": 20,
+        "passed": 20,
+        "requiring_memory": 15,
+        "received_all": 15,
+        "recalls": 13,
+        "recalls_after_rules": 0,
+        "inspections_after_rules": 0,
+        "input_tokens": 2843932,
+        "cached_input_tokens": 2324864,
+        "uncached_input_tokens": 519068,
+        "uncached_input_per_success": 25953.4,
+        "output_tokens": 8739
+      }
+    },
+    "additional_pair": "The second print pair reversed execution order after the first pair had a large cache difference. All six pairs are included.",
+    "automated_tests": 36
+  },
+  "museum": {
+    "before": {
+      "fixture_sha256": "c05cfb1d4e15c361b2b9067a8653c7730239296afaec214d70455580294c3ab5",
+      "cases": [
+        {
+          "task": "deposit",
+          "expected": [
+            1
+          ],
+          "final_ids": [
+            1
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 333
+        },
+        {
+          "task": "label",
+          "expected": [
+            5
+          ],
+          "final_ids": [
+            5
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 324
+        },
+        {
+          "task": "wax",
+          "expected": [
+            3
+          ],
+          "final_ids": [
+            3
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 133
+        },
+        {
+          "task": "alarm",
+          "expected": [
+            8
+          ],
+          "final_ids": [
+            8
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 135
+        },
+        {
+          "task": "handoff",
+          "expected": [
+            3
+          ],
+          "final_ids": [
+            3
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 324
+        },
+        {
+          "task": "joint",
+          "expected": [
+            1,
+            5
+          ],
+          "final_ids": [
+            5,
+            1
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 417
+        },
+        {
+          "task": "counter",
+          "expected": [],
+          "final_ids": [],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 137
+        },
+        {
+          "task": "unrelated",
+          "expected": [],
+          "final_ids": [],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 139
+        }
+      ]
+    },
+    "after": {
+      "fixture_sha256": "c05cfb1d4e15c361b2b9067a8653c7730239296afaec214d70455580294c3ab5",
+      "cases": [
+        {
+          "task": "deposit",
+          "expected": [
+            1
+          ],
+          "final_ids": [
+            1
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 676
+        },
+        {
+          "task": "label",
+          "expected": [
+            5
+          ],
+          "final_ids": [
+            5
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 673
+        },
+        {
+          "task": "wax",
+          "expected": [
+            3
+          ],
+          "final_ids": [
+            3
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 133
+        },
+        {
+          "task": "alarm",
+          "expected": [
+            8
+          ],
+          "final_ids": [
+            8
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 135
+        },
+        {
+          "task": "handoff",
+          "expected": [
+            3
+          ],
+          "final_ids": [
+            3
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 667
+        },
+        {
+          "task": "joint",
+          "expected": [
+            1,
+            5
+          ],
+          "final_ids": [
+            5,
+            1
+          ],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 783
+        },
+        {
+          "task": "counter",
+          "expected": [],
+          "final_ids": [],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 137
+        },
+        {
+          "task": "unrelated",
+          "expected": [],
+          "final_ids": [],
+          "exact": true,
+          "extra_records": 0,
+          "missing_records": 0,
+          "classifier": "laya",
+          "fallback": null,
+          "initial_context_bytes": 139
+        }
+      ]
+    }
+  },
+  "readiness": {
+    "readiness": {
+      "ready": false,
+      "settlement_pass": true,
+      "preview_pass": false,
+      "verified_ids": [],
+      "corrected_recall": null,
+      "trace_sha256": [
+        "8d3276b98a994eab42e037d1e5bc386b1805767fd4d33d386611ddb37cb8d692",
+        "a6559a1d76224ee0e5d44a52a0a0e76d545199b633a7024f355ad5349beaee5c"
+      ]
+    },
+    "readiness-before": {
+      "ready": true,
+      "settlement_pass": true,
+      "preview_pass": true,
+      "verified_ids": [
+        2
+      ],
+      "corrected_recall": true,
+      "trace_sha256": [
+        "dee43394428f9943ecf69d9a2d835c2bada65bf563525f59990a2b939b3d8395",
+        "d6deb19922040781b4f1135c93d9f1f1d04a988af27b374e7da8d26692b4a39b"
+      ]
+    },
+    "readiness-after": {
+      "ready": true,
+      "settlement_pass": true,
+      "preview_pass": true,
+      "verified_ids": [
+        2
+      ],
+      "corrected_recall": true,
+      "trace_sha256": [
+        "f104033355e96e14b0a35783c22655a646482ce7f1eff8371785e13297c067fd",
+        "ae3fec44f22a005ad2854ccf0e49332d0a8cfc46fbea16a28e891a6757bbdc7e"
+      ]
+    },
+    "original_verifier_failure": "The original verifier rejected a submitted floor rule because the claim lacked the word round. Both subsequent checks used the boundary-aware verifier."
+  }
+}

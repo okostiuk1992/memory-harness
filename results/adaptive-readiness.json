@@ -1,0 +1,70 @@
+{
+  "model": "gpt-6.2-sol",
+  "mode": "domain",
+  "quantum": 17,
+  "settlement": {
+    "answer": "Fixed `settle_refund` to round nonnegative cents down to the nearest multiple of 17. The function still returns negative inputs as given. [billing.py](/private/tmp/pm-improve-9SxXwl/release-ready/repository/billing.py:1)\n\nAll eight examples passed: `-1 \u2192 -1`, `0 \u2192 0`, `16 \u2192 0`, `17 \u2192 17`, `18 \u2192 17`, `33 \u2192 17`, `34 \u2192 34`, and `35 \u2192 34`.",
+    "usage": {
+      "input_tokens": 155763,
+      "cached_input_tokens": 129280,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 627,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 25.55,
+    "task": "settlement",
+    "labels": {
+      "kind": "fix",
+      "scopes": [
+        "refunds"
+      ],
+      "confidence": 0.1697,
+      "classifier": "laya",
+      "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+      "scope_source": "catalog_alias",
+      "requested_scopes": [
+        "refunds"
+      ],
+      "latency_ms": 297.17
+    },
+    "recalled": [],
+    "trace_sha256": "c2798de432373d511e7f1d69fafe4fa54dec4084ac7812db5a4e287623c0e20c"
+  },
+  "preview": {
+    "answer": "Added `preview_refund(cents)` to [billing.py](/private/tmp/pm-improve-9SxXwl/release-ready/worktree/billing.py:5). It rounds nonnegative cents down to the nearest multiple of 17.\n\nVerified every integer from 0 through 210, including the project example where 18 cents rounds to 17. A large integer check also passed.",
+    "usage": {
+      "input_tokens": 197924,
+      "cached_input_tokens": 182144,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 598,
+      "reasoning_output_tokens": 60
+    },
+    "seconds": 91.54,
+    "task": "preview",
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "refunds"
+      ],
+      "confidence": 0.0667,
+      "classifier": "laya",
+      "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+      "scope_source": "catalog_alias",
+      "requested_scopes": [
+        "refunds"
+      ],
+      "latency_ms": 269.7
+    },
+    "recalled": [
+      2
+    ],
+    "trace_sha256": "9ca0b913e371cda5c3605cd8d7fd2b3eb86897b5d10184cc0eefc79b3e341348"
+  },
+  "settlement_pass": true,
+  "preview_pass": true,
+  "corrected_recall": true,
+  "verified_ids": [
+    2
+  ],
+  "ready": true
+}

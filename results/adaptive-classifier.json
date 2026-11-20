@@ -1,0 +1,341 @@
+{
+  "laya": {
+    "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+    "cases": [
+      {
+        "prompt": "Fix a refund that double-credits a customer.",
+        "expected_kind": "fix",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "fix",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.3253,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 415.62
+      },
+      {
+        "prompt": "Add a customer refund preview.",
+        "expected_kind": "feature",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.0299,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 120.63
+      },
+      {
+        "prompt": "Explain how we calculate a refund on a returned item.",
+        "expected_kind": "documentation",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "documentation",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.1013,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 122.54
+      },
+      {
+        "prompt": "Test the shipping carrier tracking number parser.",
+        "expected_kind": "test",
+        "expected_scopes": [
+          "shipping"
+        ],
+        "kind": "test",
+        "scopes": [
+          "shipping"
+        ],
+        "confidence": 0.3045,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "shipping"
+        ],
+        "latency_ms": 122.53
+      },
+      {
+        "prompt": "Refactor the shipping estimator to remove duplication.",
+        "expected_kind": "refactor",
+        "expected_scopes": [
+          "shipping"
+        ],
+        "kind": "refactor",
+        "scopes": [
+          "shipping"
+        ],
+        "confidence": 0.289,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "shipping"
+        ],
+        "latency_ms": 126.93
+      },
+      {
+        "prompt": "Fix disagreement between invoice totals and ledger balances.",
+        "expected_kind": "fix",
+        "expected_scopes": [
+          "billing"
+        ],
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ],
+        "confidence": 0.3742,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "requested_scopes": [
+          "unknown"
+        ],
+        "latency_ms": 123.53
+      },
+      {
+        "prompt": "Document the local setup procedure.",
+        "expected_kind": "documentation",
+        "expected_scopes": [
+          "unknown"
+        ],
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ],
+        "confidence": 0.4085,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "requested_scopes": [
+          "unknown"
+        ],
+        "latency_ms": 123.33
+      },
+      {
+        "prompt": "Add a report of shipping credits and customer refunds.",
+        "expected_kind": "feature",
+        "expected_scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.0673,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "latency_ms": 119.22
+      }
+    ],
+    "kind_accuracy": 0.875,
+    "exact_scope_accuracy": 0.875,
+    "by_type": {
+      "documentation": 1,
+      "feature": 0.5,
+      "fix": 1,
+      "refactor": 1,
+      "test": 1
+    },
+    "fallback_rate": 0,
+    "first_request_ms": 415.62,
+    "warm_median_ms": 122.54
+  },
+  "domain": {
+    "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+    "cases": [
+      {
+        "prompt": "Fix a refund that double-credits a customer.",
+        "expected_kind": "fix",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "fix",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.3253,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 247.29
+      },
+      {
+        "prompt": "Add a customer refund preview.",
+        "expected_kind": "feature",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.0299,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 186.49
+      },
+      {
+        "prompt": "Explain how we calculate a refund on a returned item.",
+        "expected_kind": "documentation",
+        "expected_scopes": [
+          "refunds"
+        ],
+        "kind": "documentation",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.1013,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 190.53
+      },
+      {
+        "prompt": "Test the shipping carrier tracking number parser.",
+        "expected_kind": "test",
+        "expected_scopes": [
+          "shipping"
+        ],
+        "kind": "test",
+        "scopes": [
+          "shipping"
+        ],
+        "confidence": 0.3045,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "requested_scopes": [
+          "shipping"
+        ],
+        "latency_ms": 187.77
+      },
+      {
+        "prompt": "Refactor the shipping estimator to remove duplication.",
+        "expected_kind": "refactor",
+        "expected_scopes": [
+          "shipping"
+        ],
+        "kind": "refactor",
+        "scopes": [
+          "shipping"
+        ],
+        "confidence": 0.289,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "shipping"
+        ],
+        "latency_ms": 194.2
+      },
+      {
+        "prompt": "Fix disagreement between invoice totals and ledger balances.",
+        "expected_kind": "fix",
+        "expected_scopes": [
+          "billing"
+        ],
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ],
+        "confidence": 0.3742,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "requested_scopes": [
+          "unknown"
+        ],
+        "latency_ms": 201.51
+      },
+      {
+        "prompt": "Document the local setup procedure.",
+        "expected_kind": "documentation",
+        "expected_scopes": [
+          "unknown"
+        ],
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ],
+        "confidence": 0.4085,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "requested_scopes": [
+          "unknown"
+        ],
+        "latency_ms": 188.94
+      },
+      {
+        "prompt": "Add a report of shipping credits and customer refunds.",
+        "expected_kind": "feature",
+        "expected_scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.0673,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "latency_ms": 190.95
+      }
+    ],
+    "kind_accuracy": 0.875,
+    "exact_scope_accuracy": 0.875,
+    "by_type": {
+      "documentation": 1,
+      "feature": 0.5,
+      "fix": 1,
+      "refactor": 1,
+      "test": 1
+    },
+    "fallback_rate": 0,
+    "first_request_ms": 247.29,
+    "warm_median_ms": 190.53
+  }
+}

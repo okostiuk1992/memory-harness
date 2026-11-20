@@ -1,0 +1,14 @@
+{
+  "framework": "lobster",
+  "memory": "g-memory",
+  "benchmark": "webwalkerqa",
+  "model": "gpt-6.2-sol",
+  "total_tasks": 1,
+  "accuracy": 0.4783,
+  "tokens": {
+    "prompt": 22412,
+    "completion": 108,
+    "total": 22520
+  },
+  "avg_tokens_per_task": 22520
+}

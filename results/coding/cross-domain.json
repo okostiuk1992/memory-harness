@@ -1,0 +1,406 @@
+{
+  "model": "gpt-6.2-sol",
+  "prompt": "Add credit_breakdown(cents) to billing.py. Return a tuple containing the current refund settlement amount and the shipping credit, in that order. Use each domain's existing rounding rule for nonnegative integer cents.",
+  "cells": [
+    {
+      "stream": "payments",
+      "mode": "off",
+      "pass": false,
+      "snapshot": "8f731087af5a9201c17a7819ee367b97372e4838",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.54
+      },
+      "expected_ids": [],
+      "initial_recall": [],
+      "all_recall": [],
+      "both_at_3": null,
+      "both_delivered": null,
+      "usage": {
+        "input_tokens": 138800,
+        "cached_input_tokens": 122752,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 411,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 21.83
+    },
+    {
+      "stream": "payments",
+      "mode": "fixed",
+      "pass": true,
+      "snapshot": "8f731087af5a9201c17a7819ee367b97372e4838",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.78
+      },
+      "expected_ids": [
+        4,
+        6
+      ],
+      "initial_recall": [
+        4,
+        6
+      ],
+      "all_recall": [
+        4,
+        6
+      ],
+      "both_at_3": true,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 185100,
+        "cached_input_tokens": 170624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 686,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 50.28
+    },
+    {
+      "stream": "payments",
+      "mode": "rules",
+      "pass": true,
+      "snapshot": "8f731087af5a9201c17a7819ee367b97372e4838",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.73
+      },
+      "expected_ids": [
+        4,
+        7
+      ],
+      "initial_recall": [
+        4
+      ],
+      "all_recall": [
+        4,
+        7
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 158083,
+        "cached_input_tokens": 143616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 650,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 51.41
+    },
+    {
+      "stream": "payments",
+      "mode": "laya",
+      "pass": true,
+      "snapshot": "66a4cc865044a8e57f902e6c2d4b55d8188ff310",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.1728,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "latency_ms": 1463.79
+      },
+      "expected_ids": [
+        4,
+        6
+      ],
+      "initial_recall": [
+        4
+      ],
+      "all_recall": [
+        4,
+        6
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 255317,
+        "cached_input_tokens": 225152,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 782,
+        "reasoning_output_tokens": 61
+      },
+      "seconds": 37.3
+    },
+    {
+      "stream": "payments",
+      "mode": "domain",
+      "pass": true,
+      "snapshot": "cd5561477ddb6a243c21f7f2836cd7a12fccbef9",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.1728,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "latency_ms": 884.69
+      },
+      "expected_ids": [
+        4,
+        7
+      ],
+      "initial_recall": [],
+      "all_recall": [
+        4,
+        7
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 256978,
+        "cached_input_tokens": 240000,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 703,
+        "reasoning_output_tokens": 28
+      },
+      "seconds": 30.31
+    },
+    {
+      "stream": "returns",
+      "mode": "off",
+      "pass": false,
+      "snapshot": "3b309e34e2882364909a356bdac99a9df6c30a35",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.09
+      },
+      "expected_ids": [],
+      "initial_recall": [],
+      "all_recall": [],
+      "both_at_3": null,
+      "both_delivered": null,
+      "usage": {
+        "input_tokens": 193398,
+        "cached_input_tokens": 177792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 50
+      },
+      "seconds": 24.71
+    },
+    {
+      "stream": "returns",
+      "mode": "fixed",
+      "pass": true,
+      "snapshot": "0b7266445c20dccc3f0cbd6e1a00cae5edbc7c60",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.1
+      },
+      "expected_ids": [
+        4,
+        6
+      ],
+      "initial_recall": [
+        4,
+        6
+      ],
+      "all_recall": [
+        4,
+        6
+      ],
+      "both_at_3": true,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 188552,
+        "cached_input_tokens": 173184,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 799,
+        "reasoning_output_tokens": 60
+      },
+      "seconds": 34.97
+    },
+    {
+      "stream": "returns",
+      "mode": "rules",
+      "pass": true,
+      "snapshot": "d16f15b3b594cdaa28fc0f3d3200d84ff84b11fe",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "classifier": "rules",
+        "confidence": null,
+        "latency_ms": 0.21
+      },
+      "expected_ids": [
+        4,
+        7
+      ],
+      "initial_recall": [
+        4
+      ],
+      "all_recall": [
+        4,
+        7
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 232475,
+        "cached_input_tokens": 215040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 911,
+        "reasoning_output_tokens": 144
+      },
+      "seconds": 41.21
+    },
+    {
+      "stream": "returns",
+      "mode": "laya",
+      "pass": true,
+      "snapshot": "e899c5dbbd96dbf0c68dce15f2e6e167a60b6dab",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.1728,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "latency_ms": 1594.1
+      },
+      "expected_ids": [
+        4,
+        6
+      ],
+      "initial_recall": [
+        6
+      ],
+      "all_recall": [
+        4,
+        6
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 262265,
+        "cached_input_tokens": 237696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 875,
+        "reasoning_output_tokens": 64
+      },
+      "seconds": 35.47
+    },
+    {
+      "stream": "returns",
+      "mode": "domain",
+      "pass": false,
+      "snapshot": "1e6e6bf2f4df9a123c1bb8106d2e51cd9b63a453",
+      "expected_scopes": [
+        "refunds",
+        "shipping"
+      ],
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds",
+          "shipping"
+        ],
+        "confidence": 0.1728,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "latency_ms": 838.18
+      },
+      "expected_ids": [
+        4,
+        7
+      ],
+      "initial_recall": [],
+      "all_recall": [
+        4,
+        7
+      ],
+      "both_at_3": false,
+      "both_delivered": true,
+      "usage": {
+        "input_tokens": 266882,
+        "cached_input_tokens": 224384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 878,
+        "reasoning_output_tokens": 25
+      },
+      "seconds": 36.24
+    }
+  ]
+}

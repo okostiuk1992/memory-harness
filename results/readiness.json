@@ -1,0 +1,64 @@
+{
+  "model": "gpt-6.2-sol",
+  "mode": "domain",
+  "quantum": 17,
+  "settlement": {
+    "answer": "`settle_refund` now rounds nonnegative amounts down to the nearest multiple of 17 cents. It still returns negative amounts as supplied. [billing.py](/private/tmp/pm-harness-run-20261120/ready3/repository/billing.py:1)\n\nAll eight checks passed: \u22121 \u2192 \u22121, 0 \u2192 0, 16 \u2192 0, 17 \u2192 17, 18 \u2192 17, 33 \u2192 17, 34 \u2192 34, and 35 \u2192 34.",
+    "usage": {
+      "input_tokens": 165360,
+      "cached_input_tokens": 130048,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 604,
+      "reasoning_output_tokens": 22
+    },
+    "seconds": 37.58,
+    "task": "settlement",
+    "labels": {
+      "kind": "fix",
+      "scopes": [
+        "refunds"
+      ],
+      "confidence": 0.1462,
+      "classifier": "laya",
+      "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+      "scope_source": "catalog_alias",
+      "latency_ms": 15246.33
+    },
+    "recalled": [],
+    "trace_sha256": "1262feea97fb396a8bac59ac7f0e88b0c979a5cf691a9f8a1fda1c2fa70705cf"
+  },
+  "preview": {
+    "answer": "Added `preview_refund(cents)` to [billing.py](/private/tmp/pm-harness-run-20261120/ready3/worktree/billing.py:5). It follows the recorded settlement rule and rounds nonnegative cents down to a multiple of 17. The existing `settle_refund` function returns its input.\n\nVerification passed for every amount from 0 through 210 cents and for values just below, at, and just above a large multiple of 17.",
+    "usage": {
+      "input_tokens": 200116,
+      "cached_input_tokens": 153344,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 878,
+      "reasoning_output_tokens": 53
+    },
+    "seconds": 45.08,
+    "task": "preview",
+    "labels": {
+      "kind": "test",
+      "scopes": [
+        "refunds"
+      ],
+      "confidence": 0.0699,
+      "classifier": "laya",
+      "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+      "scope_source": "catalog_alias",
+      "latency_ms": 19496.06
+    },
+    "recalled": [
+      2
+    ],
+    "trace_sha256": "96ff9592d8565c19dc1b7bbf0a9e2586de2f6eb4039116bccb4cffaabc442177"
+  },
+  "settlement_pass": true,
+  "preview_pass": true,
+  "corrected_recall": true,
+  "verified_ids": [
+    2
+  ],
+  "ready": true
+}

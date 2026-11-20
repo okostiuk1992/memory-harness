@@ -1,0 +1,139 @@
+{
+  "cells": {
+    "payments/domain": {
+      "tasks": 7,
+      "pass_rate": 0.7142857142857143,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1469524,
+      "output_tokens": 4488,
+      "seconds": 279.18,
+      "classifier_fallbacks": 5
+    },
+    "payments/fixed": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1233609,
+      "output_tokens": 4018,
+      "seconds": 268.3,
+      "classifier_fallbacks": 0
+    },
+    "payments/laya": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1179586,
+      "output_tokens": 3632,
+      "seconds": 225.36,
+      "classifier_fallbacks": 6
+    },
+    "payments/off": {
+      "tasks": 7,
+      "pass_rate": 0.5714285714285714,
+      "recall_at_3": 0,
+      "stale_uses": 0,
+      "input_tokens": 977554,
+      "output_tokens": 3045,
+      "seconds": 208.94,
+      "classifier_fallbacks": 0
+    },
+    "payments/rules": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1239248,
+      "output_tokens": 3899,
+      "seconds": 275.23,
+      "classifier_fallbacks": 0
+    },
+    "returns/domain": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1389524,
+      "output_tokens": 4309,
+      "seconds": 247.55,
+      "classifier_fallbacks": 2
+    },
+    "returns/fixed": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1137576,
+      "output_tokens": 4075,
+      "seconds": 219.55,
+      "classifier_fallbacks": 0
+    },
+    "returns/laya": {
+      "tasks": 7,
+      "pass_rate": 1,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1263676,
+      "output_tokens": 3628,
+      "seconds": 255.07,
+      "classifier_fallbacks": 3
+    },
+    "returns/off": {
+      "tasks": 7,
+      "pass_rate": 0.5714285714285714,
+      "recall_at_3": 0,
+      "stale_uses": 0,
+      "input_tokens": 901294,
+      "output_tokens": 2496,
+      "seconds": 152.41,
+      "classifier_fallbacks": 0
+    },
+    "returns/rules": {
+      "tasks": 7,
+      "pass_rate": 0.8571428571428571,
+      "recall_at_3": 1,
+      "stale_uses": 0,
+      "input_tokens": 1233834,
+      "output_tokens": 3733,
+      "seconds": 214.28,
+      "classifier_fallbacks": 0
+    }
+  },
+  "incomplete": {},
+  "paired_pass_rates": {
+    "fixed minus off": {
+      "streams": 2,
+      "delta": 0.4285714285714286,
+      "bootstrap_95": [
+        0.4285714285714286,
+        0.4285714285714286
+      ]
+    },
+    "rules minus fixed": {
+      "streams": 2,
+      "delta": -0.07142857142857145,
+      "bootstrap_95": [
+        -0.1428571428571429,
+        0
+      ]
+    },
+    "laya minus rules": {
+      "streams": 2,
+      "delta": 0.07142857142857145,
+      "bootstrap_95": [
+        0,
+        0.1428571428571429
+      ]
+    },
+    "domain minus laya": {
+      "streams": 2,
+      "delta": -0.14285714285714285,
+      "bootstrap_95": [
+        -0.2857142857142857,
+        0
+      ]
+    }
+  }
+}

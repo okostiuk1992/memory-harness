@@ -1,0 +1,943 @@
+{
+  "upstream": "aa15afc9406aab8854b957ebfea08816997de882",
+  "model": "gpt-6.2-sol",
+  "phase": "smoke",
+  "cells": [
+    {
+      "workload": "alfworld",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "none",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "cnts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 115714,
+          "completion_tokens": 50,
+          "total_tokens": 115764,
+          "llm_calls": 5
+        },
+        "avg_tokens_per_task": 115764,
+        "avg_time_per_task": 30.0,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "examine",
+            "success": true,
+            "steps": 5,
+            "tokens": {
+              "prompt_tokens": 115714,
+              "completion_tokens": 50,
+              "total_tokens": 115764,
+              "llm_calls": 5
+            },
+            "time": 30.0
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 115714,
+        "cached_input_tokens": 65792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 50,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "6d36975212bdba1453f515aa18ce065e61a98cd862b35af9f65317a11c073b5c",
+        "call-2.jsonl": "1f5fddffad5c7759995b94ba9402df6ff9deb50d9e890fbf1fee1be4b1012221",
+        "call-3.jsonl": "992fa4f5020443cab97ceb3ffb6df2b374950b4a302e3e5aca57c760e669fca2",
+        "call-4.jsonl": "379309537290bf1dc894638fd0749b32d3d97a77ee0e166664f5640bb8b49af2",
+        "call-5.jsonl": "eff77776d18142c1052631c921334d5a010cd024bf6943a6eea69733935761e5"
+      }
+    },
+    {
+      "workload": "alfworld",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "GMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "cnts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 117578,
+          "completion_tokens": 50,
+          "total_tokens": 117628,
+          "llm_calls": 5
+        },
+        "avg_tokens_per_task": 117628,
+        "avg_time_per_task": 33.1,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "examine",
+            "success": true,
+            "steps": 5,
+            "tokens": {
+              "prompt_tokens": 117578,
+              "completion_tokens": 50,
+              "total_tokens": 117628,
+              "llm_calls": 5
+            },
+            "time": 33.1
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 139095,
+        "cached_input_tokens": 100096,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "e3197f6bd19d639ee0097f50b5ba593be65394473d3013f9e146ab8e53a9e383",
+        "call-2.jsonl": "71cb853c732c95378349df5ba7d05f72bad9e426704801d848ba5fc7f2b220f7",
+        "call-3.jsonl": "538760728a60bb1cd21e1526804c44b889dfc2125fc89b7833d7dbf9680a23b3",
+        "call-4.jsonl": "8d515ecb5fdf98bb1402f790672c7ded9ed98376e3f67af3b7cf95893eb9794f",
+        "call-5.jsonl": "5e3df9d2dedcff3869ff8eacce99bd32ff849e5018df381c6fb891c348d22dc1",
+        "call-6.jsonl": "22cef21ab4f0de4becaac545de5f27aabd625087c9c44d64a4eef11e4fb2ce5c"
+      }
+    },
+    {
+      "workload": "alfworld",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "MemConMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "cnts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 115734,
+          "completion_tokens": 50,
+          "total_tokens": 115784,
+          "llm_calls": 5
+        },
+        "avg_tokens_per_task": 115784,
+        "avg_time_per_task": 41.28,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "examine",
+            "success": true,
+            "steps": 5,
+            "tokens": {
+              "prompt_tokens": 115734,
+              "completion_tokens": 50,
+              "total_tokens": 115784,
+              "llm_calls": 5
+            },
+            "time": 41.28
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 162246,
+        "cached_input_tokens": 121728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "0c35826413c33888d463acc49af60f372893d9d307d4a4873b794b54558f7d52",
+        "call-2.jsonl": "5deed44ab8be181164a559df775a5df7d2569f89cfacd1bf81c20282919c5d97",
+        "call-3.jsonl": "e5e2526a76ba2201577ca9f7183ac6eb5e93c2182ffb27563701e69ba5d04da4",
+        "call-4.jsonl": "985de4f3fe11f9065043fe505d6da98060e724da4d1edc9e6665bda6dbc70e2b",
+        "call-5.jsonl": "e3473912a6b51a801c6ccbd37033fa0e6b5e1addb669b0446061aa4bb8780b57",
+        "call-6.jsonl": "dfbfa55e30af374e3e6871c777a9bc4bbc47fabe36944f7bc70ea1a0272561e7",
+        "call-7.jsonl": "f83b2ba83ac2091bfe52f605fb437fdb12390c0881f094c365264d7b3e45aef0"
+      }
+    },
+    {
+      "workload": "pddl",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "none",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 318046,
+          "completion_tokens": 1054,
+          "total_tokens": 319100,
+          "llm_calls": 14
+        },
+        "avg_tokens_per_task": 319100,
+        "avg_time_per_task": 81.78,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": true,
+            "steps": 14,
+            "tokens": {
+              "prompt_tokens": 318046,
+              "completion_tokens": 1054,
+              "total_tokens": 319100,
+              "llm_calls": 14
+            },
+            "time": 81.78
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 318046,
+        "cached_input_tokens": 176256,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1054,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "851c7bb92daf36073ce3967c78f35880a0a2d401bddff6fac04e989968957b1f",
+        "call-10.jsonl": "3bd62945c8983f14cf289831f0989e1e8d2492e2215f79d87c650013b56875c8",
+        "call-11.jsonl": "c91c418de58fc3ce201b511099bb0bfc00e3e3992c02041278d30e6d12b37b12",
+        "call-12.jsonl": "af9820e60f98305bd7525e3e2be26c4983cbbe823853b72cb2a5f47e4feae518",
+        "call-13.jsonl": "73deda74462667d99980f72b75d0d572ba440236a5f85fac61cfa585421b8ec4",
+        "call-14.jsonl": "02fd6696f0d6456abb444ac3c792aa0179cc3cf5af7aace517ea3f739fc78a22",
+        "call-2.jsonl": "8bc50c7906bf4b37164063a164d2dbccb271313e68e1e27b9f4388908ac01070",
+        "call-3.jsonl": "91250574074c4940e67246ef45fe6af0ee2b79fdda50c4b1058817a91d9d65d4",
+        "call-4.jsonl": "66916f96ed061a84f8d4db61359f347bd2d687fd3df41e44c30cb5bb154080d9",
+        "call-5.jsonl": "f490b4701c201aacb46ba9ab484ae7bb0f3c6a624211ea5c770a3d180394963f",
+        "call-6.jsonl": "54ef93ec5b7fb0f2fd830e31db09936ef154ec96e449bec8beb809480a0f6a6c",
+        "call-7.jsonl": "1b5c0331eeabd58f8302c36e3fa3375e1152148e314485fdbe704a6643d3bf22",
+        "call-8.jsonl": "8e9fc286c7252e93c663de5c7347855850d3fa37e151624f25b164fa163ed391",
+        "call-9.jsonl": "17213d2d7a5f5291ac65a17f870d8993e907c9494f96d71315ba6a3aebbde4c1"
+      }
+    },
+    {
+      "workload": "pddl",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "GMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 323702,
+          "completion_tokens": 417,
+          "total_tokens": 324119,
+          "llm_calls": 14
+        },
+        "avg_tokens_per_task": 324119,
+        "avg_time_per_task": 87.91,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": true,
+            "steps": 14,
+            "tokens": {
+              "prompt_tokens": 323702,
+              "completion_tokens": 417,
+              "total_tokens": 324119,
+              "llm_calls": 14
+            },
+            "time": 87.91
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 345525,
+        "cached_input_tokens": 220288,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 693,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "8c71c2423e876db14cc9ce7ff3b5712c2ca27dd0e5a76716fed38d9b165fd8d9",
+        "call-10.jsonl": "6b84c9b4ea23b541e574ff2a22d583908afd78f0a42a0ec579687d6f7bd0039b",
+        "call-11.jsonl": "116f5b670f44163e88cfcc3391fe5f8305cd6b50ec0f7a57c4144ae85d6011f0",
+        "call-12.jsonl": "8f8b33deda5310a3d563c0ccd3f48807618dcbba94c6cdb4bb25a50293b6a5e4",
+        "call-13.jsonl": "297e53e7e367c8dee15b60ade0e49aba609cc480438e8caf697c1afa47934d75",
+        "call-14.jsonl": "5f8953587575da5e591198979d77e7d194c5c2e288d0a9a722541fcfdf81286f",
+        "call-15.jsonl": "b204b6d1a3d011c594d5d8cb0df3916501c6eea5b15daa15d8bdf59704b13ea2",
+        "call-2.jsonl": "e29d9584f62f12150b18e5dd2b2cbb1201cf1c02311953ac307f114d97af46c4",
+        "call-3.jsonl": "72370a9cc21006d91e0941ace3523d1d86e1baf43886adf054d0f0d0d774fb8f",
+        "call-4.jsonl": "a564605eccaba9871c203684e440c43d0d6cd4d88fa1923f163178aa4cc1968d",
+        "call-5.jsonl": "04ce6613ecdc40b4381a9a48f455badf81b7961a4bb198aa1dc2b6e9e31a7694",
+        "call-6.jsonl": "6dc4db5ea48b906f4a5cb2c54a20ddf29da150eee02c8a32230997703397032f",
+        "call-7.jsonl": "795efab75ed56f47bedac14f95bb2e20421287455dfee8f1e304dde7fae0e2a1",
+        "call-8.jsonl": "1cbf46046bf90d8b18956078080f4503f2de23d1bfd1d186aed65f05b1ad0ee2",
+        "call-9.jsonl": "4ed22fe117d9e8e14f67d64928ddcd469679a341fbb737b3010fe6944175fff3"
+      }
+    },
+    {
+      "workload": "pddl",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "MemConMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 334794,
+          "completion_tokens": 658,
+          "total_tokens": 335452,
+          "llm_calls": 14
+        },
+        "avg_tokens_per_task": 335452,
+        "avg_time_per_task": 99.34,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": true,
+            "steps": 14,
+            "tokens": {
+              "prompt_tokens": 334794,
+              "completion_tokens": 658,
+              "total_tokens": 335452,
+              "llm_calls": 14
+            },
+            "time": 99.34
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 379834,
+        "cached_input_tokens": 231936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1037,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "1516135a3e9215c602168532e3aa7da7b9549d63176bba1cc987cd16c0fcde70",
+        "call-10.jsonl": "85525577cf34fc823cffbc6a32d6b47b27f57dbbee2d952d6ff53f0519471541",
+        "call-11.jsonl": "c10ab5b39c73fac747a9117787fe716b3202cac19a84e8b15fea01d51bd50d66",
+        "call-12.jsonl": "0a7b2b69a258c3216679274a685f06ec06ec100b5719d6438f29aba3291745f4",
+        "call-13.jsonl": "4e1a85fe0f57d362877effa9af9b0ffa9e1b23d946c1e6d889cb207b7c8fece1",
+        "call-14.jsonl": "2fb78c9c9b4159cdc4d9ce4f5299f236ed2cfafc6f661a562a0c0ded1c82147c",
+        "call-15.jsonl": "b01ea9839125cd4b60ac923ca52ab7a8912a2af149e9e079f6394bb1ac8ab28e",
+        "call-16.jsonl": "4aa334f8ca2e0d35b3fc0f1448e1c3e829aaf701a65e319399c0fa492f6102ca",
+        "call-2.jsonl": "4697f88f479be14bef1fe4e4b521c151477dec6de88f20ac657f20d8a42c4e55",
+        "call-3.jsonl": "e85ed3b9a73173b35de7012316166d4f97e7236bea6ba1fcf980c30d9b698971",
+        "call-4.jsonl": "02ae1427f6856c4f454ad223a9b7e9ed41e3a32853beba57d39cafef7ae00f33",
+        "call-5.jsonl": "52c36c79ec81fa84e799a16117bdb84e26d3fe6984d9719cd0e21d6ffb3f7ca6",
+        "call-6.jsonl": "e3224b937a3cc5371d09c1a2b36900dddefecb0f98b0ee0f1148caf6cccf4a34",
+        "call-7.jsonl": "aea2c7588bd2c3562c1249e8dd44cfd4ecd56b9756d639a35c79f60fe895e1d2",
+        "call-8.jsonl": "0929976e282b9dc43f0f92d2cae338310e07fbbc36d706d85a68be496512e7a5",
+        "call-9.jsonl": "a6b72fbf9de9a3556372c952afc333061585d00ed00fba5041a1f3faa93aea62"
+      }
+    },
+    {
+      "workload": "sciworld",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "none",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 0,
+        "success_rate": 0.0,
+        "rs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 381154,
+          "completion_tokens": 146,
+          "total_tokens": 381300,
+          "llm_calls": 16
+        },
+        "avg_tokens_per_task": 381300,
+        "avg_time_per_task": 77.33,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": false,
+            "steps": 16,
+            "tokens": {
+              "prompt_tokens": 381154,
+              "completion_tokens": 146,
+              "total_tokens": 381300,
+              "llm_calls": 16
+            },
+            "time": 77.33
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 381154,
+        "cached_input_tokens": 289024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 146,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "cb3a04f130d9133eaecfcb1db5943e6c87f6a94b65e4641c054e1eaa3016d2f7",
+        "call-10.jsonl": "d87830cabdb3f83cc6ea22250c20857ac3e783e99bf6224fc8d9d4eb54a1abe1",
+        "call-11.jsonl": "38b5b0b02e07975f8df6443bfce2599a0a13b13eb57f677cd40df96da90508d6",
+        "call-12.jsonl": "e4de583bcd65dba41ce4d7d1c92c428380146593b86fbb44e465b0393ee95994",
+        "call-13.jsonl": "93aa411daecb50d9c18e159640af8e0be2084c89a74264b57b963f30d7124ec9",
+        "call-14.jsonl": "0d3389a3e96184deeae18abc57e05d8d94af789837b59a584209bde222d2662a",
+        "call-15.jsonl": "f414dfa24d60a133ac0e9cd888178ec894e9271a440c6944bd43d0304fce1f7e",
+        "call-16.jsonl": "8d5bf57efe4e1d7c4b8ab0ba3edf29bb00cdb934ac864131ee7884c4691e13c4",
+        "call-2.jsonl": "e41f97efc506b4d0c6129b21ae4a3c35f8a70c9c7581add22c817b698e8ccc5c",
+        "call-3.jsonl": "7d8939d1b8963168ddb4170bbbc1aa9cde78fdd2570177fecd29e494d2b0aa5c",
+        "call-4.jsonl": "0e99ccb41af409bea72c2a8e72d9f2479a665595f7fefa21544aebc25ddfdc2b",
+        "call-5.jsonl": "d78175421e7b1aac33075cb743b8fc89f8689d69c677b972c8c977cc2b74cfae",
+        "call-6.jsonl": "3beb4dad9c80aa62a2eb338ac6a987cc5cf482a9b354227f219cde84424e1180",
+        "call-7.jsonl": "3ff7da3e676e078f95ada7a67388320968f33e4d5639b132273a2a48a022a5fd",
+        "call-8.jsonl": "bb264842f2f6528455e64e071780b72921350cf57d9def357432023161fee252",
+        "call-9.jsonl": "ee12e0b38a0d1f201388937c61ae4b06ef987a4b901612775ed6eb8b8746623b"
+      }
+    },
+    {
+      "workload": "sciworld",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "GMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 0,
+        "success_rate": 0.0,
+        "rs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 358908,
+          "completion_tokens": 136,
+          "total_tokens": 359044,
+          "llm_calls": 15
+        },
+        "avg_tokens_per_task": 359044,
+        "avg_time_per_task": 92.49,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": false,
+            "steps": 15,
+            "tokens": {
+              "prompt_tokens": 358908,
+              "completion_tokens": 136,
+              "total_tokens": 359044,
+              "llm_calls": 15
+            },
+            "time": 92.49
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 406069,
+        "cached_input_tokens": 266880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 375,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "eacbc0d1f99148704bf9cb4223357ccfbb2dcd1ccfeb0d47207042363aaa35bc",
+        "call-10.jsonl": "76d0c5d7c5fc8f3de10c8d836899b09bc7869b4fa900ba72504b0fb2b2b28608",
+        "call-11.jsonl": "e588bbf096e6ae20628e588506b58e0626227d018dcb6876b821d2ddf411c4fd",
+        "call-12.jsonl": "bb6f86353deec98a73ad0efa3345b16bdf26cdbbf0c583c552fb74d7fa96bfc9",
+        "call-13.jsonl": "614bca701de07e6cdefbd27d60373c4ad80788187e040d9d6a4cea00e2c404ee",
+        "call-14.jsonl": "aac853300858590a8fa0a9c166ecc1a101843028a6b0e79e5bb37524959dcc5c",
+        "call-15.jsonl": "3c1daf37a171c3660c85f5a9e1d38f96279fc92b689535aa7b617bff575e4ed7",
+        "call-16.jsonl": "589b61a646212c82d1a56e9e1f6fe6be2c7694a765d9397d0b9321aa426d472c",
+        "call-17.jsonl": "680796aee62be2acac539cdfbc04eeed7430b7ebdf90abc5e0d33ca84035bd74",
+        "call-2.jsonl": "9c497c2e487c5ea992d384fbcd0a3bcdf39f02de31edceb188bd978e346e229c",
+        "call-3.jsonl": "b196f69227a26282e88390d2fb32aab8bd3397ed2b439344a55c88e3ccf2e1a6",
+        "call-4.jsonl": "bf2d0937b77580e170863b3d89b98c1fad2249a52b138074f2834e94fee578ff",
+        "call-5.jsonl": "bf39e74c128fe3edb376a12c0881bcb3c7cd216f0cf1cd6948dd2706b2fae238",
+        "call-6.jsonl": "ce7902cb63270a521d8000b45e1e21f828e3f526cfba7dd08a7d9b1228c96bd6",
+        "call-7.jsonl": "e97ab667fc8aa1106e6cd38412994f72c02dc3fe8ca7c8b063c706ce48b304ef",
+        "call-8.jsonl": "1e13e50283decd1acd820e73a45a2feac8d27b434f59da2525b1c25b44db570c",
+        "call-9.jsonl": "8fe1b0524c7c882bfb6b79fa462bbacbdc3fb98b075ad6de538770f7f83bf3e0"
+      }
+    },
+    {
+      "workload": "sciworld",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "MemConMemory",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "rs": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cnts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tokens": {
+          "prompt_tokens": 312389,
+          "completion_tokens": 118,
+          "total_tokens": 312507,
+          "llm_calls": 13
+        },
+        "avg_tokens_per_task": 312507,
+        "avg_time_per_task": 75.3,
+        "tasks": [
+          {
+            "id": 0,
+            "type": "other",
+            "success": true,
+            "steps": 13,
+            "tokens": {
+              "prompt_tokens": 312389,
+              "completion_tokens": 118,
+              "total_tokens": 312507,
+              "llm_calls": 13
+            },
+            "time": 75.3
+          }
+        ]
+      },
+      "all_calls_usage": {
+        "input_tokens": 357755,
+        "cached_input_tokens": 281984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 445,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "75b887265db2565caa6833701679a219ee383dfb1fb33c0152d7d566ff0ecfe6",
+        "call-10.jsonl": "0a8764d332ecf4f7c362c8183f57b69fbc0195f610c1f5da47d26e7ea1105b4b",
+        "call-11.jsonl": "27cf783802b53e5bf4c9d2b5df3fed258ecc3a8832e8dd07f9e6f4a2f4c38726",
+        "call-12.jsonl": "bd0e1d94484129893082b9eea63b841bc94d7da37db680691af63292daaeb5d8",
+        "call-13.jsonl": "ff2d9c968a989dec7ea08c1346bdfec11e916154a85021aad1cfd69c1415bc2b",
+        "call-14.jsonl": "c6fcb0479283e40ccbd9d7de0bf23dacff4f2fa38c453eee2965c72ea1bc2a28",
+        "call-15.jsonl": "9409be91c4eb2d10ea465b9bf1ccf05719531035fde0dcff74eb9c91b626b7e5",
+        "call-2.jsonl": "5a16ba791495bbfbf106733ec512832819f6786d07b8a3987f63634aad3c262a",
+        "call-3.jsonl": "001539746330d143b61236af95ce8a4fedf6d7db1e84391ee52adbec9b81fa31",
+        "call-4.jsonl": "f540097e2fa80b2d7dc2841cdebc1b23e9de5df4cea4eee2f7d68ad121cc232e",
+        "call-5.jsonl": "3ea9d8da57cf3fb555a570cd78e869e8afcf9b7ad1ea633e4267eb8c85226271",
+        "call-6.jsonl": "d8c29d1f79b8af42d2ea0489097125b604dc432a45f9f722cafc629f98dd984e",
+        "call-7.jsonl": "3303f4a906b792bf2ffefc2677c03fdd1ef7d87f0d3adfb9d1b700a6e870f8c4",
+        "call-8.jsonl": "e17bdd4d9b07c64db6a5787b33fb0f9781524af57f68a229b4d89c097564832a",
+        "call-9.jsonl": "aec03dc59ac174dc882d3b846394ad92431523a1616c5f2a65141fa9a16b91c2"
+      }
+    },
+    {
+      "workload": "triviaqa",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "empty",
+        "benchmark": "triviaqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 1.0,
+        "tokens": {
+          "prompt": 22389,
+          "completion": 15,
+          "total": 22404
+        },
+        "avg_tokens_per_task": 22404
+      },
+      "all_calls_usage": {
+        "input_tokens": 22389,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "9ceee8ba0ed2e030fad34e01f734e285d8988fdd53b8993b8d3bb369fa3e36e0"
+      }
+    },
+    {
+      "workload": "triviaqa",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "g-memory",
+        "benchmark": "triviaqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.0,
+        "tokens": {
+          "prompt": 22391,
+          "completion": 10,
+          "total": 22401
+        },
+        "avg_tokens_per_task": 22401
+      },
+      "all_calls_usage": {
+        "input_tokens": 68126,
+        "cached_input_tokens": 29056,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 49,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "4485d92dfaf635b060cc126a9b9d5b6e80cc21e6e08c138921f4ffe7c1abea48",
+        "call-2.jsonl": "c06db48ca2c639a017e0f1f413dda844501a6a48819c3873804c0aad1bd28054",
+        "call-3.jsonl": "e8d07ccc58d6993acb4a0f643d5685f93c482c5685daedb52aae46a83c7d31bb"
+      }
+    },
+    {
+      "workload": "triviaqa",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "memcon",
+        "benchmark": "triviaqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.0,
+        "tokens": {
+          "prompt": 22391,
+          "completion": 10,
+          "total": 22401
+        },
+        "avg_tokens_per_task": 22401
+      },
+      "all_calls_usage": {
+        "input_tokens": 113861,
+        "cached_input_tokens": 65152,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "41c98c75cad7507ab86a2f07a6aa456c69e2edcd10d4f2500580935fc536caba",
+        "call-2.jsonl": "8066070746649bbc648bc354e5d46557f9072d87a4bf1ef273bb2ab0926c4e7d",
+        "call-3.jsonl": "b5d27d915b8fc51b00b7d1163ef6eb6a847f1915f7eebb8eb34c980182cabd52",
+        "call-4.jsonl": "0c352e60e48983aa1cda8908330dc015b5a0c232e3ca180ea912d5a4d92fe0ee",
+        "call-5.jsonl": "2571e6933170199c1dfd638ce1bcb780cf3d8d6636c58dd096b434768f8d4df9"
+      }
+    },
+    {
+      "workload": "webwalkerqa",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "empty",
+        "benchmark": "webwalkerqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.4783,
+        "tokens": {
+          "prompt": 22416,
+          "completion": 104,
+          "total": 22520
+        },
+        "avg_tokens_per_task": 22520
+      },
+      "all_calls_usage": {
+        "input_tokens": 22416,
+        "cached_input_tokens": 14464,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 104,
+        "reasoning_output_tokens": 68
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "d6c59721ba4b04c9605c3a1e602208b21caedded0e81831525b90e85fd95a9ba"
+      }
+    },
+    {
+      "workload": "webwalkerqa",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "g-memory",
+        "benchmark": "webwalkerqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.4783,
+        "tokens": {
+          "prompt": 22412,
+          "completion": 108,
+          "total": 22520
+        },
+        "avg_tokens_per_task": 22520
+      },
+      "all_calls_usage": {
+        "input_tokens": 45569,
+        "cached_input_tokens": 35328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 159,
+        "reasoning_output_tokens": 73
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "aafee0827c8b6eb5666308ebeeeaee244a0f8eaad2be41ed3c078431b91d04bb",
+        "call-2.jsonl": "dd7b917bb99db563a311d601c3beb5134f4ba68e91791dffdf23d33a45ce4a96"
+      }
+    },
+    {
+      "workload": "webwalkerqa",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "memcon",
+        "benchmark": "webwalkerqa",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.4348,
+        "tokens": {
+          "prompt": 22416,
+          "completion": 146,
+          "total": 22562
+        },
+        "avg_tokens_per_task": 22562
+      },
+      "all_calls_usage": {
+        "input_tokens": 65018,
+        "cached_input_tokens": 35328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 110
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "229819e1873d52ac9aa43efc3e0a28374019585669893bab06647b3e5e30700a",
+        "call-2.jsonl": "98ac41421bc534cd8cad4eef1baf03fb77e0a419e250cb61824a13ae6c36617f",
+        "call-3.jsonl": "bb0771b72e4f2e06e7f388cc5247dbe8ead4abdbbfb822019e6615443b825180"
+      }
+    },
+    {
+      "workload": "gaia",
+      "memory": "empty",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "empty",
+        "benchmark": "gaia",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.0,
+        "tokens": {
+          "prompt": 22460,
+          "completion": 108,
+          "total": 22568
+        },
+        "avg_tokens_per_task": 22568
+      },
+      "all_calls_usage": {
+        "input_tokens": 22460,
+        "cached_input_tokens": 22144,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 89
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "203acf2c38d90ed1d377db2602174f638a286b5b58c005c4b227af5ed4a520d2"
+      }
+    },
+    {
+      "workload": "gaia",
+      "memory": "g-memory",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "g-memory",
+        "benchmark": "gaia",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.0,
+        "tokens": {
+          "prompt": 22458,
+          "completion": 149,
+          "total": 22607
+        },
+        "avg_tokens_per_task": 22607
+      },
+      "all_calls_usage": {
+        "input_tokens": 68249,
+        "cached_input_tokens": 36608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 200,
+        "reasoning_output_tokens": 130
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "f9752ffad0434b1f744eee1db5d51cd175937d4013604da9bddcef555d26ca6a",
+        "call-2.jsonl": "5f94043a60dc9cdbec841aef7aa65910544fe4a310f7c86f4739554547c28869",
+        "call-3.jsonl": "9b84162041ebaa415c297f28e9985e78c117eb26abe069c3d4ae66ae67535852"
+      }
+    },
+    {
+      "workload": "gaia",
+      "memory": "memcon",
+      "status": "passed",
+      "summary": {
+        "framework": "lobster",
+        "memory": "memcon",
+        "benchmark": "gaia",
+        "model": "gpt-6.2-sol",
+        "total_tasks": 1,
+        "accuracy": 0.0,
+        "tokens": {
+          "prompt": 22460,
+          "completion": 112,
+          "total": 22572
+        },
+        "avg_tokens_per_task": 22572
+      },
+      "all_calls_usage": {
+        "input_tokens": 114034,
+        "cached_input_tokens": 97920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 94
+      },
+      "trace_sha256": {
+        "call-1.jsonl": "798956df2cc61b531a2671c993f7e284a15eb4f29a1ed7c0fc229a3eecc913fa",
+        "call-2.jsonl": "bc1d1c70eba7117093cad32d76f0c42a71509639f8ec94c00cb1886b52059ce7",
+        "call-3.jsonl": "ce671e19d024ab9517c4c7ecfc1458044fad77ff8b0f9c2f23c909dec486848e",
+        "call-4.jsonl": "442d181a00fa5c1506a2bbd5f89cb1d364cc24f2fa5b12ef619339176da9d037",
+        "call-5.jsonl": "0d39806bd2940e85ab4ed54c595d5a6c3aa9bff164cee97f8cc205197a88133f"
+      }
+    }
+  ]
+}

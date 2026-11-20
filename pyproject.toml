@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-memory-harness"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.12,<2"]
+
+[project.optional-dependencies]
+laya = ["laya @ git+https://github.com/NandhaKishorM/laya.git@416dd9ed20da2d43fc40e23712e9adceefabf634"]
+
+[project.scripts]
+project-memory = "project_memory.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

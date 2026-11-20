@@ -1,0 +1,93 @@
+"""Run each pair of fixed-retrieval tasks consecutively with alternating version order."""
+
+import argparse
+import json
+import subprocess
+import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+
+
+def worker(output, suite):
+    from project_memory.codex import task
+
+    if suite == "print":
+        from heldout import evaluate
+    else:
+        from followup import evaluate
+
+    def on_release(cwd, prompt, task_id, mode, trace):
+        print(task_id, file=sys.__stdout__, flush=True)
+        if sys.stdin.readline().strip() != task_id:
+            raise RuntimeError("The benchmark coordinator did not release this task.")
+        return task(cwd, prompt, task_id, mode, trace)
+
+    with redirect_stdout(sys.stderr):
+        evaluate(output, mode="fixed", suite=suite, run_task=on_release)
+
+
+def paired_round(folder, suite, pythons, start):
+    folder.mkdir(parents=True, exist_ok=False)
+    processes = {}
+    schedule = []
+    try:
+        for arm, python in pythons.items():
+            processes[arm] = subprocess.Popen(
+                [python, __file__, str(folder / arm), "--suite", suite, "--worker"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+            )
+        pending = {
+            arm: proc.stdout.readline().strip() for arm, proc in processes.items()
+        }
+        while any(pending.values()):
+            if pending["before"] != pending["after"]:
+                raise RuntimeError(f"The fixtures requested different tasks: {pending}")
+            task_id = pending["before"]
+            order = (
+                ("before", "after")
+                if (start + len(schedule)) % 2 == 0
+                else ("after", "before")
+            )
+            for arm in order:
+                proc = processes[arm]
+                proc.stdin.write(task_id + "\n")
+                proc.stdin.flush()
+                pending[arm] = proc.stdout.readline().strip()
+                if not pending[arm] and proc.wait() != 0:
+                    raise RuntimeError(f"The {arm} fixture failed on {task_id}.")
+            schedule.append({"task": task_id, "first": order[0]})
+        if not schedule or any(proc.wait() != 0 for proc in processes.values()):
+            raise RuntimeError("A benchmark fixture did not complete.")
+        (folder / "order.json").write_text(json.dumps(schedule, indent=2) + "\n")
+    finally:
+        for proc in processes.values():
+            if proc.poll() is None:
+                proc.terminate()
+            proc.wait()
+            proc.stdin.close()
+            proc.stdout.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output", type=Path)
+    suites = ("library", "dispatch", "print")
+    parser.add_argument("--suite", choices=suites, required=True)
+    parser.add_argument("--before-python", type=Path)
+    parser.add_argument("--after-python", type=Path)
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.worker:
+        worker(args.output.resolve(), args.suite)
+    else:
+        if not (args.before_python and args.after_python):
+            parser.error("Supply both Python interpreters.")
+        for i in range(2):
+            paired_round(
+                args.output / f"r{i + 1}-fixed-{args.suite}",
+                args.suite,
+                {"before": args.before_python, "after": args.after_python},
+                i + suites.index(args.suite),
+            )

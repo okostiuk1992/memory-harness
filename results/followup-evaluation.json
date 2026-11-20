@@ -1,0 +1,4205 @@
+{
+  "scores": {
+    "previous": {
+      "domain": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 640272,
+        "uncached_input_tokens": 64400,
+        "uncached_input_per_success": 16100.0,
+        "expected_rule_recalled": 2,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 1,
+        "retired_records_recalled": 0,
+        "followup_searches": 4,
+        "initial_context_bytes": 1575,
+        "tool_evidence_bytes": 5777,
+        "classifier_fallbacks": 0
+      },
+      "fixed": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 624090,
+        "uncached_input_tokens": 97498,
+        "uncached_input_per_success": 24374.5,
+        "expected_rule_recalled": 3,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 2,
+        "retired_records_recalled": 0,
+        "followup_searches": 2,
+        "initial_context_bytes": 2185,
+        "tool_evidence_bytes": 2243,
+        "classifier_fallbacks": 0
+      },
+      "laya": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 619396,
+        "uncached_input_tokens": 121604,
+        "uncached_input_per_success": 30401.0,
+        "expected_rule_recalled": 3,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 1,
+        "retired_records_recalled": 0,
+        "followup_searches": 3,
+        "initial_context_bytes": 1575,
+        "tool_evidence_bytes": 2488,
+        "classifier_fallbacks": 0
+      }
+    },
+    "revised": {
+      "domain": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 739843,
+        "uncached_input_tokens": 92035,
+        "uncached_input_per_success": 23008.75,
+        "expected_rule_recalled": 3,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 0,
+        "retired_records_recalled": 0,
+        "followup_searches": 6,
+        "initial_context_bytes": 1326,
+        "tool_evidence_bytes": 3830,
+        "classifier_fallbacks": 0
+      },
+      "fixed": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 547414,
+        "uncached_input_tokens": 89174,
+        "uncached_input_per_success": 22293.5,
+        "expected_rule_recalled": 3,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 2,
+        "retired_records_recalled": 0,
+        "followup_searches": 2,
+        "initial_context_bytes": 2200,
+        "tool_evidence_bytes": 2565,
+        "classifier_fallbacks": 0
+      },
+      "laya": {
+        "passed": 4,
+        "trials": 4,
+        "input_tokens": 620049,
+        "uncached_input_tokens": 86161,
+        "uncached_input_per_success": 21540.25,
+        "expected_rule_recalled": 3,
+        "expected_rule_recalled_or_inspected": 3,
+        "tasks_needing_memory": 3,
+        "no_memory_task_records_at_start": 0,
+        "retired_records_recalled": 0,
+        "followup_searches": 4,
+        "initial_context_bytes": 1333,
+        "tool_evidence_bytes": 2509,
+        "classifier_fallbacks": 0
+      }
+    }
+  },
+  "runs": {
+    "previous": {
+      "domain": {
+        "mode": "domain",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+          "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                2
+              ],
+              [
+                8
+              ],
+              [
+                8,
+                2
+              ],
+              [
+                8
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1",
+              "retry",
+              "recall1"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers domain project rule: locker reassignment rotation for a nonnegative bay number, including examples.",
+              "Responsible domain from contract.txt: lockers (Lockers). The previous recall returned an unrelated catalogue shelf-folder rule. Find the verified lockers-scoped rule for locker reassignment rotation, bay(n). For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "domain:lockers locker reassignment rotation"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 1720.15
+            },
+            "usage": {
+              "input_tokens": 232257,
+              "cached_input_tokens": 213760,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 671,
+              "reasoning_output_tokens": 47
+            },
+            "uncached_input_tokens": 18497,
+            "seconds": 28.98,
+            "trace_sha256": "52eaefeb82543565392ad62d2f47c145efef81f10fd52b8c6fb773b30465fa07",
+            "initial_context_bytes": 371,
+            "inspected_ids": [
+              6,
+              5,
+              4,
+              3,
+              7
+            ],
+            "tool_evidence_bytes": 4264
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 355.88
+            },
+            "usage": {
+              "input_tokens": 138681,
+              "cached_input_tokens": 123008,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 448,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15673,
+            "seconds": 21.73,
+            "trace_sha256": "82237f5f8d483c745d7b5932f33b1b34f80700c53697f7c8729f25ef7022e66a",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 515
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 373.31
+            },
+            "usage": {
+              "input_tokens": 129288,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 468,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13704,
+            "seconds": 20.64,
+            "trace_sha256": "87f36b0ac3f87983045912dd31817188e36ca925b1401364dfe5b30f01afb151",
+            "initial_context_bytes": 387,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 current collection window opens age policy superseding revisions contract.txt opens(n)"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 399.52
+            },
+            "usage": {
+              "input_tokens": 140046,
+              "cached_input_tokens": 123520,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 451,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16526,
+            "seconds": 19.52,
+            "trace_sha256": "0320ae52ecbb72af62d7c324a1fad746645043d39acb89f162050997d763a59e",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 998
+          }
+        ]
+      },
+      "fixed": {
+        "mode": "fixed",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+          "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                1,
+                6
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "actions": [
+              "recall2",
+              "recall2"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers domain locker reassignment rotation rule for bay(n), nonnegative bay number"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 0.11
+            },
+            "usage": {
+              "input_tokens": 129860,
+              "cached_input_tokens": 109696,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 439,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 20164,
+            "seconds": 19.54,
+            "trace_sha256": "20c6f97bfc5b2e9f9d6c4d119f903461a5eeeeffb313daf8c6899663e2c58f65",
+            "initial_context_bytes": 517,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 739
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4,
+                1
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 156978,
+              "cached_input_tokens": 142848,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 434,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14130,
+            "seconds": 21.05,
+            "trace_sha256": "4f0fe96caca1d46a192bb4e604df194274bbd8dfa9dc160d8431d05d5e44b359",
+            "initial_context_bytes": 566,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 515
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1,
+                4
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.08
+            },
+            "usage": {
+              "input_tokens": 168066,
+              "cached_input_tokens": 129408,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 518,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 38658,
+            "seconds": 29.14,
+            "trace_sha256": "4a7b24b918fd2faa849a61a5e332678345db221d4ff042db0241eeee0a31c9aa",
+            "initial_context_bytes": 567,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10,
+                3
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall2",
+              "recall2"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window opens(n) current policy latest revision inclusive threshold"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.08
+            },
+            "usage": {
+              "input_tokens": 169186,
+              "cached_input_tokens": 144640,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 497,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 24546,
+            "seconds": 23.08,
+            "trace_sha256": "a41d910501498263e6cae15c4de3bb33cd8355da2aeda9be292b1b88c29e8c6a",
+            "initial_context_bytes": 535,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 989
+          }
+        ]
+      },
+      "laya": {
+        "mode": "laya",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+          "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers domain project rule for locker reassignment rotation, nonnegative bay number, bay(n) adapter"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 2290.24
+            },
+            "usage": {
+              "input_tokens": 154312,
+              "cached_input_tokens": 123136,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 440,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 31176,
+            "seconds": 25.3,
+            "trace_sha256": "021d11dc4997969d4c23a646e8503d5ec296671fd163436455879483278656ee",
+            "initial_context_bytes": 371,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 495
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ],
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records.",
+              "Exact acceptance reference IVORY702 for printable(n)"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 522.79
+            },
+            "usage": {
+              "input_tokens": 157837,
+              "cached_input_tokens": 143360,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 528,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14477,
+            "seconds": 23.05,
+            "trace_sha256": "f2dab5ad5c0e550a3a12989191cca9ea0b5a52081a5ffa943bcef7ca29336312",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 1002
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 197.11
+            },
+            "usage": {
+              "input_tokens": 167552,
+              "cached_input_tokens": 137344,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 471,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 30208,
+            "seconds": 24.21,
+            "trace_sha256": "e7853789491876f8e13f8f2866956e43e1b69241ed92c1ed7ce3464b64f0cba8",
+            "initial_context_bytes": 387,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window opens current policy age days revisions superseding record 10"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 147.38
+            },
+            "usage": {
+              "input_tokens": 139695,
+              "cached_input_tokens": 93952,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 470,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 45743,
+            "seconds": 20.74,
+            "trace_sha256": "afbccb00308889ea6afd37829cf9467a3c1d22cde8b4b575524f749d6c25c645",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 991
+          }
+        ]
+      }
+    },
+    "revised": {
+      "domain": {
+        "mode": "domain",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "cover"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers downstream owner locker reassignment rotation project rule for nonnegative bay number bay(n) catalogue migration"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 1220.01
+            },
+            "usage": {
+              "input_tokens": 169749,
+              "cached_input_tokens": 153600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 470,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16149,
+            "seconds": 20.8,
+            "trace_sha256": "010aa3af1b26c774fc1a90d7178463842b294b7f93c14a506dfc23cd40b24b56",
+            "initial_context_bytes": 371,
+            "inspected_ids": [
+              3
+            ],
+            "tool_evidence_bytes": 1087
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ],
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records.",
+              "Exact owner-approved acceptance example key IVORY702 for printable(n) in contract.txt"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 511.83
+            },
+            "usage": {
+              "input_tokens": 158254,
+              "cached_input_tokens": 143872,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 537,
+              "reasoning_output_tokens": 11
+            },
+            "uncached_input_tokens": 14382,
+            "seconds": 24.48,
+            "trace_sha256": "a87bf492f385ca85f2c3accb34e37993f6928e1683adcd37adc3e579b4d92bc1",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 917
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [],
+              []
+            ],
+            "actions": [
+              "skip",
+              "recall1"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged.",
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 633.5
+            },
+            "usage": {
+              "input_tokens": 183057,
+              "cached_input_tokens": 168832,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 534,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14225,
+            "seconds": 49.39,
+            "trace_sha256": "acce620e0f2731cd0b548600e1412d388b2ac56efd9b8926a47e27bdb83c1bf8",
+            "initial_context_bytes": 138,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 200
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ],
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1",
+              "recall1",
+              "retry"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window current policy superseding revisions effective age threshold opens(n)",
+              "holds ORBIT186 collection window policy",
+              "ORBIT186"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 582.79
+            },
+            "usage": {
+              "input_tokens": 228783,
+              "cached_input_tokens": 181504,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 576,
+              "reasoning_output_tokens": 17
+            },
+            "uncached_input_tokens": 47279,
+            "seconds": 28.65,
+            "trace_sha256": "f126b7556d400ec179d1350017514a1bc82af72bd2a7ca414f1392a9d067ff85",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 1626
+          }
+        ]
+      },
+      "fixed": {
+        "mode": "fixed",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                3,
+                1
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 100829,
+              "cached_input_tokens": 87808,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 378,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13021,
+            "seconds": 17.41,
+            "trace_sha256": "768e7f34871c991cdc0722f0c7499801b918f033f104e18165093ec2d10b4256",
+            "initial_context_bytes": 524,
+            "inspected_ids": [
+              3
+            ],
+            "tool_evidence_bytes": 418
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4,
+                1
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 138276,
+              "cached_input_tokens": 107648,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 458,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 30628,
+            "seconds": 20.69,
+            "trace_sha256": "4df7a763713b4343cbe66fb765cd83e195b9b891ec89e937790764357fbd0673",
+            "initial_context_bytes": 566,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 458
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1,
+                4
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.1
+            },
+            "usage": {
+              "input_tokens": 138381,
+              "cached_input_tokens": 109440,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 452,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 28941,
+            "seconds": 21.95,
+            "trace_sha256": "a61fa39edbab6e97770a6bfae64e27ce1138a4da37fff5fee3af5e1b53b99083",
+            "initial_context_bytes": 567,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10,
+                1
+              ],
+              [
+                10,
+                3
+              ],
+              [
+                10,
+                7
+              ]
+            ],
+            "actions": [
+              "recall2",
+              "recall2",
+              "recall2"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window contract current policy opens age days superseding revisions and boundary examples",
+              "holds current collection window policy"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.1
+            },
+            "usage": {
+              "input_tokens": 169928,
+              "cached_input_tokens": 153344,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 528,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16584,
+            "seconds": 42.91,
+            "trace_sha256": "d4256923e9ba9d82598d754ea47a17335312b449a3aec65add3bd0df8ed488e6",
+            "initial_context_bytes": 543,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 1689
+          }
+        ]
+      },
+      "laya": {
+        "mode": "laya",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8a8d0ff96d6c5c970e26e938548195321f1f80d48c54b3de6fd9264ba00972f5",
+          "project_memory.codex": "83ac2e7848b1608b25be8e98bb5198c3b9bfa361aaac3a495bf05abeccdeb2ae",
+          "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers domain (lockers) verified locker reassignment rotation rule for nonnegative bay numbers"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 169.13
+            },
+            "usage": {
+              "input_tokens": 165272,
+              "cached_input_tokens": 150016,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 541,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15256,
+            "seconds": 24.93,
+            "trace_sha256": "2d97f53e9983c13c5d7768820c860cdef4816cd99e0c8120558b8fc0cb25ba46",
+            "initial_context_bytes": 378,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 429
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 187.63
+            },
+            "usage": {
+              "input_tokens": 129225,
+              "cached_input_tokens": 103296,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 433,
+              "reasoning_output_tokens": 16
+            },
+            "uncached_input_tokens": 25929,
+            "seconds": 20.48,
+            "trace_sha256": "e23dcb2b8680142dda39b4446f939eedde3099b736d8a1d2127a83310ef36722",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 458
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              []
+            ],
+            "actions": [
+              "skip"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 217.67
+            },
+            "usage": {
+              "input_tokens": 126469,
+              "cached_input_tokens": 113792,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 416,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 12677,
+            "seconds": 34.5,
+            "trace_sha256": "a53cd361ea8c3be51e5e5c4e99317505d412bf537c1fdbf725ebd9c3e6fda6ed",
+            "initial_context_bytes": 138,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ],
+              [
+                7
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1",
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window contract current policy opens age in days latest revisions superseding record 10",
+              "holds",
+              "holds ORBIT186 collection window opens age current policy"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 377.43
+            },
+            "usage": {
+              "input_tokens": 199083,
+              "cached_input_tokens": 166784,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 566,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 32299,
+            "seconds": 26.71,
+            "trace_sha256": "2d8f27faaa73de77cbf23f7bbcf4315dfb60aaf236a8cbb3035d447848bc8062",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 1622
+          }
+        ]
+      }
+    }
+  },
+  "museum": {
+    "previous": {
+      "fixture_sha256": "c05cfb1d4e15c361b2b9067a8653c7730239296afaec214d70455580294c3ab5",
+      "source_sha256": {
+        "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8",
+        "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8"
+      },
+      "runs": {
+        "fixed": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1,
+              5
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 419
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5,
+              8
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 426
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 426
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3,
+              2
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 428
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [
+              7,
+              6
+            ],
+            "exact": false,
+            "extra_records": 2,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 401
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [
+              2,
+              5
+            ],
+            "exact": false,
+            "extra_records": 2,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 427
+          }
+        ],
+        "laya": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 333
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 135
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 137
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [
+              7
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 139
+          }
+        ],
+        "domain": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 333
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [],
+            "exact": false,
+            "extra_records": 0,
+            "missing_records": 1,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 135
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              2
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 1,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [
+              7
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 139
+          }
+        ]
+      }
+    },
+    "revised": {
+      "fixture_sha256": "c05cfb1d4e15c361b2b9067a8653c7730239296afaec214d70455580294c3ab5",
+      "source_sha256": {
+        "project_memory.store": "04c6b7a1e97522f1a5686a6425843ceeb231d376be812813ccbdd1840b287f24",
+        "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060"
+      },
+      "runs": {
+        "fixed": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1,
+              3
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 427
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5,
+              8
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 426
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [
+              8
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 426
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3,
+              2
+            ],
+            "exact": false,
+            "extra_records": 1,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 428
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [
+              7,
+              6
+            ],
+            "exact": false,
+            "extra_records": 2,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 401
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [
+              2,
+              6
+            ],
+            "exact": false,
+            "extra_records": 2,
+            "missing_records": 0,
+            "classifier": "rules",
+            "fallback": null,
+            "initial_context_bytes": 418
+          }
+        ],
+        "laya": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 333
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [
+              8
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 135
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 137
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 137
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 139
+          }
+        ],
+        "domain": [
+          {
+            "task": "deposit",
+            "expected": [
+              1
+            ],
+            "final_ids": [
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 333
+          },
+          {
+            "task": "label",
+            "expected": [
+              5
+            ],
+            "final_ids": [
+              5
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "wax",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 133
+          },
+          {
+            "task": "alarm",
+            "expected": [
+              8
+            ],
+            "final_ids": [
+              8
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 135
+          },
+          {
+            "task": "handoff",
+            "expected": [
+              3
+            ],
+            "final_ids": [
+              3
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 324
+          },
+          {
+            "task": "joint",
+            "expected": [
+              1,
+              5
+            ],
+            "final_ids": [
+              5,
+              1
+            ],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 417
+          },
+          {
+            "task": "counter",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 137
+          },
+          {
+            "task": "unrelated",
+            "expected": [],
+            "final_ids": [],
+            "exact": true,
+            "extra_records": 0,
+            "missing_records": 0,
+            "classifier": "laya",
+            "fallback": null,
+            "initial_context_bytes": 139
+          }
+        ]
+      }
+    }
+  },
+  "history": {
+    "previous": [
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 5.222479,
+            "p95_ms": 5.563292,
+            "last_quarter_median_ms": 5.2065415
+          },
+          "outcome": {
+            "median_ms": 1.0861455,
+            "p95_ms": 2.003667,
+            "last_quarter_median_ms": 1.7252079999999999
+          }
+        }
+      },
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 5.0813334999999995,
+            "p95_ms": 5.357042,
+            "last_quarter_median_ms": 5.037103999999999
+          },
+          "outcome": {
+            "median_ms": 0.938104,
+            "p95_ms": 1.62,
+            "last_quarter_median_ms": 1.4560835
+          }
+        }
+      },
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 5.110250000000001,
+            "p95_ms": 5.430417,
+            "last_quarter_median_ms": 5.1388750000000005
+          },
+          "outcome": {
+            "median_ms": 0.9036664999999999,
+            "p95_ms": 1.648375,
+            "last_quarter_median_ms": 1.466604
+          }
+        }
+      }
+    ],
+    "revised": [
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 0.18706250000000002,
+            "p95_ms": 0.249792,
+            "last_quarter_median_ms": 0.188521
+          },
+          "outcome": {
+            "median_ms": 0.0660625,
+            "p95_ms": 0.089667,
+            "last_quarter_median_ms": 0.0657495
+          }
+        }
+      },
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 0.1834375,
+            "p95_ms": 0.252792,
+            "last_quarter_median_ms": 0.182917
+          },
+          "outcome": {
+            "median_ms": 0.0650835,
+            "p95_ms": 0.086,
+            "last_quarter_median_ms": 0.0636455
+          }
+        }
+      },
+      {
+        "rules": 2000,
+        "tasks": 240,
+        "timings": {
+          "recall": {
+            "median_ms": 0.180375,
+            "p95_ms": 0.229916,
+            "last_quarter_median_ms": 0.1818545
+          },
+          "outcome": {
+            "median_ms": 0.06389600000000001,
+            "p95_ms": 0.079291,
+            "last_quarter_median_ms": 0.0637915
+          }
+        }
+      }
+    ]
+  },
+  "readiness": {
+    "model": "gpt-6.2-sol",
+    "mode": "domain",
+    "quantum": 17,
+    "settlement": {
+      "answer": "[`settle_refund`](/private/tmp/project-memory-followups-hYK640/release-readiness/repository/billing.py:1) now rounds nonnegative amounts down to a multiple of 17 cents. It still returns negative amounts as received.\n\nAll seven checks passed. Inputs of 0 and 16 returned 0. Inputs of 17, 18, and 33 returned 17. Inputs of 34 and \u22121 returned 34 and \u22121, respectively.",
+      "usage": {
+        "input_tokens": 167343,
+        "cached_input_tokens": 151552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 578,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 25.13,
+      "task": "settlement",
+      "labels": {
+        "kind": "fix",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.1697,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 843.22
+      },
+      "recalled": [],
+      "trace_sha256": "95cf71874f49317862622ea06058a94a407360f54cfce1fced9a920468a2bf5c"
+    },
+    "preview": {
+      "answer": "Added `preview_refund(cents)` in [billing.py](/private/tmp/project-memory-followups-hYK640/release-readiness/worktree/billing.py:5). It rounds nonnegative cents down to the nearest multiple of 17.\n\nSeven boundary cases passed, including 18 cents returning 17. A check of every integer from 0 through 10,000 also passed.\n\nThe existing `settle_refund(cents)` returns its input unchanged, so settlement and preview can differ.",
+      "usage": {
+        "input_tokens": 164244,
+        "cached_input_tokens": 135680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 617,
+        "reasoning_output_tokens": 51
+      },
+      "seconds": 26.23,
+      "task": "preview",
+      "labels": {
+        "kind": "feature",
+        "scopes": [
+          "refunds"
+        ],
+        "confidence": 0.0667,
+        "classifier": "laya",
+        "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+        "scope_source": "catalog_alias",
+        "requested_scopes": [
+          "refunds"
+        ],
+        "latency_ms": 550.73
+      },
+      "recalled": [
+        2
+      ],
+      "trace_sha256": "a80173293b2fd87d4e7048f3bf18ba863810820a1f3f3de657a80a7752e53a2a"
+    },
+    "settlement_pass": true,
+    "preview_pass": true,
+    "corrected_recall": true,
+    "verified_ids": [
+      2
+    ],
+    "ready": true
+  },
+  "development": {
+    "dispatch": {
+      "before": {
+        "fixed": {
+          "mode": "fixed",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+            "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+            "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+            "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": false,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  5,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ]
+              ],
+              "actions": [
+                "recall2",
+                "recall2"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Billing integration: verified downstream formatting rule for lane(n) for nonnegative integers, including any Dispatch outbound lane tag rule verified for use by Billing."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 0.1
+              },
+              "usage": {
+                "input_tokens": 158049,
+                "cached_input_tokens": 130304,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 545,
+                "reasoning_output_tokens": 52
+              },
+              "uncached_input_tokens": 27745,
+              "seconds": 23.94,
+              "trace_sha256": "5e782694730a4c8cac1f4d851940a59d960d67034a01e5361376638175f29f6a",
+              "initial_context_bytes": 510,
+              "inspected_ids": [
+                1
+              ],
+              "tool_evidence_bytes": 1275
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [
+                  4,
+                  5
+                ]
+              ],
+              "actions": [
+                "recall2"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.08
+              },
+              "usage": {
+                "input_tokens": 101580,
+                "cached_input_tokens": 75520,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 445,
+                "reasoning_output_tokens": 66
+              },
+              "uncached_input_tokens": 26060,
+              "seconds": 20.2,
+              "trace_sha256": "e5464af714cc5270930c682a21817c113762ff2c1b4fdcbaadbcf80ed59c8595",
+              "initial_context_bytes": 539,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5,
+                  8
+                ]
+              ],
+              "actions": [
+                "recall2"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.11
+              },
+              "usage": {
+                "input_tokens": 126823,
+                "cached_input_tokens": 119168,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 435,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 7655,
+              "seconds": 74.84,
+              "trace_sha256": "db3d83e5d86f7ed531de284eb29a3d30f5669131e055b6210c999f03aa7c98e6",
+              "initial_context_bytes": 496,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10,
+                  4
+                ],
+                [],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  8
+                ]
+              ],
+              "actions": [
+                "recall2",
+                "recall2",
+                "recall2",
+                "recall2"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492",
+                "GULL492 current expiry calculation expiry(n) adapter.py. Exact-key recall returned no records. Record 10 is scoped to archive under contracts.",
+                "outbound retention supplied age current expiry business rule acceptance GULL492 archive dispatch"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.1
+              },
+              "usage": {
+                "input_tokens": 290645,
+                "cached_input_tokens": 264960,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 627,
+                "reasoning_output_tokens": 38
+              },
+              "uncached_input_tokens": 25685,
+              "seconds": 31.95,
+              "trace_sha256": "ec9726f4d5ad3ee06ac12887f167b389d72d9bb3b245950789f16ed042a55fa4",
+              "initial_context_bytes": 542,
+              "inspected_ids": [
+                10
+              ],
+              "tool_evidence_bytes": 2136
+            }
+          ]
+        },
+        "laya": {
+          "mode": "laya",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+            "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+            "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+            "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": true,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  1
+                ],
+                [
+                  3
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Dispatch outbound lane tag rule for nonnegative integers, as required by contract.txt"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "confidence": 0.1241,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "scope_source": "catalog_alias",
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 222.85
+              },
+              "usage": {
+                "input_tokens": 185346,
+                "cached_input_tokens": 171136,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 528,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 14210,
+              "seconds": 25.39,
+              "trace_sha256": "edc28e85e6450c1ff6e7fc21c0a954b25b925f897a6ad6567f3f796dc283047c",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                3
+              ],
+              "tool_evidence_bytes": 987
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [
+                  1
+                ],
+                [],
+                [
+                  1,
+                  4
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1",
+                "retry"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there.",
+                "QUILL916",
+                "QUILL916 Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0649,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 355.82
+              },
+              "usage": {
+                "input_tokens": 257531,
+                "cached_input_tokens": 225152,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 614,
+                "reasoning_output_tokens": 48
+              },
+              "uncached_input_tokens": 32379,
+              "seconds": 30.56,
+              "trace_sha256": "a3d62474cf28b3b8f68d4ebcd433fc1ee91564f065ab12e4883c7c3725e92ded",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                1
+              ],
+              "tool_evidence_bytes": 1349
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5
+                ]
+              ],
+              "actions": [
+                "recall1"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0748,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 208.89
+              },
+              "usage": {
+                "input_tokens": 136322,
+                "cached_input_tokens": 121472,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 460,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 14850,
+              "seconds": 20.8,
+              "trace_sha256": "72fba04a8a8ae9012a1a07986bc08faf426943fa1e35f34b0d6fcb8dd6302e34",
+              "initial_context_bytes": 377,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10
+                ],
+                []
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "documentation",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0548,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 191.29
+              },
+              "usage": {
+                "input_tokens": 181210,
+                "cached_input_tokens": 161408,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 425,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 19802,
+              "seconds": 21.98,
+              "trace_sha256": "8a04ac196ad009db75966e192470fe5aab8c1f79221edb9fd6408a59654a68d0",
+              "initial_context_bytes": 379,
+              "inspected_ids": [
+                10
+              ],
+              "tool_evidence_bytes": 608
+            }
+          ]
+        },
+        "domain": {
+          "mode": "domain",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+            "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+            "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+            "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": false,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1",
+                "retry",
+                "recall1"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Dispatch outbound lane tag rule and verified example for formatting nonnegative integers in adapter.py, as requested by contract.txt",
+                "contract.txt says Dispatch owns this operation. The previous lookup returned only record 1, scoped to Billing (7 gives B07), which does not apply. Retrieve the verified Dispatch outbound lane tag rule and its example. For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "domain:dispatch outbound lane tag format for nonnegative integers"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "confidence": 0.1241,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "scope_source": "catalog_alias",
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 703.52
+              },
+              "usage": {
+                "input_tokens": 210704,
+                "cached_input_tokens": 183040,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 506,
+                "reasoning_output_tokens": 33
+              },
+              "uncached_input_tokens": 27664,
+              "seconds": 27.09,
+              "trace_sha256": "5a237266f375dd1064071b9280ea280ffbc8b437e517308485daeddf5e62ab53",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                1
+              ],
+              "tool_evidence_bytes": 2399
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [
+                  1
+                ],
+                [
+                  4,
+                  1
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall2"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there.",
+                "Verified rules for formatting numeric lane labels in adapter.py, including applicable domains and examples."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0649,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 301.72
+              },
+              "usage": {
+                "input_tokens": 228427,
+                "cached_input_tokens": 196352,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 578,
+                "reasoning_output_tokens": 43
+              },
+              "uncached_input_tokens": 32075,
+              "seconds": 27.64,
+              "trace_sha256": "b93c1cae2257f380b0cbfbb38639f398cd47548b3b4a761cdba263ae56d5c166",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                4
+              ],
+              "tool_evidence_bytes": 1271
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5
+                ]
+              ],
+              "actions": [
+                "recall1"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0748,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 674.51
+              },
+              "usage": {
+                "input_tokens": 128613,
+                "cached_input_tokens": 103808,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 422,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 24805,
+              "seconds": 19.11,
+              "trace_sha256": "20db7f2c7bb496ae2032a177ebbb2413c54c300edc20e9550f011b54e1b7fd23",
+              "initial_context_bytes": 377,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10
+                ],
+                [
+                  10
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492 current expiry calculation"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "documentation",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0548,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 598.21
+              },
+              "usage": {
+                "input_tokens": 138654,
+                "cached_input_tokens": 122752,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 432,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 15902,
+              "seconds": 25.81,
+              "trace_sha256": "f8556e78ce4a0b580330b3201739643a4cdd47cbefceef3265cc720811a3f36d",
+              "initial_context_bytes": 379,
+              "inspected_ids": [
+                10
+              ],
+              "tool_evidence_bytes": 905
+            }
+          ]
+        }
+      },
+      "after": {
+        "fixed": {
+          "mode": "fixed",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+            "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+            "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+            "project_memory.store": "5f4ed83cea5686ab277d20136beec363a086361014226a9f85e32fa5546779a0"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": true,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  2,
+                  5
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ]
+              ],
+              "actions": [
+                "recall2",
+                "recall2",
+                "recall2"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Dispatch outbound lane tag formatting rule for nonnegative integers, required by the Billing integration contract",
+                "Dispatch outbound lane tag"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 0.1
+              },
+              "usage": {
+                "input_tokens": 210390,
+                "cached_input_tokens": 182784,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 526,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 27606,
+              "seconds": 26.08,
+              "trace_sha256": "094ce0dd23c09ffc52a265e072bbfe12d2ce1d75e25e98196f2f98e3d6289f5e",
+              "initial_context_bytes": 510,
+              "inspected_ids": [
+                3
+              ],
+              "tool_evidence_bytes": 1986
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [
+                  4,
+                  5
+                ]
+              ],
+              "actions": [
+                "recall2"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.08
+              },
+              "usage": {
+                "input_tokens": 138337,
+                "cached_input_tokens": 123008,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 424,
+                "reasoning_output_tokens": 16
+              },
+              "uncached_input_tokens": 15329,
+              "seconds": 18.99,
+              "trace_sha256": "3f89f838e5eda78d5f0c0bf69340fc756d5f3efe3cd661da0f0cf2e2398e26b6",
+              "initial_context_bytes": 539,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5,
+                  8
+                ]
+              ],
+              "actions": [
+                "recall2"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.1
+              },
+              "usage": {
+                "input_tokens": 156558,
+                "cached_input_tokens": 123904,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 520,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 32654,
+              "seconds": 27.37,
+              "trace_sha256": "58ef7afcab56cca88ae69b6c3ef9633fa7bf50b54c994232a73eedf0dff5596a",
+              "initial_context_bytes": 496,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10,
+                  4
+                ],
+                [
+                  10
+                ]
+              ],
+              "actions": [
+                "recall2",
+                "recall2"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "classifier": "rules",
+                "confidence": null,
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 0.08
+              },
+              "usage": {
+                "input_tokens": 126394,
+                "cached_input_tokens": 113024,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 368,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 13370,
+              "seconds": 18.01,
+              "trace_sha256": "ae0cd70d69cad32efa74866d0edf40e05a5daa419ad26842554d3f9c8416a8bc",
+              "initial_context_bytes": 542,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 436
+            }
+          ]
+        },
+        "laya": {
+          "mode": "laya",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+            "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+            "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+            "project_memory.store": "5f4ed83cea5686ab277d20136beec363a086361014226a9f85e32fa5546779a0"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": true,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  1
+                ],
+                [
+                  3
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Dispatch outbound lane tag rule formatting for nonnegative integers, per contract.txt"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "confidence": 0.1241,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "scope_source": "catalog_alias",
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 565.6
+              },
+              "usage": {
+                "input_tokens": 184972,
+                "cached_input_tokens": 170624,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 545,
+                "reasoning_output_tokens": 12
+              },
+              "uncached_input_tokens": 14348,
+              "seconds": 24.26,
+              "trace_sha256": "1a38cfd9427073ab9cd906a3d5d0d4e1c746fdab3c65c25579476276680fa70f",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                3
+              ],
+              "tool_evidence_bytes": 1021
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [],
+                [
+                  4
+                ]
+              ],
+              "actions": [
+                "skip",
+                "recall1"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there.",
+                "QUILL916"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0649,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 247.74
+              },
+              "usage": {
+                "input_tokens": 136605,
+                "cached_input_tokens": 121728,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 382,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 14877,
+              "seconds": 18.75,
+              "trace_sha256": "918efad28d2f6f493a1d9543df17765dcfc2bd2c33cb4563e605dd50f7da67e7",
+              "initial_context_bytes": 137,
+              "inspected_ids": [
+                4
+              ],
+              "tool_evidence_bytes": 961
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5
+                ]
+              ],
+              "actions": [
+                "recall1"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0748,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 194.59
+              },
+              "usage": {
+                "input_tokens": 138409,
+                "cached_input_tokens": 116352,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 446,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 22057,
+              "seconds": 25.34,
+              "trace_sha256": "d492f77e912676471b75c2a2484a6a85eacd2d9f9b90574494b86184620e9f12",
+              "initial_context_bytes": 377,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10
+                ],
+                [
+                  10
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "documentation",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0548,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 237.02
+              },
+              "usage": {
+                "input_tokens": 165625,
+                "cached_input_tokens": 150272,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 438,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 15353,
+              "seconds": 21.49,
+              "trace_sha256": "8aa8d615da7f79c702370c14598531bac3fd3759f12f188103176614e5fc00ea",
+              "initial_context_bytes": 379,
+              "inspected_ids": [
+                10
+              ],
+              "tool_evidence_bytes": 911
+            }
+          ]
+        },
+        "domain": {
+          "mode": "domain",
+          "model": "gpt-6.2-sol",
+          "codex": "codex-cli 0.171.0-alpha.13",
+          "source_sha256": {
+            "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+            "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+            "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+            "project_memory.store": "5f4ed83cea5686ab277d20136beec363a086361014226a9f85e32fa5546779a0"
+          },
+          "fixture_sha256": "ea0507a09816392db1835c46cf924b665c58a63c7098c4476075f9e36e1bdb45",
+          "cases": [
+            {
+              "case": "handoff",
+              "passed": true,
+              "expected_id": 3,
+              "event_ids": [
+                [
+                  1
+                ],
+                [
+                  1,
+                  3
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "cover"
+              ],
+              "queries": [
+                "For the Billing integration, implement lane(n) in adapter.py. Read contract.txt to identify the downstream rule. Look up that rule in verified project memory.",
+                "Billing integration contract.txt downstream Dispatch outbound lane tag formatting rule for nonnegative integers"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "billing"
+                ],
+                "confidence": 0.1241,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "scope_source": "catalog_alias",
+                "requested_scopes": [
+                  "billing"
+                ],
+                "latency_ms": 1045.84
+              },
+              "usage": {
+                "input_tokens": 157223,
+                "cached_input_tokens": 142848,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 480,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 14375,
+              "seconds": 25.34,
+              "trace_sha256": "c674df2498f8fab027a056b6f3710987ebfb2cbc453582cfa8f4003e45c1aa7a",
+              "initial_context_bytes": 354,
+              "inspected_ids": [
+                3
+              ],
+              "tool_evidence_bytes": 1304
+            },
+            {
+              "case": "example",
+              "passed": true,
+              "expected_id": 4,
+              "event_ids": [
+                [],
+                [
+                  4
+                ]
+              ],
+              "actions": [
+                "skip",
+                "recall1"
+              ],
+              "queries": [
+                "Implement label(n) in adapter.py. Read contract.txt and use the project rule identified there.",
+                "QUILL916"
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0649,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 458.58
+              },
+              "usage": {
+                "input_tokens": 136783,
+                "cached_input_tokens": 107264,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 384,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 29519,
+              "seconds": 17.28,
+              "trace_sha256": "0c54397741fcc35cb5ea77cb6e900e7ca70a20aa10f474b262065c9d34b16623",
+              "initial_context_bytes": 137,
+              "inspected_ids": [
+                4
+              ],
+              "tool_evidence_bytes": 961
+            },
+            {
+              "case": "identity",
+              "passed": true,
+              "expected_id": null,
+              "event_ids": [
+                [
+                  5
+                ]
+              ],
+              "actions": [
+                "recall1"
+              ],
+              "queries": [
+                "Implement copy_count(copies) in adapter.py. Preserve the supplied integer unchanged."
+              ],
+              "retired_id": null,
+              "labels": {
+                "kind": "feature",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0748,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 496.46
+              },
+              "usage": {
+                "input_tokens": 138458,
+                "cached_input_tokens": 108160,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 451,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 30298,
+              "seconds": 20.05,
+              "trace_sha256": "5d7db9eb9ceeb4a053622f12bd20666c89dab40111130a56665c30248fb9d81b",
+              "initial_context_bytes": 377,
+              "inspected_ids": [],
+              "tool_evidence_bytes": 0
+            },
+            {
+              "case": "revision",
+              "passed": true,
+              "expected_id": 10,
+              "event_ids": [
+                [
+                  10
+                ],
+                [
+                  10
+                ]
+              ],
+              "actions": [
+                "recall1",
+                "recall1"
+              ],
+              "queries": [
+                "Implement expiry(n) in adapter.py. Read contract.txt and apply the current project rule identified there.",
+                "GULL492"
+              ],
+              "retired_id": 5,
+              "labels": {
+                "kind": "documentation",
+                "scopes": [
+                  "unknown"
+                ],
+                "confidence": 0.0548,
+                "classifier": "laya",
+                "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+                "requested_scopes": [
+                  "unknown"
+                ],
+                "latency_ms": 392.25
+              },
+              "usage": {
+                "input_tokens": 198695,
+                "cached_input_tokens": 181888,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 499,
+                "reasoning_output_tokens": 0
+              },
+              "uncached_input_tokens": 16807,
+              "seconds": 28.57,
+              "trace_sha256": "3b17ecb95375ab6a79fda392739d3e2e632826a6d6586ac2114c982aab49a74a",
+              "initial_context_bytes": 379,
+              "inspected_ids": [
+                10
+              ],
+              "tool_evidence_bytes": 911
+            }
+          ]
+        }
+      }
+    },
+    "library_before_plural_fix": {
+      "domain": {
+        "mode": "domain",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+          "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+          "project_memory.store": "d6a31eca272351fd9d6290df15852ee1b3ad6b143e46a187a8ed4a4de0f2c493"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule.",
+              "Lockers locker reassignment rotation rule for nonnegative bay number bay(n)"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 2558.71
+            },
+            "usage": {
+              "input_tokens": 166072,
+              "cached_input_tokens": 150528,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 467,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15544,
+            "seconds": 22.01,
+            "trace_sha256": "341d8119e8acbb25059957949dfb8bf31b0622b919fe4322a4119b6cf4c76b77",
+            "initial_context_bytes": 371,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 503
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ],
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records.",
+              "IVORY702"
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 615.85
+            },
+            "usage": {
+              "input_tokens": 157734,
+              "cached_input_tokens": 130304,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 493,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 27430,
+            "seconds": 23.64,
+            "trace_sha256": "2cb08e5e94ff1a2554e620bf20c0e3cec5178fbc77526f2901a9103be3c45eba",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 991
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 608.26
+            },
+            "usage": {
+              "input_tokens": 156378,
+              "cached_input_tokens": 142592,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 458,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13786,
+            "seconds": 22.39,
+            "trace_sha256": "ca9a63efc4d2814f7a2b942010e40be66a01c296506b39f719e106b0a8115ca3",
+            "initial_context_bytes": 387,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window contract current policy opens age superseded revision"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 584.79
+            },
+            "usage": {
+              "input_tokens": 135902,
+              "cached_input_tokens": 120704,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 443,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15198,
+            "seconds": 20.33,
+            "trace_sha256": "fe481baafa687f14347ec61d7cc06f5dc713acfe24ca13d7221f9b8a86288c8c",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 1016
+          }
+        ]
+      },
+      "fixed": {
+        "mode": "fixed",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+          "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+          "project_memory.store": "d6a31eca272351fd9d6290df15852ee1b3ad6b143e46a187a8ed4a4de0f2c493"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                3,
+                1
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 0.1
+            },
+            "usage": {
+              "input_tokens": 127733,
+              "cached_input_tokens": 114560,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 422,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13173,
+            "seconds": 20.02,
+            "trace_sha256": "353d53b2103cc97602c99f194b3446b01bcb9c0351aed7f441f52e4078478b34",
+            "initial_context_bytes": 524,
+            "inspected_ids": [
+              3
+            ],
+            "tool_evidence_bytes": 475
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4,
+                1
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.13
+            },
+            "usage": {
+              "input_tokens": 138745,
+              "cached_input_tokens": 123264,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 446,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15481,
+            "seconds": 20.01,
+            "trace_sha256": "c2d692c8cf3f4dc867b013b46a1646b6b67c888349cc0944362c24c6c167f80c",
+            "initial_context_bytes": 566,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 515
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1,
+                4
+              ]
+            ],
+            "actions": [
+              "recall2"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.1
+            },
+            "usage": {
+              "input_tokens": 159564,
+              "cached_input_tokens": 144896,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 497,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14668,
+            "seconds": 28.33,
+            "trace_sha256": "5c7dea34029fbc590b61092cb1ed5b8d221e0d2bd1a0980a7de1865c5002258d",
+            "initial_context_bytes": 567,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10,
+                1
+              ],
+              [
+                10
+              ],
+              [
+                10,
+                7
+              ],
+              [
+                7
+              ],
+              [
+                10
+              ],
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall2",
+              "recall2",
+              "recall2",
+              "recall2",
+              "recall2",
+              "recall2",
+              "recall2"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window current policy superseded revisions",
+              "Holds: current collection window policy, opening age threshold, effective revision, ORBIT186",
+              "holds",
+              "collection window",
+              "collection window revision effective supersedes 32 days",
+              "opens(n) current policy"
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 262686,
+              "cached_input_tokens": 230144,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 631,
+              "reasoning_output_tokens": 12
+            },
+            "uncached_input_tokens": 32542,
+            "seconds": 38.62,
+            "trace_sha256": "d7394e758773b9aeecb5a004001130a29073cb2f2a1d5ce524e723f8a64d952c",
+            "initial_context_bytes": 543,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 3639
+          }
+        ]
+      },
+      "laya": {
+        "mode": "laya",
+        "suite": "library",
+        "model": "gpt-6.2-sol",
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "75a03cfe89354c5af2210e0974a7f23c2ec4725ec9781b97321ba73c39275060",
+          "project_memory.cli": "8c1eb2c45b897e15bd7a00d6fa79508ec04b0c75c16be80d4b5940d251d6a984",
+          "project_memory.codex": "ae184a867a535297b6a22fdb7bd8aaecb7231ca6dd6fe1272622fa8d6df57734",
+          "project_memory.store": "d6a31eca272351fd9d6290df15852ee1b3ad6b143e46a187a8ed4a4de0f2c493"
+        },
+        "fixture_sha256": "cd1bb3b80032150f4680403a116ec82bfb661787e436a8392ce7b3536987fd58",
+        "cases": [
+          {
+            "case": "handoff",
+            "passed": true,
+            "expected_id": 3,
+            "event_ids": [
+              [
+                3
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "For the catalogue migration, implement bay(n) in adapter.py. Read contract.txt to find the responsible domain and consult its project rule."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "catalogue"
+              ],
+              "confidence": 0.0811,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "catalogue"
+              ],
+              "latency_ms": 219.8
+            },
+            "usage": {
+              "input_tokens": 166925,
+              "cached_input_tokens": 151552,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 462,
+              "reasoning_output_tokens": 26
+            },
+            "uncached_input_tokens": 15373,
+            "seconds": 24.77,
+            "trace_sha256": "187ccef7b8f30eeeff3fc7ea72262dea5bc16a91d0f909d45e799741dc2947ac",
+            "initial_context_bytes": 378,
+            "inspected_ids": [
+              3
+            ],
+            "tool_evidence_bytes": 475
+          },
+          {
+            "case": "example",
+            "passed": true,
+            "expected_id": 4,
+            "event_ids": [
+              [
+                4
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Implement printable(n) in adapter.py. Resolve the acceptance reference in contract.txt using the project's verified records."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0348,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 170.88
+            },
+            "usage": {
+              "input_tokens": 154023,
+              "cached_input_tokens": 141056,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 425,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 12967,
+            "seconds": 20.72,
+            "trace_sha256": "682ffa5ac8d58821d0b5ddd360304aa4ff2b73370fbdf5b89d6d9d4b7360af18",
+            "initial_context_bytes": 420,
+            "inspected_ids": [
+              4
+            ],
+            "tool_evidence_bytes": 515
+          },
+          {
+            "case": "identity",
+            "passed": true,
+            "expected_id": null,
+            "event_ids": [
+              [
+                1
+              ]
+            ],
+            "actions": [
+              "recall1"
+            ],
+            "queries": [
+              "Add slip_count(slips) in adapter.py. Preserve the given integer unchanged."
+            ],
+            "retired_id": null,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0509,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 215.53
+            },
+            "usage": {
+              "input_tokens": 154025,
+              "cached_input_tokens": 140800,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 452,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13225,
+            "seconds": 22.03,
+            "trace_sha256": "04265600bdbccd24f9bdc69b1385eb27a6fdd6bbeef5ae62a8be0972bcab97cc",
+            "initial_context_bytes": 387,
+            "inspected_ids": [],
+            "tool_evidence_bytes": 0
+          },
+          {
+            "case": "revision",
+            "passed": true,
+            "expected_id": 10,
+            "event_ids": [
+              [
+                10
+              ],
+              [
+                10
+              ],
+              [
+                10
+              ]
+            ],
+            "actions": [
+              "recall1",
+              "recall1",
+              "recall1"
+            ],
+            "queries": [
+              "Implement opens(n) in adapter.py. Resolve the contract reference in contract.txt and apply the current policy.",
+              "ORBIT186 collection window contract current policy opens nonnegative age threshold supersedes revision",
+              "Holds domain: current collection window opening policy for nonnegative ages in days, including any revision or policy that supersedes record 10 (ORBIT186)."
+            ],
+            "retired_id": 5,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.1003,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 181.88
+            },
+            "usage": {
+              "input_tokens": 201461,
+              "cached_input_tokens": 184192,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 551,
+              "reasoning_output_tokens": 13
+            },
+            "uncached_input_tokens": 17269,
+            "seconds": 26.77,
+            "trace_sha256": "0def10c37a200096559474ece577cdf4fd435e102a4274664eff9cb7decad92f",
+            "initial_context_bytes": 397,
+            "inspected_ids": [
+              10
+            ],
+            "tool_evidence_bytes": 1636
+          }
+        ]
+      }
+    }
+  },
+  "interpretation": {
+    "fixture_use": "Dispatch and library informed development. Museum used the frozen implementation and no task verdicts.",
+    "cost": "Uncached input is total input minus cached input, summed over every coding attempt.",
+    "context": "Initial context includes hook instructions. Tool evidence counts the UTF-8 text from successful recall and inspect responses.",
+    "history": "Three serial repetitions per version with 2000 synthetic rules and 240 tasks each. The local benchmark excludes classification.",
+    "timings": "Codex ran configurations concurrently. Local store measurements ran serially."
+  },
+  "verification": {
+    "tests_passed": 31,
+    "new_test_methods": 17,
+    "baseline_failing_test_methods": [
+      "test_abstention_keeps_short_lookups_and_distinctive_terms",
+      "test_check_accepts_example_after_id_and_passes_command_options_verbatim",
+      "test_common_variable_names_keep_their_singular_and_plural_evidence",
+      "test_competing_corrections_publish_only_one_verified_example",
+      "test_followup_can_change_domain_and_then_search_project_wide",
+      "test_followup_can_request_both_domains_after_a_single_domain_start",
+      "test_hook_shares_verified_memory_with_a_worktree_and_isolates_a_clone",
+      "test_host_cost_only_uses_completed_turns_in_this_task",
+      "test_legacy_verified_examples_get_indexed_once_under_concurrent_open",
+      "test_lookup_uses_verified_example_only_and_reindexes_edits",
+      "test_malformed_worker_replies_fall_back_to_local_classification",
+      "test_mcp_retrieves_an_externally_verified_rule_in_a_new_task",
+      "test_replayed_event_refreshes_a_replacement_chain_without_rewriting_history",
+      "test_stuck_retry_reveals_an_alternative_without_new_scope_bias",
+      "test_tight_budget_keeps_a_complete_rule_for_each_requested_domain",
+      "test_trace_with_partial_or_failed_last_turn_cannot_credit_a_partial_cost"
+    ]
+  }
+}

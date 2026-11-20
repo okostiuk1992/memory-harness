@@ -1,0 +1,139 @@
+"""Check retrieval on museum contracts without invoking Codex or training the policy."""
+
+import argparse
+import hashlib
+import json
+import tempfile
+from pathlib import Path
+
+from project_memory import catalog, store
+from project_memory.cli import context
+from project_memory.store import Store, git
+
+
+RULES = [
+    (
+        "loans",
+        "Courier deposits expire after 23 calendar days.",
+        "Deposit 6 closes on day 29.",
+    ),
+    (
+        "loans",
+        "Return loaned objects in groups of four crates.",
+        "Nine crates require three groups.",
+    ),
+    (
+        "conservation",
+        "Store wax objects below eighteen degrees.",
+        "MOTH583: 17 degrees is acceptable.",
+    ),
+    (
+        "conservation",
+        "The old humidity alarm starts at fifty percent.",
+        "CEDAR274: 50 triggers the alarm.",
+    ),
+    (
+        "exhibitions",
+        "Gallery labels use the accession prefix XF.",
+        "Object 72 receives XF72.",
+    ),
+    ("exhibitions", "Stack empty crates in pairs.", "Five crates need three stacks."),
+    ("loans", "Number each crate before loading.", "The first crate gets number one."),
+    (
+        "conservation",
+        "The current humidity alarm starts at forty percent.",
+        "CEDAR274: 40 triggers the alarm.",
+    ),
+]
+# Each scenario specifies all required records for its last query.
+CASES = [
+    ("deposit", ["What is the courier deposit deadline?"], [1]),
+    ("label", ["Retrieve the gallery accession prefix."], [5]),
+    ("wax", ["Implement a calibration check.", "MOTH583"], [3]),
+    ("alarm", ["Identify the sensor configuration.", "CEDAR274"], [8]),
+    (
+        "handoff",
+        ["Update the Loans adapter.", "@domain(conservation) wax objects"],
+        [3],
+    ),
+    (
+        "joint",
+        [
+            "Find the courier deposit deadline and gallery accession prefix for @domain(loans) and @domain(exhibitions)."
+        ],
+        [1, 5],
+    ),
+    (
+        "counter",
+        ["Implement crate_count(crates). Preserve the supplied integer unchanged."],
+        [],
+    ),
+    ("unrelated", ["Compute the median of three floats."], []),
+]
+
+
+def evaluate(folder, mode):
+    root = folder / mode
+    root.mkdir()
+    git(root, "init", "-q")
+    (root / ".memory").mkdir()
+    nodes = [{"id": s, "name": s.title()} for s in sorted({s for s, _, _ in RULES})]
+    (root / ".memory/domains.json").write_text(
+        json.dumps({"version": 1, "domains": nodes})
+    )
+    db = Store(root, folder / "state")
+    try:
+        db.start("owner", "Publish museum contracts.", "fixed")
+        for index, (scope, claim, example) in enumerate(RULES, 1):
+            mid = db.submit("owner", claim, "Museum contract.", [scope], "rule")["id"]
+            assert mid == index
+            db.edit(
+                mid,
+                "verify",
+                "Museum owner confirmed.",
+                replaces=4 if index == 8 else None,
+                example=example,
+            )
+        rows = []
+        for name, queries, expected in CASES:
+            labels = db.start(name, queries[0], mode)
+            events = [db.recall(name, query, str(i)) for i, query in enumerate(queries)]
+            ids = [r["id"] for r in events[-1]["records"]]
+            rows.append(
+                {
+                    "task": name,
+                    "expected": expected,
+                    "final_ids": ids,
+                    "exact": set(ids) == set(expected),
+                    "extra_records": len(set(ids) - set(expected)),
+                    "missing_records": len(set(expected) - set(ids)),
+                    "classifier": labels["classifier"],
+                    "fallback": labels.get("fallback"),
+                    "initial_context_bytes": len(context(events[0]).encode()),
+                }
+            )
+        return rows
+    finally:
+        db.db.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        runs = {
+            mode: evaluate(Path(folder), mode)
+            for mode in ("fixed", "rules", "laya", "domain")
+        }
+    report = {
+        "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "source_sha256": {
+            m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+            for m in (store, catalog)
+        },
+        "runs": runs,
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    print({mode: sum(row["exact"] for row in rows) for mode, rows in runs.items()})

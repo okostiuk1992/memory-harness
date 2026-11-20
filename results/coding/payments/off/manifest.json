@@ -1,0 +1,9 @@
+{
+  "model": "gpt-6.2-sol",
+  "classifier": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+  "stream": "payments",
+  "mode": "off",
+  "tasks": 7,
+  "runner_sha256": "86adbfc501930d2c08db28f61ad32d965d798bfe575739d0c43c0693e77d7690",
+  "codex": "codex-cli 0.171.0-alpha.13"
+}

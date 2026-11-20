@@ -1,0 +1,415 @@
+import concurrent.futures
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from project_memory.catalog import classify, rule_labels
+from project_memory.cli import context, hook, install
+from project_memory.codex import (
+    host_uncached_tokens,
+    trace_uncached_tokens,
+    uncached_tokens,
+)
+from project_memory.store import Store
+
+
+class ProjectFixture(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.root = self.repo("main")
+        cp = self.root / ".memory/domains.json"
+        cp.parent.mkdir()
+        cp.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "domains": [
+                        {"id": "b", "name": "Billing"},
+                        {
+                            "id": "r",
+                            "parent": "b",
+                            "name": "Refunds",
+                            "aliases": ["refund"],
+                        },
+                        {"id": "s", "name": "Shipping"},
+                    ],
+                }
+            )
+        )
+        env = patch.dict(
+            os.environ,
+            {
+                "MEMORY_STATE": str(self.base / "state"),
+                "MEMORY_SOCKET": str(self.base / "missing.sock"),
+            },
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        self.s = Store(self.root)
+        self.s.start("old", "refund", mode="fixed")
+        self.s.start("new", "refund", mode="domain", scopes=["r"])
+
+    def repo(self, name):
+        root = self.base / name
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        return root
+
+    def record(self, text, scope):
+        mid = self.s.submit("old", text, "Evidence for this record.", [scope])["id"]
+        self.s.edit(mid, "verify", "Confirmed by maintainer.")
+        return mid
+
+
+class MemoryTests(ProjectFixture):
+    def test_recall_and_corrections(self):
+        ship = self.record("Round the charge.", "s")
+        bill = self.record("Round the charge down.", "r")
+        self.assertEqual(
+            self.s.recall("new", "charge", "initial")["records"][0]["id"], bill
+        )
+        self.s.edit(bill, "scope", scopes=["s"])
+        self.s.edit(ship, "scope", scopes=["r"])
+        self.assertEqual(
+            self.s.recall("new", "charge", "second")["records"][0]["id"], ship
+        )
+        self.s.edit(ship, "verify", "revised", replaces=bill)
+        self.assertNotIn(
+            bill, [r["id"] for r in self.s.recall("new", "charge")["records"]]
+        )
+        self.s.edit(ship, "forget")
+        self.assertEqual(self.s.recall("old", "charge")["records"], [])
+        self.s.edit(ship, "restore")
+        self.assertEqual(self.s.recall("old", "charge")["records"][0]["id"], ship)
+        self.assertFalse(
+            Store(self.repo("separate"))
+            .db.execute("SELECT id FROM memories")
+            .fetchall()
+        )
+
+    def test_policy_replay(self):
+        self.record("Refund contract", "r")
+        one = self.s.recall("new", "refund", "initial")
+        self.assertEqual(one, Store(self.root).recall("new", "refund", "initial"))
+        self.s.outcome("new", False, "test")
+        self.s.outcome("new", True, "corrected")
+        q = self.s.one("SELECT q FROM policy")["q"]
+        self.assertAlmostEqual(q, 0.5 + 0.15 * (1 + 0.3 * (1 - 1 / 30) - 0.5))
+        self.s.outcome("new", True, "duplicate")
+        self.assertAlmostEqual(q, self.s.one("SELECT q FROM policy")["q"])
+
+    def test_task_type_only_skips_domain_questions(self):
+        sock = MagicMock()
+        reply = {"kind": "feature", "scopes": ["unknown"], "classifier": "laya"}
+
+        def classify_with_worker(prompt, mode):
+            client = sock.return_value.__enter__.return_value
+            client.makefile.return_value.__enter__.return_value = io.BytesIO(
+                json.dumps(reply).encode()
+            )
+            with patch("project_memory.catalog.socket.socket", sock):
+                labels = classify(prompt, self.s.nodes, mode)
+            return labels, json.loads(client.sendall.call_args.args[0])[1]
+
+        labels, nodes = classify_with_worker("Add a refund in billing.py", "laya")
+        self.assertEqual(nodes, {})
+        self.assertEqual(labels["scopes"], ["r"])
+        labels, nodes = classify_with_worker("Add logging in billing.py", "domain")
+        self.assertEqual(nodes, self.s.nodes)
+        self.assertEqual(labels["requested_scopes"], ["unknown"])
+        labels, nodes = classify_with_worker("Fix an issue @domain(s)", "domain")
+        self.assertEqual((labels["scopes"], nodes), (["s"], {}))
+
+    def test_initial_coverage_and_budget(self):
+        self.record("Refund shipping rule about packaging.", "r")
+        ship = self.record("Shipping policy for packing.", "s")
+        refund = self.record("Refund policy for prepaid orders.", "r")
+        for mode in ("laya", "domain"):
+            task = "both-" + mode
+            self.s.start(task, "Refund and shipping policies.", mode, ["r", "s"])
+            result = self.s.recall(
+                task,
+                "Refund policy for prepaid orders and shipping policy for packing.",
+            )
+            self.assertEqual(result["action"], "cover")
+            self.assertEqual({x["id"] for x in result["records"]}, {ship, refund})
+            self.s.start("one-" + mode, "Refund", mode, ["r"])
+            self.assertEqual(
+                len(self.s.recall("one-" + mode, "Refund policy")["records"]), 1
+            )
+        with patch.dict(os.environ, {"MEMORY_RECALL_TOKEN_BUDGET": "8"}):
+            self.s.start("tiny", "Refund", scopes=["r"])
+            self.assertEqual(self.s.recall("tiny", "Refund policy")["records"], [])
+
+    def test_rule_examples_require_confirmation_and_survive_restart(self):
+        mid = self.s.submit(
+            "old", "Round the charge down.", "Observed", ["r"], "rule", "18 yields 18"
+        )["id"]
+        with self.assertRaises(ValueError):
+            self.s.edit(mid, "verify", "Tested the claim.")
+        self.assertEqual(self.s.inspect(mid)["status"], "candidate")
+        verified = self.s.edit(
+            mid, "verify", "Oracle checked 18.", example="18 yields 17"
+        )
+        self.assertEqual(verified["proposed_example"], "18 yields 18")
+        payload = context(Store(self.root).recall("new", "Round the charge down."))
+        self.assertIn("18 yields 17", payload)
+        self.assertNotIn("18 yields 18", payload)
+        replacement = self.s.submit(
+            "old", "A replacement.", "New contract", ["r"], "rule"
+        )["id"]
+        with self.assertRaises(ValueError):
+            self.s.edit(replacement, "verify", "New proof", replaces=mid)
+        self.assertEqual(self.s.inspect(mid)["status"], "active")
+
+    def test_scope_coverage_can_use_different_vocabulary(self):
+        ledger = self.record("Accrue seventeen units.", "r")
+        carrier = self.record("Reserve five places.", "s")
+        for mode in ("laya", "domain"):
+            self.s.start(mode, "Prepare a joint estimate @domain(b) @domain(s)", mode)
+            result = self.s.recall(mode, "Prepare a joint estimate.")
+            self.assertEqual({r["id"] for r in result["records"]}, {ledger, carrier})
+
+    def test_verified_success_precedes_cost(self):
+        self.record("Refund handling.", "r")
+        self.record("Refund deadline.", "r")
+
+        def open_task(name):
+            self.s.start(name, "Fix refund", "laya", ["r"])
+            self.s.recall(name, "refund", "initial")
+
+        for name, action, cost in [
+            ("expensive", "recall1", 100),
+            ("cheap", "recall2", 10),
+        ]:
+            open_task(name)
+            with patch.object(self.s, "_adaptive_action", return_value=action):
+                self.s.recall(name, "refund", "second")
+            self.s.outcome(name, True, "Independent result", cost)
+        open_task("probe")
+        self.assertEqual(
+            self.s.recall("probe", "refund", "second")["action"], "recall2"
+        )
+        self.s.outcome("cheap", False, "Corrected verdict")
+        open_task("probe2")
+        self.assertEqual(
+            self.s.recall("probe2", "refund", "second")["action"], "recall1"
+        )
+        self.assertEqual(
+            self.s.one("SELECT uncached FROM costs WHERE task='cheap'")["uncached"], 10
+        )
+        with self.assertRaises(ValueError):
+            self.s.outcome("cheap", True, "Bad meter", -1)
+        self.assertFalse(
+            self.s.one("SELECT success FROM outcomes WHERE task='cheap'")["success"]
+        )
+
+    def test_cli_check_example_and_meter(self):
+        mid = self.s.submit("old", "Refund amount.", "Contract", ["r"], "rule")["id"]
+        prefix = [
+            sys.executable,
+            "-m",
+            "project_memory.cli",
+            "--project",
+            str(self.root),
+        ]
+        fail = subprocess.run(
+            prefix
+            + [
+                "check",
+                "--example",
+                "18 yields 17",
+                str(mid),
+                "--",
+                sys.executable,
+                "-c",
+                "raise SystemExit(1)",
+            ],
+            capture_output=True,
+        )
+        self.assertNotEqual(fail.returncode, 0)
+        self.assertIsNone(self.s.inspect(mid)["example"])
+        subprocess.run(
+            prefix
+            + [
+                "check",
+                "--example",
+                "18 yields 17",
+                str(mid),
+                "--",
+                sys.executable,
+                "-c",
+                "assert 18//17*17 == 17",
+            ],
+            capture_output=True,
+            check=True,
+        )
+        path = self.base / "usage.jsonl"
+        path.write_text(
+            "\n".join(
+                json.dumps(
+                    {
+                        "type": "turn.completed",
+                        "usage": {"input_tokens": 200, "cached_input_tokens": cached},
+                    }
+                )
+                for cached in [180, 140]
+            )
+        )
+        subprocess.run(
+            prefix
+            + [
+                "outcome",
+                "old",
+                "pass",
+                "Independent check passed.",
+                "--usage-jsonl",
+                str(path),
+            ],
+            capture_output=True,
+            check=True,
+        )
+        self.assertEqual(
+            self.s.one("SELECT uncached FROM costs WHERE task='old'")["uncached"], 80
+        )
+        self.assertIsNone(uncached_tokens({"input_tokens": 200}))
+        path.write_text('{"type":"turn.completed","usage":{}}\n')
+        with self.assertRaises(ValueError):
+            trace_uncached_tokens(path)
+
+    def test_unknown_scope_searches_the_project(self):
+        self.record("Shipping credit uses a separate divisor.", "s")
+        bill = self.record("Refunds round down to seventeen cents.", "r")
+        self.s.start(
+            "ambiguous", "Explain the rounding calculation.", scopes=["unknown"]
+        )
+        result = self.s.recall("ambiguous", "seventeen cents")
+        self.assertIn(bill, [r["id"] for r in result["records"]])
+
+    def test_return_instruction_does_not_request_returns_domain(self):
+        nodes = {"returns": {"name": "Returns", "aliases": ["return"]}}
+        self.assertEqual(
+            rule_labels("Return the number recorded in returns.py.", nodes)[1],
+            ["unknown"],
+        )
+        self.assertEqual(
+            rule_labels("Apply the return policy to the order.", nodes)[1], ["returns"]
+        )
+
+    def test_existing_store_and_replayed_events(self):
+        mid = self.record("Legacy refund record.", "r")
+        first = self.s.recall("new", "refund", "old-turn")
+        del first["records"][0]["example"]
+        self.s.db.execute("UPDATE events SET result=?", (json.dumps(first),))
+        self.s.db.executescript(
+            "DROP TABLE examples; DROP TABLE costs; DROP TABLE host_turns;"
+        )
+        reopened = Store(self.root)
+        self.assertIsNone(reopened.inspect(mid)["example"])
+        self.assertEqual(reopened.recall("new", "refund", "old-turn"), first)
+        self.assertIn("Legacy refund record", context(first))
+
+    def test_host_cost_only_uses_completed_turns_in_this_task(self):
+        home = self.base / "codex"
+        log = home / "sessions" / "rollout.jsonl"
+        log.parent.mkdir(parents=True)
+        header = {"type": "session_meta", "payload": {"id": "sid"}}
+
+        def event(kind, **kwargs):
+            return {"type": "event_msg", "payload": {"type": kind, **kwargs}}
+
+        def cost(total, cached):
+            return event(
+                "token_count",
+                info={
+                    "total_token_usage": {
+                        "input_tokens": total,
+                        "cached_input_tokens": cached,
+                    }
+                },
+            )
+
+        rows = [
+            header,
+            event("task_started", turn_id="other"),
+            cost(100, 30),
+            event("task_complete", turn_id="other"),
+            event("task_started", turn_id="mine"),
+            cost(260, 130),
+            cost(260, 130),
+            event("task_complete", turn_id="mine"),
+            event("task_started", turn_id="cached"),
+            cost(300, 170),
+        ]
+        with patch.dict(os.environ, {"CODEX_HOME": str(home), "MEMORY_TASK": "meter"}):
+            for turn in ("mine", "cached"):
+                hook(
+                    {
+                        "session_id": "sid",
+                        "turn_id": turn,
+                        "cwd": str(self.root),
+                        "prompt": "Fix refund",
+                        "transcript_path": str(log),
+                    }
+                )
+            log.write_text("\n".join(map(json.dumps, rows)))
+            self.assertIsNone(host_uncached_tokens(self.s, "meter"))
+            rows.append(event("task_complete", turn_id="cached"))
+            log.write_text("\n".join(map(json.dumps, rows)))
+            self.assertEqual(host_uncached_tokens(self.s, "meter"), 60)
+            rows[-1] = event("turn_aborted", turn_id="cached")
+            log.write_text("\n".join(map(json.dumps, rows)))
+            self.assertIsNone(host_uncached_tokens(self.s, "meter"))
+            rows[-1] = event("task_complete", turn_id="cached")
+            rows[0] = {"type": "session_meta", "payload": {"id": "unrelated"}}
+            log.write_text("\n".join(map(json.dumps, rows)))
+            self.assertIsNone(host_uncached_tokens(self.s, "meter"))
+
+    def test_concurrent_submission_and_hook(self):
+        def insert(i):
+            return Store(self.root).submit("old", "One observation", "Proof")["id"]
+
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            self.assertEqual(len(set(pool.map(insert, range(8)))), 1)
+        payload = {
+            "session_id": "s",
+            "turn_id": "t",
+            "prompt": "fix a refund",
+            "cwd": str(self.root),
+        }
+        self.assertEqual(hook(payload), hook(payload))
+        self.assertEqual(self.s.one("SELECT count(*) n FROM events")["n"], 1)
+        c = classify("fix refund", self.s.nodes, "domain")
+        self.assertEqual((c["classifier"], c["scopes"]), ("rules", ["r"]))
+
+    def test_catalog_rename_and_hook_install(self):
+        mid = self.record("local custom rule", "r")
+        path = self.root / ".memory/domains.json"
+        data = json.loads(path.read_text())
+        data["domains"][1]["name"] = "Rebates"
+        path.write_text(json.dumps(data))
+        self.assertEqual(
+            Store(self.root).recall("new", "refund")["records"][0]["id"], mid
+        )
+        folder = self.root / ".codex"
+        folder.mkdir()
+        existing = {"type": "command", "command": "echo existing"}
+        h = folder / "hooks.json"
+        h.write_text(
+            json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [existing]}]}})
+        )
+        for _ in range(2):
+            install(self.root)
+        self.assertEqual(len(json.loads(h.read_text())["hooks"]["UserPromptSubmit"]), 2)
+        install(self.root, True)
+        self.assertEqual(
+            json.loads(h.read_text())["hooks"]["UserPromptSubmit"],
+            [{"hooks": [existing]}],
+        )

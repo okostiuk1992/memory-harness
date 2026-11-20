@@ -1,0 +1,47 @@
+{
+  "framework": "lobster",
+  "memory": "none",
+  "model": "gpt-6.2-sol",
+  "total_tasks": 1,
+  "successes": 1,
+  "success_rate": 1.0,
+  "rs": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cnts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "tokens": {
+    "prompt_tokens": 318046,
+    "completion_tokens": 1054,
+    "total_tokens": 319100,
+    "llm_calls": 14
+  },
+  "avg_tokens_per_task": 319100,
+  "avg_time_per_task": 81.78,
+  "tasks": [
+    {
+      "id": 0,
+      "type": "other",
+      "success": true,
+      "steps": 14,
+      "tokens": {
+        "prompt_tokens": 318046,
+        "completion_tokens": 1054,
+        "total_tokens": 319100,
+        "llm_calls": 14
+      },
+      "time": 81.78
+    }
+  ]
+}

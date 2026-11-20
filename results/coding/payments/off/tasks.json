@@ -1,0 +1,179 @@
+[
+  {
+    "case": "settlement",
+    "pass": true,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": null,
+    "stale": false,
+    "usage": {
+      "input_tokens": 137119,
+      "cached_input_tokens": 114816,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 540,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 30.82,
+    "labels": {
+      "kind": "fix",
+      "scopes": [
+        "refunds"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 0.1
+    }
+  },
+  {
+    "case": "shipping",
+    "pass": true,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": null,
+    "stale": false,
+    "usage": {
+      "input_tokens": 135068,
+      "cached_input_tokens": 113280,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 427,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 39.2,
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "billing",
+        "shipping"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 0.16
+    }
+  },
+  {
+    "case": "preview",
+    "pass": false,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": false,
+    "stale": false,
+    "usage": {
+      "input_tokens": 156073,
+      "cached_input_tokens": 116224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 528,
+      "reasoning_output_tokens": 56
+    },
+    "seconds": 32.27,
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "refunds"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 0.8
+    }
+  },
+  {
+    "case": "revision",
+    "pass": true,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": false,
+    "stale": false,
+    "usage": {
+      "input_tokens": 137052,
+      "cached_input_tokens": 87040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 414,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 27.26,
+    "labels": {
+      "kind": "other",
+      "scopes": [
+        "refunds"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 0.56
+    }
+  },
+  {
+    "case": "estimate",
+    "pass": false,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": false,
+    "stale": false,
+    "usage": {
+      "input_tokens": 167166,
+      "cached_input_tokens": 151552,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 491,
+      "reasoning_output_tokens": 10
+    },
+    "seconds": 36.35,
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "refunds"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 18.66
+    }
+  },
+  {
+    "case": "delivery",
+    "pass": false,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": false,
+    "stale": false,
+    "usage": {
+      "input_tokens": 108419,
+      "cached_input_tokens": 87296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 268,
+      "reasoning_output_tokens": 19
+    },
+    "seconds": 18.54,
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "billing",
+        "shipping"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 0.4
+    }
+  },
+  {
+    "case": "unrelated",
+    "pass": true,
+    "recall": [],
+    "expected_id": null,
+    "hit_at_3": null,
+    "stale": false,
+    "usage": {
+      "input_tokens": 136657,
+      "cached_input_tokens": 107264,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 377,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 24.5,
+    "labels": {
+      "kind": "feature",
+      "scopes": [
+        "billing"
+      ],
+      "classifier": "rules",
+      "confidence": null,
+      "latency_ms": 2.36
+    }
+  }
+]

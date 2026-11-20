@@ -1,0 +1,933 @@
+"""Persist project experience and adapt the published MemCon bandit for coding tasks."""
+
+import hashlib
+import json
+import math
+import os
+import re
+import sqlite3
+import stat
+import subprocess
+import uuid
+from pathlib import Path
+
+from .catalog import (
+    catalog,
+    classify,
+    rule_labels,
+    scope_ids,
+    scope_text,
+    tagged_scopes,
+    terms,
+)
+
+ACTIONS = {
+    "recall1": 0.5,
+    "recall2": 0.5,
+    "recall3": 0.5,
+    "procedure": 0.3,
+    "retry": 0.1,
+    "consolidate": 0.0,
+    "forget": -0.1,
+    "skip": -0.2,
+    "cover": 0.5,
+}
+MODES = ("off", "fixed", "rules", "laya", "domain")
+# A pitfall records a verified failure cause, for example a helper that a fresh checkout leaves unchanged.
+KINDS = ("fact", "procedure", "decision", "fix", "rule", "pitfall")
+STOP_WORDS = frozenset(
+    "a an and are as at by for from in into is it of on or that the this to with".split()
+)
+# These words describe a coding request but rarely identify a project contract on their own.
+INSTRUCTION_WORDS = frozenset(
+    "add apply current existing fix function given implement input integer original project required result rule specified supplied unchanged use value".split()
+)
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, labels TEXT NOT NULL, mode TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS memories(id INTEGER PRIMARY KEY, task TEXT REFERENCES tasks(id),
+ text TEXT NOT NULL, evidence TEXT NOT NULL, revision TEXT NOT NULL, scopes TEXT NOT NULL,
+ kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'candidate', pinned INTEGER NOT NULL DEFAULT 0,
+ previous TEXT, replaced_by INTEGER REFERENCES memories(id), proof TEXT, UNIQUE(task,text));
+CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(text);
+CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, task TEXT REFERENCES tasks(id), event TEXT NOT NULL,
+ state TEXT NOT NULL, action TEXT NOT NULL, records TEXT NOT NULL, result TEXT NOT NULL, UNIQUE(task,event));
+CREATE TABLE IF NOT EXISTS outcomes(seq INTEGER PRIMARY KEY, task TEXT UNIQUE REFERENCES tasks(id),
+ success INTEGER NOT NULL, evidence TEXT NOT NULL, steps INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS policy(state TEXT, action TEXT, q REAL, PRIMARY KEY(state,action));
+CREATE TABLE IF NOT EXISTS examples(memory INTEGER PRIMARY KEY REFERENCES memories(id), proposed TEXT, verified TEXT);
+CREATE TABLE IF NOT EXISTS costs(task TEXT PRIMARY KEY REFERENCES tasks(id), uncached INTEGER NOT NULL CHECK(uncached>=0));
+CREATE TABLE IF NOT EXISTS checks(memory INTEGER PRIMARY KEY REFERENCES memories(id),
+ command TEXT NOT NULL, revision TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS host_turns(task TEXT REFERENCES tasks(id),session TEXT,turn TEXT,transcript TEXT,
+ PRIMARY KEY(session,turn));
+CREATE INDEX IF NOT EXISTS events_task_seq ON events(task,seq);
+CREATE INDEX IF NOT EXISTS events_state ON events(state);
+CREATE TRIGGER IF NOT EXISTS index_new_example AFTER INSERT ON examples WHEN new.verified IS NOT NULL BEGIN
+ UPDATE search SET text=(SELECT text FROM memories WHERE id=new.memory)||char(10)||new.verified WHERE rowid=new.memory;
+END;
+CREATE TRIGGER IF NOT EXISTS index_changed_example AFTER UPDATE OF verified ON examples BEGIN
+ UPDATE search SET text=(SELECT text FROM memories WHERE id=new.memory)||coalesce(char(10)||new.verified,'') WHERE rowid=new.memory;
+END;
+CREATE TRIGGER IF NOT EXISTS unindex_example AFTER DELETE ON examples BEGIN
+ UPDATE search SET text=(SELECT text FROM memories WHERE id=old.memory) WHERE rowid=old.memory;
+END;
+"""
+RECORDS = """SELECT m.id,m.text,m.kind,m.scopes,m.revision,x.verified AS example
+ FROM memories m LEFT JOIN examples x ON x.memory=m.id"""
+
+
+def git(cwd, *args):
+    return subprocess.check_output(
+        ["git", "-C", str(cwd), *args], text=True, stderr=subprocess.DEVNULL
+    ).strip()
+
+
+def reference_ids(text):
+    return {
+        word
+        for word in re.findall(r"[^\W_]+(?:[-_][^\W_]+)*", text.casefold())
+        if len(word) >= 4
+        and any(c.isalpha() for c in word)
+        and any(c.isdigit() for c in word)
+    }
+
+
+def read_small_text(path, limit):
+    """Read a complete regular file without following its final symlink."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+                return ""
+            data = os.read(fd, limit + 1)
+            return data.decode("utf-8") if len(data) == info.st_size else ""
+        finally:
+            os.close(fd)
+    except (OSError, UnicodeError):
+        return ""
+
+
+class Store:
+    def __init__(self, cwd=".", state=None):
+        self.root = Path(git(cwd, "rev-parse", "--show-toplevel"))
+        common = git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        digest = hashlib.sha256(os.fsencode(Path(common).resolve())).hexdigest()
+        base = Path(
+            state
+            or os.getenv("MEMORY_STATE")
+            or Path.home() / ".local/state/project-memory"
+        )
+        folder = base / digest
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.db = sqlite3.connect(
+            folder / "store.sqlite3", timeout=15, isolation_level="IMMEDIATE"
+        )
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(SCHEMA)
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                    # Apply the same indexing trigger to verified examples from older stores.
+                    self.db.execute(
+                        "UPDATE examples SET verified=verified WHERE verified IS NOT NULL"
+                    )
+                    self.db.execute("PRAGMA user_version=1")
+        self.nodes = catalog(self.root)
+
+    def one(self, sql, args=()):
+        row = self.db.execute(sql, args).fetchone()
+        if row is None:
+            raise ValueError("Record does not exist.")
+        return dict(row)
+
+    def inspect(self, memory):
+        return self.one(
+            """SELECT m.*, x.proposed AS proposed_example, x.verified AS example
+            FROM memories m LEFT JOIN examples x ON x.memory=m.id WHERE m.id=?""",
+            (memory,),
+        )
+
+    def start(self, task, prompt, mode="domain", scopes=None):
+        if mode not in MODES or not task or not prompt.strip():
+            raise ValueError("Supply a task, prompt, and supported mode.")
+        row = self.db.execute("SELECT labels FROM tasks WHERE id=?", (task,)).fetchone()
+        if row is None:
+            labels = classify(prompt, self.nodes, mode, scopes)
+            with self.db:
+                self.db.execute(
+                    "INSERT OR IGNORE INTO tasks VALUES(?,?,?)",
+                    (task, json.dumps(labels), mode),
+                )
+        return json.loads(
+            self.one("SELECT labels FROM tasks WHERE id=?", (task,))["labels"]
+        )
+
+    def submit(self, task, text, evidence, scopes=None, kind="fact", example=None):
+        if (
+            not text.strip()
+            or not evidence.strip()
+            or len(text) > 2000
+            or len(evidence) > 4000
+        ):
+            raise ValueError("Provide a short memory and supporting evidence.")
+        if kind not in KINDS:
+            raise ValueError("Invalid memory kind.")
+        if example is not None and (not example.strip() or len(example) > 320):
+            raise ValueError("Use a concrete example of at most 320 characters.")
+        labels = json.loads(
+            self.one("SELECT labels FROM tasks WHERE id=?", (task,))["labels"]
+        )
+        ids = scope_ids(self.nodes, labels["scopes"] if scopes is None else scopes)
+        revision = self.head()
+        with self.db:
+            cur = self.db.execute(
+                """INSERT OR IGNORE INTO memories(task,text,evidence,revision,scopes,kind)
+               VALUES(?,?,?,?,?,?)""",
+                (task, text.strip(), evidence, revision, json.dumps(ids), kind),
+            )
+            if cur.rowcount:
+                self.db.execute(
+                    "INSERT INTO search(rowid,text) VALUES(?,?)",
+                    (cur.lastrowid, text.strip()),
+                )
+                if example is not None:
+                    self.db.execute(
+                        "INSERT INTO examples(memory,proposed) VALUES(?,?)",
+                        (cur.lastrowid, example.strip()),
+                    )
+            return self.one(
+                "SELECT id,status FROM memories WHERE task=? AND text=?",
+                (task, text.strip()),
+            )
+
+    def edit(
+        self, memory, operation, proof="", replaces=None, scopes=None, example=None
+    ):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.inspect(memory)
+            if operation == "verify":
+                if example is not None:
+                    if not example.strip() or len(example) > 320:
+                        raise ValueError(
+                            "Use a verified example of at most 320 characters."
+                        )
+                    self.db.execute(
+                        """INSERT INTO examples(memory,verified) VALUES(?,?)
+                        ON CONFLICT(memory) DO UPDATE SET verified=excluded.verified""",
+                        (memory, example.strip()),
+                    )
+                elif row["kind"] == "rule" and row["example"] is None:
+                    raise ValueError(
+                        "Confirm a concrete example when verifying a business rule."
+                    )
+                if not proof.strip() or row["status"] not in ("candidate", "active"):
+                    raise ValueError(
+                        "Verification needs evidence and an eligible record."
+                    )
+                if replaces is not None:
+                    old = self.inspect(replaces)
+                    if replaces == memory or old["status"] != "active":
+                        raise ValueError(
+                            "Select a different active record to supersede."
+                        )
+                    self.db.execute(
+                        "UPDATE memories SET status='superseded',replaced_by=? WHERE id=?",
+                        (memory, replaces),
+                    )
+                self.db.execute(
+                    "UPDATE memories SET status='active',proof=? WHERE id=?",
+                    (proof, memory),
+                )
+            elif operation == "scope":
+                self.db.execute(
+                    "UPDATE memories SET scopes=? WHERE id=?",
+                    (json.dumps(scope_ids(self.nodes, scopes)), memory),
+                )
+            elif operation in ("pin", "unpin"):
+                self.db.execute(
+                    "UPDATE memories SET pinned=? WHERE id=?",
+                    (operation == "pin", memory),
+                )
+            elif operation == "forget" and row["status"] in ("active", "candidate"):
+                self.db.execute(
+                    "UPDATE memories SET previous=status,status='forgotten' WHERE id=?",
+                    (memory,),
+                )
+            elif operation == "restore" and row["status"] == "forgotten":
+                self.db.execute(
+                    "UPDATE memories SET status=previous,previous=NULL WHERE id=?",
+                    (memory,),
+                )
+            else:
+                raise ValueError("Invalid operation for this record.")
+            return self.inspect(memory)
+
+    def prompt_query(self, cwd, prompt, mode):
+        if mode not in ("fixed", "laya") or reference_ids(prompt):
+            return prompt
+        files = re.findall(
+            r"\b(?:read|reference in)\s+`?(?:\./)?([\w-]+\.(?:md|txt))`?(?=[\s,;:]|\.(?:\s|$)|$)",
+            prompt,
+            re.I,
+        )
+        if len(set(files)) != 1:
+            return prompt
+        document = read_small_text(Path(cwd) / files[0], 8192)
+        keys = reference_ids(document)
+        if len(keys) == 1:
+            key = next(iter(keys))
+            hits = self.db.execute(
+                """SELECT verified FROM search JOIN memories ON id=search.rowid
+                JOIN examples ON memory=id WHERE search MATCH ? AND status='active'
+                AND verified IS NOT NULL""",
+                ('"' + " ".join(terms(key)) + '"',),
+            )
+            if any(key in reference_ids(row[0]) for row in hits):
+                return prompt + "\nVerified example reference: " + key
+        elif mode == "fixed" and not keys and re.search(r"\brules?\b", prompt, re.I):
+            words = terms(document)[:128]
+            phrases = set()
+            for a, b, c in zip(words, words[1:], words[2:]):
+                if any(
+                    len(w) <= 2 or w in STOP_WORDS or w in INSTRUCTION_WORDS
+                    for w in (a, b, c)
+                ):
+                    continue
+                endings = {c}
+                if c.isascii() and c.isalpha() and not c.endswith(("ss", "us", "is")):
+                    endings.add(c[:-1] if c.endswith("s") else c + "s")
+                phrases.update(f'"{a} {b} {last}"' for last in endings)
+            if phrases:
+                matches = self.db.execute(
+                    """SELECT memories.text FROM search JOIN memories ON id=search.rowid
+                    JOIN examples ON memory=id WHERE search MATCH ? AND status='active'
+                    AND kind='rule' AND verified IS NOT NULL LIMIT 2""",
+                    (" OR ".join(sorted(phrases)),),
+                ).fetchall()
+                if len(matches) == 1:
+                    return prompt + "\nMatching verified rule: " + matches[0][0]
+        return prompt
+
+    def _rank(self, query, scopes, use_domains, procedure, focused=False, requested=()):
+        tokens = terms(scope_text(query) if focused else query)
+        references = reference_ids(query)
+        tokens = [
+            w for w in tokens if len(w) > 1 and (not focused or w not in STOP_WORDS)
+        ][:160]
+        # Include reference components even when a long request exceeds the prose limit.
+        reference_terms = [w for ref in sorted(references) for w in terms(ref)]
+        words = list(dict.fromkeys(reference_terms + tokens))[:80]
+        wanted_words = set(words)
+        # Group an English plural only when the query supplies its exact singular.
+        roots = {
+            w: w[:-1] if w.endswith("s") and w[:-1] in wanted_words else w
+            for w in words
+        }
+        phrases = set(zip(tokens, tokens[1:]))
+        hits = {}
+        rows = {}
+        if words:
+            match = " OR ".join('"' + w + '"' for w in words)
+            for i, r in enumerate(
+                self.db.execute(
+                    RECORDS
+                    + """ JOIN search ON search.rowid=m.id
+                       WHERE search MATCH ? AND m.status='active' ORDER BY rank,search.rowid""",
+                    (match,),
+                )
+            ):
+                hits[r["id"]] = 1 / (i + 1)
+                rows[r["id"]] = r
+
+        def parents(ids):
+            return {self.nodes.get(k, {}).get("parent") or k for k in ids}
+
+        wanted = set(scopes) - {"unknown", "project"}
+        eligible_scopes = set(requested)
+        if eligible_scopes:
+            eligible_scopes.update(parents(requested))
+            eligible_scopes.update(
+                s for s, node in self.nodes.items() if node.get("parent") in requested
+            )
+        scoped = set(eligible_scopes)
+        if use_domains and wanted:
+            families = parents(wanted)
+            scoped.update(k for k in self.nodes if parents([k]) & families)
+        if scoped:
+            for r in self.db.execute(
+                RECORDS
+                + """ WHERE m.status='active' AND EXISTS(
+                SELECT 1 FROM json_each(m.scopes) WHERE value IN (SELECT value FROM json_each(?)))""",
+                (json.dumps(sorted(scoped)),),
+            ):
+                rows[r["id"]] = r
+        common = {}
+        active_count = None
+        ranked = []
+        for r in rows.values():
+            ids = set(json.loads(r["scopes"]))
+            exact = wanted & ids
+            related = parents(wanted) & parents(ids)
+            score = hits.get(r["id"], 0)
+            matched_refs = (
+                references.intersection(reference_ids(r["example"]))
+                if references and r["example"]
+                else set()
+            )
+            if focused and score:
+                content = [
+                    w
+                    for w in terms(r["text"] + " " + (r["example"] or ""))
+                    if w not in STOP_WORDS and len(w) > 1
+                ]
+                shared = wanted_words.intersection(content)
+                if (
+                    not matched_refs
+                    and len(words) > 2
+                    and not ids & eligible_scopes
+                    and not (use_domains and (exact or related))
+                ):
+                    informative = {roots[w] for w in shared - INSTRUCTION_WORDS}
+                    if shared and not informative:
+                        continue
+                    if len(informative) == 1:
+                        word = next(iter(informative))
+                        if word not in common:
+                            variants = [w for w in words if roots[w] == word]
+                            n = self.db.execute(
+                                """SELECT count(*) FROM search JOIN memories ON id=search.rowid
+                            WHERE search MATCH ? AND status='active'""",
+                                (" OR ".join('"' + w + '"' for w in variants),),
+                            ).fetchone()[0]
+                            if active_count is None:
+                                active_count = self.db.execute(
+                                    "SELECT count(*) FROM memories WHERE status='active'"
+                                ).fetchone()[0]
+                            common[word] = n >= 2 and n * 4 >= active_count
+                        if common[word]:
+                            continue
+                coverage = len(shared) + len(
+                    phrases.intersection(zip(content, content[1:]))
+                )
+                score = (coverage + score / 2) / len(words)
+            if use_domains and (exact or related):
+                score += 2 if exact else 0.65
+            if score or ids & eligible_scopes:
+                bonus = int(procedure and r["kind"] == "procedure")
+                ranked.append((len(matched_refs), score + bonus, r["id"], dict(r)))
+        # Identical evidence can enter the store from independent tasks.
+        unique = {}
+        for _, _, _, record in sorted(ranked, reverse=True):
+            key = (record["kind"], record["scopes"], record["text"], record["example"])
+            unique.setdefault(key, record)
+        return list(unique.values())
+
+    def _fixed_initial(self, records, query, scopes):
+        if (
+            len(records) != 2
+            or len(scopes) != 1
+            or scopes[0] not in self.nodes
+            or reference_ids(query)
+        ):
+            return records
+        first, second = records
+        scope = scopes[0]
+        if (
+            first["kind"] != "rule"
+            or second["kind"] != "rule"
+            or scope not in json.loads(first["scopes"])
+        ):
+            return records
+        others = json.loads(second["scopes"])
+        family = self.nodes[scope].get("parent") or scope
+        if any(
+            s not in self.nodes or (self.nodes[s].get("parent") or s) == family
+            for s in others
+        ):
+            return records
+        words = set(terms(scope_text(query))) - STOP_WORDS - INSTRUCTION_WORDS
+
+        def matched(record):
+            return words.intersection(
+                terms(record["text"] + " " + (record["example"] or ""))
+            )
+
+        return [first] if matched(second) < matched(first) else records
+
+    def _credited(self, task_state, available):
+        # Attribute one verified outcome per task and action. Ignore searches after that verdict.
+        rows = self.db.execute(
+            """WITH credited AS (
+            SELECT DISTINCT e.task,e.action,o.success,c.uncached FROM events e
+            JOIN outcomes o ON o.task=e.task LEFT JOIN costs c ON c.task=e.task
+            WHERE e.state=? AND (SELECT count(*) FROM events prev
+                WHERE prev.task=e.task AND prev.seq<=e.seq)<=o.steps)
+            SELECT action,count(*) AS n,avg(success) AS rate,
+                CASE WHEN count(uncached)=count(*) THEN avg(uncached) END AS cost
+            FROM credited GROUP BY action""",
+            (task_state,),
+        )
+        return {r["action"]: r for r in rows if r["action"] in available}
+
+    def _ucb_action(self, known, available):
+        """Select like the MemCon paper: UCB over the mean reward with an efficiency bonus."""
+        # MemCon rewards success with +1 and failure with -0.5. It adds 0.3 * (1 - T / T_max).
+        # Here T is the mean uncached input, and T_max is the largest mean among compared actions.
+        costs = [r["cost"] for r in known.values() if r["cost"] is not None]
+        ceiling = max(costs) if costs and len(costs) == len(known) else None
+        total = sum(r["n"] for r in known.values())
+
+        def score(action):
+            row = known.get(action)
+            if row is None:
+                return math.inf
+            value = 1.5 * row["rate"] - 0.5
+            if ceiling:
+                value += 0.3 * max(0.0, 1 - row["cost"] / ceiling)
+            return value + 1.4 * math.sqrt(math.log(total) / row["n"])
+
+        return max(available, key=score)
+
+    def _adaptive_action(self, task_state, available):
+        policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "greedy")
+        if policy not in ("greedy", "ucb"):
+            raise ValueError("MEMORY_ADAPTIVE_POLICY must be greedy or ucb.")
+        known = self._credited(task_state, available)
+        if policy == "ucb":
+            return self._ucb_action(known, available)
+        if not known:
+            return available[0]
+        best_rate = max(r["rate"] for r in known.values())
+        trials = sum(r["n"] for r in known.values())
+        if not best_rate or trials % 8 == 0:
+            return min(available, key=lambda a: known[a]["n"] if a in known else 0)
+        tied = [a for a in available if a in known and known[a]["rate"] == best_rate]
+        if all(known[a]["cost"] is not None for a in tied):
+            return min(tied, key=lambda a: known[a]["cost"])
+        return tied[0]
+
+    def _select(self, ranked, count, cover):
+        # UTF-8 bytes conservatively bound byte-tokenized text without a tokenizer download.
+        budget = max(0, int(os.getenv("MEMORY_RECALL_TOKEN_BUDGET", "2048"))) - 2
+
+        def size(record):
+            # Add the list separator. The first record gets those two bytes back.
+            return len(json.dumps(record, ensure_ascii=True).encode()) + 2
+
+        def fit(order, limit):
+            kept = []
+            remaining = budget + 2
+            for record in order:
+                if len(kept) >= limit:
+                    break
+                cost = size(record)
+                if cost <= remaining:
+                    kept.append(record)
+                    remaining -= cost
+            return kept
+
+        if not cover:
+            return fit(ranked, count)
+        candidates = []
+        for record in ranked:
+            ids = set(json.loads(record["scopes"]))
+            direct = ids.intersection(cover)
+            related = {
+                s
+                for s in cover
+                if self.nodes.get(s, {}).get("parent") in ids
+                or any(self.nodes.get(i, {}).get("parent") == s for i in ids)
+            }
+            if direct or related:
+                candidates.append((record, direct, direct | related, size(record)))
+
+        def select_scopes(options):
+            selected = []
+            covered = set()
+            remaining = budget + 2
+            for scope in cover:
+                if scope in covered:
+                    continue
+                choices = [
+                    item
+                    for item in options
+                    if scope in item[2] and item[3] <= remaining
+                ]
+                if choices:
+                    record, _, applies, cost = next(
+                        (item for item in choices if scope in item[1]), choices[0]
+                    )
+                    selected.append(record)
+                    covered.update(applies)
+                    remaining -= cost
+            return selected, covered
+
+        selected, covered = select_scopes(candidates)
+        if selected and len(covered) < len(cover):
+            # A long first rule can crowd out another domain. Try a smaller complete set.
+            compact = sorted(candidates, key=lambda item: item[3] / len(item[2]))
+            alternative, covered_alternative = select_scopes(compact)
+            if len(covered_alternative) > len(covered):
+                return alternative
+        return selected or fit(ranked, count)
+
+    def _replay(self, result, mode):
+        # Preserve the historical event. A retried delivery must use current verified evidence.
+        refreshed = []
+        for previous in result["records"]:
+            record = self.inspect(previous["id"])
+            while record["replaced_by"] and record["status"] in (
+                "superseded",
+                "forgotten",
+            ):
+                record = self.inspect(record["replaced_by"])
+            if record["status"] != "active":
+                continue
+            current = {
+                k: record[k] for k in ("id", "text", "kind", "scopes", "revision")
+            }
+            if "example" in previous or record["example"] is not None:
+                current["example"] = record["example"]
+            if current not in refreshed:
+                refreshed.append(current)
+        if mode in ("laya", "domain") or (
+            mode == "rules" and result["action"] == "cover"
+        ):
+            refreshed = self._select(refreshed, len(refreshed), [])
+        result["mode"] = mode
+        return {**result, "records": refreshed}
+
+    def recall(self, task, query, event=None, stuck=False):
+        if not query.strip():
+            raise ValueError("Supply a recall query.")
+        event = event or uuid.uuid4().hex
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            t = self.one("SELECT * FROM tasks WHERE id=?", (task,))
+            prior = self.db.execute(
+                "SELECT result FROM events WHERE task=? AND event=?", (task, event)
+            ).fetchone()
+            if prior:
+                return self._replay(json.loads(prior[0]), t["mode"])
+            labels, mode = json.loads(t["labels"]), t["mode"]
+            seq = self.one("SELECT count(*) AS n FROM events WHERE task=?", (task,))[
+                "n"
+            ]
+            size = self.one("SELECT count(*) AS n FROM memories WHERE status='active'")[
+                "n"
+            ]
+            adaptive = mode in ("laya", "domain")
+            scopes = labels["scopes"]
+            requested = labels.get("requested_scopes", [])
+            tagged = (
+                tagged_scopes(query, self.nodes)
+                if mode in ("rules", "laya", "domain")
+                else None
+            )
+            if adaptive and seq:
+                # Use the new search terms. A follow-up can cross the initial task boundary.
+                scopes = tagged or rule_labels(query, self.nodes)[1]
+                requested = scopes
+            cover = requested if adaptive and len(requested) > 1 else []
+            prefer = cover or [
+                s for s in tagged or () if s not in ("unknown", "project")
+            ]
+            if mode == "rules":
+                cover = prefer
+            parts = [labels["kind"], min(seq, 2), bool(stuck), min(size // 10, 5)]
+            state = json.dumps(
+                parts + [mode, bool(cover)] if adaptive or cover else parts
+            )
+            candidates = self._rank(
+                query, scopes, mode == "domain", False, mode != "off", prefer
+            )
+            available = ["recall1", "recall2", "recall3"]
+            if any(r["kind"] == "procedure" for r in candidates):
+                available.append("procedure")
+            if stuck:
+                available.append("retry")
+            if not cover and (mode == "rules" or (adaptive and (seq or stuck))):
+                dup = self.db.execute("""SELECT min(id) AS keep,max(id) AS drop_id FROM memories
+                     LEFT JOIN examples ON memory=id WHERE status='active' AND pinned=0
+                     GROUP BY text,scopes,kind,verified HAVING count(*)>1 LIMIT 1""").fetchone()
+                if dup:
+                    available.append("consolidate")
+                stale = self.db.execute(
+                    "SELECT id FROM memories WHERE status='superseded' AND pinned=0 LIMIT 1"
+                ).fetchone()
+                if stale:
+                    available.append("forget")
+            available.append("skip")
+            if mode in ("off", "fixed"):
+                action = "skip" if mode == "off" else "recall2"
+            elif cover:
+                action = "cover"
+            elif adaptive:
+                initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "fixed")
+                if initial not in ("fixed", "learned"):
+                    raise ValueError(
+                        "MEMORY_ADAPTIVE_INITIAL must be fixed or learned."
+                    )
+                if not seq and not stuck and initial == "learned" and candidates:
+                    # The policy learns how many records the first lookup returns.
+                    action = self._adaptive_action(
+                        state, ["recall1", "recall2", "recall3", "skip"]
+                    )
+                elif not seq and not stuck:
+                    action = "recall1" if candidates else "skip"
+                else:
+                    if stuck:
+                        available.remove("retry")
+                        available.insert(0, "retry")
+                    action = self._adaptive_action(state, available)
+            else:
+                counts = dict(
+                    self.db.execute(
+                        """SELECT action,count(*) FROM events JOIN tasks ON tasks.id=events.task
+                   WHERE state=? AND mode NOT IN ('fixed','off') GROUP BY action""",
+                        (state,),
+                    )
+                )
+                qs = dict(
+                    self.db.execute(
+                        "SELECT action,q FROM policy WHERE state=?", (state,)
+                    )
+                )
+                total = sum(counts.values())
+
+                def score(a):
+                    n = counts.get(a, 0)
+                    return (
+                        qs.get(a, ACTIONS[a]) + 1.4 * math.sqrt(math.log(total + 1) / n)
+                        if n
+                        else math.inf
+                    )
+
+                action = max(available, key=score)
+            if action == "consolidate":
+                self.db.execute(
+                    "UPDATE memories SET status='superseded',replaced_by=? WHERE id=?",
+                    tuple(dup),
+                )
+            if action == "forget":
+                self.db.execute(
+                    "UPDATE memories SET previous=status,status='forgotten' WHERE id=?",
+                    (stale[0],),
+                )
+            ranked = candidates
+            if action == "retry" and (not adaptive or not candidates):
+                initial = self.db.execute(
+                    "SELECT result FROM events WHERE task=? ORDER BY seq LIMIT 1",
+                    (task,),
+                ).fetchone()
+                if initial:
+                    retry_query = query + " " + json.loads(initial[0]).get("query", "")
+                    ranked = self._rank(
+                        retry_query, scopes, mode == "domain", False, adaptive
+                    )
+            if action in ("procedure", "forget", "consolidate"):
+                ranked = self._rank(
+                    query,
+                    scopes,
+                    mode == "domain",
+                    action == "procedure",
+                    True,
+                )
+            if adaptive and action == "retry" and seq and ranked:
+                seen = {
+                    r[0]
+                    for r in self.db.execute(
+                        """SELECT DISTINCT value FROM events,json_each(events.records)
+                    WHERE task=?""",
+                        (task,),
+                    )
+                }
+                fresh = [r for r in ranked if r["id"] not in seen]
+                last = json.loads(
+                    self.one(
+                        "SELECT result FROM events WHERE task=? ORDER BY seq DESC LIMIT 1",
+                        (task,),
+                    )["result"]
+                )
+                if terms(last["query"]) == terms(query):
+                    ranked = fresh or ranked
+                elif ranked[0]["id"] in seen and fresh:
+                    ranked = [ranked[0], *fresh]
+            count = {"recall1": 1, "recall3": 3, "cover": 1, "skip": 0}.get(action, 2)
+            records = (
+                self._select(ranked, count, prefer)
+                if (adaptive or cover) and count
+                else ranked[:count]
+            )
+            if mode == "fixed" and not seq and not stuck:
+                records = self._fixed_initial(records, query, scopes)
+            result = {
+                "task": task,
+                "event": event,
+                "action": action,
+                "query": query[:2000],
+                "scopes": scopes,
+                "records": records,
+            }
+            result["mode"] = mode
+            self.db.execute(
+                "INSERT INTO events(task,event,state,action,records,result) VALUES(?,?,?,?,?,?)",
+                (
+                    task,
+                    event,
+                    state,
+                    action,
+                    json.dumps([r["id"] for r in records]),
+                    json.dumps(result),
+                ),
+            )
+            return result
+
+    def head(self):
+        try:
+            return git(self.root, "rev-parse", "HEAD")
+        except subprocess.CalledProcessError:
+            return "unborn"
+
+    def save_check(self, memory, command):
+        """Keep the command that verified a record, so a later recheck can detect drift."""
+        if not command or not all(isinstance(part, str) for part in command):
+            raise ValueError("Supply the verification command as a list of strings.")
+        with self.db:
+            self.db.execute(
+                """INSERT INTO checks(memory,command,revision) VALUES(?,?,?)
+                ON CONFLICT(memory) DO UPDATE SET command=excluded.command,revision=excluded.revision""",
+                (memory, json.dumps(command), self.head()),
+            )
+
+    def stored_checks(self, memories=()):
+        rows = self.db.execute(
+            """SELECT c.memory,c.command,c.revision FROM checks c
+            JOIN memories m ON m.id=c.memory WHERE m.status='active' ORDER BY c.memory"""
+        ).fetchall()
+        wanted = set(memories)
+        if wanted - {r["memory"] for r in rows}:
+            raise ValueError(
+                "Each selected record must be active and have a stored check."
+            )
+        return [
+            {
+                "memory": r["memory"],
+                "command": json.loads(r["command"]),
+                "revision": r["revision"],
+            }
+            for r in rows
+            if not wanted or r["memory"] in wanted
+        ]
+
+    def utility(self):
+        """Count the judged tasks that received each record before their verdict."""
+        verdicts = {
+            r["task"]: (bool(r["success"]), r["steps"])
+            for r in self.db.execute("SELECT task,success,steps FROM outcomes")
+        }
+        delivered = {}
+        position = {}
+        for r in self.db.execute("SELECT task,records FROM events ORDER BY task,seq"):
+            position[r["task"]] = position.get(r["task"], 0) + 1
+            verdict = verdicts.get(r["task"])
+            # A search after the verdict did not influence that verdict.
+            if verdict and position[r["task"]] > verdict[1]:
+                continue
+            for memory in json.loads(r["records"]):
+                delivered.setdefault(memory, set()).add(r["task"])
+        result = []
+        for r in self.db.execute(
+            "SELECT id,kind,status,text FROM memories ORDER BY id"
+        ):
+            tasks = delivered.get(r["id"], set())
+            passed = sum(1 for t in tasks if verdicts.get(t, (None,))[0] is True)
+            failed = sum(1 for t in tasks if verdicts.get(t, (None,))[0] is False)
+            result.append(
+                {
+                    "id": r["id"],
+                    "kind": r["kind"],
+                    "status": r["status"],
+                    "text": r["text"][:120],
+                    "tasks": len(tasks),
+                    "passed": passed,
+                    "failed": failed,
+                    "unjudged": len(tasks) - passed - failed,
+                    "pass_rate": round(passed / (passed + failed), 3)
+                    if passed + failed
+                    else None,
+                }
+            )
+        return result
+
+    def outcome(self, task, success, evidence, uncached_tokens=None):
+        if not evidence.strip() or type(success) is not bool:
+            raise ValueError("Supply a verified verdict and evidence.")
+        if uncached_tokens is not None and (
+            type(uncached_tokens) is not int or uncached_tokens < 0
+        ):
+            raise ValueError("Uncached input tokens must be a nonnegative integer.")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            previous = self.db.execute(
+                "SELECT success FROM outcomes WHERE task=?", (task,)
+            ).fetchone()
+            if uncached_tokens is not None:
+                self.db.execute(
+                    """INSERT INTO costs(task,uncached) VALUES(?,?)
+                    ON CONFLICT(task) DO UPDATE SET uncached=excluded.uncached""",
+                    (task, uncached_tokens),
+                )
+            steps = self.one("SELECT count(*) AS n FROM events WHERE task=?", (task,))[
+                "n"
+            ]
+            self.db.execute(
+                """INSERT INTO outcomes(task,success,evidence,steps) VALUES(?,?,?,?)
+                ON CONFLICT(task) DO UPDATE SET success=excluded.success,evidence=excluded.evidence""",
+                (task, success, evidence, steps),
+            )
+            mode = self.one("SELECT mode FROM tasks WHERE id=?", (task,))["mode"]
+            if mode not in ("off", "fixed") and (
+                previous is None or previous["success"] != success
+            ):
+                self._update_policy(task, rebuild=previous is not None)
+        return {"task": task, "success": success}
+
+    def _update_policy(self, task, rebuild):
+        # A correction changes the starting value of later updates for the same state.
+        if rebuild:
+            self.db.execute("DELETE FROM policy")
+            outcomes = self.db.execute("""SELECT outcomes.* FROM outcomes JOIN tasks ON tasks.id=task
+                WHERE mode NOT IN ('off','fixed') ORDER BY seq""")
+        else:
+            outcomes = self.db.execute("SELECT * FROM outcomes WHERE task=?", (task,))
+        values = {}
+        for o in outcomes:
+            reward = 1 + 0.3 * max(0, 1 - o["steps"] / 30) if o["success"] else -0.5
+            for i, r in enumerate(
+                self.db.execute(
+                    "SELECT state,action FROM events WHERE task=? ORDER BY seq LIMIT ?",
+                    (o["task"], o["steps"]),
+                ).fetchall()[::-1]
+            ):
+                key = tuple(r)
+                if key not in values:
+                    saved = (
+                        None
+                        if rebuild
+                        else self.db.execute(
+                            "SELECT q FROM policy WHERE state=? AND action=?", key
+                        ).fetchone()
+                    )
+                    values[key] = ACTIONS[r["action"]] if saved is None else saved[0]
+                old = values[key]
+                values[key] = old + 0.15 * (0.9**i * reward - old)
+        self.db.executemany(
+            """INSERT INTO policy VALUES(?,?,?) ON CONFLICT(state,action) DO UPDATE SET q=excluded.q""",
+            [(s, a, q) for (s, a), q in values.items()],
+        )

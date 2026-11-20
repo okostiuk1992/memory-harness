@@ -1,0 +1,3218 @@
+{
+  "scores": {
+    "previous-laya": {
+      "trials": 4,
+      "passed": 4,
+      "input_tokens": 680902,
+      "uncached_input_tokens": 120518,
+      "uncached_input_per_success": 30129.5,
+      "initial_records": 6,
+      "initial_context_bytes": 2050,
+      "all_expected_at_start": 3,
+      "tasks_needing_memory": 3,
+      "followup_searches": 0,
+      "classifier_fallbacks": 0
+    },
+    "laya": {
+      "trials": 4,
+      "passed": 4,
+      "input_tokens": 608653,
+      "uncached_input_tokens": 89997,
+      "uncached_input_per_success": 22499.25,
+      "initial_records": 5,
+      "initial_context_bytes": 1927,
+      "all_expected_at_start": 3,
+      "tasks_needing_memory": 3,
+      "followup_searches": 0,
+      "classifier_fallbacks": 0
+    },
+    "previous-domain": {
+      "trials": 4,
+      "passed": 4,
+      "input_tokens": 695728,
+      "uncached_input_tokens": 91184,
+      "uncached_input_per_success": 22796.0,
+      "initial_records": 6,
+      "initial_context_bytes": 2045,
+      "all_expected_at_start": 3,
+      "tasks_needing_memory": 3,
+      "followup_searches": 0,
+      "classifier_fallbacks": 0
+    },
+    "domain": {
+      "trials": 4,
+      "passed": 4,
+      "input_tokens": 550286,
+      "uncached_input_tokens": 88334,
+      "uncached_input_per_success": 22083.5,
+      "initial_records": 5,
+      "initial_context_bytes": 1927,
+      "all_expected_at_start": 3,
+      "tasks_needing_memory": 3,
+      "followup_searches": 0,
+      "classifier_fallbacks": 0
+    },
+    "fixed": {
+      "trials": 4,
+      "passed": 4,
+      "input_tokens": 582303,
+      "uncached_input_tokens": 76319,
+      "uncached_input_per_success": 19079.75,
+      "initial_records": 8,
+      "initial_context_bytes": 2350,
+      "all_expected_at_start": 3,
+      "tasks_needing_memory": 3,
+      "followup_searches": 0,
+      "classifier_fallbacks": 0
+    }
+  },
+  "runs": [
+    {
+      "model": "gpt-6.2-sol",
+      "suite": "print",
+      "mode": "laya",
+      "legacy": true,
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "source_sha256": {
+        "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+        "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+        "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+        "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+      },
+      "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+      "active_rules": 8,
+      "cases": [
+        {
+          "task": "stock",
+          "passed": true,
+          "expected_ids": [
+            1
+          ],
+          "initial_ids": [
+            1
+          ],
+          "initial_context_bytes": 425,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "posters"
+            ],
+            "confidence": 0.15,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "latency_ms": 1295.28
+          },
+          "usage": {
+            "input_tokens": 196861,
+            "cached_input_tokens": 160640,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 606,
+            "reasoning_output_tokens": 10
+          },
+          "uncached_input_tokens": 36221,
+          "seconds": 24.73,
+          "trace_sha256": "f8f0703afbdc9037c8ba00ae751665b51caf523aa25cd47a2872c5c1d9ae8df9"
+        },
+        {
+          "task": "approval",
+          "passed": true,
+          "expected_ids": [
+            2
+          ],
+          "initial_ids": [
+            2,
+            4
+          ],
+          "initial_context_bytes": 599,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners"
+            ],
+            "confidence": 0.1154,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 441.08
+          },
+          "usage": {
+            "input_tokens": 199136,
+            "cached_input_tokens": 182656,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 573,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 16480,
+          "seconds": 27.51,
+          "trace_sha256": "894be47d988ec643de408ea3238498ece948d8921e26ec9b7a7b7a3085ace438"
+        },
+        {
+          "task": "job",
+          "passed": true,
+          "expected_ids": [
+            1,
+            2
+          ],
+          "initial_ids": [
+            1,
+            2,
+            3
+          ],
+          "initial_context_bytes": 793,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners",
+              "posters"
+            ],
+            "confidence": 0.089,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 619.16
+          },
+          "usage": {
+            "input_tokens": 158974,
+            "cached_input_tokens": 130560,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 675,
+            "reasoning_output_tokens": 8
+          },
+          "uncached_input_tokens": 28414,
+          "seconds": 27.12,
+          "trace_sha256": "438947b64470513a36f5534651916a8607a9d93af5aedf361dd564844bd9f58c"
+        },
+        {
+          "task": "audit",
+          "passed": true,
+          "expected_ids": [],
+          "initial_ids": [],
+          "initial_context_bytes": 233,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "unknown"
+            ],
+            "confidence": 0.0746,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 477.49
+          },
+          "usage": {
+            "input_tokens": 125931,
+            "cached_input_tokens": 86528,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 425,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 39403,
+          "seconds": 21.19,
+          "trace_sha256": "aef4cd791fe472c95443a56355f45553383382c13ffa80a207736ba03ae02ee8"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "suite": "print",
+      "mode": "laya",
+      "legacy": false,
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "source_sha256": {
+        "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+        "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+        "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+        "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+      },
+      "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+      "active_rules": 8,
+      "cases": [
+        {
+          "task": "stock",
+          "passed": true,
+          "expected_ids": [
+            1
+          ],
+          "initial_ids": [
+            1
+          ],
+          "initial_context_bytes": 422,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "posters"
+            ],
+            "confidence": 0.1762,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "requested_scopes": [
+              "posters"
+            ],
+            "latency_ms": 506.57
+          },
+          "usage": {
+            "input_tokens": 137578,
+            "cached_input_tokens": 108160,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 389,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 29418,
+          "seconds": 27.5,
+          "trace_sha256": "4c2b9ad4db042026b3023b312ea47740a332ee8a1d5fac14ee19883e634e049a"
+        },
+        {
+          "task": "approval",
+          "passed": true,
+          "expected_ids": [
+            2
+          ],
+          "initial_ids": [
+            2
+          ],
+          "initial_context_bytes": 468,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners"
+            ],
+            "confidence": 0.142,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "requested_scopes": [
+              "banners"
+            ],
+            "latency_ms": 383.45
+          },
+          "usage": {
+            "input_tokens": 137362,
+            "cached_input_tokens": 122240,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 386,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 15122,
+          "seconds": 20.58,
+          "trace_sha256": "a8ff37eb0d07b2cf64affdfa5f1ceeeab7cc3c797555f027ba88af7db9f24f6d"
+        },
+        {
+          "task": "job",
+          "passed": true,
+          "expected_ids": [
+            1,
+            2
+          ],
+          "initial_ids": [
+            2,
+            1
+          ],
+          "initial_context_bytes": 647,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners",
+              "posters"
+            ],
+            "confidence": 0.0631,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "requested_scopes": [
+              "banners",
+              "posters"
+            ],
+            "latency_ms": 446.04
+          },
+          "usage": {
+            "input_tokens": 197849,
+            "cached_input_tokens": 181376,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 579,
+            "reasoning_output_tokens": 28
+          },
+          "uncached_input_tokens": 16473,
+          "seconds": 27.08,
+          "trace_sha256": "e62a38c9d4b18a4e73ba64ddc0d4a38d19994e221ce3af30d80dcd4f1d97ad89"
+        },
+        {
+          "task": "audit",
+          "passed": true,
+          "expected_ids": [],
+          "initial_ids": [
+            6
+          ],
+          "initial_context_bytes": 390,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "unknown"
+            ],
+            "confidence": 0.0732,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "requested_scopes": [
+              "unknown"
+            ],
+            "latency_ms": 429.41
+          },
+          "usage": {
+            "input_tokens": 135864,
+            "cached_input_tokens": 106880,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 468,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 28984,
+          "seconds": 23.0,
+          "trace_sha256": "8717beafb8c6221adf8f380564548e1eeb7694d82d5ce29097d655547c67ac47"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "suite": "print",
+      "mode": "domain",
+      "legacy": true,
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "source_sha256": {
+        "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+        "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+        "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+        "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+      },
+      "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+      "active_rules": 8,
+      "cases": [
+        {
+          "task": "stock",
+          "passed": true,
+          "expected_ids": [
+            1
+          ],
+          "initial_ids": [
+            1
+          ],
+          "initial_context_bytes": 425,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "posters"
+            ],
+            "confidence": 0.15,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "latency_ms": 566.11
+          },
+          "usage": {
+            "input_tokens": 185354,
+            "cached_input_tokens": 171136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 543,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 14218,
+          "seconds": 24.52,
+          "trace_sha256": "79b2094a2d91f8619975de295bf53ae524f9d40231d9359e04eb9e2bc8ee2f1d"
+        },
+        {
+          "task": "approval",
+          "passed": true,
+          "expected_ids": [
+            2
+          ],
+          "initial_ids": [
+            2,
+            4
+          ],
+          "initial_context_bytes": 599,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners"
+            ],
+            "confidence": 0.1154,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 568.32
+          },
+          "usage": {
+            "input_tokens": 165658,
+            "cached_input_tokens": 136064,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 511,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 29594,
+          "seconds": 23.04,
+          "trace_sha256": "521556d1098ec12dbae73f13fd865bdcb8acce8da96fce4b63d2921745f57fa9"
+        },
+        {
+          "task": "job",
+          "passed": true,
+          "expected_ids": [
+            1,
+            2
+          ],
+          "initial_ids": [
+            1,
+            2,
+            4
+          ],
+          "initial_context_bytes": 788,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners",
+              "posters"
+            ],
+            "confidence": 0.089,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 783.33
+          },
+          "usage": {
+            "input_tokens": 188998,
+            "cached_input_tokens": 173952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 716,
+            "reasoning_output_tokens": 11
+          },
+          "uncached_input_tokens": 15046,
+          "seconds": 29.94,
+          "trace_sha256": "139bbf5630fa303a2b703dc62d8c3fcfb77e8c9c327aec8d21dc000f28fb3c43"
+        },
+        {
+          "task": "audit",
+          "passed": true,
+          "expected_ids": [],
+          "initial_ids": [],
+          "initial_context_bytes": 233,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "unknown"
+            ],
+            "confidence": 0.0746,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "latency_ms": 570.3
+          },
+          "usage": {
+            "input_tokens": 155718,
+            "cached_input_tokens": 123392,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 465,
+            "reasoning_output_tokens": 12
+          },
+          "uncached_input_tokens": 32326,
+          "seconds": 20.49,
+          "trace_sha256": "8330d4eefb94d53a61d0c0cddc364897708446404cc3982e3c8f07526a78a532"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "suite": "print",
+      "mode": "domain",
+      "legacy": false,
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "source_sha256": {
+        "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+        "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+        "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+        "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+      },
+      "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+      "active_rules": 8,
+      "cases": [
+        {
+          "task": "stock",
+          "passed": true,
+          "expected_ids": [
+            1
+          ],
+          "initial_ids": [
+            1
+          ],
+          "initial_context_bytes": 422,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "posters"
+            ],
+            "confidence": 0.1762,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "requested_scopes": [
+              "posters"
+            ],
+            "latency_ms": 788.33
+          },
+          "usage": {
+            "input_tokens": 109061,
+            "cached_input_tokens": 93952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 434,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 15109,
+          "seconds": 18.81,
+          "trace_sha256": "c971c84a0fe5133f5da6896f5df8cc2389a55ea229b2aa297be8e12924b85625"
+        },
+        {
+          "task": "approval",
+          "passed": true,
+          "expected_ids": [
+            2
+          ],
+          "initial_ids": [
+            2
+          ],
+          "initial_context_bytes": 468,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners"
+            ],
+            "confidence": 0.142,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "scope_source": "catalog_alias",
+            "requested_scopes": [
+              "banners"
+            ],
+            "latency_ms": 776.74
+          },
+          "usage": {
+            "input_tokens": 135241,
+            "cached_input_tokens": 107392,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 349,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 27849,
+          "seconds": 19.99,
+          "trace_sha256": "d33a4de130765cb5368ef23195309de8b7f080c6496c39b8f0123168f8749881"
+        },
+        {
+          "task": "job",
+          "passed": true,
+          "expected_ids": [
+            1,
+            2
+          ],
+          "initial_ids": [
+            2,
+            1
+          ],
+          "initial_context_bytes": 647,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners",
+              "posters"
+            ],
+            "confidence": 0.0631,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "requested_scopes": [
+              "banners",
+              "posters"
+            ],
+            "latency_ms": 403.07
+          },
+          "usage": {
+            "input_tokens": 167109,
+            "cached_input_tokens": 137344,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 464,
+            "reasoning_output_tokens": 16
+          },
+          "uncached_input_tokens": 29765,
+          "seconds": 22.06,
+          "trace_sha256": "dd4fa90bc939d3df5f9ab798ab052e69b4351482856d0f8d3a3312c0e4ac1620"
+        },
+        {
+          "task": "audit",
+          "passed": true,
+          "expected_ids": [],
+          "initial_ids": [
+            6
+          ],
+          "initial_context_bytes": 390,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "unknown"
+            ],
+            "confidence": 0.0732,
+            "classifier": "laya",
+            "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+            "requested_scopes": [
+              "unknown"
+            ],
+            "latency_ms": 617.26
+          },
+          "usage": {
+            "input_tokens": 138875,
+            "cached_input_tokens": 123264,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 462,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 15611,
+          "seconds": 20.57,
+          "trace_sha256": "560b2f1ef27fd8dfe66a0eb62568e7ef157d4c4e5f23bdaf578a5452a7122b7b"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "suite": "print",
+      "mode": "fixed",
+      "legacy": false,
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "source_sha256": {
+        "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+        "project_memory.cli": "edf5847b2b45854e5a9f6724ea1db5517bd13810db6485872a3277535cc62e65",
+        "project_memory.codex": "a9215517c3b220d4c3c5bb3b5da656d17176f681a44284edee028a64ed54874d",
+        "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+      },
+      "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+      "active_rules": 8,
+      "cases": [
+        {
+          "task": "stock",
+          "passed": true,
+          "expected_ids": [
+            1
+          ],
+          "initial_ids": [
+            1,
+            7
+          ],
+          "initial_context_bytes": 550,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "posters"
+            ],
+            "classifier": "rules",
+            "confidence": null,
+            "requested_scopes": [
+              "posters"
+            ],
+            "latency_ms": 0.11
+          },
+          "usage": {
+            "input_tokens": 137969,
+            "cached_input_tokens": 108416,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 406,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 29553,
+          "seconds": 19.72,
+          "trace_sha256": "1ebff4196c8e60e4ef37f58b4f17de2d6594c5b58d7fcdc9c16d558c3f131607"
+        },
+        {
+          "task": "approval",
+          "passed": true,
+          "expected_ids": [
+            2
+          ],
+          "initial_ids": [
+            4,
+            2
+          ],
+          "initial_context_bytes": 620,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners"
+            ],
+            "classifier": "rules",
+            "confidence": null,
+            "requested_scopes": [
+              "banners"
+            ],
+            "latency_ms": 0.16
+          },
+          "usage": {
+            "input_tokens": 108526,
+            "cached_input_tokens": 93440,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 341,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 15086,
+          "seconds": 19.59,
+          "trace_sha256": "be5ee40c981c90f41452f6d7d00810e4a67b7be275995268c2a60d2ce4b0a286"
+        },
+        {
+          "task": "job",
+          "passed": true,
+          "expected_ids": [
+            1,
+            2
+          ],
+          "initial_ids": [
+            1,
+            2
+          ],
+          "initial_context_bytes": 647,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "banners",
+              "posters"
+            ],
+            "classifier": "rules",
+            "confidence": null,
+            "requested_scopes": [
+              "banners",
+              "posters"
+            ],
+            "latency_ms": 0.13
+          },
+          "usage": {
+            "input_tokens": 137524,
+            "cached_input_tokens": 122240,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 513,
+            "reasoning_output_tokens": 12
+          },
+          "uncached_input_tokens": 15284,
+          "seconds": 21.38,
+          "trace_sha256": "399ca7a6995f305a21a710f295cb53e55f3ea4af85e503b67b476fa84e2521ef"
+        },
+        {
+          "task": "audit",
+          "passed": true,
+          "expected_ids": [],
+          "initial_ids": [
+            5,
+            4
+          ],
+          "initial_context_bytes": 533,
+          "recall_calls_after_start": 0,
+          "labels": {
+            "kind": "feature",
+            "scopes": [
+              "unknown"
+            ],
+            "classifier": "rules",
+            "confidence": null,
+            "requested_scopes": [
+              "unknown"
+            ],
+            "latency_ms": 0.1
+          },
+          "usage": {
+            "input_tokens": 198284,
+            "cached_input_tokens": 181888,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 556,
+            "reasoning_output_tokens": 0
+          },
+          "uncached_input_tokens": 16396,
+          "seconds": 27.3,
+          "trace_sha256": "19ba2795f87871846cd39e251f6df94e61230967b0a2a087bdb8170da696689f"
+        }
+      ]
+    }
+  ],
+  "method": "The release ran four print tasks once per configuration. The fixtures and model were identical across modes. Each implementation used its corresponding prompt and verification format. Every verifier checked 211 inputs.",
+  "earlier_trials": {
+    "Dispatch development": {
+      "before-laya": {
+        "model": "gpt-6.2-sol",
+        "mode": "laya",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "070b6c6860a19968b65ebff50a8892e39aeba02e8caaadfa45e84380d45fdd21",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "carton",
+            "passed": false,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              7
+            ],
+            "initial_context_bytes": 388,
+            "recall_calls_after_start": 6,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "returns"
+              ],
+              "confidence": 0.1137,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 594.62
+            },
+            "usage": {
+              "input_tokens": 262860,
+              "cached_input_tokens": 245120,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 574,
+              "reasoning_output_tokens": 25
+            },
+            "uncached_input_tokens": 17740,
+            "seconds": 61.93,
+            "trace_sha256": "7d019dc6b66f0787266226e40ef192fa1d6f1ada7e13b0eaca16a89f01f4bf8d"
+          },
+          {
+            "task": "tray",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              8,
+              2
+            ],
+            "initial_context_bytes": 516,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.0956,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 892.69
+            },
+            "usage": {
+              "input_tokens": 138880,
+              "cached_input_tokens": 123264,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 539,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15616,
+            "seconds": 22.18,
+            "trace_sha256": "3d1b099ac365f4ff94bd439ee828eef23a897781e68cd3001592da0e2c60b2e8"
+          },
+          {
+            "task": "both",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              8,
+              7,
+              2
+            ],
+            "initial_context_bytes": 672,
+            "recall_calls_after_start": 1,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.1278,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 666.03
+            },
+            "usage": {
+              "input_tokens": 199965,
+              "cached_input_tokens": 183424,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 820,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16541,
+            "seconds": 29.13,
+            "trace_sha256": "7e7f7f9f518757456d50bc81126038639bc78b8b9825cf2b864c1c41eadda2d8"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              8
+            ],
+            "initial_context_bytes": 364,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "returns"
+              ],
+              "confidence": 0.1791,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 367.0
+            },
+            "usage": {
+              "input_tokens": 138954,
+              "cached_input_tokens": 123008,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 470,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15946,
+            "seconds": 22.73,
+            "trace_sha256": "da013d20368a3934f294e34124685e41496ff106a8ae6ff2f1934917c20e9f7c"
+          }
+        ]
+      },
+      "laya": {
+        "model": "gpt-6.2-sol",
+        "mode": "laya",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "bc22e07ed0cb48e5433c54ed586dbc2db1a702459b2833267c70cb30c9a6bf8d",
+          "project_memory.cli": "9820604c1a9cd37072faf7704698d679bd7e15d51e31205f4ec972795286e747",
+          "project_memory.codex": "8227d62e725792c76cc8ffa385341a4fbc0ad8882b010466d63f832c29f894f6",
+          "project_memory.store": "54c901dce1a9dfb4c9ea195158ad22028024d2d635dcc20579dc01af4eabbe8c"
+        },
+        "fixture_sha256": "070b6c6860a19968b65ebff50a8892e39aeba02e8caaadfa45e84380d45fdd21",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "carton",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1,
+              5
+            ],
+            "initial_context_bytes": 745,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "returns"
+              ],
+              "confidence": 0.1137,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "cartons",
+                "returns"
+              ],
+              "latency_ms": 238.65
+            },
+            "usage": {
+              "input_tokens": 197974,
+              "cached_input_tokens": 181888,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 611,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16086,
+            "seconds": 24.79,
+            "trace_sha256": "09f0af43ce8b23c85ecae1b32135283b9dd75fedd40759dbddec03928eb09a18"
+          },
+          {
+            "task": "tray",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              6,
+              2
+            ],
+            "initial_context_bytes": 697,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.0956,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 502.65
+            },
+            "usage": {
+              "input_tokens": 139499,
+              "cached_input_tokens": 109312,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 576,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 30187,
+            "seconds": 42.62,
+            "trace_sha256": "8dd4e8cc6039263b65ebe6e52068aa89719106cbd1ad6fe848220ca04672ca25"
+          },
+          {
+            "task": "both",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              5,
+              2
+            ],
+            "initial_context_bytes": 938,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.1278,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "cartons",
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 460.19
+            },
+            "usage": {
+              "input_tokens": 139674,
+              "cached_input_tokens": 123776,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 652,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15898,
+            "seconds": 44.48,
+            "trace_sha256": "9596252aca9ce7529f5c3f2d56080dcd2cc89b8198437f31ae9ffedbe97d4ee4"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              8
+            ],
+            "initial_context_bytes": 503,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "returns"
+              ],
+              "confidence": 0.1791,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "returns"
+              ],
+              "latency_ms": 443.91
+            },
+            "usage": {
+              "input_tokens": 197147,
+              "cached_input_tokens": 166016,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 604,
+              "reasoning_output_tokens": 14
+            },
+            "uncached_input_tokens": 31131,
+            "seconds": 28.17,
+            "trace_sha256": "bc36e94a71643131f671ff85f79c4f04a948e7cfd34422c1f50d1c5d561bbe9b"
+          }
+        ]
+      },
+      "before-domain": {
+        "model": "gpt-6.2-sol",
+        "mode": "domain",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "070b6c6860a19968b65ebff50a8892e39aeba02e8caaadfa45e84380d45fdd21",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "carton",
+            "passed": false,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              5
+            ],
+            "initial_context_bytes": 380,
+            "recall_calls_after_start": 1,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "returns"
+              ],
+              "confidence": 0.1137,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 550.35
+            },
+            "usage": {
+              "input_tokens": 138932,
+              "cached_input_tokens": 93696,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 343,
+              "reasoning_output_tokens": 13
+            },
+            "uncached_input_tokens": 45236,
+            "seconds": 17.36,
+            "trace_sha256": "34ecd9b859775d4158dba6731573107b71c1a142640c24e1c3d39843f2d7c26f"
+          },
+          {
+            "task": "tray",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              6
+            ],
+            "initial_context_bytes": 516,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.0956,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 670.96
+            },
+            "usage": {
+              "input_tokens": 154515,
+              "cached_input_tokens": 134656,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 506,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 19859,
+            "seconds": 23.41,
+            "trace_sha256": "3aa0d5327ba8f90e2e0c3975ccbea1b7734c2167cc4fa2011e9033064bce3745"
+          },
+          {
+            "task": "both",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              2,
+              5,
+              6
+            ],
+            "initial_context_bytes": 664,
+            "recall_calls_after_start": 2,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.1278,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 748.07
+            },
+            "usage": {
+              "input_tokens": 286043,
+              "cached_input_tokens": 261632,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 869,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 24411,
+            "seconds": 35.42,
+            "trace_sha256": "27b461a4367c9d4f547c96ea38f8ac7e4bcd3267d3c55c2cae6c1d80a35bcd82"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 364,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "returns"
+              ],
+              "confidence": 0.1791,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 624.29
+            },
+            "usage": {
+              "input_tokens": 129639,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 476,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14055,
+            "seconds": 20.21,
+            "trace_sha256": "bdfd5d76640bda994f8e0e4b293d16e481dc3584132b554206295d443a704874"
+          }
+        ]
+      },
+      "domain": {
+        "model": "gpt-6.2-sol",
+        "mode": "domain",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "bc22e07ed0cb48e5433c54ed586dbc2db1a702459b2833267c70cb30c9a6bf8d",
+          "project_memory.cli": "9820604c1a9cd37072faf7704698d679bd7e15d51e31205f4ec972795286e747",
+          "project_memory.codex": "8227d62e725792c76cc8ffa385341a4fbc0ad8882b010466d63f832c29f894f6",
+          "project_memory.store": "54c901dce1a9dfb4c9ea195158ad22028024d2d635dcc20579dc01af4eabbe8c"
+        },
+        "fixture_sha256": "070b6c6860a19968b65ebff50a8892e39aeba02e8caaadfa45e84380d45fdd21",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "carton",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1,
+              5
+            ],
+            "initial_context_bytes": 745,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "returns"
+              ],
+              "confidence": 0.1137,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "cartons",
+                "returns"
+              ],
+              "latency_ms": 767.18
+            },
+            "usage": {
+              "input_tokens": 186375,
+              "cached_input_tokens": 171648,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 646,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 14727,
+            "seconds": 35.51,
+            "trace_sha256": "8d7acc697c78f3bd0f8735ed453e15b41c79faaa31b33e0a83f13590a2b62df1"
+          },
+          {
+            "task": "tray",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              6,
+              2
+            ],
+            "initial_context_bytes": 697,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.0956,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 668.94
+            },
+            "usage": {
+              "input_tokens": 197908,
+              "cached_input_tokens": 181632,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 625,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16276,
+            "seconds": 27.48,
+            "trace_sha256": "eb43f48ce5b432b042ab7bd041cc54b3e9609988f6c8ce78cefc52f0a96b866e"
+          },
+          {
+            "task": "both",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              5,
+              2
+            ],
+            "initial_context_bytes": 938,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "trays",
+                "returns"
+              ],
+              "confidence": 0.1278,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "cartons",
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 823.97
+            },
+            "usage": {
+              "input_tokens": 139732,
+              "cached_input_tokens": 123776,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 635,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15956,
+            "seconds": 37.82,
+            "trace_sha256": "5d39f9908e824cf0a56729530c698b1673701abc2c756520d2fdff7b4b390e10"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 506,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "refactor",
+              "scopes": [
+                "returns"
+              ],
+              "confidence": 0.1791,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "returns"
+              ],
+              "latency_ms": 748.59
+            },
+            "usage": {
+              "input_tokens": 168245,
+              "cached_input_tokens": 152320,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 483,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15925,
+            "seconds": 27.19,
+            "trace_sha256": "7a3632974269bb818a89b4646219106e9d9ccd1a621bc2bac65a1c4cc41305e1"
+          }
+        ]
+      },
+      "fixed": {
+        "model": "gpt-6.2-sol",
+        "mode": "fixed",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "bc22e07ed0cb48e5433c54ed586dbc2db1a702459b2833267c70cb30c9a6bf8d",
+          "project_memory.cli": "9820604c1a9cd37072faf7704698d679bd7e15d51e31205f4ec972795286e747",
+          "project_memory.codex": "8227d62e725792c76cc8ffa385341a4fbc0ad8882b010466d63f832c29f894f6",
+          "project_memory.store": "54c901dce1a9dfb4c9ea195158ad22028024d2d635dcc20579dc01af4eabbe8c"
+        },
+        "fixture_sha256": "070b6c6860a19968b65ebff50a8892e39aeba02e8caaadfa45e84380d45fdd21",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "carton",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              7,
+              8
+            ],
+            "initial_context_bytes": 699,
+            "recall_calls_after_start": 1,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "returns"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "cartons",
+                "returns"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 228381,
+              "cached_input_tokens": 211712,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 646,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16669,
+            "seconds": 31.04,
+            "trace_sha256": "55e625fc372504889dd59c807ebebdacf104f574c968161ed2c92565c245c75c"
+          },
+          {
+            "task": "tray",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              8,
+              2
+            ],
+            "initial_context_bytes": 694,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "trays",
+                "returns"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 169206,
+              "cached_input_tokens": 153088,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 604,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16118,
+            "seconds": 24.28,
+            "trace_sha256": "75e949486785f511090585ca294954cea74ece62d31b03415d121d459fd8905f"
+          },
+          {
+            "task": "both",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              8,
+              2
+            ],
+            "initial_context_bytes": 694,
+            "recall_calls_after_start": 3,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "cartons",
+                "trays",
+                "returns"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "cartons",
+                "returns",
+                "trays"
+              ],
+              "latency_ms": 0.2
+            },
+            "usage": {
+              "input_tokens": 234685,
+              "cached_input_tokens": 216320,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 816,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 18365,
+            "seconds": 32.43,
+            "trace_sha256": "fdac9a0c0ce73fe5b695b3b262e04e35e8bf847c88ab8e7e00fabf13e853ea12"
+          },
+          {
+            "task": "identity",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              8,
+              6
+            ],
+            "initial_context_bytes": 677,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "returns"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "returns"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 194088,
+              "cached_input_tokens": 164736,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 482,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 29352,
+            "seconds": 27.78,
+            "trace_sha256": "6d04f91365696c515cc46032b01489b9cba3652abb07ec8cfebe5042c6952226"
+          }
+        ]
+      }
+    },
+    "Print before prompt compaction": {
+      "before-laya": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "laya",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 425,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.15,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 1106.85
+            },
+            "usage": {
+              "input_tokens": 214564,
+              "cached_input_tokens": 186112,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 788,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 28452,
+            "seconds": 30.94,
+            "trace_sha256": "f39b53793296b5f982a0fa9e3bbaff31ae366768df6bae5e0b3d9b5b503ba69f"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              4
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.1154,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 547.96
+            },
+            "usage": {
+              "input_tokens": 168197,
+              "cached_input_tokens": 138752,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 564,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 29445,
+            "seconds": 23.08,
+            "trace_sha256": "9d81034163aa17a679dd7ca57cdda8fb3f6fa833002d00a80a9f3b1a02474d48"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2,
+              4
+            ],
+            "initial_context_bytes": 788,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.089,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 592.24
+            },
+            "usage": {
+              "input_tokens": 138277,
+              "cached_input_tokens": 123008,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 502,
+              "reasoning_output_tokens": 11
+            },
+            "uncached_input_tokens": 15269,
+            "seconds": 20.84,
+            "trace_sha256": "f76bcde57d1f4d06dee4cb6bf98bba8e6862296eb98b77f3296b2a1626234bf0"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [],
+            "initial_context_bytes": 233,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0746,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 642.42
+            },
+            "usage": {
+              "input_tokens": 167086,
+              "cached_input_tokens": 123520,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 463,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 43566,
+            "seconds": 22.37,
+            "trace_sha256": "71802426eff3779e8e5c04e4f8aa3106147ebc83f6e340e17f2e39ff5d23694e"
+          }
+        ]
+      },
+      "laya": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "laya",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "9dc59f4ddc3af2f9dfe9cb9a83461011b7db1629852e6f79bd7f851ed57f1f8a"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 553,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.1762,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 581.0
+            },
+            "usage": {
+              "input_tokens": 168581,
+              "cached_input_tokens": 152576,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 537,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16005,
+            "seconds": 44.07,
+            "trace_sha256": "1b041dadbe9fc4de5f3d6c0f264a1128bcb196fa6346af6719784336ea276ff1"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.142,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 344.97
+            },
+            "usage": {
+              "input_tokens": 129333,
+              "cached_input_tokens": 115584,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 493,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13749,
+            "seconds": 20.44,
+            "trace_sha256": "994b75a0d927438219bcca8aefbb54824abdd7cd37fa178edde6bc0eaa60c1c8"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              2,
+              1
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.0631,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 446.45
+            },
+            "usage": {
+              "input_tokens": 200760,
+              "cached_input_tokens": 146816,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 772,
+              "reasoning_output_tokens": 13
+            },
+            "uncached_input_tokens": 53944,
+            "seconds": 30.36,
+            "trace_sha256": "92dec191f88ef12b782ff89b15e18d4a8a5fd75f1d77f40f3cf1f57ab629b788"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 521,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0732,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 502.48
+            },
+            "usage": {
+              "input_tokens": 153515,
+              "cached_input_tokens": 140288,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 459,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13227,
+            "seconds": 39.84,
+            "trace_sha256": "0836e1c2a5ffc8b594192e8a0bd2021897261c6220fe750e713a91c18637d420"
+          }
+        ]
+      },
+      "before-domain": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "domain",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 425,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.15,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 967.3
+            },
+            "usage": {
+              "input_tokens": 154945,
+              "cached_input_tokens": 114560,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 554,
+              "reasoning_output_tokens": 20
+            },
+            "uncached_input_tokens": 40385,
+            "seconds": 29.34,
+            "trace_sha256": "469c318df8c568d85d2ae74754f2dd91ebb38c2e7f8b78450f7380932141633c"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              4
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.1154,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 618.59
+            },
+            "usage": {
+              "input_tokens": 198987,
+              "cached_input_tokens": 182656,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 654,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16331,
+            "seconds": 48.61,
+            "trace_sha256": "54a2a935c68b8d53128496f0b7990ee3b02d11d52d6baa3819aa23ddd1bb536a"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2,
+              4
+            ],
+            "initial_context_bytes": 788,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.089,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 538.74
+            },
+            "usage": {
+              "input_tokens": 187430,
+              "cached_input_tokens": 172672,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 692,
+              "reasoning_output_tokens": 17
+            },
+            "uncached_input_tokens": 14758,
+            "seconds": 27.73,
+            "trace_sha256": "12b8ca7de01e8667892b50333b67e72ca546006d6cc50e4a2138d562e8e6966c"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [],
+            "initial_context_bytes": 233,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0746,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 605.16
+            },
+            "usage": {
+              "input_tokens": 166999,
+              "cached_input_tokens": 143360,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 423,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 23639,
+            "seconds": 22.01,
+            "trace_sha256": "998035eec4729b6562a45939f4e507521db32704db87d9604869e91efd1208c9"
+          }
+        ]
+      },
+      "domain": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "domain",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "9dc59f4ddc3af2f9dfe9cb9a83461011b7db1629852e6f79bd7f851ed57f1f8a"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 553,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.1762,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 499.5
+            },
+            "usage": {
+              "input_tokens": 129688,
+              "cached_input_tokens": 115840,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 575,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13848,
+            "seconds": 24.61,
+            "trace_sha256": "cb2eae8178adae22ccc560e31d8a2e3d5a50be35e6b2e5a73973a413f1dcbaa1"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.142,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 663.23
+            },
+            "usage": {
+              "input_tokens": 170517,
+              "cached_input_tokens": 154368,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 605,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16149,
+            "seconds": 25.57,
+            "trace_sha256": "341cb79b06faf8f154e78378679d2c2f0fd4f7b1c3c7457b08dd84fd59d24567"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              2,
+              1
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.0631,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 552.69
+            },
+            "usage": {
+              "input_tokens": 159267,
+              "cached_input_tokens": 138752,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 718,
+              "reasoning_output_tokens": 7
+            },
+            "uncached_input_tokens": 20515,
+            "seconds": 29.43,
+            "trace_sha256": "e4807864ea8a5ee9c812fa28f3918e1279c04341212bfe3bb1ddc5a640233415"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 521,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0732,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 366.09
+            },
+            "usage": {
+              "input_tokens": 165737,
+              "cached_input_tokens": 136960,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 465,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 28777,
+            "seconds": 21.51,
+            "trace_sha256": "fec6039783caeb4ab271809f530c953abb4bf50d888b9b17579f59b9cdb093b9"
+          }
+        ]
+      },
+      "fixed": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "fixed",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "9dc59f4ddc3af2f9dfe9cb9a83461011b7db1629852e6f79bd7f851ed57f1f8a"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1,
+              7
+            ],
+            "initial_context_bytes": 721,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 185080,
+              "cached_input_tokens": 156416,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 580,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 28664,
+            "seconds": 41.61,
+            "trace_sha256": "c5094977e023c4d764909ba2b09c020403f8c4075e5122f0dd23ee1c8d10534f"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              4
+            ],
+            "initial_context_bytes": 791,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 0.1
+            },
+            "usage": {
+              "input_tokens": 138703,
+              "cached_input_tokens": 123008,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 481,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15695,
+            "seconds": 18.88,
+            "trace_sha256": "97df35195fe5cd4f2e9555b8bed7b237954b5eb7bab559241cdbfcfd67e90a63"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 0.14
+            },
+            "usage": {
+              "input_tokens": 195315,
+              "cached_input_tokens": 173184,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 725,
+              "reasoning_output_tokens": 13
+            },
+            "uncached_input_tokens": 22131,
+            "seconds": 30.62,
+            "trace_sha256": "5e9999100250762a18c53a07707116afd990168d5aa44791fcb5795c05ed749d"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              5,
+              4
+            ],
+            "initial_context_bytes": 704,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.11
+            },
+            "usage": {
+              "input_tokens": 156988,
+              "cached_input_tokens": 136704,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 477,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 20284,
+            "seconds": 24.09,
+            "trace_sha256": "985a54f5092df024538fd421fd82da21ed30641a51dc3f10c7307fe567c6f092"
+          }
+        ]
+      }
+    },
+    "Print repeat before prompt compaction": {
+      "before-laya": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "laya",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 425,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.15,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 830.54
+            },
+            "usage": {
+              "input_tokens": 168472,
+              "cached_input_tokens": 123264,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 544,
+              "reasoning_output_tokens": 29
+            },
+            "uncached_input_tokens": 45208,
+            "seconds": 24.03,
+            "trace_sha256": "8b2bb6fc9adcb3c55b97bda2c7dee990de64c628c7b59e535f8bb9393466393d"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              4
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.1154,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 557.49
+            },
+            "usage": {
+              "input_tokens": 168314,
+              "cached_input_tokens": 137216,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 571,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 31098,
+            "seconds": 24.52,
+            "trace_sha256": "2fbbb2fb0f78d0e422a3d193a6b5d70f0bdc7e21c396525b7d8ebb51be4a8b88"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2,
+              4
+            ],
+            "initial_context_bytes": 788,
+            "recall_calls_after_start": 1,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.089,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 546.17
+            },
+            "usage": {
+              "input_tokens": 200177,
+              "cached_input_tokens": 183424,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 695,
+              "reasoning_output_tokens": 27
+            },
+            "uncached_input_tokens": 16753,
+            "seconds": 30.08,
+            "trace_sha256": "1a2bf705bf13b957ab93e732287b256705558d5534e9817d5dc7da7715e2622e"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [],
+            "initial_context_bytes": 233,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0746,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 434.75
+            },
+            "usage": {
+              "input_tokens": 195840,
+              "cached_input_tokens": 180096,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 482,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15744,
+            "seconds": 24.82,
+            "trace_sha256": "ae08862afa1451b3f34aaa34923c1478f865b5d1646f58d2a345c5acfec98d13"
+          }
+        ]
+      },
+      "laya": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "laya",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 553,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.1762,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 719.19
+            },
+            "usage": {
+              "input_tokens": 181428,
+              "cached_input_tokens": 155264,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 578,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 26164,
+            "seconds": 28.58,
+            "trace_sha256": "c1bb6379e09f670f4c9a1a2deae495a2da6e3b755964fc50d5bf71d094198631"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.142,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 138.69
+            },
+            "usage": {
+              "input_tokens": 168802,
+              "cached_input_tokens": 152832,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 549,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15970,
+            "seconds": 41.74,
+            "trace_sha256": "fa23e21bb02df0eb6956d58cf2627c1977fb12c8395acf814c695596d5b38800"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              2,
+              1
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.0631,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 272.03
+            },
+            "usage": {
+              "input_tokens": 185572,
+              "cached_input_tokens": 170880,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 797,
+              "reasoning_output_tokens": 9
+            },
+            "uncached_input_tokens": 14692,
+            "seconds": 39.84,
+            "trace_sha256": "2acdb7f80b842fe7cb9e8a7003a4bb700d9383171adc5a8c0e4cd03103173673"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 521,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0732,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 249.07
+            },
+            "usage": {
+              "input_tokens": 138930,
+              "cached_input_tokens": 101504,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 471,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 37426,
+            "seconds": 22.76,
+            "trace_sha256": "ba6ee93d069e5a2469dadfc072790eb616a345f92e1d1b18168f363e87bfc0da"
+          }
+        ]
+      },
+      "before-domain": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "domain",
+        "legacy": true,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "5e560d062132f8da20613a34287340a406022ab209891466472760e304ff9585",
+          "project_memory.cli": "3596bb66858004e5c02afdefa0bdbe03ca46b9db406f6859a6f86b12e907e784",
+          "project_memory.codex": "690795277c0f6d5d22136cf8960c7c87ec598616937e5a49a497b9ff19dbf84e",
+          "project_memory.store": "e846c53b1aa28431d1d7e7bf3f2438554193f3735524045b1baf07071ae2b893"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 425,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.15,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "latency_ms": 702.48
+            },
+            "usage": {
+              "input_tokens": 101726,
+              "cached_input_tokens": 88320,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 427,
+              "reasoning_output_tokens": 37
+            },
+            "uncached_input_tokens": 13406,
+            "seconds": 30.57,
+            "trace_sha256": "6abf2f677c9ba2af5eca614acf5e414fa5f129431c8289ff4f95bc6b073864d6"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              4,
+              2
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.1154,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 352.36
+            },
+            "usage": {
+              "input_tokens": 194166,
+              "cached_input_tokens": 178816,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 551,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15350,
+            "seconds": 28.29,
+            "trace_sha256": "483bee4a0ed191661164afa9fe2a97163468e112ab2880c3c051a62fa941ac1c"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2,
+              4
+            ],
+            "initial_context_bytes": 788,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.089,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 343.91
+            },
+            "usage": {
+              "input_tokens": 196631,
+              "cached_input_tokens": 165760,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 667,
+              "reasoning_output_tokens": 31
+            },
+            "uncached_input_tokens": 30871,
+            "seconds": 31.52,
+            "trace_sha256": "1b2101aa84759e240492c187d1964c67d9d8b6c1bad9b27353dc48a5fc1d0d6b"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [],
+            "initial_context_bytes": 233,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0746,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "latency_ms": 642.01
+            },
+            "usage": {
+              "input_tokens": 126787,
+              "cached_input_tokens": 113792,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 405,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 12995,
+            "seconds": 18.46,
+            "trace_sha256": "07d26b3f66d4b0d4040497dd14105b13c0871dc7706b709d38dab4f87500f18a"
+          }
+        ]
+      },
+      "domain": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "domain",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1
+            ],
+            "initial_context_bytes": 553,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "confidence": 0.1762,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 783.03
+            },
+            "usage": {
+              "input_tokens": 196910,
+              "cached_input_tokens": 180864,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 592,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16046,
+            "seconds": 28.8,
+            "trace_sha256": "c44f39bfed15155bc25c4035ed8f04b652f025a33c4a62c36d94781a238b4de9"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2
+            ],
+            "initial_context_bytes": 599,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "confidence": 0.142,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "scope_source": "catalog_alias",
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 517.38
+            },
+            "usage": {
+              "input_tokens": 168213,
+              "cached_input_tokens": 137984,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 544,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 30229,
+            "seconds": 24.7,
+            "trace_sha256": "2baee86f88ae061941ea7c9188a24db45bba3c927f4471abfc40f06eb649309b"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              2,
+              1
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "confidence": 0.0631,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 387.95
+            },
+            "usage": {
+              "input_tokens": 199038,
+              "cached_input_tokens": 182656,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 775,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16382,
+            "seconds": 34.12,
+            "trace_sha256": "4c7c3a45d5373eba045aa69eb42ee57cebd39a6b834fe122fa12ea4a68dac054"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              6
+            ],
+            "initial_context_bytes": 521,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "confidence": 0.0732,
+              "classifier": "laya",
+              "revision": "3903ff997712bd73ccb2dc879262dac8f0d443bb",
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 495.85
+            },
+            "usage": {
+              "input_tokens": 154221,
+              "cached_input_tokens": 141056,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 443,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 13165,
+            "seconds": 39.03,
+            "trace_sha256": "4a102e4d90832df29175b168d05e180d6bb57ca0b40c280cebb6db4647e8f973"
+          }
+        ]
+      },
+      "fixed": {
+        "model": "gpt-6.2-sol",
+        "suite": "print",
+        "mode": "fixed",
+        "legacy": false,
+        "codex": "codex-cli 0.171.0-alpha.13",
+        "source_sha256": {
+          "project_memory.catalog": "a2d764232791a3f57707815817df68c4e70fc7ec76be3a0f3b065c95076527f8",
+          "project_memory.cli": "6d495d502671feb3f76e405369fef5d617e27fceae75a4197ddd0719119f65af",
+          "project_memory.codex": "c14120a73f2c0dad9d71268452929433c4e106ec6b5ab8d2cfa14e02587017ee",
+          "project_memory.store": "fcd157428a12d6d8fd6d9748c047cb99f6999a0109ea33ac7cfcffb02d21f4c8"
+        },
+        "fixture_sha256": "37b07ae14c6eb6831e5c76ff786ae82377ad5c4ebe124f437e4a0a2dd96f16a1",
+        "active_rules": 8,
+        "cases": [
+          {
+            "task": "stock",
+            "passed": true,
+            "expected_ids": [
+              1
+            ],
+            "initial_ids": [
+              1,
+              7
+            ],
+            "initial_context_bytes": 721,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "posters"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "posters"
+              ],
+              "latency_ms": 0.11
+            },
+            "usage": {
+              "input_tokens": 165735,
+              "cached_input_tokens": 150528,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 547,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 15207,
+            "seconds": 33.54,
+            "trace_sha256": "5c9150614b8941e73b27f162100c090ecd709df10c0261d91034643aeae8950f"
+          },
+          {
+            "task": "approval",
+            "passed": true,
+            "expected_ids": [
+              2
+            ],
+            "initial_ids": [
+              2,
+              4
+            ],
+            "initial_context_bytes": 791,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "banners"
+              ],
+              "latency_ms": 0.09
+            },
+            "usage": {
+              "input_tokens": 199457,
+              "cached_input_tokens": 182912,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 568,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16545,
+            "seconds": 26.55,
+            "trace_sha256": "507fca26f68d4d12ec609b6baed68819c22ffb7001ab934f3dac0ded93119253"
+          },
+          {
+            "task": "job",
+            "passed": true,
+            "expected_ids": [
+              1,
+              2
+            ],
+            "initial_ids": [
+              1,
+              2
+            ],
+            "initial_context_bytes": 818,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "banners",
+                "posters"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "banners",
+                "posters"
+              ],
+              "latency_ms": 0.12
+            },
+            "usage": {
+              "input_tokens": 169891,
+              "cached_input_tokens": 139136,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 786,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 30755,
+            "seconds": 35.18,
+            "trace_sha256": "b00111498335040fe7b5316befd83447ae42f86cc620ce2bb45da094419e60ed"
+          },
+          {
+            "task": "audit",
+            "passed": true,
+            "expected_ids": [],
+            "initial_ids": [
+              5,
+              4
+            ],
+            "initial_context_bytes": 704,
+            "recall_calls_after_start": 0,
+            "labels": {
+              "kind": "feature",
+              "scopes": [
+                "unknown"
+              ],
+              "classifier": "rules",
+              "confidence": null,
+              "requested_scopes": [
+                "unknown"
+              ],
+              "latency_ms": 0.08
+            },
+            "usage": {
+              "input_tokens": 168846,
+              "cached_input_tokens": 152832,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 511,
+              "reasoning_output_tokens": 0
+            },
+            "uncached_input_tokens": 16014,
+            "seconds": 21.66,
+            "trace_sha256": "e984085d28cd759b83aa86491e97d8e878efa33756abf075be387010b08e5482"
+          }
+        ]
+      }
+    }
+  }
+}

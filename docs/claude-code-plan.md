@@ -198,6 +198,8 @@ make compare BASELINE=harness-domain+keywords-filenames CANDIDATE=harness-filena
 - The unguarded embedder added a rule to tasks that need no memory. Codex passed all 12 such pairs, but used +5,150 uncached tokens per task (95% +394 to +9,693).
 - `MEMORY_VECTOR_GUARD=on` skips the fallback when an informative request word occurs in an active record. The preset `harness-filenames+minilm-l6-guarded` uses it.
 - Against module names, the guarded preset passed 47 of 48 tasks, against 44 of 48. Its uncached input per verified success changed by −18.5% (95% −29.2% to −7.5%).
+- Against `learned`, the guarded preset passed 48 of 48 tasks, against 45 of 48. Its uncached input per verified success changed by −13.0% (95% −31.0% to +3.1%). The upper bound is below the 10% harm margin, so the gate passes. The interval does not exclude every increase.
+- The long run passed 99 of 100 tasks in one store with the guarded preset. It used 12.6 million input tokens, 1.9 million of them uncached. After the contract change, the vector index held one vector for each of the 36 active records and none for the 8 superseded records. The one failure followed a `skip` from the learned first lookup.
 
 The `transfer` suite hides each rule from the shipped ranking by design. Its gains show that a tool works. They do not show how often it helps in real work. Phase 5 measures that on real repositories.
 

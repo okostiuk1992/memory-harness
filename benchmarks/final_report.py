@@ -1600,7 +1600,7 @@ def forest(
     char = 7
     left = max(250, char * max((len(r[0]) for r in rows), default=0) + 20)
     width, row_h = 200, 26
-    total = left + width + 20
+    total = left + width + 32
     height = 30 + row_h * len(rows)
 
     def sx(v: float) -> float:
@@ -1611,9 +1611,9 @@ def forest(
         svg_open(total, height + 18),
         f'<text x="{title_x}" y="12" class="ink">{esc(title)}</text>',
     ]
-    for value in (lo, 0.0, hi):
+    for value in dict.fromkeys((lo, 0.0, hi)):
         # Leave out the zero label when it would overlap an end label. The zero line stays.
-        if value == 0.0 and min(sx(0) - sx(lo), sx(hi) - sx(0)) < 40:
+        if value == 0.0 and lo < 0 < hi and min(sx(0) - sx(lo), sx(hi) - sx(0)) < 52:
             continue
         out.append(
             f'<text x="{sx(value)}" y="{height + 12}" text-anchor="middle" class="muted">{esc(tick(value))}</text>'
@@ -1804,7 +1804,7 @@ def policy_section(report: dict) -> str:
 <p><strong>This section is a simulation.</strong> The store, ranking, and policy are the shipped code, but a model of the
 coding agent replaces Codex. Each variant ran 400 tasks through one store for 10 seeds under four sets of assumptions
 about the agent. Each point is the pass-rate change against fixed retrieval, with a 95% interval over seeds.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px">{"".join(panels)}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px">{"".join(panels)}</div>
 {table(["Assumptions", "Variant", "Pass rate vs fixed", "95% interval", "Uncached tokens vs fixed"], rows)}
 <div class="card"><h3>Learning within one store (default assumptions)</h3>{legend([POLICY_LABELS.get(v, "Fixed retrieval") for v in keep])}{curve}
 <p class="note">Fixed retrieval cannot learn. The learned first lookup starts by exploring and then settles on deeper
@@ -1922,7 +1922,7 @@ def live_summary_section(summary: dict | None) -> str:
 no loss of accuracy, and a 95% interval for uncached input per verified success that excludes harm. Failed attempts keep
 their cost. The intervals resample tasks and keep the repeats of a task together, so a suite with few tasks gives wide
 intervals. Source: <code>results/live-summary.json</code>, from <code>benchmarks/live_summary.py</code>.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px">
 <div class="card">{cost_chart}<p class="note">A point left of zero means less uncached input for each verified success.
 The gate treats an increase of {HARM_MARGIN:.0%} or more as harm.</p></div><div class="card">{pass_chart}</div></div>
 {table(["Baseline", "Candidate", "Suites", "Size", "Passed", "Pass rate (95%)", "Uncached input per verified success (95%)", "Lookups per task", "Phase 4 gate"], body)}"""
@@ -1999,6 +1999,271 @@ def live_section(paths: list[Path]) -> str:
         "workflow and the direction of an effect, not its size. Phase 4 of the plan repeats them with at least two "
         "rounds per suite.</p>" + "".join(cards)
     )
+
+
+STAGE_A_LABELS = {
+    "frozen": "Frozen, no catalog",
+    "frozen-catalog": "Frozen + generated catalog",
+    "off": "Memory off",
+    "notes": "Generated notes",
+    "full-history": "Full history",
+}
+# The charts use short names, so the label column stays narrow on a phone.
+STAGE_A_SHORT = {
+    "frozen": "Frozen",
+    "frozen-catalog": "Catalog",
+    "off": "Off",
+    "notes": "Notes",
+    "full-history": "Full history",
+}
+
+
+def stage_a_section(summary: dict | None) -> str:
+    """Draw the Stage A pass rates and paired differences with 95% intervals, and the tables."""
+    if not summary or not summary["summary"]:
+        return pending(
+            "Stage A",
+            "No Stage A VibeMemBench run is pooled yet.",
+            "make stage-a-summary",
+        )
+    arms, stats = summary["arms"], summary["summary"]
+    n = len(summary["common_cases"])
+
+    def arm_name(arm: str) -> str:
+        return STAGE_A_LABELS.get(arm, arm)
+
+    rates = forest(
+        [
+            (arm_name(a), stats[a]["verified_rate"], *stats[a]["verified_rate_ci95"])
+            for a in arms
+        ],
+        0.0,
+        1.0,
+        f"Verified fixes on the {n} cases that every arm ran",
+        tick=lambda v: f"{v:.0%}",
+        tip=lambda name, m, a, b: (
+            f"{name}: {m:.0%} verified, 95% interval {a:.0%} to {b:.0%}"
+        ),
+    )
+    pairs = summary["pairs"]
+
+    def short(arm: str) -> str:
+        return STAGE_A_SHORT.get(arm, arm)
+
+    def pair_name(p: dict) -> str:
+        return f"{short(p['candidate'])} vs {short(p['baseline'])} (n={p['cases']})"
+
+    differences = forest(
+        [
+            (pair_name(p), p["pass_rate"]["difference"], *p["pass_rate"]["ci95"])
+            for p in pairs
+        ],
+        -0.5,
+        0.5,
+        "Verified fixes, paired difference",
+        tick=lambda v: f"{v * 100:+.0f} pts",
+        tip=lambda name, m, a, b: (
+            f"{name}: {m * 100:+.1f} pts, 95% interval {a * 100:+.1f} to {b * 100:+.1f}"
+        ),
+    )
+    costed = [p for p in pairs if p["uncached_input_per_verified"]]
+    cost_chart = (
+        forest(
+            [
+                (
+                    f"{short(p['candidate'])} vs {short(p['baseline'])} (n={p['cost_cases']})",
+                    p["uncached_input_per_verified"]["relative_change"],
+                    *p["uncached_input_per_verified"]["ci95"],
+                )
+                for p in costed
+            ],
+            min(-0.5, min(p["uncached_input_per_verified"]["ci95"][0] for p in costed)),
+            max(0.5, max(p["uncached_input_per_verified"]["ci95"][1] for p in costed)),
+            "Uncached input per verified fix, relative change",
+            tick=lambda v: f"{v:+.0%}",
+            tip=lambda name, m, a, b: (
+                f"{name}: {m:+.1%} uncached input per verified fix, 95% interval {a:+.1%} to {b:+.1%}"
+            ),
+        )
+        if costed
+        else ""
+    )
+
+    def cost(a: str) -> str:
+        value = stats[a]["uncached_input_per_verified"]
+        if value is None:
+            return "—"
+        mark = "≥ " if stats[a]["cost_is_lower_bound"] else ""
+        return f"{mark}{value:,.0f}"
+
+    def cost_ci(a: str) -> str:
+        ci = stats[a]["uncached_input_per_verified_ci95"]
+        return f"{ci[0]:,.0f}–{ci[1]:,.0f}" if ci else "—"
+
+    def route(a: str, key: str) -> str:
+        r = stats[a]["routing"]
+        return f"{r[key]}/{r['recorded']}" if r else "—"
+
+    measures = [
+        ("Cases", [f"{stats[a]['cases']}" for a in arms]),
+        (
+            "Verified fixes",
+            [f"{stats[a]['verified']}/{stats[a]['cases']}" for a in arms],
+        ),
+        (
+            "Verified rate, 95% interval",
+            [
+                f"{stats[a]['verified_rate_ci95'][0]:.0%}–{stats[a]['verified_rate_ci95'][1]:.0%}"
+                for a in arms
+            ],
+        ),
+        (
+            "Tests pass at any token cost",
+            [f"{stats[a]['passed_tests_ignoring_budget']}" for a in arms],
+        ),
+        ("Over the token budget", [f"{stats[a]['budget_exceeded']}" for a in arms]),
+        ("Solver time limit reached", [f"{stats[a]['solver_timeouts']}" for a in arms]),
+        ("Uncached input per verified fix", [cost(a) for a in arms]),
+        ("Uncached input per verified fix, 95% interval", [cost_ci(a) for a in arms]),
+        (
+            "End-to-end seconds per verified fix",
+            [
+                f"{stats[a]['end_to_end_seconds_per_verified']:,.0f}"
+                if stats[a].get("end_to_end_seconds_per_verified")
+                else "—"
+                for a in arms
+            ],
+        ),
+        (
+            "End-to-end seconds per verified fix, 95% interval",
+            [
+                "–".join(
+                    f"{v:,.0f}"
+                    for v in stats[a]["end_to_end_seconds_per_verified_ci95"]
+                )
+                if stats[a].get("end_to_end_seconds_per_verified_ci95")
+                else "—"
+                for a in arms
+            ],
+        ),
+        (
+            "Memory lookup, median seconds",
+            [
+                f"{stats[a]['lookup_seconds_median']:.2f}"
+                if stats[a].get("lookup_seconds_median") is not None
+                else "—"
+                for a in arms
+            ],
+        ),
+        (
+            "Memory text, mean UTF-8 bytes",
+            [f"{stats[a]['memory_utf8_bytes_mean']:,.0f}" for a in arms],
+        ),
+        ("Cases with a domain catalog", [route(a, "with_catalog") for a in arms]),
+        ("Cases with a domain scope", [route(a, "domain_scoped") for a in arms]),
+        (
+            "Vector records delivered",
+            [
+                f"{stats[a]['routing']['vector_records']}"
+                if stats[a]["routing"]
+                else "—"
+                for a in arms
+            ],
+        ),
+    ]
+
+    def per_arm(key: str, title: str, unit: str, scale: float, digits: str) -> str:
+        """Draw one per-verified-fix measure for each arm, with its 95% interval."""
+        rows = [
+            (
+                short(a),
+                stats[a][key] / scale,
+                *(v / scale for v in stats[a][f"{key}_ci95"]),
+            )
+            for a in arms
+            if stats[a].get(key) and stats[a].get(f"{key}_ci95")
+        ]
+        if not rows:
+            return ""
+        high = max(r[3] for r in rows) * 1.05
+        return forest(
+            rows,
+            0.0,
+            high,
+            title,
+            tick=lambda v: f"{v:{digits}}{unit}",
+            tip=lambda name, m, a, b: (
+                f"{name}: {m:{digits}}{unit} per verified fix, 95% interval {a:{digits}}{unit} to {b:{digits}}{unit}"
+            ),
+        )
+
+    token_chart = per_arm(
+        "uncached_input_per_verified",
+        "Uncached input per verified fix",
+        "k",
+        1000,
+        ",.0f",
+    )
+    time_chart = per_arm(
+        "end_to_end_seconds_per_verified",
+        "End-to-end seconds per verified fix",
+        " s",
+        1,
+        ",.0f",
+    )
+    pair_rows = []
+    for p in pairs:
+        c = p["uncached_input_per_verified"]
+        r = p["pass_rate"]
+        pair_rows.append(
+            [
+                esc(arm_name(p["baseline"])),
+                esc(arm_name(p["candidate"])),
+                f"{p['cases']}",
+                f"{p['baseline_only']} / {p['candidate_only']}",
+                f"{r['difference'] * 100:+.1f} pts ({r['ci95'][0] * 100:+.1f} to {r['ci95'][1] * 100:+.1f})",
+                f"{c['relative_change']:+.1%} ({c['ci95'][0]:+.1%} to {c['ci95'][1]:+.1%}), {p['cost_cases']} cases"
+                if c
+                else NOT_RECORDED,
+            ]
+        )
+    excluded = [
+        [
+            esc(name),
+            esc(g["status"]),
+            esc(str(g["passed_match"])),
+            esc(str(g["exit_code"])),
+        ]
+        for name, g in summary["excluded"].items()
+    ]
+    partial = [
+        a for a in arms if summary["arm_cases"][a] != max(summary["arm_cases"].values())
+    ]
+    counts = ", ".join(f"{arm_name(a)} {summary['arm_cases'][a]}" for a in arms)
+    partial_note = (
+        f'<p class="note">The arms ran different numbers of cases: {esc(counts)}. '
+        "The table and the first chart use only the cases that every arm ran. Each paired comparison uses the cases that both arms ran.</p>"
+        if partial
+        else ""
+    )
+    budget = summary["budget"]
+    return f"""<p><span class="badge part">Review required</span> Stage A runs the frozen configuration and plain baselines on
+{n} VibeMemBench cases from different repositories. Each arm makes one attempt per case, with at most
+{budget["memory_utf8_bytes"]:,} bytes of memory, {budget["solver_seconds"]} solver seconds, and
+{budget["solver_uncached_input_tokens"]:,} uncached input tokens. A fix counts only when the upstream tests pass within that
+budget. A timeout reports no tokens, so its cost counts as zero and the arm cost is a lower bound (≥). The paired cost
+change leaves out the cases where either arm timed out. The intervals resample cases. The catalog arm uses a catalog that
+<code>build_catalog.py</code> generated from the base checkout, and no person reviewed it. Source:
+<code>results/stage-a-summary.json</code>, from <code>benchmarks/stage_a_summary.py</code>.</p>
+{partial_note}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px">
+<div class="card">{rates}</div><div class="card">{differences}<p class="note">A point right of zero means more verified
+fixes than the baseline.</p></div>{f'<div class="card">{cost_chart}<p class="note">A point left of zero means less uncached input for each verified fix.</p></div>' if cost_chart else ""}
+{f'<div class="card">{token_chart}<p class="note">A timeout counts zero tokens, so these values are lower bounds.</p></div>' if token_chart else ""}
+{f'<div class="card">{time_chart}<p class="note">Solver seconds plus the memory lookup. A timeout counts the full solver limit.</p></div>' if time_chart else ""}</div>
+<div class="card" style="overflow-x:auto">{measure_table([arm_name(a) for a in arms], measures)}</div>
+{table(["Baseline", "Candidate", "Cases", "Only baseline / only candidate verified", "Verified fixes (95%)", "Uncached input per verified fix (95%)"], pair_rows, "Paired comparisons, table view")}
+{table(["Case", "Gold result", "Expected tests match", "Container exit code"], excluded, f"{len(excluded)} cases left out because the gold patch did not pass") if excluded else ""}"""
 
 
 def external_section(paths: list[Path]) -> str:
@@ -2293,7 +2558,12 @@ def render(args: argparse.Namespace) -> str:
         for p in args.runs.glob("*/comparison.json")
         if "presets" in json.loads(p.read_text())
     )
-    external = sorted(args.runs.glob("vibemembench-*/comparison.json"))
+    external = sorted(
+        p
+        for p in args.runs.glob("vibemembench-*/comparison.json")
+        if not p.parent.name.startswith("vibemembench-stage-a-")
+    )
+    stage_a = load(results / "stage-a-summary.json")
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
@@ -2336,8 +2606,12 @@ def render(args: argparse.Namespace) -> str:
         ),
         (
             "Other memory systems",
-            "part" if external else "pending",
-            f"{len(external)} early VibeMemBench runs" if external else "After freeze",
+            "part" if stage_a or external else "pending",
+            f"Stage A: {len(stage_a['common_cases'])} VibeMemBench cases, arms {', '.join(stage_a['arms'])}"
+            if stage_a
+            else f"{len(external)} early VibeMemBench runs"
+            if external
+            else "After freeze",
         ),
     ]
     words = {"ok": "Done", "part": "Partial", "pending": "Pending"}
@@ -2394,7 +2668,8 @@ finalists, vector indexes, and the policy simulation.</p>
 <h2 id="live">Live run details</h2>
 {live_summary_section(pooled)}
 {f"<details><summary>Show the measure tables of each paired Codex run</summary>{live_section(live)}</details>" if live else live_section(live)}
-<h2 id="external">Comparison with other memory systems</h2>{external_section(external)}
+<h2 id="external">Comparison with other memory systems</h2>{stage_a_section(stage_a)}
+{f"<details><summary>Show the early VibeMemBench runs with Hindsight</summary>{external_section(external)}</details>" if external else ""}
 <h2 id="limits">Method and limits</h2><ul>
 <li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>
 <li>The fixture is synthetic. Its module names match domain IDs, which favors module-name evidence. Real repositories need a live check.</li>
@@ -2402,7 +2677,8 @@ finalists, vector indexes, and the policy simulation.</p>
 <li>Tuning uses the dev split. A configuration advances only after the test split and a second fixture seed confirm it.</li>
 <li>Index timings come from the host that ran <code>vector_indexes.py</code>, with random vectors.</li>
 <li>The policy results come from a model of the agent. Paired live runs must confirm them.</li>
-<li>Paired live runs and external runs so far have three or four tasks per arm.</li></ul>
+<li>Stage A makes one attempt per case and arm. Its VibeMemBench bases have no domain catalog, so the frozen arm uses keyword recall and the policy only. The catalog arm adds a generated catalog that no person reviewed.</li>
+<li>Stage A runs the containers without network, and the upstream evaluator uses the host network. Two cases need network and stay out.</li></ul>
 <p class="note">Regenerate with <code>make final-report</code>. Plan: <code>docs/claude-code-plan.md</code>.</p>
 </main></div><div id="tip" hidden></div><script>{JS}</script></body></html>"""
 

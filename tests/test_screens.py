@@ -343,10 +343,12 @@ class FinalReportTests(unittest.TestCase):
             "all qualifiers</h3>",
         ):
             self.assertNotIn(removed, page)
-        # Three stages have no input: the status table and a pending card each mark them.
+        # Two stages have no input: the status table and a pending card each mark them.
+        # The tracked Stage A summary fills the comparison with other memory systems.
         self.assertEqual(
-            page.count('<div class="card"><span class="badge pending">'), 3
+            page.count('<div class="card"><span class="badge pending">'), 2
         )
+        self.assertIn("Stage A runs the frozen configuration", page)
         self.assertNotIn("nan", page.replace("nano", ""))
         self.assertIn("data-tip=", page)
         self.assertIn("<details><summary>Table view", page)

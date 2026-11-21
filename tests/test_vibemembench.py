@@ -132,6 +132,32 @@ class VibeMemBenchTests(unittest.TestCase):
             )
             self.assertEqual(status.stdout, "")
 
+    def test_score_follows_the_upstream_resolve_rule(self):
+        import json
+        import tempfile
+
+        cases = [
+            ({"passed_match": True, "exit_code": 1, "error": ""}, "verified"),
+            ({"passed_match": True, "exit_code": 0, "error": ""}, "verified"),
+            ({"passed_match": False, "exit_code": 0, "error": ""}, "failed-tests"),
+            ({"passed_match": True, "exit_code": 125, "error": ""}, "verifier-error"),
+            ({"passed_match": True, "exit_code": 0, "error": "boom"}, "verifier-error"),
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            for index, (item, expected) in enumerate(cases):
+                with self.subTest(item=item):
+                    verifier = Path(folder) / f"eval{index}.py"
+                    report = json.dumps({"items": [item]})
+                    verifier.write_text(
+                        "import pathlib\n"
+                        f"pathlib.Path('verdict.json').write_text({report!r})\n"
+                    )
+                    verdict = bench.score(
+                        verifier, {}, "patch", Path(folder) / f"grade{index}", False
+                    )
+                    self.assertEqual(verdict["status"], expected)
+                    self.assertEqual(verdict["exit_code"], item["exit_code"])
+
     def test_context_uses_whole_records_and_counts_utf8_and_separators(self):
         self.assertEqual(bench.collect_context(["ä", "two", "x"], 8), "- ä\n- x")
         self.assertEqual(bench.collect_context(["ä"], 3), "")

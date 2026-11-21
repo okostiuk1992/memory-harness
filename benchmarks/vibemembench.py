@@ -352,7 +352,9 @@ def score(verifier: Path, spec: dict, patch: str, folder: Path, gold: bool) -> d
         verdict = read_json(report)["items"][0]
         if verdict["error"] or verdict["exit_code"] in (125, 126, 127):
             status = "verifier-error"
-        elif verdict["passed_match"] and verdict["exit_code"] == 0:
+        elif verdict["passed_match"]:
+            # Upstream resolves a case on passed_match alone, as run_eval.py does. The
+            # container exit code also reflects tests outside the expected lists.
             status = "verified"
         else:
             status = "failed-tests"

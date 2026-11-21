@@ -96,6 +96,11 @@ screen-models: screen-env | runs
 live-summary:
 	$(POETRY) run python benchmarks/live_summary.py results/live-summary.json
 
+# Pool the Stage A VibeMemBench runs by case and arm for the report.
+.PHONY: stage-a-summary
+stage-a-summary:
+	$(POETRY) run python benchmarks/stage_a_summary.py results/stage-a-summary.json
+
 # Replay the live suites without Codex and compare the first deliveries of each preset.
 .PHONY: live-deliveries
 live-deliveries: | runs
@@ -121,7 +126,7 @@ catalog:
 	@test -n "$(REPO)" || (echo "Set REPO=/path/to/repository." && exit 2)
 	python3 benchmarks/build_catalog.py "$(REPO)" --out "runs/catalog/$$(basename "$(REPO)")"
 
-final-report: leaderboard live-summary | runs
+final-report: leaderboard live-summary stage-a-summary | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html
 
 docker-test: | runs

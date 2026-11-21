@@ -43,6 +43,7 @@ results/*
 !results/decisions.json
 !results/live-summary.json
 !results/frozen-config.json
+!results/stage-a-summary.json
 !results/coding/
 !results/paper/
 results/coding/**

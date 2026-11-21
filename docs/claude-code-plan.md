@@ -249,6 +249,34 @@ The gate applies to the leading preset against `learned`.
 
 Gate: the user reviews the comparison before any claim leaves the repository.
 
+### Stage A result
+
+Stage A ran 5 arms on 28 of the 30 selected cases: 140 Codex runs. Each arm made one attempt per case. `make stage-a-summary` pools the runs into `results/stage-a-summary.json`. The arms are frozen, frozen with a generated catalog, memory off, generated notes, and full history.
+
+| Arm | Verified (95%) | Tests pass at any cost | Uncached input per fix | End-to-end seconds per fix |
+|---|---|---|---|---|
+| Frozen | 19/28 (50% to 86%) | 20 | ≥67,399 | 196 |
+| Generated notes | 19/28 (50% to 86%) | 19 | ≥60,607 | 184 |
+| Memory off | 18/28 (46% to 82%) | 21 | ≥81,375 | 199 |
+| Full history | 18/28 (46% to 82%) | 22 | ≥86,355 | 208 |
+| Frozen + generated catalog | 16/28 (39% to 75%) | 19 | ≥77,281 | 233 |
+
+A timeout reports no tokens. So each cost is a lower bound.
+
+- Frozen against memory off: 3 cases only off verified, and 4 cases only frozen verified. The pass rate changed by +3.6 points (95% −14.3 to +21.4). Uncached input per fix changed by −19.4% (95% −45.5% to +12.8%), on 26 cases without a timeout.
+- Generated notes against memory off: +3.6 points (95% −14.3 to +21.4). The cost changed by −22.7% (95% −47.9% to +9.7%).
+- Frozen with the generated catalog against frozen: −10.7 points (95% −32.1 to +10.7). The cost changed by +31.4% (95% −16.5% to +119.4%). The catalog gave 22 of 28 queries a domain scope. Nobody reviewed the catalogs.
+- No frozen run delivered a vector record. The VibeMemBench bases have no domain catalog. So the frozen arm tested keyword recall and the policy only.
+- No interval excludes zero. Stage A does not show that the frozen configuration is better than memory off on these repositories.
+
+Changes to the protocol during Stage A:
+
+- The scoring now uses the upstream rule: the expected tests match, with no verifier error. The earlier rule also required container exit code 0. That rule left out 3 cases that upstream counts as resolved.
+- The containers run without network. The upstream evaluator uses the host network. Two cases need network: `dbt-labs__dbt-redshift-420` and `http-apis__hydrus-556`. They stay out.
+- Two cases failed the gold check under parallel load: `bashtage__arch-752` and `mpmath__mpmath-881`. They passed when they ran alone, so their arms ran alone.
+
+Hindsight and Mem0 need a separate approval and setup. Letta and Zep are not in scope.
+
 ## Phase 6. Publish the final report
 
 1. Run `make final-report`. Open `runs/report/index.html` in a browser.

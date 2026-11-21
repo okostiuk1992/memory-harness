@@ -725,6 +725,216 @@
     },
     {
       "baseline": "learned",
+      "candidate": "harness-filenames+minilm-l6-guarded",
+      "suites": [
+        "library",
+        "transfer"
+      ],
+      "sources": [
+        "live-library-leader",
+        "live-transfer-leader"
+      ],
+      "rounds": 12,
+      "tasks": 8,
+      "trials_per_arm": 48,
+      "lookups_per_task": {
+        "baseline": 1.938,
+        "candidate": 1.125
+      },
+      "baseline_stats": {
+        "trials": 48,
+        "tasks": 8,
+        "passed": 45,
+        "pass_rate": 0.9375,
+        "uncached_input_per_success": 24244.6,
+        "uncached_input_per_success_ci95": [
+          21105.32608695652,
+          27789.309523809523
+        ],
+        "uncached_input_tokens": {
+          "mean": 22729.3,
+          "ci95": [
+            20139.6,
+            25331.8
+          ]
+        },
+        "input_tokens": {
+          "mean": 143604.0,
+          "ci95": [
+            130878.2,
+            156336.6
+          ]
+        },
+        "output_tokens": {
+          "mean": 418.0,
+          "ci95": [
+            390.0,
+            446.9
+          ]
+        },
+        "repeat_spread": {
+          "library/example": {
+            "repeats": 6,
+            "min": 12506,
+            "max": 29841
+          },
+          "library/handoff": {
+            "repeats": 6,
+            "min": 14846,
+            "max": 36726
+          },
+          "library/identity": {
+            "repeats": 6,
+            "min": 15495,
+            "max": 36911
+          },
+          "library/revision": {
+            "repeats": 6,
+            "min": 12492,
+            "max": 33996
+          },
+          "transfer/module": {
+            "repeats": 6,
+            "min": 13599,
+            "max": 44061
+          },
+          "transfer/parcel": {
+            "repeats": 6,
+            "min": 15698,
+            "max": 37145
+          },
+          "transfer/refund": {
+            "repeats": 6,
+            "min": 16165,
+            "max": 39762
+          },
+          "transfer/tally": {
+            "repeats": 6,
+            "min": 13364,
+            "max": 35700
+          }
+        }
+      },
+      "candidate_stats": {
+        "trials": 48,
+        "tasks": 8,
+        "passed": 48,
+        "pass_rate": 1.0,
+        "uncached_input_per_success": 21091.3,
+        "uncached_input_per_success_ci95": [
+          18629.5625,
+          23813.1875
+        ],
+        "uncached_input_tokens": {
+          "mean": 21091.3,
+          "ci95": [
+            18650.8,
+            23851.2
+          ]
+        },
+        "input_tokens": {
+          "mean": 119987.3,
+          "ci95": [
+            111566.5,
+            128792.5
+          ]
+        },
+        "output_tokens": {
+          "mean": 376.0,
+          "ci95": [
+            358.8,
+            394.0
+          ]
+        },
+        "repeat_spread": {
+          "library/example": {
+            "repeats": 6,
+            "min": 14069,
+            "max": 34083
+          },
+          "library/handoff": {
+            "repeats": 6,
+            "min": 13836,
+            "max": 43949
+          },
+          "library/identity": {
+            "repeats": 6,
+            "min": 14304,
+            "max": 49425
+          },
+          "library/revision": {
+            "repeats": 6,
+            "min": 12451,
+            "max": 19790
+          },
+          "transfer/module": {
+            "repeats": 6,
+            "min": 15097,
+            "max": 36040
+          },
+          "transfer/parcel": {
+            "repeats": 6,
+            "min": 15306,
+            "max": 29647
+          },
+          "transfer/refund": {
+            "repeats": 6,
+            "min": 13616,
+            "max": 31395
+          },
+          "transfer/tally": {
+            "repeats": 6,
+            "min": 14727,
+            "max": 46774
+          }
+        }
+      },
+      "difference": {
+        "paired_by_task": true,
+        "uncached_input_tokens": {
+          "difference": -1638.0,
+          "ci95": [
+            -3894.6,
+            817.2
+          ],
+          "ci_excludes_zero": false
+        },
+        "input_tokens": {
+          "difference": -23616.7,
+          "ci95": [
+            -45624.5,
+            -4447.6
+          ],
+          "ci_excludes_zero": true
+        },
+        "output_tokens": {
+          "difference": -42.0,
+          "ci95": [
+            -85.9,
+            -3.9
+          ],
+          "ci_excludes_zero": true
+        },
+        "pass_rate": {
+          "difference": 0.0625,
+          "ci95": [
+            0.0,
+            0.1875
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_success": {
+          "relative_change": -0.1301,
+          "ci95": [
+            -0.3096,
+            0.0313
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    },
+    {
+      "baseline": "learned",
       "candidate": "learned-laya",
       "suites": [
         "print"
@@ -995,22 +1205,22 @@
         "uncached_input_tokens": {
           "mean": 31415.4,
           "ci95": [
-            24426.2,
-            38464.0
+            24441.5,
+            38687.1
           ]
         },
         "input_tokens": {
           "mean": 129351.4,
           "ci95": [
-            113227.1,
-            146936.8
+            113353.8,
+            147695.2
           ]
         },
         "output_tokens": {
           "mean": 355.6,
           "ci95": [
-            301.5,
-            406.1
+            303.0,
+            407.2
           ]
         },
         "repeat_spread": {
@@ -1044,28 +1254,28 @@
         "pass_rate": 1.0,
         "uncached_input_per_success": 20780.2,
         "uncached_input_per_success_ci95": [
-          18327.875,
-          23160.125
+          18269.0,
+          23236.875
         ],
         "uncached_input_tokens": {
           "mean": 20780.2,
           "ci95": [
-            18291.5,
-            23217.8
+            18239.4,
+            23211.4
           ]
         },
         "input_tokens": {
           "mean": 146060.2,
           "ci95": [
-            125167.5,
-            165524.9
+            125506.5,
+            165494.4
           ]
         },
         "output_tokens": {
           "mean": 465.8,
           "ci95": [
             397.5,
-            529.2
+            530.2
           ]
         },
         "repeat_spread": {

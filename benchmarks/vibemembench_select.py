@@ -131,16 +131,17 @@ def main() -> None:
             )
         base = args.work / "bases" / name
         if not base.exists():
+            # A standalone clone, not a worktree. The runner copies the base for each
+            # arm, and a copied worktree would share its index and HEAD with the base.
             git(
-                "-C",
-                str(clone),
-                "worktree",
-                "add",
+                "clone",
                 "-q",
-                "--detach",
+                "--filter=blob:none",
+                "--no-checkout",
+                f"https://github.com/{repo}.git",
                 str(base),
-                spec["base_commit"],
             )
+            git("-C", str(base), "checkout", "-q", "--detach", spec["base_commit"])
         target = int(name.rsplit("-", 1)[1])
         created = datetime.fromisoformat(spec["created_at"] + "+00:00")
         history, renamed = [], False

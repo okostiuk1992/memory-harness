@@ -8,6 +8,67 @@ import vibemembench as bench  # noqa: E402
 
 
 class VibeMemBenchTests(unittest.TestCase):
+    def test_notes_group_the_history_by_area_newest_first(self):
+        records = [
+            {
+                "id": "3",
+                "title": "Old parser fix",
+                "files": ["src/a.py"],
+                "merged_at": "2024-01-01",
+            },
+            {
+                "id": "7",
+                "title": "New parser fix",
+                "files": ["src/b.py", "docs/x.md"],
+                "merged_at": "2024-02-01",
+            },
+        ]
+        self.assertEqual(
+            bench.notes(records),
+            [
+                "docs: New parser fix (PR 7)",
+                "src: New parser fix (PR 7); Old parser fix (PR 3)",
+            ],
+        )
+
+    def test_the_frozen_arm_reads_the_frozen_settings(self):
+        policy = bench.frozen_policy()
+        self.assertEqual(policy["MEMORY_RETRIEVAL"], "hybrid")
+        self.assertEqual(policy["MEMORY_VECTOR_GUARD"], "on")
+        self.assertEqual(policy["MEMORY_RECALL_TOKEN_BUDGET"], "2048")
+        self.assertNotIn("MEMORY_MODE", policy)
+        self.assertEqual(bench.POLICY["MEMORY_RETRIEVAL"], "lexical")
+
+    def test_the_hindsight_arm_needs_a_version_and_other_arms_do_not(self):
+        import subprocess
+        import tempfile
+
+        script = str(Path(bench.__file__))
+        with tempfile.TemporaryDirectory() as folder:
+            common = [
+                "run",
+                str(Path(folder) / "out"),
+                "--prepared",
+                folder,
+                "--bases",
+                folder,
+                "--upstream",
+                folder,
+            ]
+            run = subprocess.run(
+                [sys.executable, script, *common, "--arms", "hindsight"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("Name the Hindsight version", run.stderr)
+            run = subprocess.run(
+                [sys.executable, script, *common, "--arms", "nonsense"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("invalid choice", run.stderr)
+
     def test_context_uses_whole_records_and_counts_utf8_and_separators(self):
         self.assertEqual(bench.collect_context(["ä", "two", "x"], 8), "- ä\n- x")
         self.assertEqual(bench.collect_context(["ä"], 3), "")

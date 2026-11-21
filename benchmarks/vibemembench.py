@@ -21,12 +21,18 @@ from project_memory import codex
 from project_memory.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
-ARMS = ("learned-keywords", "hindsight")
+FROZEN = Path(__file__).resolve().parents[1] / "results/frozen-config.json"
+ARMS = ("learned-keywords", "hindsight", "frozen", "off", "full-history", "notes")
+DEFAULT_ARMS = ("learned-keywords", "hindsight")
+# The full-history arm sends every record. This cap stands for the model input limit.
+FULL_HISTORY_BYTES = 200_000
 POLICY = {
     "MEMORY_CLASSIFIER": "rules",
     "MEMORY_ADAPTIVE_INITIAL": "learned",
     "MEMORY_ADAPTIVE_POLICY": "ucb",
     "MEMORY_RECALL_TOKEN_BUDGET": "2048",
+    "MEMORY_RETRIEVAL": "lexical",
+    "MEMORY_VECTOR_GUARD": "off",
 }
 BUDGET = {
     "memory_utf8_bytes": 2048,
@@ -93,11 +99,16 @@ def history_records(pin: dict, spec: dict, history: dict) -> list[dict]:
     return records
 
 
-def prepare(parquet: Path, destination: Path, cached_pulls: Path | None) -> None:
+def prepare(
+    parquet: Path,
+    destination: Path,
+    cached_pulls: Path | None,
+    manifest_path: Path = MANIFEST,
+) -> None:
     # PyArrow is needed only to unpack the public dataset.
     import pyarrow.parquet
 
-    manifest = read_json(MANIFEST)
+    manifest = read_json(manifest_path)
     if hashlib.sha256(parquet.read_bytes()).hexdigest() != manifest["parquet_sha256"]:
         raise ValueError("The parquet checksum differs from the pinned dataset.")
     pins = {pin["instance_id"]: pin for pin in manifest["cases"]}
@@ -152,10 +163,38 @@ def solver_prompt(problem: str, context: str) -> str:
     )
 
 
-def learned_recall(base: Path, state: Path, records: list[dict], query: str) -> dict:
+def frozen_policy() -> dict[str, str]:
+    """Return the settings of the frozen configuration and the shared recall budget."""
+    settings = read_json(FROZEN)["settings"]
+    return {
+        **{k: v for k, v in settings.items() if k != "MEMORY_MODE"},
+        "MEMORY_RECALL_TOKEN_BUDGET": POLICY["MEMORY_RECALL_TOKEN_BUDGET"],
+    }
+
+
+def notes(records: list[dict]) -> list[str]:
+    """Write a notes file from the history: one line per area, newest work first."""
+    by_area: dict[str, list[str]] = {}
+    for record in sorted(records, key=lambda r: r["merged_at"], reverse=True):
+        areas = sorted({f.split("/")[0] for f in record["files"]}) or ["project"]
+        for area in areas:
+            by_area.setdefault(area, []).append(
+                f"{record['title']} (PR {record['id']})"
+            )
+    return [f"{area}: " + "; ".join(items) for area, items in sorted(by_area.items())]
+
+
+def learned_recall(
+    base: Path,
+    state: Path,
+    records: list[dict],
+    query: str,
+    policy: dict[str, str] = POLICY,
+) -> dict:
     start = time.monotonic()
-    store = Store(base, state)
-    with POLICY_LOCK, environment(POLICY), closing(store.db):
+    with POLICY_LOCK, environment(policy):
+        store = Store(base, state)
+    with POLICY_LOCK, environment(policy), closing(store.db):
         ids = {}
         for record in records:
             task = f"history-{record['id']}"
@@ -338,7 +377,7 @@ def solve(base: Path, folder: Path, problem: str, context: str, budget: dict) ->
 
 def outcomes(results: list[dict]) -> dict:
     summary = {}
-    for arm in ARMS:
+    for arm in dict.fromkeys(row["arm"] for row in results):
         rows = [row for row in results if row["arm"] == arm]
         tokens = sum(row.get("uncached_input_tokens", 0) for row in rows)
         verified = sum(row["status"] == "verified" for row in rows)
@@ -356,15 +395,26 @@ def outcomes(results: list[dict]) -> dict:
 
 
 def run(args: argparse.Namespace) -> None:
+    arms = tuple(args.arms)
     endpoint = args.hindsight_url.rstrip("/")
-    url = urlsplit(endpoint)
-    if url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}:
-        raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
+    if "hindsight" in arms:
+        url = urlsplit(endpoint)
+        if url.scheme != "http" or url.hostname not in {
+            "127.0.0.1",
+            "localhost",
+            "::1",
+        }:
+            raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
+        if not args.hindsight_version:
+            raise ValueError("Name the Hindsight version for the hindsight arm.")
+    frozen = frozen_policy() if "frozen" in arms else None
     args.output.mkdir(parents=True)
     verifier_dir = args.output / "verifier"
     stage_verifier(args.upstream, verifier_dir)
-    manifest = read_json(MANIFEST)
+    manifest = read_json(args.manifest)
     report = {
+        "arms": list(arms),
+        "frozen": read_json(FROZEN) if frozen else None,
         "id": uuid.uuid4().hex[:10],
         "dataset": manifest,
         "budget": BUDGET,
@@ -411,7 +461,7 @@ def run(args: argparse.Namespace) -> None:
             report["gold"][name] = {**gold, "image": image, "history": history}
             write_report()
         print(f"{name} gold: {gold['status']}", flush=True)
-        for arm in ARMS[:: 1 if index % 2 == 0 else -1]:
+        for arm in arms[:: 1 if index % 2 == 0 else -1]:
             cell = folder / arm
             cell.mkdir()
             row = {"case": name, "arm": arm, "status": "gold-blocked"}
@@ -425,17 +475,35 @@ def run(args: argparse.Namespace) -> None:
                 raise ValueError(f"The prepared case has no problem statement. {name}")
             try:
                 row["status"] = "memory-error"
+                cap = BUDGET["memory_utf8_bytes"]
                 if arm == "learned-keywords":
                     memory = learned_recall(base, cell / "store", history, query)
+                elif arm == "frozen":
+                    memory = learned_recall(
+                        base, cell / "store", history, query, frozen
+                    )
+                elif arm == "off":
+                    memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
+                elif arm == "full-history":
+                    memory = {
+                        "records": [r["text"] for r in history],
+                        "prepare_seconds": 0,
+                        "recall_seconds": 0,
+                    }
+                    cap = FULL_HISTORY_BYTES
+                elif arm == "notes":
+                    memory = {
+                        "records": notes(history),
+                        "prepare_seconds": 0,
+                        "recall_seconds": 0,
+                    }
                 else:
                     bank = f"vmb-{report['id']}-{index}"
                     timestamp = datetime.fromisoformat(spec["created_at"] + "+00:00")
                     memory = hindsight_recall(
                         endpoint, bank, history, query, timestamp.isoformat()
                     )
-                context = collect_context(
-                    memory["records"], BUDGET["memory_utf8_bytes"]
-                )
+                context = collect_context(memory["records"], cap)
                 row.update(
                     memory=memory,
                     memory_utf8_bytes=len(context.encode()),
@@ -499,17 +567,20 @@ def main() -> None:
     unpack.add_argument("parquet", type=Path)
     unpack.add_argument("destination", type=Path)
     unpack.add_argument("--cached-pulls", type=Path)
+    unpack.add_argument("--manifest", type=Path, default=MANIFEST)
     compare = commands.add_parser("run")
     compare.add_argument("output", type=lambda value: Path(value).resolve())
     compare.add_argument("--prepared", type=Path, required=True)
     compare.add_argument("--bases", type=Path, required=True)
     compare.add_argument("--upstream", type=Path, required=True)
     compare.add_argument("--hindsight-url", default="http://127.0.0.1:8888")
-    compare.add_argument("--hindsight-version", required=True)
+    compare.add_argument("--hindsight-version")
+    compare.add_argument("--manifest", type=Path, default=MANIFEST)
+    compare.add_argument("--arms", nargs="+", choices=ARMS, default=list(DEFAULT_ARMS))
     compare.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.parquet, args.destination, args.cached_pulls)
+        prepare(args.parquet, args.destination, args.cached_pulls, args.manifest)
     else:
         run(args)
 

@@ -392,9 +392,12 @@ def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], fl
 
 
 def run(
-    predictions: list[str], export_path: Path | None, qualifiers: list[str] = ()
+    predictions: list[str],
+    export_path: Path | None,
+    qualifiers: list[str] = (),
+    seed: int = memory_world.SEED,
 ) -> dict:
-    fixture = memory_world.build()
+    fixture = memory_world.build(seed)
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(export(fixture), indent=2) + "\n")
@@ -514,10 +517,16 @@ if __name__ == "__main__":
         default=[],
         help="Run domain retrieval with query labels from a qualifier label file.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(args.predictions, args.export, args.qualifier)
+        result = run(args.predictions, args.export, args.qualifier, args.seed)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)

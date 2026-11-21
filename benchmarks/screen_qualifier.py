@@ -161,8 +161,10 @@ def prompt_outcomes(fixture: dict, labels: dict) -> dict[str, dict[str, str]]:
     return out
 
 
-def run(predictions: list[str], export_path: Path | None) -> dict:
-    fixture = memory_world.build()
+def run(
+    predictions: list[str], export_path: Path | None, seed: int = memory_world.SEED
+) -> dict:
+    fixture = memory_world.build(seed)
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(export(fixture), indent=2) + "\n")
@@ -244,10 +246,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "--predictions", metavar="NAME=PATH", action="append", default=[]
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(args.predictions, args.export)
+        result = run(args.predictions, args.export, args.seed)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -155,6 +155,15 @@ def write_prediction(
     return f"{name}={path}"
 
 
+def dev_value(dev: list[dict], search: Callable[[dict], list[int]]) -> float:
+    """Score dev queries as the other tuned arms do: complete or abstained, minus extras."""
+    value = 0.0
+    for q in dev:
+        got, expected = set(search(q)), set(q["expected"])
+        value += (expected <= got if expected else not got) - 0.25 * len(got - expected)
+    return value
+
+
 def retrieval_arms(
     fixture: dict, key: str, embedder, folder: Path, reranker: str | None, device: str
 ) -> list[str]:
@@ -341,6 +350,56 @@ def retrieval_arms(
         )
     )
 
+    # Tuning attempt 1, vector fill depth: the fallback arm with up to three vector records.
+    def fill(q: dict, cut: float, depth: int) -> list[int]:
+        return harness[q["id"]] or [
+            i for sc, i in vector_ranked(q)[:depth] if sc >= cut
+        ]
+
+    # Ties go to the smaller depth and then the higher cutoff, which deliver fewer records.
+    depth, cut = max(
+        ((d, c / 40) for d in (1, 2, 3) for c in range(41)),
+        key=lambda p: (dev_value(dev, lambda q: fill(q, p[1], p[0])), -p[0], p[1]),
+    )
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-fill",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top {depth} above {cut:.3f} when empty",
+            {q["id"]: fill(q, cut, depth) for q in queries},
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
+    # Tuning attempt 2, vector supplement: the fallback arm, plus the vector top 1 next to
+    # harness records when it is new and its similarity reaches a dev-tuned cutoff.
+    def supplement(q: dict, extra: float) -> list[int]:
+        delivered = fallback[q["id"]]
+        top = vector_ranked(q)[:1]
+        if harness[q["id"]] and top and top[0][0] >= extra:
+            if top[0][1] not in delivered:
+                return [*delivered, top[0][1]]
+        return delivered
+
+    extra = max(
+        (c / 40 for c in range(41)),
+        key=lambda c: (dev_value(dev, lambda q: supplement(q, c)), c),
+    )
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-supplement",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top 1 above {best_cut:.3f} when empty. "
+            f"Add the {key} top 1 to harness records when its similarity is at least {extra:.3f}",
+            {q["id"]: supplement(q, extra) for q in queries},
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
     if reranker:
         from sentence_transformers import (
             CrossEncoder,
@@ -375,6 +434,39 @@ def retrieval_arms(
                 f"{reranker} over {key} and BM25 top 10, top {depth}, cutoff {cutoff:.3f}",
                 delivered,
                 None,
+                base,
+            )
+        )
+
+        # Tuning attempt 3, abstention checker: the fallback arm, but the cross-encoder
+        # must accept each harness record. Score the harness records once per query.
+        scored, check_ms = {}, []
+        for q in queries:
+            ids = harness[q["id"]]
+            start = time.perf_counter()
+            raw = model.predict([(q["text"], texts[i]) for i in ids]) if ids else []
+            check_ms.append((time.perf_counter() - start) * 1000)
+            scored[q["id"]] = [
+                (1 / (1 + math.exp(-float(s))), i) for s, i in zip(raw, ids)
+            ]
+
+        def accepted(q: dict, keep: float) -> list[int]:
+            kept = [i for s, i in scored[q["id"]] if s >= keep]
+            return kept or [i for s, i in vector_ranked(q)[:1] if s >= best_cut]
+
+        keep = max(
+            (c / 40 for c in range(41)),
+            key=lambda c: (dev_value(dev, lambda q: accepted(q, c)), -c),
+        )
+        specs.append(
+            write_prediction(
+                folder,
+                f"harness-filenames+{key}-rerank-check",
+                fixture,
+                f"Shipped domain mode with filename labels. Keep records that {reranker} scores at least "
+                f"{keep:.3f}, else {key} top 1 above {best_cut:.3f}",
+                {q["id"]: accepted(q, keep) for q in queries},
+                harness_ms + encode_ms + statistics.median(check_ms),
                 base,
             )
         )
@@ -663,12 +755,18 @@ def main() -> None:
         default=[],
         help="Add a qualifier label file from another typed decision model.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
     folder = args.output
     folder.mkdir(parents=True, exist_ok=True)
-    fixture = memory_world.build()
+    fixture = memory_world.build(args.seed)
 
     retrieval_specs: list[str] = []
     qualifier_specs: list[str] = list(args.labels)
@@ -712,11 +810,11 @@ def main() -> None:
         path.write_text(json.dumps(make()) + "\n")
         qualifier_specs.append(f"{name}={path}")
 
-    retrieval = screen_retrieval.run(retrieval_specs, None, qualifier_specs)
+    retrieval = screen_retrieval.run(retrieval_specs, None, qualifier_specs, args.seed)
     (folder / "retrieval-screen.json").write_text(
         json.dumps(retrieval, indent=2) + "\n"
     )
-    qualifiers = screen_qualifier.run(qualifier_specs, None)
+    qualifiers = screen_qualifier.run(qualifier_specs, None, args.seed)
     (folder / "qualifier-screen.json").write_text(
         json.dumps(qualifiers, indent=2) + "\n"
     )

@@ -227,6 +227,8 @@ class ModelRunnerTests(unittest.TestCase):
                 "hash-cutoff",
                 "hybrid-rrf-hash",
                 "harness-filenames+hash-checked",
+                "harness-filenames+hash-fill",
+                "harness-filenames+hash-supplement",
                 "harness-domain+centroid-hash",
             ):
                 self.assertIn(arm, retrieval)
@@ -235,6 +237,46 @@ class ModelRunnerTests(unittest.TestCase):
                 json.loads((out / "qualifier-screen.json").read_text())["scores"],
             )
             self.assertEqual((out / "indexes-hash.json").exists(), HAS_NUMPY)
+
+            # A prediction from the default seed must not score against another seed.
+            mixed = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(screen_retrieval.__file__)),
+                    str(Path(folder) / "mixed.json"),
+                    "--seed",
+                    "2027",
+                    "--predictions",
+                    f"hash-top1={out / 'retrieval-hash-top1.json'}",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(mixed.returncode, 2)
+            self.assertIn("The fixture differs for hash-top1.", mixed.stderr)
+
+    def test_seed_option_builds_a_fresh_fixture(self):
+        fresh = memory_world.build(2027)["fixture_sha256"]
+        self.assertNotEqual(fresh, memory_world.build()["fixture_sha256"])
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "models"
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(screen_models.__file__)),
+                    str(out),
+                    "--embedders",
+                    "hash",
+                    "--seed",
+                    "2027",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            for name in ("retrieval-screen.json", "qualifier-screen.json"):
+                report = json.loads((out / name).read_text())
+                self.assertEqual(report["protocol"]["fixture_sha256"], fresh)
 
 
 class FinalReportTests(unittest.TestCase):
@@ -338,6 +380,46 @@ class FinalReportTests(unittest.TestCase):
         first = table.index("<th>", table.index("<th>Measure</th>") + 1)
         self.assertTrue(table.startswith("<th>No qualifier<br>", first))
         self.assertIn("pts)</span>", table)
+
+    def test_decisions_file_supplies_picks_and_the_ledger_supplies_values(self):
+        root = Path(final_report.__file__).resolve().parents[1] / "results"
+        report = json.loads((root / "screen-retrieval.json").read_text())
+        ledger = {"entries": []}
+        for fixture in ("main", "fresh"):
+            report["protocol"]["fixture_sha256"] = fixture
+            leaderboard.merge(ledger, leaderboard.retrieval_entries(report), "abc")
+        arm = "harness-domain+keywords-filenames"
+        chosen = {
+            "status": "proposed",
+            "decisions": [
+                {
+                    "component": "Qualifier",
+                    "pick": "keywords-filenames",
+                    "arm": arm,
+                    "result": "Best downstream exact.",
+                    "outcome": "advance",
+                },
+                {
+                    "component": "Abstention",
+                    "pick": "No cutoff",
+                    "arm": None,
+                    "result": "No arm abstains.",
+                    "outcome": "unmet",
+                },
+            ],
+        }
+        indexes = json.loads((root / "screen-indexes.json").read_text())
+        policy = json.loads((root / "policy-simulation.json").read_text())
+        page = final_report.decisions(ledger, indexes, policy, chosen)
+        detail = report["detail"][arm]
+        self.assertIn(final_report.pct(detail["dev"]["all"]["exact"]), page)
+        # The second fixture fills the seed-2027 column with its test value.
+        self.assertGreaterEqual(
+            page.count(final_report.pct(detail["test"]["all"]["exact"])), 2
+        )
+        self.assertIn('class="badge pending">No cutoff', page)
+        self.assertIn("Proposed", page)
+        self.assertNotIn("Shares a transaction with the store", page)
 
     def test_impact_compares_each_configuration_with_memory_off(self):
         root = Path(final_report.__file__).resolve().parents[1] / "results"
@@ -613,6 +695,18 @@ class LeaderboardTests(unittest.TestCase):
         rows = leaderboard.ranked(ledger, "retrieval")
         self.assertEqual(len(rows), len({r["arm"] for r in rows}))
         self.assertTrue(all(r["confirmation"] is not None for r in rows))
+
+        # A tuned arm names other thresholds on the second fixture. It still confirms.
+        retuned_ledger = {"entries": []}
+        leaderboard.merge(retuned_ledger, self.entries("f1"), "abc")
+        retuned = self.entries("f3")
+        for entry in retuned:
+            if entry["arm"] == "tfidf-cutoff":
+                entry["configuration"] += " (retuned)"
+                entry["test"]["exact"] = 0.123
+        leaderboard.merge(retuned_ledger, retuned, "abc")
+        rows = {r["arm"]: r for r in leaderboard.ranked(retuned_ledger, "retrieval")}
+        self.assertEqual(rows["tfidf-cutoff"]["confirmation"], 0.123)
         qrows = leaderboard.ranked(ledger, "qualifier")
         self.assertEqual(qrows[0]["arm"], "keywords-filenames")
 

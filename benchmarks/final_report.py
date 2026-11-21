@@ -1967,7 +1967,40 @@ EMBEDDER_FAMILIES = (
 )
 
 
-def decisions(ledger: dict | None, indexes: dict, policy: dict) -> str:
+def chosen_rows(chosen: dict, ledger: dict | None) -> list[tuple[str, ...]]:
+    """Rows from results/decisions.json. Dev, test, and seed-2027 values come from the ledger."""
+    board = (
+        {r["arm"]: r for r in leaderboard.ranked(ledger, "retrieval")} if ledger else {}
+    )
+    approved = chosen.get("status") == "approved"
+    rows = []
+    for d in chosen["decisions"]:
+        entry = board.get(d.get("arm") or "")
+        values = (
+            (
+                pct(entry["dev"]["exact"]),
+                pct(entry["test"]["exact"]),
+                pct(entry["confirmation"])
+                if entry["confirmation"] is not None
+                else NOT_RECORDED,
+            )
+            if entry
+            else ("", "", "")
+        )
+        state = (
+            "pending"
+            if d["outcome"] == "unmet"
+            else "ok"
+            if approved or d["outcome"] == "reject"
+            else "part"
+        )
+        rows.append((d["component"], d["pick"], d["result"], state, *values))
+    return rows
+
+
+def decisions(
+    ledger: dict | None, indexes: dict, policy: dict, chosen: dict | None = None
+) -> str:
     """Summarize the current pick for each component from the leaderboard and the result files."""
     rows = [
         (
@@ -1977,7 +2010,9 @@ def decisions(ledger: dict | None, indexes: dict, policy: dict) -> str:
             "ok",
         )
     ]
-    if ledger:
+    if chosen:
+        rows += chosen_rows(chosen, ledger)
+    elif ledger:
         board = leaderboard.ranked(ledger, "retrieval")
         baseline = next((r for r in board if r["arm"] == leaderboard.BASELINE), None)
         eligible = [r for r in board if not r["failed"] and not r["ceiling"]]
@@ -2041,7 +2076,7 @@ def decisions(ledger: dict | None, indexes: dict, policy: dict) -> str:
             )
     biggest = max(indexes["sizes"], key=int)
     vec = indexes["sizes"][biggest].get("sqlite-vec")
-    if vec and vec["exact_search"]:
+    if vec and vec["exact_search"] and not chosen:
         rows.append(
             (
                 "Vector index",
@@ -2067,14 +2102,27 @@ def decisions(ledger: dict | None, indexes: dict, policy: dict) -> str:
         )
     )
     names = {"ok": "Settled", "part": "Leading", "pending": "Pending"}
-    body = "".join(
-        f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {state}">{esc(b)}</span></td><td class="l">{esc(c)}</td></tr>'
-        for a, b, c, state in rows
-    )
+    if chosen:
+        names["part"] = "Proposed"
+    columns = ("Dev exact", "Test exact", "Seed 2027 test") if chosen else ()
+    body = ""
+    for a, b, c, state, *values in rows:
+        cells = "".join(f"<td>{v}</td>" for v in (values or [""] * len(columns)))
+        body += (
+            f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {state}">{esc(b)}</span></td>'
+            f'{cells}<td class="l">{esc(c)}</td></tr>'
+        )
+    head = "".join(f"<th>{c}</th>" for c in columns)
     key = " ".join(f'<span class="badge {k}">{v}</span>' for k, v in names.items())
+    source = (
+        "Picks come from results/decisions.json and follow the rules on the dev split. "
+        "Values come from results/leaderboard.json. Seed 2027 is a fresh fixture whose arms tune again on its own dev split."
+        if chosen
+        else "The table recomputes from the leaderboard and the result files each time the report renders."
+    )
     return f"""<h2 id="decisions">Decisions so far</h2><div class="card"><table><thead><tr><th>Component</th>
-<th style="text-align:left">Current pick</th><th style="text-align:left">Evidence</th></tr></thead><tbody>{body}</tbody></table>
-<p class="note">{key} The table recomputes from the leaderboard and the result files each time the report renders.</p></div>"""
+<th style="text-align:left">Current pick</th>{head}<th style="text-align:left">Evidence</th></tr></thead><tbody>{body}</tbody></table>
+<p class="note">{key} {esc(source)}</p></div>"""
 
 
 def render(args: argparse.Namespace) -> str:
@@ -2100,6 +2148,7 @@ def render(args: argparse.Namespace) -> str:
             "Run `make screen` and keep the tracked results in place."
         )
     ledger = load(results / "leaderboard.json")
+    chosen = load(results / "decisions.json")
     live = sorted(
         p
         for p in args.runs.glob("*/comparison.json")
@@ -2194,7 +2243,7 @@ section names its source. Simulated results are labeled.</p>
 {tools_section(ledger, policy)}
 <h2 id="status">Status</h2><div class="card"><table><thead><tr><th>Stage</th><th style="text-align:left">State</th>
 <th style="text-align:left">Scope</th></tr></thead><tbody>{status}</tbody></table></div>
-{decisions(ledger, indexes, policy)}
+{decisions(ledger, indexes, policy, chosen)}
 {leaderboard_section(ledger)}
 <h2 id="evidence">Component evidence</h2>
 <p>The sections below hold the detail behind the leaderboard: retrieval finalists and query types, qualifier

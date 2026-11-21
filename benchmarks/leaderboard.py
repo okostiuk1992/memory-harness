@@ -446,11 +446,17 @@ def ranked(ledger: dict, board: str) -> list[dict]:
             else []
         )
         row["ceiling"] = entry["arm"] == CEILING
-        confirm = [
-            o
-            for o in others
-            if o["arm"] == entry["arm"] and o["configuration"] == entry["configuration"]
+        # A tuned arm re-tunes its thresholds on the dev split of the other fixture, so its
+        # configuration text names other values there. Prefer the same text, else the latest
+        # run of the same arm.
+        same_arm = sorted(
+            (o for o in others if o["arm"] == entry["arm"]),
+            key=lambda o: o["last_seen"],
+        )
+        same_text = [
+            o for o in same_arm if o["configuration"] == entry["configuration"]
         ]
+        confirm = same_text or same_arm
         metric = "exact" if board == "retrieval" else "both"
         row["confirmation"] = confirm[-1]["test"][metric] if confirm else None
         rows.append(row)

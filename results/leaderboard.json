@@ -2243,11 +2243,11 @@
         "file_scope": 0.0,
         "retrieval_exact": 0.697
       },
-      "lookup_ms": 0.038,
+      "lookup_ms": 0.039,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -2346,6 +2346,48 @@
           "dev": 0.45,
           "test": 0.3556,
           "lookup_ms": 0.038
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.043
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.038
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.043
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.039
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.043
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.45,
+          "test": 0.3556,
+          "lookup_ms": 0.039
         }
       ],
       "outcomes": {
@@ -2386,11 +2428,11 @@
         "file_scope": 0.9333,
         "retrieval_exact": 0.7662
       },
-      "lookup_ms": 0.042,
+      "lookup_ms": 0.04,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 13,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 19,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -2482,6 +2524,48 @@
           "dev": 0.4667,
           "test": 0.3667,
           "lookup_ms": 0.042
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.047
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.041
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.047
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.04
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.047
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.4667,
+          "test": 0.3667,
+          "lookup_ms": 0.04
         }
       ],
       "outcomes": {
@@ -3875,11 +3959,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0203,
+      "lookup_ms": 0.0214,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -3992,6 +4076,54 @@
           "test": 0.6061,
           "lookup_ms": 0.0203,
           "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0201,
+          "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0214,
+          "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0214,
+          "chars_per_query": 58.9
         }
       ],
       "outcomes": {
@@ -4038,11 +4170,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0208,
+      "lookup_ms": 0.0215,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -4155,6 +4287,54 @@
           "test": 0.1732,
           "lookup_ms": 0.0208,
           "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0202,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0215,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0319,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0215,
+          "chars_per_query": 110.7
         }
       ],
       "outcomes": {
@@ -4201,11 +4381,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0211,
+      "lookup_ms": 0.022,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -4317,6 +4497,54 @@
           "dev": 0.124,
           "test": 0.0996,
           "lookup_ms": 0.0211,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0311,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0215,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0311,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.022,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0311,
+          "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.022,
           "chars_per_query": 160.5
         }
       ],
@@ -4600,11 +4828,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5059,
+      "lookup_ms": 0.4917,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -4717,6 +4945,54 @@
           "test": 0.697,
           "lookup_ms": 0.5059,
           "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.2823,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.539,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.2823,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.4917,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.2823,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.4917,
+          "chars_per_query": 64.8
         }
       ],
       "outcomes": {
@@ -4763,7 +5039,7 @@
         "none": 0.3333,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5199,
+      "lookup_ms": 0.5324,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100110100111110000000111111101101101101111011101101111101110100000111111011010101111111000010010000000011",
@@ -4771,9 +5047,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -4805,6 +5081,22 @@
           "dev": 0.6198,
           "test": 0.5714,
           "lookup_ms": 0.5199,
+          "chars_per_query": 74.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5714,
+          "lookup_ms": 0.5414,
+          "chars_per_query": 74.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5714,
+          "lookup_ms": 0.5324,
           "chars_per_query": 74.6
         }
       ]
@@ -4846,7 +5138,7 @@
         "none": 0.5833,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5709,
+      "lookup_ms": 0.5519,
       "outcomes": {
         "exact": {
           "dev": "1110100111111111100111100111110000000111111101101101101111101001101101101111100000011111011010101011100000011010000000001",
@@ -4854,9 +5146,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -4888,6 +5180,22 @@
           "dev": 0.5785,
           "test": 0.5844,
           "lookup_ms": 0.5709,
+          "chars_per_query": 68.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5785,
+          "test": 0.5844,
+          "lookup_ms": 0.4973,
+          "chars_per_query": 68.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5785,
+          "test": 0.5844,
+          "lookup_ms": 0.5519,
           "chars_per_query": 68.6
         }
       ]
@@ -4929,7 +5237,7 @@
         "none": 0.9167,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6112,
+      "lookup_ms": 0.5738,
       "outcomes": {
         "exact": {
           "dev": "0110110111011011100111100100000000000111111101101101001111110001101101101111100000111111011011101111101101011010000100011",
@@ -4937,9 +5245,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -4971,6 +5279,22 @@
           "dev": 0.5868,
           "test": 0.5628,
           "lookup_ms": 0.6112,
+          "chars_per_query": 76.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5868,
+          "test": 0.5628,
+          "lookup_ms": 0.5884,
+          "chars_per_query": 76.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5868,
+          "test": 0.5628,
+          "lookup_ms": 0.5738,
           "chars_per_query": 76.5
         }
       ]
@@ -5012,7 +5336,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4885,
+      "lookup_ms": 0.5251,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100111100111110000000011111101101101101111000001101101101111100000011011011011101011100100011010000000011",
@@ -5020,9 +5344,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5054,6 +5378,22 @@
           "dev": 0.5785,
           "test": 0.6364,
           "lookup_ms": 0.4885,
+          "chars_per_query": 67.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5785,
+          "test": 0.6364,
+          "lookup_ms": 0.5035,
+          "chars_per_query": 67.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5785,
+          "test": 0.6364,
+          "lookup_ms": 0.5251,
           "chars_per_query": 67.3
         }
       ]
@@ -5095,7 +5435,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4948,
+      "lookup_ms": 0.5292,
       "outcomes": {
         "exact": {
           "dev": "1110110111110101100111100111110000000111111101101101101111111101101111000011000000111111011011101111110001010011110000011",
@@ -5103,9 +5443,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5137,6 +5477,22 @@
           "dev": 0.6281,
           "test": 0.645,
           "lookup_ms": 0.4948,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6281,
+          "test": 0.645,
+          "lookup_ms": 0.524,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6281,
+          "test": 0.645,
+          "lookup_ms": 0.5292,
           "chars_per_query": 72.8
         }
       ]
@@ -5178,7 +5534,7 @@
         "none": 0.9167,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5241,
+      "lookup_ms": 0.5901,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100111100111110010000111111101101101101111111101101111101111100100111111011011101111101101011011010000011",
@@ -5186,9 +5542,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5220,6 +5576,22 @@
           "dev": 0.7025,
           "test": 0.645,
           "lookup_ms": 0.5241,
+          "chars_per_query": 71.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7025,
+          "test": 0.645,
+          "lookup_ms": 0.5099,
+          "chars_per_query": 71.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7025,
+          "test": 0.645,
+          "lookup_ms": 0.5901,
           "chars_per_query": 71.6
         }
       ]
@@ -5261,7 +5633,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5401,
+      "lookup_ms": 0.5135,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100111100111110000000111111101101101001110001101101111101111100100111011011011101111101100011010000000011",
@@ -5269,9 +5641,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5303,6 +5675,22 @@
           "dev": 0.6281,
           "test": 0.645,
           "lookup_ms": 0.5401,
+          "chars_per_query": 72.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6281,
+          "test": 0.645,
+          "lookup_ms": 0.507,
+          "chars_per_query": 72.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6281,
+          "test": 0.645,
+          "lookup_ms": 0.5135,
           "chars_per_query": 72.6
         }
       ]
@@ -5344,11 +5732,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5516,
+      "lookup_ms": 0.4984,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5461,6 +5849,54 @@
           "test": 0.7662,
           "lookup_ms": 0.5516,
           "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3086,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.5374,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3086,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.4984,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3086,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.4984,
+          "chars_per_query": 65.6
         }
       ],
       "outcomes": {
@@ -5507,7 +5943,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4827,
+      "lookup_ms": 0.4855,
       "outcomes": {
         "exact": {
           "dev": "1110100110110111100111100111111010000111111101001101101011111101101111101111100100111011011011101111101100011011110100011",
@@ -5515,9 +5951,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5549,6 +5985,22 @@
           "dev": 0.6694,
           "test": 0.697,
           "lookup_ms": 0.4827,
+          "chars_per_query": 65.9
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.4861,
+          "chars_per_query": 65.9
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.4855,
           "chars_per_query": 65.9
         }
       ]
@@ -5590,7 +6042,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5809,
+      "lookup_ms": 0.4599,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -5598,9 +6050,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5632,6 +6084,22 @@
           "dev": 0.562,
           "test": 0.5455,
           "lookup_ms": 0.5809,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.5344,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4599,
           "chars_per_query": 59.4
         }
       ]
@@ -5673,7 +6141,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6213,
+      "lookup_ms": 0.4471,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -5681,9 +6149,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5715,6 +6183,22 @@
           "dev": 0.562,
           "test": 0.5455,
           "lookup_ms": 0.6213,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.454,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4471,
           "chars_per_query": 59.4
         }
       ]
@@ -5756,7 +6240,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.566,
+      "lookup_ms": 0.4428,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -5764,9 +6248,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5798,6 +6282,22 @@
           "dev": 0.562,
           "test": 0.5455,
           "lookup_ms": 0.566,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4909,
+          "chars_per_query": 59.4
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4428,
           "chars_per_query": 59.4
         }
       ]
@@ -5839,7 +6339,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5351,
+      "lookup_ms": 0.5019,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100111100111111010000111111101101101101110110101101111101111100100111111011011100111011101001010110100011",
@@ -5847,9 +6347,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T09:11:06Z",
-      "commit": "edf8448+dirty",
-      "runs": 4,
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 6,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -5881,6 +6381,22 @@
           "dev": 0.686,
           "test": 0.7489,
           "lookup_ms": 0.5351,
+          "chars_per_query": 73.7
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.686,
+          "test": 0.7489,
+          "lookup_ms": 0.537,
+          "chars_per_query": 73.7
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.686,
+          "test": 0.7489,
+          "lookup_ms": 0.5019,
           "chars_per_query": 73.7
         }
       ]
@@ -5922,7 +6438,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6007,
+      "lookup_ms": 0.4691,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -5930,9 +6446,9 @@
         }
       },
       "first_seen": "2026-11-21T08:34:35Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 13,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 19,
       "history": [
         {
           "seen": "2026-11-21T08:34:35Z",
@@ -6037,6 +6553,54 @@
           "test": 0.5455,
           "lookup_ms": 0.6007,
           "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.2753,
+          "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4724,
+          "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.2753,
+          "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4691,
+          "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.2753,
+          "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.4691,
+          "chars_per_query": 58.3
         }
       ]
     },
@@ -6077,11 +6641,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5889,
+      "lookup_ms": 0.5192,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -6193,6 +6757,54 @@
           "dev": 0.7355,
           "test": 0.7662,
           "lookup_ms": 0.5889,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3352,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.6502,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3352,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.5192,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.3352,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.5192,
           "chars_per_query": 72.8
         }
       ],
@@ -7031,6 +7643,124 @@
     },
     {
       "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-scoped",
+      "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 within the centroid-minilm-l6 domain when empty",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7686,
+        "complete": 0.8056,
+        "extra_per_query": 0.182,
+        "records_per_query": 0.975,
+        "context_chars_per_query": 68.5,
+        "mrr": 0.838,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2,
+        "file": 1.0,
+        "multi": 0.4444,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8052,
+        "complete": 0.8551,
+        "extra_per_query": 0.147,
+        "records_per_query": 1.004,
+        "context_chars_per_query": 71.9,
+        "mrr": 0.8792,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3243,
+        "file": 1.0,
+        "multi": 0.7619,
+        "none": 0.75,
+        "none_related": 0.0
+      },
+      "lookup_ms": 1.5052,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111110111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
+          "test": "111111111111111111111011111111011110111110111111011111101110101110111101111111111110111111101111010000011010111111111101111111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+        }
+      },
+      "first_seen": "2026-11-21T09:35:36Z",
+      "last_seen": "2026-11-21T09:35:36Z",
+      "commit": "0628e8e+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7686,
+          "test": 0.8052,
+          "lookup_ms": 1.5052,
+          "chars_per_query": 71.9
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-scoped-llm",
+      "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 within the llm domain when empty",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7769,
+        "complete": 0.8148,
+        "extra_per_query": 0.182,
+        "records_per_query": 0.983,
+        "context_chars_per_query": 69.2,
+        "mrr": 0.8472,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.4444,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8052,
+        "complete": 0.8551,
+        "extra_per_query": 0.147,
+        "records_per_query": 1.004,
+        "context_chars_per_query": 71.9,
+        "mrr": 0.8792,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3243,
+        "file": 1.0,
+        "multi": 0.7619,
+        "none": 0.75,
+        "none_related": 0.0
+      },
+      "lookup_ms": 950.9784,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110111110111111011111101110101110111101111111101110111111101111010000011010111111111101111111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+        }
+      },
+      "first_seen": "2026-11-21T09:40:03Z",
+      "last_seen": "2026-11-21T09:40:03Z",
+      "commit": "0628e8e+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.7769,
+          "test": 0.8052,
+          "lookup_ms": 950.9784,
+          "chars_per_query": 71.9
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
       "arm": "harness-filenames+minilm-l6-supplement",
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 when empty. Add the minilm-l6 top 1 to harness records when its similarity is at least 1.000",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
@@ -7243,11 +7973,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5648,
+      "lookup_ms": 0.5014,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -7360,6 +8090,54 @@
           "test": 0.303,
           "lookup_ms": 0.5648,
           "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.2654,
+          "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.5083,
+          "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.2654,
+          "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.5014,
+          "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.2654,
+          "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.5014,
+          "chars_per_query": 101.3
         }
       ],
       "outcomes": {
@@ -7406,11 +8184,11 @@
         "none": 1.0,
         "none_related": 0.0833
       },
-      "lookup_ms": 0.5304,
+      "lookup_ms": 0.5729,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -7522,6 +8300,54 @@
           "dev": 0.2562,
           "test": 0.2338,
           "lookup_ms": 0.5304,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.33,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.5748,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.33,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.5729,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.33,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.5729,
           "chars_per_query": 98.0
         }
       ],
@@ -8218,11 +9044,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.015,
+      "lookup_ms": 0.0149,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -8335,6 +9161,54 @@
           "test": 0.5152,
           "lookup_ms": 0.015,
           "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0166,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0155,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0166,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0149,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0166,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0149,
+          "chars_per_query": 60.3
         }
       ],
       "outcomes": {
@@ -8381,11 +9255,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0146,
+      "lookup_ms": 0.015,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -8498,6 +9372,54 @@
           "test": 0.1429,
           "lookup_ms": 0.0146,
           "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.0155,
+          "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.0146,
+          "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.0155,
+          "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.015,
+          "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.0155,
+          "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.015,
+          "chars_per_query": 115.5
         }
       ],
       "outcomes": {
@@ -8544,11 +9466,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0146,
+      "lookup_ms": 0.0159,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -8660,6 +9582,54 @@
           "dev": 0.124,
           "test": 0.0996,
           "lookup_ms": 0.0146,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0158,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0147,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0158,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0159,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0158,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0159,
           "chars_per_query": 167.8
         }
       ],
@@ -9651,11 +10621,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0271,
+      "lookup_ms": 0.0292,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T09:22:41Z",
-      "commit": "edf8448+dirty",
-      "runs": 14,
+      "last_seen": "2026-11-21T09:42:43Z",
+      "commit": "0628e8e+dirty",
+      "runs": 20,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -9767,6 +10737,54 @@
           "dev": 0.6198,
           "test": 0.5931,
           "lookup_ms": 0.0271,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0304,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:35:36Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.027,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0304,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:40:03Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0292,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0304,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-21T09:42:43Z",
+          "commit": "0628e8e+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0292,
           "chars_per_query": 56.5
         }
       ],

@@ -229,6 +229,7 @@ class ModelRunnerTests(unittest.TestCase):
                 "harness-filenames+hash-checked",
                 "harness-filenames+hash-fill",
                 "harness-filenames+hash-supplement",
+                "harness-filenames+hash-scoped",
                 "harness-domain+centroid-hash",
             ):
                 self.assertIn(arm, retrieval)
@@ -254,6 +255,25 @@ class ModelRunnerTests(unittest.TestCase):
             )
             self.assertEqual(mixed.returncode, 2)
             self.assertIn("The fixture differs for hash-top1.", mixed.stderr)
+
+            # A label file for the scoped arms must come from the same fixture.
+            labels = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(screen_models.__file__)),
+                    str(Path(folder) / "other"),
+                    "--embedders",
+                    "hash",
+                    "--seed",
+                    "2027",
+                    "--labels",
+                    f"centroid={out / 'labels-centroid-hash.json'}",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(labels.returncode, 2)
+            self.assertIn("The fixture differs for centroid.", labels.stderr)
 
     def test_seed_option_builds_a_fresh_fixture(self):
         fresh = memory_world.build(2027)["fixture_sha256"]

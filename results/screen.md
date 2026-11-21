@@ -105,6 +105,8 @@ The embedder closes a quarter of the paraphrase gap on dev. The vector arms alon
 
 Three tuning attempts on the leading arm gave no dev gain. They tested a vector fill depth of up to three records, a vector supplement next to the domain records, and a cross-encoder check on the domain records. Each attempt is in `results/leaderboard.json`.
 
+A second family limited the vector fallback to one domain. The domain came from `centroid-minilm-l6` or from the local model. The centroid attempt lost 0.8 pts on dev, and the local model attempt changed no query. On the 20 dev paraphrase queries, the shipped ranking returns wrong records for 6, so the fallback does not run for them. The fallback runs for 14 and completes 5. The local model names the correct domain for all 20, but the right domain does not change the vector top 1.
+
 ## Decisions
 
 These selections are proposals. They need approval before Phase 3. `results/decisions.json` holds the picks, the rules, and the measurements that no screen report holds.

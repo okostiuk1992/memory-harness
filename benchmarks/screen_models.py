@@ -61,6 +61,8 @@ EMBEDDERS = {
         {},
     ),
 }
+# Qualifiers whose domain labels feed the scoped fallback arms.
+SCOPE_QUALIFIERS = ("laya", "llm")
 DEFAULT_EMBEDDERS = (
     "hash",
     "minilm-l6",
@@ -165,7 +167,13 @@ def dev_value(dev: list[dict], search: Callable[[dict], list[int]]) -> float:
 
 
 def retrieval_arms(
-    fixture: dict, key: str, embedder, folder: Path, reranker: str | None, device: str
+    fixture: dict,
+    key: str,
+    embedder,
+    folder: Path,
+    reranker: str | None,
+    device: str,
+    scope_labels: dict[str, dict] | None = None,
 ) -> list[str]:
     records = fixture["records"]
     queries = fixture["queries"]
@@ -399,6 +407,41 @@ def retrieval_arms(
             base,
         )
     )
+
+    # Scoped vector fallback: when the harness delivers nothing, rank only the records of
+    # the domain that a qualifier names. An unknown domain keeps the whole project.
+    def scoped(q: dict, cut: float, in_scope: dict[str, set[int]]) -> list[int]:
+        if harness[q["id"]]:
+            return harness[q["id"]]
+        ranked = [(s, i) for s, i in vector_ranked(q) if i in in_scope[q["id"]]]
+        return [i for s, i in ranked[:1] if s >= cut]
+
+    for source, labels in (scope_labels or {}).items():
+        in_scope = {}
+        for q in queries:
+            scopes = set(labels["query_labels"][q["id"]]["scopes"]) - {"unknown"}
+            in_scope[q["id"]] = {
+                r["id"] for r in grouped[q["project"]] if scopes & set(r["scopes"])
+            } or {r["id"] for r in grouped[q["project"]]}
+        scoped_cut = max(
+            (c / 40 for c in range(41)),
+            key=lambda c: (dev_value(dev, lambda q: scoped(q, c, in_scope)), c),
+        )
+        # The centroid arm keeps its first name, so its ledger entry stays the same.
+        name = "centroid-" + key if source == "centroid" else source
+        suffix = "" if source == "centroid" else f"-{source}"
+        specs.append(
+            write_prediction(
+                folder,
+                f"harness-filenames+{key}-scoped{suffix}",
+                fixture,
+                f"Shipped domain mode with filename labels, then {key} top 1 above {scoped_cut:.3f} "
+                f"within the {name} domain when empty",
+                {q["id"]: scoped(q, scoped_cut, in_scope) for q in queries},
+                harness_ms + encode_ms + (labels.get("median_label_ms") or 0.0),
+                base,
+            )
+        )
 
     if reranker:
         from sentence_transformers import (
@@ -770,15 +813,6 @@ def main() -> None:
 
     retrieval_specs: list[str] = []
     qualifier_specs: list[str] = list(args.labels)
-    for key in args.embedders:
-        print(f"Embedding with {key}.", flush=True)
-        embedder = load_embedder(key, args.device)
-        retrieval_specs += retrieval_arms(
-            fixture, key, embedder, folder, args.reranker, args.device
-        )
-        path = folder / f"labels-centroid-{key}.json"
-        path.write_text(json.dumps(centroid_qualifier(fixture, embedder, key)) + "\n")
-        qualifier_specs.append(f"centroid-{key}={path}")
     extra: list[tuple[str, Callable[[], dict]]] = []
     if args.laya:
         extra += [
@@ -804,11 +838,47 @@ def main() -> None:
         extra.append(
             ("llm", lambda: llm_qualifier(fixture, args.llm_url, args.llm_model))
         )
+    # Label with the model qualifiers before the embedders. The scoped fallback arms read
+    # the domain labels of these qualifiers and of every label file in --labels.
+    scope_labels: dict[str, dict] = {}
     for name, make in extra:
         print(f"Labeling with {name}.", flush=True)
+        labels = make()
         path = folder / f"labels-{name}.json"
-        path.write_text(json.dumps(make()) + "\n")
+        path.write_text(json.dumps(labels) + "\n")
         qualifier_specs.append(f"{name}={path}")
+        if name in SCOPE_QUALIFIERS:
+            scope_labels[name] = labels
+    for spec in args.labels:
+        name, separator, path = spec.partition("=")
+        try:
+            labels = json.loads(Path(path).read_text())
+        except (OSError, ValueError) as exc:
+            parser.error(f"Cannot read the label file for {name}: {exc}")
+        if not separator or not isinstance(labels, dict):
+            parser.error(f"Give --labels as NAME=PATH to a label file: {spec}")
+        if labels.get("fixture_sha256") != fixture["fixture_sha256"]:
+            parser.error(f"The fixture differs for {name}.")
+        if not isinstance(labels.get("query_labels"), dict):
+            parser.error(f"The label file for {name} has no query labels.")
+        scope_labels[name] = labels
+
+    for key in args.embedders:
+        print(f"Embedding with {key}.", flush=True)
+        embedder = load_embedder(key, args.device)
+        centroid = centroid_qualifier(fixture, embedder, key)
+        retrieval_specs += retrieval_arms(
+            fixture,
+            key,
+            embedder,
+            folder,
+            args.reranker,
+            args.device,
+            {"centroid": centroid, **scope_labels},
+        )
+        path = folder / f"labels-centroid-{key}.json"
+        path.write_text(json.dumps(centroid) + "\n")
+        qualifier_specs.append(f"centroid-{key}={path}")
 
     retrieval = screen_retrieval.run(retrieval_specs, None, qualifier_specs, args.seed)
     (folder / "retrieval-screen.json").write_text(

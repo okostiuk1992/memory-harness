@@ -1,7 +1,8 @@
 {
   "version": 1,
   "description": "Phase 2 component selections. Each pick follows the rules in docs/claude-code-plan.md on the dev split. The report reads dev, test, and seed-2027 values for each arm from results/leaderboard.json.",
-  "status": "proposed",
+  "status": "approved",
+  "approved": "2026-11-21. The user approved the selections for Phase 3.",
   "baseline": "harness-domain",
   "fixtures": {
     "main": {
@@ -114,6 +115,14 @@
       {"arm": "harness-filenames+minilm-l6-rerank-check", "setting": "Cross-encoder check on harness records", "dev_difference_pts": 0.0}
     ],
     "stopped": "Three attempts without a dev gain of at least one point.",
+    "scoped_family": {
+      "attempts": [
+        {"arm": "harness-filenames+minilm-l6-scoped", "setting": "Vector fallback within the centroid-minilm-l6 domain", "dev_difference_pts": -0.8},
+        {"arm": "harness-filenames+minilm-l6-scoped-llm", "setting": "Vector fallback within the local model domain", "dev_difference_pts": 0.0}
+      ],
+      "finding": "On the 20 dev paraphrase queries, the shipped ranking returns wrong records for 6, which blocks the fallback. The fallback runs for the other 14 and completes 5. The local model names the correct domain for 20 of 20, centroid-minilm-l6 for 15, and Laya for 3. Scoping the fallback to the right domain does not change its top 1.",
+      "stopped": "Two attempts without a dev gain. The local model attempt also costs 950 ms per query."
+    },
     "not_tuned": {
       "nomic-v1.5": "Its remote code needs transformers 4.x. sentence-transformers 6.3 requires transformers 5.x.",
       "MEMORY_RECALL_TOKEN_BUDGET": "The fixture delivers about 65 bytes per query, far below the 2,048-byte default.",

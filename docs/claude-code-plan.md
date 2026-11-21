@@ -34,7 +34,7 @@ Memory can raise tokens and time per task while it lowers them per correct resul
 2. Run `make setup EXTRAS=laya`, then `make test`. Record any baseline failure.
 3. Start the Laya worker in a separate terminal: `poetry run project-memory worker .model`.
 4. Start the local model with llama.cpp on `127.0.0.1:8080` with the alias `qwen2.5-7b-instruct`. Check it with `curl -s http://127.0.0.1:8080/v1/models`.
-5. Run `make screen-env SCREEN_PYTHON=python3.12`. If PyTorch has no wheel for that version, use Python 3.12 from pyenv.
+5. Run `make screen-env SCREEN_PYTHON=/opt/homebrew/opt/python@3.15/bin/python3.15`. Install it with `brew install python@3.15` if it is missing. This interpreter matches `.python-version` and can load SQLite extensions. The python.org and pyenv builds on this Mac cannot load them, so sqlite-vec fails there. Chroma is skipped on Python 3.15, because `onnxruntime` has no macOS wheel for it.
 
 Gate: `make test` passes, the worker answers, and the model endpoint answers.
 
@@ -42,15 +42,16 @@ Gate: `make test` passes, the worker answers, and the model endpoint answers.
 
 1. Run `make screen` to refresh the built-in arms. It also rewrites the tracked copies `results/screen-retrieval.json` (without per-query rows, with outcome strings) and `results/screen-qualifier.json`.
 2. Run the index check with real hardware: `make screen-indexes`.
-3. Run the model screen. Add `qwen3-0.6b` only if the first run finishes in less than 30 minutes.
+3. Send one request to the Laya worker just before the screen starts. A cold worker can miss the 8-second timeout on its first request. Then run the model screen. The first run took 22 minutes on this Mac, including `qwen3-0.6b`. `nomic-v1.5` is left out, because its remote code needs transformers 4.x and sentence-transformers 6.3 requires 5.x.
 
 ```sh
 make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model \
   --llm-url http://127.0.0.1:8080/v1 --reranker BAAI/bge-reranker-base \
-  --embedders hash minilm-l6 bge-small e5-small gte-small nomic-v1.5 bge-base"
+  --embedders hash minilm-l6 bge-small e5-small gte-small bge-base qwen3-0.6b"
 ```
 
 4. Check `runs/screen/models/labels-laya.json`. Each label has a `fallback` field. If any label fell back, restart the worker and run the screen again.
+   Before each gate, run one full screen into a clean `runs/screen/models`. Do not combine files from partial runs into the gate result.
 5. Check each `runs/screen/models/indexes-*.json`. Exact indexes must show agreement 1.0 with NumPy.
 
 6. Run `make final-report`. The model-screen reports replace the built-in retrieval and qualifier tables.
@@ -111,29 +112,46 @@ A configuration can advance to Phase 3 only if it meets all of these conditions:
 
 Phase 4 adds the live presets to the same ledger. Phase 5 starts only after the top live preset holds its lead in repeated paired runs.
 
+### Result of the first pass
+
+`results/decisions.json` and `results/screen.md` hold the proposed selections. The leader is `harness-filenames+minilm-l6-fallback`: the shipped domain mode with module-name labels, then the `minilm-l6` top 1 when the domain finds nothing. Its dev, test, and seed-2027 exact rates are 77.7%, 79.2%, and 80.1%. The shipped domain mode has 66.9%, 69.7%, and 68.1%. No reranker, RRF arm, or abstention cutoff helped.
+
+The leader still fails 15 of 20 dev paraphrase queries. A qualifier can name a paraphrased domain. On dev prompts with a paraphrased domain, the local model is correct on 83%, and `centroid-minilm-l6` on 67%. Retrieval with those domains still completes 0% of paraphrase queries, because the shipped ranking inside a domain is lexical. The leader's 25% comes from a vector fallback over the whole project.
+
+### Next attempt: scoped vector fallback
+
+Run this family before the Phase 2 gate. It can change the selection.
+
+1. Add the arm `harness-filenames+<embedder>-scoped` to `retrieval_arms` in `screen_models.py`. When the shipped ranking finds nothing, label the domain with `centroid-<embedder>`. Then rank only the records of that domain with the same embedder. Tune the vector cutoff on dev, as the fallback arm does.
+2. Compare it with the leader: `python benchmarks/leaderboard.py compare harness-filenames+minilm-l6-fallback harness-filenames+minilm-l6-scoped --split dev`. It is a gain only when the dev interval is above zero.
+3. If it gains, try the local model labels as the second attempt in this family. Count the label time against the latency rule.
+4. Apply the stop rule of the tuning loop. Run the seed-2027 fixture for a new leader, and update `results/decisions.json` and `results/screen.md`.
+
 ## Phase 3. Build the selected components
 
-Build only the approved components. Put each one behind a setting that is off by default.
+Build only the approved components. Put each one behind a setting that is off by default. Give module names and the embedder separate settings, so that Phase 4 can test each one alone.
 
 1. Embedder and index:
    - Run the embedder in the worker process, the same way as Laya. The core asks the worker for vectors through the existing socket.
-   - Store vectors in a sqlite-vec table in the store's database. Write a vector in the transaction that verifies the record. Remove it when a record is forgotten or superseded.
+   - Ask the user to choose the vector storage before you build it. Option A stores float32 vectors as BLOBs in a store table and ranks them by exact cosine in the core. It needs no extension and no new dependency. Option B uses a sqlite-vec table. It needs a new runtime dependency and a Python that can load SQLite extensions. The project's pyenv build cannot load them. sqlite-vec takes 10.7 ms at 50,000 records on this Mac. The fixture has 133 records.
+   - Normalize each vector to unit length in float32 before you store it. Float16 embedders return norms that differ from 1 by about 5e-4.
+   - Write a vector in the transaction that verifies the record. Remove it when a record is forgotten or superseded.
    - Index existing verified records when an older store opens, like the examples migration.
-   - Add a setting, for example `MEMORY_RETRIEVAL=lexical|hybrid`.
-2. Qualifier: add the selected rule or model behind `MEMORY_CLASSIFIER`. If module names win, add them as weak evidence only when keywords find no domain.
-3. Abstention: if Phase 2 found a cutoff, apply it in `Store._select`. Record the score next to each delivered record in the event history.
+   - Add a setting, for example `MEMORY_RETRIEVAL=lexical|hybrid`. The selected arm uses vectors only when the shipped ranking finds nothing.
+2. Qualifier: Phase 2 selected module names. Add them as weak evidence behind `MEMORY_CLASSIFIER`, only when keywords find no domain.
+3. Abstention: Phase 2 found no useful cutoff, so do not add one. Record the vector score of each fallback record in the event history. Phase 4 uses these scores.
 4. Tests: cover older stores, retries, forget and supersede, linked worktrees, and project isolation. Run `make test` and `make eval-retrieval`.
-5. Add a preset for the built configuration to the presets in `benchmarks/fixed_rounds.py`, so that `make compare` can run it. Give the preset the same name as its offline arm, for example `harness-domain+keywords-filenames`. The tuning board and the finalists join offline and live results by this exact name.
+5. Add a preset for each built step to the presets in `benchmarks/fixed_rounds.py`, so that `make compare` can run it. Give each preset the same name as its offline arm: `harness-domain+keywords-filenames` for module names, and the selected embedder arm, for example `harness-filenames+minilm-l6-fallback`. The tuning board and the finalists join offline and live results by this exact name.
 6. Add the built configuration as an arm to `screen_retrieval.py`. Its results must match the Phase 2 prediction-file arm within 0.01 exact.
 
 Gate: `make test` passes, and the built arm matches the screened arm.
 
 ## Phase 4. Live checks with Codex
 
-Ask the user for a quota before this phase. The rules below assume about 150 tasks.
+Ask the user for a quota before this phase. Compare three presets, so that each tool has its own measured effect: the shipped `domain` mode, module names alone, and module names with the embedder. The embedder's own offline gain is clear on dev and seed 2027, but its test interval includes zero (+2.6 pts, 95% −0.4 to +5.6). Three presets need more tasks than the earlier estimate of 150. State the task count in the quota request.
 
 1. Run the readiness check with the new setting and a fresh output directory: `poetry run python checks/readiness.py runs/readiness-hybrid --mode domain`.
-2. Run paired comparisons against the shipped `domain` mode on each suite. Use at least two rounds.
+2. Run paired comparisons on each suite. Compare module names with the shipped `domain` mode, and the embedder preset with module names. Use at least two rounds.
 
 ```sh
 make compare BASELINE=learned CANDIDATE=<new-preset> SUITE=print ROUNDS=2 COMPARE_OUTPUT=runs/live-print
@@ -141,8 +159,9 @@ make compare BASELINE=learned CANDIDATE=<new-preset> SUITE=print ROUNDS=2 COMPAR
 
 3. Repeat for `library` and `dispatch`. Combine the reports with `benchmarks/stats.py`. Report accuracy, uncached input per verified success, and repeat searches.
 4. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the selected policy. Set `--max-input-tokens` to the approved budget.
+5. Measure abstention live. Find the tasks that need no memory but received records. Compare their pass rate, tokens, and time with the tasks that received none. If those records cost an outcome, test a need-memory decision before Phase 5. The fallback scores from Phase 3 show which records were weak matches.
 
-5. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
+6. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
 
 Gate: the candidate does not lose accuracy, and its uncached input per verified success is not worse with a 95% interval that excludes harm.
 

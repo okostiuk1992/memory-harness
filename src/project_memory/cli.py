@@ -15,6 +15,19 @@ from typing import TypedDict
 from .catalog import MODEL, REV, worker
 from .store import MODES, RecallResult, Store
 
+# The MCP process needs the same memory settings as the hook, because follow-up
+# searches and verifications run there.
+FORWARDED = (
+    "MEMORY_STATE",
+    "MEMORY_CATALOG",
+    "MEMORY_RECALL_TOKEN_BUDGET",
+    "MEMORY_ADAPTIVE_POLICY",
+    "MEMORY_ADAPTIVE_INITIAL",
+    "MEMORY_RETRIEVAL",
+    "MEMORY_VECTOR_MIN_SIMILARITY",
+    "MEMORY_SOCKET",
+)
+
 RULE_USE = (
     "A matching rule or example reference completes that lookup. Apply it and test. "
     "Recall only for missing requirements, changed contracts, or conflicting evidence. Inspect only for provenance."
@@ -214,7 +227,9 @@ def install(root, remove=False):
         toml += (
             "\nargs = "
             + json.dumps(["-m", "project_memory.cli", "mcp"])
-            + '\nenv_vars = ["MEMORY_STATE", "MEMORY_CATALOG", "MEMORY_RECALL_TOKEN_BUDGET", "MEMORY_ADAPTIVE_POLICY", "MEMORY_ADAPTIVE_INITIAL"]\n'
+            + "\nenv_vars = "
+            + json.dumps(list(FORWARDED))
+            + "\n"
             + end
         )
     entries = doc.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])

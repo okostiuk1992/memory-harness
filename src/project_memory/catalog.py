@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import re
 import socket
@@ -11,6 +12,16 @@ from typing import Any, NotRequired, TypedDict, cast
 
 MODEL = "convaiinnovations/laya-typed-decisions"
 REV = "3903ff997712bd73ccb2dc879262dac8f0d443bb"
+# Phase 2 selected this embedder. The worker loads this revision from the local cache.
+EMBEDDER = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDER_REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+EMBEDDER_ID = f"{EMBEDDER}@{EMBEDDER_REV}"
+EMBEDDING_DIM = 384
+# The worker answers at most this many texts per embedding request.
+EMBED_BATCH = 32
+# Keywords first, then module names as weak evidence when the keywords find no domain.
+MODULE_CLASSIFIER = "rules-modules"
+RULE_CLASSIFIERS = ("rules", MODULE_CLASSIFIER)
 KINDS = {
     "fix": "fix repair regression bug incorrect",
     "feature": "add implement introduce support create",
@@ -90,6 +101,16 @@ def rule_labels(prompt, nodes):
             labels.append(key)
     parents = {nodes[k].get("parent") for k in labels}
     return kind, [k for k in labels if k not in parents] or ["unknown"]
+
+
+def module_scopes(prompt, nodes):
+    """Return the domains whose ID, name, or alias names a Python module in the prompt."""
+    names = {}
+    for key, node in nodes.items():
+        for alias in [key, node["name"], *node.get("aliases", [])]:
+            names[alias.casefold()] = key
+    modules = re.findall(r"([\w-]+)\.py\b", prompt)
+    return sorted({names[m.casefold()] for m in modules if m.casefold() in names})
 
 
 def model_labels(agent, prompt, nodes):
@@ -178,6 +199,16 @@ def classify(
     kind, scopes = rule_labels(prompt, nodes)
     if explicit is None:
         explicit = tagged_scopes(prompt, nodes)
+    classifier = os.environ.get("MEMORY_CLASSIFIER", "laya")
+    from_modules = (
+        classifier == MODULE_CLASSIFIER
+        and mode in ("laya", "domain")
+        and explicit is None
+        and scopes == ["unknown"]
+    )
+    if from_modules:
+        scopes = module_scopes(prompt, nodes) or scopes
+        from_modules = scopes != ["unknown"]
     requested = scope_ids(nodes, explicit if explicit is not None else scopes)
     model_nodes = nodes if mode == "domain" and explicit is None else {}
     # Each label records its source, so an evaluation can attribute it to Laya or to keywords.
@@ -187,9 +218,9 @@ def classify(
         "classifier": "rules",
         "confidence": None,
         "kind_source": "rules",
-        "scope_source": "rules",
+        "scope_source": "module_name" if from_modules else "rules",
     }
-    use_model = os.environ.get("MEMORY_CLASSIFIER", "laya") != "rules"
+    use_model = classifier not in RULE_CLASSIFIERS
     threshold = kind_threshold()
     if mode in ("laya", "domain") and use_model:
         try:
@@ -226,7 +257,7 @@ def classify(
         except (OSError, ValueError) as exc:
             result["fallback"] = type(exc).__name__
     elif mode in ("laya", "domain"):
-        result["classifier_override"] = "rules"
+        result["classifier_override"] = classifier
     if explicit is not None:
         result["scopes"] = requested
         result["scope_source"] = "explicit_tag"
@@ -241,6 +272,39 @@ def worker_socket():
             "MEMORY_SOCKET", str(Path.home() / ".local/state/project-memory/laya.sock")
         )
     )
+
+
+def parse_embedding_reply(value: object, count: int) -> list[list[float]]:
+    if not isinstance(value, dict) or value.get("model") != EMBEDDER_ID:
+        raise ValueError("The worker returned vectors from another embedder.")
+    vectors = value.get("vectors")
+    if not isinstance(vectors, list) or len(vectors) != count:
+        raise ValueError("The worker returned the wrong number of vectors.")
+    for vector in vectors:
+        if (
+            not isinstance(vector, list)
+            or len(vector) != EMBEDDING_DIM
+            or not all(type(x) in (int, float) and math.isfinite(x) for x in vector)
+        ):
+            raise ValueError("The worker returned an invalid vector.")
+    return cast(list[list[float]], vectors)
+
+
+def embed(texts: list[str]) -> list[list[float]] | None:
+    """Ask the worker for one vector per text. Return None when the worker cannot answer."""
+    if not texts or len(texts) > EMBED_BATCH:
+        raise ValueError(f"Embed between 1 and {EMBED_BATCH} texts per request.")
+    try:
+        with socket.socket(socket.AF_UNIX) as client:
+            client.settimeout(float(os.environ.get("MEMORY_CLASSIFY_TIMEOUT", "8")))
+            client.connect(str(worker_socket()))
+            request = {"embed": [t[:8000] for t in texts]}
+            client.sendall(json.dumps(request).encode() + b"\n")
+            with client.makefile("rb") as stream:
+                reply = json.loads(stream.readline(16_000_000))
+        return parse_embedding_reply(reply, len(texts))
+    except (OSError, ValueError):
+        return None
 
 
 def worker(model_dir):
@@ -274,11 +338,49 @@ def worker(model_dir):
             vegaml=False,
         )
 
+        encoder: dict[str, Any] = {}
+
+        def vectors(texts):
+            if (
+                not isinstance(texts, list)
+                or not 1 <= len(texts) <= EMBED_BATCH
+                or not all(isinstance(t, str) for t in texts)
+            ):
+                raise ValueError("Send 1 to 32 texts to embed.")
+            if not encoder:
+                # Load the embedder on first use. A worker for Laya alone never loads it.
+                from transformers import AutoModel, AutoTokenizer
+
+                encoder["tokenizer"] = AutoTokenizer.from_pretrained(
+                    EMBEDDER, revision=EMBEDDER_REV
+                )
+                encoder["model"] = AutoModel.from_pretrained(
+                    EMBEDDER, revision=EMBEDDER_REV
+                ).eval()
+            batch = encoder["tokenizer"](
+                [t[:8000] for t in texts],
+                padding=True,
+                truncation=True,
+                max_length=256,
+                return_tensors="pt",
+            )
+            with torch.inference_mode():
+                hidden = encoder["model"](**batch).last_hidden_state
+                # Mean pooling over real tokens, as the sentence-transformers model defines.
+                mask = batch["attention_mask"].unsqueeze(-1).to(hidden.dtype)
+                pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
+                unit = torch.nn.functional.normalize(pooled, dim=1)
+            return {"model": EMBEDDER_ID, "vectors": unit.tolist()}
+
         class Handler(socketserver.StreamRequestHandler):
             def handle(self):
                 try:
-                    prompt, nodes = json.loads(self.rfile.readline(1_000_000))
-                    reply = model_labels(agent, prompt, nodes)
+                    request = json.loads(self.rfile.readline(1_000_000))
+                    if isinstance(request, dict) and "embed" in request:
+                        reply = vectors(request["embed"])
+                    else:
+                        prompt, nodes = request
+                        reply = model_labels(agent, prompt, nodes)
                 except Exception as exc:
                     reply = {"error": type(exc).__name__}
                 self.wfile.write(json.dumps(reply).encode() + b"\n")

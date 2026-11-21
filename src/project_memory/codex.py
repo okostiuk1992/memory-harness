@@ -9,17 +9,17 @@ import sys
 import time
 from pathlib import Path
 
-from .cli import MEMORY_POLICY, RULE_USE, has_rule, memory_data, prompt_recall
+from .cli import (
+    FORWARDED,
+    MEMORY_POLICY,
+    RULE_USE,
+    has_rule,
+    memory_data,
+    prompt_recall,
+)
 from .store import Store, git, read_small_text
 
 MODEL = "gpt-6.2-sol"
-FORWARDED = (
-    "MEMORY_STATE",
-    "MEMORY_CATALOG",
-    "MEMORY_RECALL_TOKEN_BUDGET",
-    "MEMORY_ADAPTIVE_POLICY",
-    "MEMORY_ADAPTIVE_INITIAL",
-)
 BUNDLED = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 
 

@@ -10,11 +10,25 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 
+# Each preset is (mode, classifier, first lookup, retrieval). The Phase 3 presets carry the
+# exact names of their offline arms, so the leaderboard joins offline and live results.
 PRESETS = {
-    "off": ("off", "rules", "fixed"),
-    "fixed": ("fixed", "rules", "fixed"),
-    "learned": ("domain", "rules", "learned"),
-    "learned-laya": ("domain", "laya", "learned"),
+    "off": ("off", "rules", "fixed", "lexical"),
+    "fixed": ("fixed", "rules", "fixed", "lexical"),
+    "learned": ("domain", "rules", "learned", "lexical"),
+    "learned-laya": ("domain", "laya", "learned", "lexical"),
+    "harness-domain+keywords-filenames": (
+        "domain",
+        "rules-modules",
+        "learned",
+        "lexical",
+    ),
+    "harness-filenames+minilm-l6-fallback": (
+        "domain",
+        "rules-modules",
+        "learned",
+        "hybrid",
+    ),
 }
 
 
@@ -45,12 +59,13 @@ def paired_round(folder, suite, pythons, start, presets=None):
         for arm, python in pythons.items():
             env = os.environ.copy()
             if presets:
-                mode, classifier, initial = PRESETS[presets[arm]]
+                mode, classifier, initial, retrieval = PRESETS[presets[arm]]
                 env.update(
                     MEMORY_BENCHMARK_MODE=mode,
                     MEMORY_CLASSIFIER=classifier,
                     MEMORY_ADAPTIVE_INITIAL=initial,
                     MEMORY_ADAPTIVE_POLICY="ucb",
+                    MEMORY_RETRIEVAL=retrieval,
                 )
             processes[arm] = subprocess.Popen(
                 [python, __file__, str(folder / arm), "--suite", suite, "--worker"],

@@ -4,17 +4,17 @@ The harness stores verified project knowledge across tasks. It classifies each t
 
 ## Install
 
-Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. The interpreter must support SQLite FTS5.
+Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. The interpreter must support SQLite FTS5 and load SQLite extensions. On macOS, use Homebrew Python. The python.org and pyenv builds cannot load SQLite extensions, so the sqlite-vec index fails there.
 If Poetry is absent, install it with `pipx install 'poetry==2.5.1'`.
 Run these commands from this package directory.
 
 ```sh
-pyenv install -s "$(cat .python-version)"
+brew install python@3.15
 make setup
 make test
 ```
 
-If you use a different Python manager, pass the path to its Python 3.15.2 executable as `PYTHON`.
+`make setup` selects Homebrew `python@3.15` first, then pyenv, then `python3`. It stops if the interpreter cannot load SQLite extensions. To use another interpreter, pass the path to its Python 3.15.2 executable as `PYTHON`.
 Poetry installs dependencies from `poetry.lock` in `.venv`.
 To install the optional Laya classifier and run its worker, use these commands.
 
@@ -96,8 +96,28 @@ The default mode is `domain`. Set `MEMORY_MODE` to `off`, `fixed`, `rules`, or `
 The keyword rules always run first. In `laya` and `domain` modes, the worker then asks Laya for the task kind. In `domain` mode, it also asks Laya for the domain. Each task label records its source in `kind_source` and `scope_source`. A `scope_source` of `catalog_alias` means that Laya returned `unknown` and a catalog name or alias supplied the scope. Use these fields to attribute accuracy to the model or to the keywords.
 
 - Set `MEMORY_CLASSIFIER=rules` to use the keyword rules in `laya` and `domain` modes. The labels then include `classifier_override`. Use this setting as an ablation that keeps the adaptive policy and removes the model.
+- Set `MEMORY_CLASSIFIER=rules-modules` to use the keyword rules and add module names as weak evidence. When the keywords find no domain, a Python module whose name matches a domain ID, name, or alias supplies the scope. The label then has `scope_source` set to `module_name`. The fixture names modules after domain IDs, so check false matches on a real repository.
 - Set `MEMORY_LAYA_DEVICE` before you start the worker to select the Laya device. The default is `cpu`, which the recorded results used. Laya also documents `mps` for Apple silicon. This harness has not measured `mps`.
 - Set `MEMORY_LAYA_MIN_KIND_CONFIDENCE` to a value from 0 to 1 to prefer the keyword kind over a low-confidence Laya kind. This applies only when the keywords find a kind and the two kinds differ. The label then keeps the model kind in `model_kind`. Laya reports confidence as one minus normalized entropy, and its documentation says the shipped checkpoints are over-confident. Fit the threshold on labeled prompts from your project. By default, the harness does not apply a threshold.
+
+### Hybrid retrieval
+
+Set `MEMORY_RETRIEVAL=hybrid` to add an embedder fallback to the `domain` mode. The default is `lexical`. The fallback applies to the first lookup of a task, and only when the shipped ranking finds no record. It then delivers the nearest active record if its cosine similarity is at least 0.35. Set `MEMORY_VECTOR_MIN_SIMILARITY` to change this cutoff. The event history records the similarity of each fallback record in `vector_scores`.
+
+Install the optional extras, and run the worker in the hook and MCP environment.
+
+```sh
+make setup EXTRAS="laya vectors"
+poetry run project-memory worker .model
+```
+
+The worker loads `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a24` from the local Hugging Face cache on its first embedding request. The store keeps one vector for each active record in a sqlite-vec table in its own database. The vector of a record changes in the transaction that verifies, restores, forgets, or supersedes it. When a store opens with this setting, it indexes active records without a current vector. If the worker is unavailable, the store uses lexical retrieval and indexes the records later.
+
+Phase 2 of `docs/claude-code-plan.md` selected this configuration. Check that the built settings deliver the same records as the screened arm.
+
+```sh
+make screen-built
+```
 
 Both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
 
@@ -247,10 +267,10 @@ make screen
 
 The command writes `runs/screen/retrieval-builtin.json` and `runs/screen/qualifier-builtin.json`. It also writes the exports for external predictors. The built-in retrieval arms are keyword overlap, SQLite FTS5 BM25, TF-IDF, and the shipped `fixed`, `rules`, and `domain` modes. Two further arms supply domain labels to the shipped `domain` mode: the true domains, and keywords with module names as weak evidence.
 
-The model screens need packages that the harness does not use. They run in a separate environment. The default interpreter is Python 3.12, because PyTorch can lag new Python releases.
+The model screens need packages that the harness does not use. They run in a separate environment. The default interpreter is the project interpreter. Chroma is skipped on Python 3.15, because `onnxruntime` has no macOS wheel for it.
 
 ```sh
-make screen-env SCREEN_PYTHON=python3.12
+make screen-env
 make screen-indexes
 make screen-models SCREEN_ARGS="--device mps --laya --llm-url http://127.0.0.1:8080/v1"
 ```

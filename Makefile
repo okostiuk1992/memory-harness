@@ -1,6 +1,9 @@
 POETRY ?= poetry
 PYTHON_VERSION := $(shell cat .python-version)
-PYTHON ?= $(shell PYENV_VERSION=$(PYTHON_VERSION) pyenv which python 2>/dev/null || command -v python3)
+PYTHON_MINOR := $(basename $(PYTHON_VERSION))
+# Prefer Homebrew Python. Its build loads SQLite extensions, which the sqlite-vec index needs.
+BREW_PYTHON = $(shell brew --prefix python@$(PYTHON_MINOR) 2>/dev/null)/bin/python$(PYTHON_MINOR)
+PYTHON ?= $(if $(wildcard $(BREW_PYTHON)),$(BREW_PYTHON),$(shell PYENV_VERSION=$(PYTHON_VERSION) pyenv which python 2>/dev/null || command -v python3))
 EXTRAS ?=
 BASELINE ?= fixed
 CANDIDATE ?= learned
@@ -9,7 +12,7 @@ ROUNDS ?= 2
 COMPARE_OUTPUT ?= runs/comparison
 EXPERIMENT_ROOT ?= runs/experiments
 REPORT ?=
-SCREEN_PYTHON ?= python3.12
+SCREEN_PYTHON ?= $(PYTHON)
 SCREEN_VENV ?= .venv-screen
 SCREEN_OUTPUT ?= runs/screen
 SCREEN_ARGS ?=
@@ -22,6 +25,7 @@ setup: venv
 
 venv:
 	"$(PYTHON)" -c 'from platform import python_version; expected = "$(PYTHON_VERSION)"; actual = python_version(); raise SystemExit(0 if actual == expected else f"Use Python {expected}. Found Python {actual}.")'
+	"$(PYTHON)" -c 'import sqlite3; raise SystemExit(0 if hasattr(sqlite3.Connection, "enable_load_extension") else "This Python cannot load SQLite extensions. Use Homebrew python@$(PYTHON_MINOR).")'
 	$(POETRY) env use "$(PYTHON)"
 	$(POETRY) sync --with dev $(if $(EXTRAS),--extras "$(EXTRAS)")
 
@@ -86,6 +90,12 @@ screen-indexes: screen-env | runs
 
 screen-models: screen-env | runs
 	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
+
+# Check the built settings against the screened arm. Start the worker first.
+.PHONY: screen-built
+screen-built: | runs
+	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json" --built \
+	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-fallback.json),--predictions "screened-harness-filenames+minilm-l6-fallback=$(f)")
 
 leaderboard:
 	$(POETRY) run python benchmarks/leaderboard.py add --retrieval results/screen-retrieval.json --qualifier results/screen-qualifier.json \

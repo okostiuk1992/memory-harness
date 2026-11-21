@@ -28,6 +28,7 @@ import memory_world
 import screen_qualifier
 from longrun import environment
 
+from project_memory.catalog import MODULE_CLASSIFIER, embed, worker_socket
 from project_memory.store import Store
 
 Search = Callable[[dict], list[int]]
@@ -279,12 +280,17 @@ def thresholded(ranked, cutoff: float, k: int) -> Search:
 
 
 @contextlib.contextmanager
-def harness_stores(fixture: dict, mode: str):
-    """Seed one shipped store per project and yield a search function."""
+def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = None):
+    """Seed one shipped store per project and yield a search function.
+
+    The defaults use keywords, no worker, and lexical retrieval. settings overrides them.
+    """
     with tempfile.TemporaryDirectory() as folder:
         values = {
             "MEMORY_CLASSIFIER": "rules",
             "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
+            "MEMORY_RETRIEVAL": "lexical",
+            **(settings or {}),
         }
         with environment(values):
             stores, mapping = {}, {}
@@ -329,6 +335,33 @@ def with_scopes(
     """Run shipped domain retrieval with domain labels from a qualifier."""
     with harness_stores(fixture, "domain") as search:
         return timed(fixture, lambda q: search(q, scopes[q["id"]]))
+
+
+BUILT_ARMS = {
+    "built-harness-domain+keywords-filenames": (
+        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules",
+        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER},
+    ),
+    "built-harness-filenames+minilm-l6-fallback": (
+        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules and "
+        "MEMORY_RETRIEVAL=hybrid, through the running worker",
+        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER, "MEMORY_RETRIEVAL": "hybrid"},
+    ),
+}
+
+
+def built_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
+    """Run the built settings through the shipped store, with no scopes from the screen."""
+    if embed(["Check the worker."]) is None:
+        raise ValueError(
+            "Start the worker with `poetry run project-memory worker .model` before --built."
+        )
+    arms = {}
+    for name, (description, settings) in BUILT_ARMS.items():
+        settings = {**settings, "MEMORY_SOCKET": str(worker_socket())}
+        with harness_stores(fixture, "domain", settings) as search:
+            arms[name] = (description, *timed(fixture, search))
+    return arms
 
 
 def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
@@ -396,6 +429,7 @@ def run(
     export_path: Path | None,
     qualifiers: list[str] = (),
     seed: int = memory_world.SEED,
+    built: bool = False,
 ) -> dict:
     fixture = memory_world.build(seed)
     if export_path:
@@ -452,7 +486,10 @@ def run(
             **(extra or {}),
         }
 
-    for name, (description, delivered, latency) in builtin_arms(fixture).items():
+    arms = builtin_arms(fixture)
+    if built:
+        arms |= built_arms(fixture)
+    for name, (description, delivered, latency) in arms.items():
         add(name, description, delivered, latency)
     for spec in predictions:
         name, separator, path = spec.partition("=")
@@ -523,10 +560,17 @@ if __name__ == "__main__":
         default=memory_world.SEED,
         help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
     )
+    parser.add_argument(
+        "--built",
+        action="store_true",
+        help="Add the built settings as arms. They need the running worker.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(args.predictions, args.export, args.qualifier, args.seed)
+        result = run(
+            args.predictions, args.export, args.qualifier, args.seed, args.built
+        )
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)

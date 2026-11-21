@@ -8,6 +8,8 @@ are inline SVG with hover details, and each chart has a table view.
 
 import argparse
 import html
+import statistics
+import sys
 import json
 import math
 import subprocess
@@ -15,6 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leaderboard  # noqa: E402
+
 SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"]
 TYPE_LABELS = {
     "id": "Reference ID",
@@ -27,6 +32,8 @@ TYPE_LABELS = {
     "none_related": "No memory, related words",
 }
 ARM_LABELS = {
+    "memory-off": "Memory off",
+    "harness-domain+none": "Domain mode, no qualifier",
     "lexical-top1": "Keyword overlap, top 1",
     "lexical-top2": "Keyword overlap, top 2",
     "lexical-top3": "Keyword overlap, top 3",
@@ -48,6 +55,14 @@ QUAL_METRICS = [
     ("test_file_scope_accuracy", "Module-name domain"),
     ("test_both", "Both correct"),
 ]
+CODING_ARMS = [
+    ("off", "Memory off"),
+    ("fixed", "Fixed retrieval"),
+    ("rules", "MemCon, keyword labels"),
+    ("laya", "MemCon + Laya"),
+    ("domain", "MemCon + Laya + DDD"),
+]
+NOT_RECORDED = '<span class="muted-text">not recorded</span>'
 POLICY_LABELS = {
     "domain-greedy": "Domain, greedy, one record first",
     "domain-greedy-learned": "Domain, greedy, learned first lookup",
@@ -88,7 +103,11 @@ th:first-child,td:first-child{text-align:left}td.l{text-align:left}
 details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--ring)}
 .ok::before{content:"✓ ";color:var(--good);font-weight:700}.pending::before{content:"○ ";color:var(--muted)}
-.part::before{content:"◐ ";color:var(--s4)}
+.part::before{content:"◐ ";color:var(--s4)}.muted-text{color:var(--muted)}.nav{font-size:13px;color:var(--muted);margin:8px 0 4px}.nav a{color:var(--ink2);text-decoration:none}.nav a:hover{text-decoration:underline}table.board{font-size:12.5px}table.board th,table.board td{white-space:nowrap;padding:6px 7px}
+table.board th{white-space:normal;vertical-align:bottom;min-width:64px}table.board td:nth-child(2){text-align:left;color:var(--ink)}
+table.board th:nth-child(2){text-align:left;min-width:190px}table.board td:first-child,table.board th:first-child{min-width:18px;color:var(--muted)}
+table.board td:nth-child(2),table.board th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--grid)}
+table.measures td:first-child{color:var(--ink);min-width:230px}table.measures th:not(:first-child),table.measures td:not(:first-child){min-width:120px}
 code,pre{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--page);padding:10px 12px;
 border-radius:8px;overflow:auto;border:1px solid var(--ring)}
 svg text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink2)}svg .muted{fill:var(--muted)}
@@ -96,6 +115,20 @@ svg .ink{fill:var(--ink)}svg .halo{paint-order:stroke;stroke:var(--surface);stro
 .legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:middle}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);
 border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);max-width:320px;z-index:9}
+.viz-root{--dp1:#cde2fb;--dp2:#6da7ec;--dp3:#184f95;--dn1:#f9d3d2;--dn2:#ee8d8c;--dn3:#b52f2e;--dz:#f0efec;
+--dt12:#0b0b0b;--dt3:#fff}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{--dp1:#104281;--dp2:#256abf;
+--dp3:#9ec5f4;--dn1:#4d1d1d;--dn2:#8f2f2f;--dn3:#f09a9a;--dz:#383835;--dt12:#f0efec;--dt3:#0b0b0b}}
+:root[data-theme="dark"] .viz-root{--dp1:#104281;--dp2:#256abf;--dp3:#9ec5f4;--dn1:#4d1d1d;--dn2:#8f2f2f;--dn3:#f09a9a;
+--dz:#383835;--dt12:#f0efec;--dt3:#0b0b0b}
+table.matrix{width:auto}table.pinned td:first-child,table.pinned th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--grid)}table.pinned td:first-child{min-width:200px}table.tools td,table.tools th{white-space:normal;vertical-align:top}
+table.tools td.n{white-space:nowrap}table.tools td:first-child{color:var(--ink);min-width:150px}
+table.matrix td.dv{text-align:center;font-weight:600;min-width:64px;border:2px solid var(--surface);border-radius:6px}
+table.matrix th{white-space:normal;vertical-align:bottom;text-align:center;min-width:64px}table.matrix td:first-child{min-width:190px;color:var(--ink)}
+.dv-p1{background:var(--dp1);color:var(--dt12)}.dv-p2{background:var(--dp2);color:var(--dt12)}.dv-p3{background:var(--dp3);color:var(--dt3)}
+.dv-n1{background:var(--dn1);color:var(--dt12)}.dv-n2{background:var(--dn2);color:var(--dt12)}.dv-n3{background:var(--dn3);color:var(--dt3)}
+.dv-z{background:var(--dz);color:var(--ink)}.legend i.sq{border-radius:3px}
+.worse::before{content:"✕ ";color:var(--crit);font-weight:700}.even::before{content:"= ";color:var(--muted);font-weight:700}
 .toggle{float:right;font-size:13px;background:var(--surface);color:var(--ink2);border:1px solid var(--ring);
 border-radius:8px;padding:4px 10px;cursor:pointer}.note{font-size:13px;color:var(--muted)}
 """
@@ -163,31 +196,1008 @@ def table(
     return f"<details><summary>{esc(caption)}</summary><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></details>"
 
 
-def bar_chart(
-    rows: list[tuple[str, float, str]], marks: list[tuple[float, str]] = ()
+def measure_table(columns: list[str], rows: list[tuple[str, list[str]]]) -> str:
+    """Show measures as rows and systems as columns, so one system reads down a column."""
+    head = "".join(f"<th>{esc(c)}</th>" for c in ["Measure", *columns])
+    body = "".join(
+        f"<tr><td>{esc(name)}</td>" + "".join(f"<td>{v}</td>" for v in values) + "</tr>"
+        for name, values in rows
+    )
+    return f'<table class="measures"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def finalist_table(
+    columns: list[tuple[str, str]], rows: list[tuple[str, list[str]]]
 ) -> str:
-    """Horizontal bars on a 0-1 scale. One series, so the title names it and no legend is needed."""
-    left, width, row_h = 270, 400, 26
-    height = row_h * len(rows) + 30
-    out = [svg_open(left + width + 70, height)]
-    for tick in (0, 0.25, 0.5, 0.75, 1):
-        x = left + tick * width
+    """Like measure_table, with a family name and the selected arm in each column header."""
+    head = "<th>Measure</th>" + "".join(
+        f'<th>{esc(family)}<br><span class="muted-text" style="font-weight:400">{esc(arm)}</span></th>'
+        for family, arm in columns
+    )
+    body = "".join(
+        f"<tr><td>{esc(name)}</td>" + "".join(f"<td>{v}</td>" for v in values) + "</tr>"
+        for name, values in rows
+    )
+    return f'<div style="overflow-x:auto"><table class="measures pinned"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+RETRIEVAL_FAMILIES = [
+    "Memory off",
+    "Shipped baseline",
+    "Lexical",
+    "Other shipped modes",
+    "Shipped ranking, no qualifier",
+    "Shipped ranking + qualifier",
+    "Vector",
+    "Hybrid BM25 + vector",
+    "Shipped ranking + embedder check",
+    "Reranker",
+    "Ceiling",
+]
+
+
+def retrieval_family(arm: str) -> str:
+    if arm == leaderboard.MEMORY_OFF:
+        return "Memory off"
+    if arm == "harness-domain+none":
+        return "Shipped ranking, no qualifier"
+    if arm == "harness-domain":
+        return "Shipped baseline"
+    if arm == "harness-domain-oracle-scopes":
+        return "Ceiling"
+    if arm.startswith(("lexical-", "fts5-", "tfidf")):
+        return "Lexical"
+    if arm.startswith("harness-filenames+"):
+        return "Shipped ranking + embedder check"
+    if arm.startswith("harness-domain+"):
+        return "Shipped ranking + qualifier"
+    if arm.startswith("harness-"):
+        return "Other shipped modes"
+    if arm.startswith("hybrid-"):
+        return "Hybrid BM25 + vector"
+    if arm.startswith("rerank-"):
+        return "Reranker"
+    return "Vector"
+
+
+def dev_pick(arms: list[str], dev_value) -> str:
+    """Pick by the dev split, as the selection rules require. Break ties by the arm name."""
+    return max(sorted(arms), key=dev_value)
+
+
+def chars_per_exact(chars: float | None, exact: float | None) -> str:
+    """Memory text per correct packet. Both values average over the same queries, so their ratio is exact."""
+    if chars is None:
+        return NOT_RECORDED
+    return f"{chars / exact:,.0f}" if exact else "—"
+
+
+NOT_RUN_LIVE = '<span class="muted-text">not run live</span>'
+
+
+def live_cells(live: dict[str, dict], arm: str) -> tuple[str, str]:
+    row = live.get(arm)
+    if row is None:
+        return NOT_RUN_LIVE, NOT_RUN_LIVE
+    return (
+        num(row["uncached_per_correct"], 0),
+        num(row["seconds_per_correct"], 1)
+        if row["seconds_per_correct"] is not None
+        else NOT_RECORDED,
+    )
+
+
+CHANGE_KEYS = ("test_exact", "test_complete")
+
+
+def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
+    scores, detail = report["scores"], report["detail"]
+    groups: dict[str, list[str]] = {}
+    for arm in scores:
+        groups.setdefault(retrieval_family(arm), []).append(arm)
+
+    def dev_value(arm: str) -> tuple:
+        dev = detail[arm]["dev"]["all"]
+        return (dev["exact"], -dev["extra_per_query"])
+
+    picks = [
+        (f, dev_pick(groups[f], dev_value)) for f in RETRIEVAL_FAMILIES if f in groups
+    ]
+
+    def no_memory(arm: str) -> str:
+        test = detail[arm]["test"]
+        parts = [
+            (test[t]["queries"], test[t]["none_abstained"])
+            for t in ("none", "none_related")
+            if t in test
+        ]
+        count = sum(n for n, _ in parts)
+        return pct(sum(n * v for n, v in parts) / count) if count else "—"
+
+    off = scores.get(leaderboard.MEMORY_OFF)
+
+    def value(arm: str, key: str, kind: str) -> str:
+        v = scores[arm].get(key)
+        if v is None:
+            return NOT_RECORDED if kind != "pct" else "—"
+        text = (
+            pct(v)
+            if kind == "pct"
+            else num(v, 2 if kind == "n2" else 3 if kind == "ms" else 0)
+        )
+        if (
+            kind == "pct"
+            and off
+            and arm != leaderboard.MEMORY_OFF
+            and key in CHANGE_KEYS
+        ):
+            base = off.get(key)
+            if base is not None:
+                change = (v - base) * 100
+                color = "var(--good)" if change >= 1 else "var(--muted)"
+                text += f' <span style="color:{color}">({change:+.0f} pts)</span>'
+        return text
+
+    rows = [
+        (
+            "Memory records returned per query",
+            [value(a, "test_records_per_query", "n2") for _, a in picks],
+        ),
+        (
+            "Memory text per query, in characters",
+            [value(a, "test_context_chars_per_query", "n0") for _, a in picks],
+        ),
+        ("Exact packets", [value(a, "test_exact", "pct") for _, a in picks]),
+        (
+            "Queries with every required record",
+            [value(a, "test_complete", "pct") for _, a in picks],
+        ),
+        (
+            "Extra records per query",
+            [value(a, "test_extra_per_query", "n2") for _, a in picks],
+        ),
+        (
+            "Paraphrase queries complete",
+            [value(a, "test_paraphrase_complete", "pct") for _, a in picks],
+        ),
+        (
+            "Two-domain queries complete",
+            [value(a, "test_multi_complete", "pct") for _, a in picks],
+        ),
+        ("No-memory tasks left empty", [no_memory(a) for _, a in picks]),
+        ("Median lookup, ms", [value(a, "median_lookup_ms", "ms") for _, a in picks]),
+        (
+            "Memory characters per exact packet",
+            [
+                chars_per_exact(
+                    scores[a].get("test_context_chars_per_query"),
+                    scores[a]["test_exact"],
+                )
+                for _, a in picks
+            ],
+        ),
+    ]
+    live = leaderboard.live_outcomes(ledger) if ledger else {}
+    rows.append(
+        (
+            "Live: uncached input per correct result",
+            [live_cells(live, a)[0] for _, a in picks],
+        )
+    )
+    rows.append(
+        (
+            "Live: end-to-end seconds per correct result",
+            [live_cells(live, a)[1] for _, a in picks],
+        )
+    )
+    return finalist_table([(f, label(a)) for f, a in picks], rows)
+
+
+QUALIFIER_FAMILIES = [
+    ("keywords", "Shipped keywords"),
+    ("keywords-filenames", "Keywords + module names"),
+    ("centroid-", "Embedding classifier"),
+    ("laya", "Laya"),
+    ("llm", "Local LLM"),
+]
+
+
+def qualifier_finalists(report: dict, retrieval: dict) -> str:
+    scores, detail = report["scores"], report["detail"]
+    groups: dict[str, list[str]] = {}
+    for arm in scores:
+        if arm == "none":
+            groups["No qualifier"] = ["none"]
+            continue
+        family = next(
+            (
+                name
+                for prefix, name in QUALIFIER_FAMILIES
+                if arm == prefix
+                or (prefix.endswith("-") and arm.startswith(prefix))
+                or (prefix == "laya" and arm.startswith("laya"))
+            ),
+            "Other typed decision model",
+        )
+        groups.setdefault(family, []).append(arm)
+    order = (
+        ["No qualifier"]
+        + [name for _, name in QUALIFIER_FAMILIES]
+        + ["Other typed decision model"]
+    )
+
+    def dev_value(arm: str) -> tuple:
+        dev = detail[arm]["dev"]["all"]
+        return (dev["both"], dev["scope_accuracy"])
+
+    picks = [(f, dev_pick(groups[f], dev_value)) for f in order if f in groups]
+    downstream = retrieval["scores"]
+
+    def retrieval_exact(arm: str) -> str:
+        key = "harness-domain" if arm == "keywords" else f"harness-domain+{arm}"
+        return pct(downstream[key]["test_exact"]) if key in downstream else NOT_RECORDED
+
+    none = scores.get("none")
+
+    def with_change(arm: str, key: str) -> str:
+        v = scores[arm].get(key)
+        if v is None or none is None or arm == "none" or none.get(key) is None:
+            return pct(v)
+        change = (v - none[key]) * 100
+        color = "var(--good)" if change >= 1 else "var(--muted)"
+        return f'{pct(v)} <span style="color:{color}">({change:+.0f} pts)</span>'
+
+    rows = [
+        (name, [with_change(a, key) for _, a in picks]) for key, name in QUAL_METRICS
+    ]
+    rows.append(
+        ("Retrieval exact with these labels", [retrieval_exact(a) for _, a in picks])
+    )
+    rows.append(
+        (
+            "Median label time, ms",
+            [num(scores[a].get("median_label_ms"), 1) for _, a in picks],
+        )
+    )
+    return finalist_table(picks, rows)
+
+
+def scatter(points: list[tuple[str, float, float, int]], names: list[str]) -> str:
+    """Plot dev against test exact. Points below the diagonal did worse on test than on dev."""
+    left, top, size = 56, 10, 300
+    lo = max(0.0, min(min(p[1], p[2]) for p in points) - 0.05)
+
+    def sx(v: float) -> float:
+        return left + (v - lo) / (1 - lo) * size
+
+    def sy(v: float) -> float:
+        return top + size - (v - lo) / (1 - lo) * size
+
+    out = [svg_open(left + size + 20, top + size + 46)]
+    for tick in [t / 10 for t in range(0, 11) if t / 10 >= lo]:
         out.append(
-            f'<line x1="{x}" x2="{x}" y1="0" y2="{height - 22}" stroke="var(--grid)"/>'
+            f'<line x1="{left}" x2="{left + size}" y1="{sy(tick)}" y2="{sy(tick)}" stroke="var(--grid)"/>'
         )
         out.append(
-            f'<text x="{x}" y="{height - 6}" text-anchor="middle" class="muted">{tick:.0%}</text>'
+            f'<text x="{left - 8}" y="{sy(tick) + 4}" text-anchor="end" class="muted">{tick:.0%}</text>'
         )
-    for value, name in marks:
-        # The note under the chart names each reference line. The line also has a hover detail.
-        x = left + value * width
+        if round(tick * 10) % 2 == 0:
+            out.append(
+                f'<text x="{sx(tick)}" y="{top + size + 18}" text-anchor="middle" class="muted">{tick:.0%}</text>'
+            )
+    out.append(
+        f'<line x1="{sx(lo)}" y1="{sy(lo)}" x2="{sx(1)}" y2="{sy(1)}" stroke="var(--axis)"/>'
+    )
+    out.append(
+        f'<text x="{left + size / 2}" y="{top + size + 40}" text-anchor="middle">Dev exact (tuning)</text>'
+    )
+    out.append(
+        f'<text x="14" y="{top + size / 2}" transform="rotate(-90 14 {top + size / 2})" text-anchor="middle">Test exact</text>'
+    )
+    for name, dev, test, series in points:
+        tip = f"{name}: dev {dev:.1%}, test {test:.1%}, gap {test - dev:+.1%}"
         out.append(
-            f'<g data-tip="{esc(name)}: {value:.1%}"><rect x="{x - 4}" y="0" width="8" height="{height - 22}" fill="transparent"/>'
-            f'<line x1="{x}" x2="{x}" y1="0" y2="{height - 22}" stroke="var(--muted)" stroke-width="1"/></g>'
+            f'<g data-tip="{esc(tip)}"><circle cx="{sx(dev):.1f}" cy="{sy(test):.1f}" r="10" fill="transparent"/>'
+            f'<circle cx="{sx(dev):.1f}" cy="{sy(test):.1f}" r="4.5" fill="var({SERIES[series]})" '
+            f'stroke="var(--surface)" stroke-width="2"/></g>'
         )
+    return legend(names) + "".join(out) + "</svg>"
+
+
+def interval_text(result: dict, unit: str = " pts") -> str:
+    low, high = result["ci95"]
+    return f"{result['difference'] * 100:+.1f}{unit} (95% {low * 100:+.1f} to {high * 100:+.1f})"
+
+
+def versus_cell(reference: dict | None, row: dict, split: str) -> str:
+    """Paired difference of one board row against a reference row, in points."""
+    if reference is None or row["arm"] == reference["arm"] or row.get("ceiling"):
+        return "—"
+    result = leaderboard.compare(reference, row, split)
+    if result is None:
+        return NOT_RECORDED
+    low, high = result["ci95"]
+    outcome = leaderboard.verdict(result)
+    color = {"better": "var(--good)", "worse": "var(--crit)"}.get(
+        outcome, "var(--muted)"
+    )
+    tip = f"{split} queries: gained {result['gained']}, lost {result['lost']} of {result['queries']}; {outcome}"
+    return (
+        f'<span data-tip="{esc(tip)}">{result["difference"] * 100:+.1f} '
+        f'<span style="color:{color}">({low * 100:+.1f} to {high * 100:+.1f})</span></span>'
+    )
+
+
+def runs_cell(row: dict) -> str:
+    history = row.get("history") or []
+    lines = []
+    for h in history:
+        values = ", ".join(
+            f"{k} {v:.3g}" if isinstance(v, float) else f"{k} {v}"
+            for k, v in h.items()
+            if k not in ("seen", "commit") and v is not None
+        )
+        lines.append(f"{h['seen'][:16].replace('T', ' ')} {h['commit']}: {values}")
+    if not lines:
+        return str(row["runs"])
+    return f'<span data-tip="{esc(" | ".join(lines))}" style="text-decoration:underline dotted">{row["runs"]}</span>'
+
+
+RESULT_BADGES = {
+    "better": '<span class="badge ok">Better</span>',
+    "worse": '<span class="badge worse">Worse</span>',
+    "no clear difference": '<span class="badge even">No clear difference</span>',
+}
+QUALIFIER_NAMES = {
+    "none": "No qualifier",
+    "keywords": "Shipped keywords",
+    "keywords-filenames": "Keywords + module names",
+}
+
+
+def qualifier_name(arm: str) -> str:
+    return QUALIFIER_NAMES.get(arm, arm)
+
+
+def best_by_dev(rows: list[dict], metric: str) -> dict | None:
+    """Pick by the dev split, as the selection rules require. Break ties by the arm name."""
+    rows = sorted(rows, key=lambda r: r["arm"])
+    return max(
+        rows,
+        key=lambda r: (
+            r["dev"][metric] or 0.0,
+            -(r["dev"].get("extra_per_query") or 0.0),
+        ),
+        default=None,
+    )
+
+
+def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
+    """List each with-and-without comparison. A step without data says what to run."""
+    steps: list[dict] = []
+    rank = leaderboard.ranked(ledger, "retrieval")
+    arms = {r["arm"]: r for r in rank}
+    family: dict[str, list[dict]] = {}
+    for r in rank:
+        family.setdefault(retrieval_family(r["arm"]), []).append(r)
+    leader = next((r for r in rank if not r["failed"] and not r["ceiling"]), None)
+    models = "Run the model screens on the Mac: make screen-models."
+
+    def pair(
+        step: str, without: dict | None, with_: dict | None, board: str, why: str
+    ) -> None:
+        if not without or not with_:
+            steps.append({"step": step, "pending": why})
+            return
+        name = label if board == "retrieval" else qualifier_name
+        steps.append(
+            {
+                "step": step,
+                "board": board,
+                "without": name(without["arm"]),
+                "with": name(with_["arm"]),
+                "measure": "Exact packets"
+                if board == "retrieval"
+                else "Both labels correct",
+                "result": leaderboard.compare(without, with_, "test"),
+            }
+        )
+
+    off = arms.get(leaderboard.MEMORY_OFF)
+    pair("Memory", off, arms.get("harness-domain"), "retrieval", "Rerun make screen.")
+    if leader and leader["arm"] != "harness-domain":
+        pair(
+            "Memory, leading configuration",
+            off,
+            leader,
+            "retrieval",
+            "Rerun make screen.",
+        )
+    pair(
+        "Domain qualifier in retrieval",
+        arms.get("harness-domain+none"),
+        arms.get("harness-domain"),
+        "retrieval",
+        "Rerun make screen.",
+    )
+    pair(
+        "Module-name evidence",
+        arms.get("harness-domain"),
+        arms.get("harness-domain+keywords-filenames"),
+        "retrieval",
+        "Rerun make screen.",
+    )
+    model_qualifiers = [
+        r
+        for r in family.get("Shipped ranking + qualifier", [])
+        if r["arm"] != "harness-domain+keywords-filenames"
+    ]
+    pair(
+        "Typed decision model or local LLM as qualifier",
+        arms.get("harness-domain"),
+        best_by_dev(model_qualifiers, "exact"),
+        "retrieval",
+        models,
+    )
+    lexical = best_by_dev(family.get("Lexical", []), "exact")
+    vector = best_by_dev(family.get("Vector", []), "exact")
+    pair("Embedder instead of lexical search", lexical, vector, "retrieval", models)
+    pair(
+        "Hybrid BM25 + vector",
+        vector,
+        best_by_dev(family.get("Hybrid BM25 + vector", []), "exact"),
+        "retrieval",
+        models,
+    )
+    pair(
+        "Reranker",
+        vector,
+        best_by_dev(family.get("Reranker", []), "exact"),
+        "retrieval",
+        models,
+    )
+    pair(
+        "Embedder check on the shipped ranking",
+        arms.get("harness-domain"),
+        best_by_dev(family.get("Shipped ranking + embedder check", []), "exact"),
+        "retrieval",
+        models,
+    )
+    qrank = leaderboard.ranked(ledger, "qualifier")
+    qarms = {r["arm"]: r for r in qrank}
+    pair(
+        "Qualifier labels",
+        qarms.get("none"),
+        qarms.get("keywords"),
+        "qualifier",
+        "Rerun make screen.",
+    )
+    pair(
+        "Module names in the qualifier",
+        qarms.get("keywords"),
+        qarms.get("keywords-filenames"),
+        "qualifier",
+        "Rerun make screen.",
+    )
+    pair(
+        "Typed decision model or local LLM labels",
+        qarms.get("keywords"),
+        best_by_dev([r for r in qrank if r["arm"] not in QUALIFIER_NAMES], "both"),
+        "qualifier",
+        models,
+    )
+    index = {e["arm"]: e for e in ledger["entries"] if e["board"] == "index"}
+    if "numpy-exact" in index and "sqlite-vec" in index:
+        size = max(index["sqlite-vec"]["index"], key=int)
+        before = index["numpy-exact"]["index"][size]
+        after = index["sqlite-vec"]["index"][size]
+        steps.append(
+            {
+                "step": "Vector index",
+                "without": "No index: exact scan in NumPy",
+                "with": "sqlite-vec in the store file",
+                "measure": f"Median query, ms, at {int(size):,} records",
+                "before_text": num(before["median_query_ms"], 1),
+                "after_text": num(after["median_query_ms"], 1),
+                "difference_text": (
+                    f"{after['median_query_ms'] - before['median_query_ms']:+.1f} ms, "
+                    f"same top 3 in {after['agreement']:.0%}"
+                ),
+                "result_text": '<span class="muted-text">One run, no interval</span>',
+            }
+        )
+    if policy:
+        config = policy["configurations"]["defaults"]
+        versus = config["versus_baseline"]
+        fixed = config["baseline"]
+        variants = config["variants"]
+        if "off" in versus:
+            d = versus["off"]["pass_rate"]
+            low, high = d["ci95_over_seeds"]
+            steps.append(
+                {
+                    "step": "Memory policy",
+                    "board": "policy",
+                    "without": "Memory off",
+                    "with": f"Preset {fixed}",
+                    "measure": "Pass rate",
+                    "result": {
+                        "before": variants["off"]["pass_rate"],
+                        "after": variants[fixed]["pass_rate"],
+                        "difference": -d["difference"],
+                        "ci95": [-high, -low],
+                    },
+                }
+            )
+        others = [v for v in versus if v != "off" and "pass_rate" in versus[v]]
+        if others:
+            best = max(sorted(others), key=lambda v: variants[v]["pass_rate"])
+            d = versus[best]["pass_rate"]
+            steps.append(
+                {
+                    "step": "Learned policy against the fixed preset",
+                    "board": "policy",
+                    "without": f"Preset {fixed}",
+                    "with": POLICY_LABELS.get(best, best),
+                    "measure": "Pass rate",
+                    "result": {
+                        "before": variants[fixed]["pass_rate"],
+                        "after": variants[best]["pass_rate"],
+                        "difference": d["difference"],
+                        "ci95": d["ci95_over_seeds"],
+                    },
+                }
+            )
+    return steps
+
+
+def effect_chart(steps: list[dict]) -> str:
+    """Differences with 95% intervals, in points, one row per step that has an interval."""
+    rows = [s for s in steps if s.get("result")]
+    if not rows:
+        return ""
+    values = [
+        v * 100 for s in rows for v in (*s["result"]["ci95"], s["result"]["difference"])
+    ]
+    lo = min(0.0, math.floor(min(values) / 10) * 10)
+    hi = max(0.0, math.ceil(max(values) / 10) * 10)
+    left, width, row_h = 300, 440, 28
+    height = 34 + row_h * len(rows)
+
+    def sx(v: float) -> float:
+        return left + (v - lo) / ((hi - lo) or 1) * width
+
+    out = [svg_open(left + width + 30, height + 22)]
+    tick = lo
+    while tick <= hi + 1e-9:
+        x = sx(tick)
+        out.append(
+            f'<line x1="{x}" x2="{x}" y1="18" y2="{height}" stroke="var(--grid)"/>'
+        )
+        out.append(
+            f'<text x="{x}" y="{height + 16}" text-anchor="middle" class="muted">{tick:+.0f}</text>'
+        )
+        tick += 10 if hi - lo <= 80 else 20
+    out.append(
+        f'<line x1="{sx(0)}" x2="{sx(0)}" y1="14" y2="{height}" stroke="var(--axis)" stroke-width="1.5"/>'
+    )
+    out.append(
+        f'<text x="{sx(0)}" y="10" text-anchor="middle" class="muted">no change</text>'
+    )
+    for n, s in enumerate(rows):
+        y = 34 + n * row_h
+        r = s["result"]
+        a, b = (v * 100 for v in r["ci95"])
+        mid = r["difference"] * 100
+        tip = f"{s['step']}: {s['with']} minus {s['without']}, {s['measure'].lower()}: {interval_text(r)}"
+        out.append(
+            f'<text x="{left - 12}" y="{y + 4}" text-anchor="end">{esc(s["step"])}</text>'
+        )
+        out.append(
+            f'<g data-tip="{esc(tip)}"><rect x="{left}" y="{y - 12}" width="{width}" height="24" fill="transparent"/>'
+            f'<line x1="{sx(a)}" x2="{sx(b)}" y1="{y}" y2="{y}" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/>'
+            f'<circle cx="{sx(mid)}" cy="{y}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>'
+            f'<text x="{sx(b) + 8}" y="{y + 4}" class="ink halo">{mid:+.1f}</text></g>'
+        )
+    return "".join(out) + "</svg>"
+
+
+def versus_matrix(entries: list[tuple[str, dict]], split: str = "test") -> str:
+    """Tool against tool: each cell is the row minus the column, paired by query."""
+    head = '<th style="text-align:left">Row minus column, pts</th>' + "".join(
+        f"<th>{esc(name)}</th>" for name, _ in entries
+    )
+    body = []
+    for row_name, row in entries:
+        cells = [f"<td>{esc(row_name)}</td>"]
+        for col_name, col in entries:
+            if row is col:
+                cells.append('<td class="dv" style="color:var(--muted)">—</td>')
+                continue
+            result = leaderboard.compare(col, row, split)
+            if result is None:
+                cells.append(f'<td class="dv">{NOT_RECORDED}</td>')
+                continue
+            outcome = leaderboard.verdict(result)
+            d = result["difference"] * 100
+            step = 1 if abs(d) < 5 else 2 if abs(d) < 15 else 3
+            css = {"better": f"dv-p{step}", "worse": f"dv-n{step}"}.get(outcome, "dv-z")
+            tip = (
+                f"{row_name} minus {col_name}: {interval_text(result)}; gained {result['gained']}, "
+                f"lost {result['lost']} of {result['queries']} {split} queries; {outcome}"
+            )
+            cells.append(f'<td class="dv {css}" data-tip="{esc(tip)}">{d:+.0f}</td>')
+        body.append("<tr>" + "".join(cells) + "</tr>")
+    legend_html = (
+        '<div class="legend"><span><i class="sq" style="background:var(--dp2)"></i>Row better: the interval is above 0</span>'
+        '<span><i class="sq" style="background:var(--dn2)"></i>Row worse: the interval is below 0</span>'
+        '<span><i class="sq" style="background:var(--dz);outline:1px solid var(--ring)"></i>No clear difference</span>'
+        '<span class="muted-text">Darker: 5 and 15 points or more</span></div>'
+    )
+    return (
+        f'{legend_html}<div style="overflow-x:auto"><table class="matrix"><thead><tr>{head}</tr></thead>'
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def tools_section(ledger: dict | None, policy: dict | None) -> str:
+    if not ledger or not leaderboard.find(ledger, "retrieval", leaderboard.MEMORY_OFF):
+        return pending(
+            "Impact of each tool, offline",
+            "Record the memory-off arm and per-query outcomes in the ledger.",
+            "make screen && make leaderboard",
+        )
+    steps = tool_steps(ledger, policy)
+    body = []
+    waiting = [s["step"] for s in steps if "pending" in s]
+    for s in steps:
+        if "pending" in s:
+            continue
+        r = s.get("result")
+        if r:
+            low, high = r["ci95"]
+            before, after = pct(r["before"]), pct(r["after"])
+            difference = (
+                f"{r['difference'] * 100:+.1f} ({low * 100:+.1f} to {high * 100:+.1f})"
+            )
+            outcome = RESULT_BADGES[leaderboard.verdict(r)]
+        else:
+            before, after = s["before_text"], s["after_text"]
+            difference, outcome = esc(s["difference_text"]), s["result_text"]
+        step = esc(s["step"]) + (
+            ' <span class="muted-text">(simulated)</span>'
+            if s.get("board") == "policy"
+            else ""
+        )
+        cells = [
+            f"<td>{step}</td>",
+            f'<td class="l">{esc(s["without"])}</td>',
+            f'<td class="l">{esc(s["with"])}</td>',
+            f'<td class="l">{esc(s["measure"])}</td>',
+            f'<td class="n">{before}</td>',
+            f'<td class="n">{after}</td>',
+            f'<td class="n">{difference}</td>',
+            f'<td class="n">{outcome}</td>',
+        ]
+        body.append("<tr>" + "".join(cells) + "</tr>")
+    head = "".join(
+        f'<th style="text-align:{"left" if i < 4 else "right"}">{esc(h)}</th>'
+        for i, h in enumerate(
+            [
+                "Step",
+                "Without the tool",
+                "With the tool",
+                "Measure",
+                "Without",
+                "With",
+                "Difference, pts (95% interval)",
+                "Result",
+            ]
+        )
+    )
+    overview = f'<div style="overflow-x:auto"><table class="tools"><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+    waiting_note = (
+        f'<p class="note"><span class="badge pending">Pending</span> {esc("; ".join(waiting))}. '
+        "These steps need the model screens: <code>make screen-models</code> on the Mac.</p>"
+        if waiting
+        else ""
+    )
+
+    rank = leaderboard.ranked(ledger, "retrieval")
+    family: dict[str, list[dict]] = {}
+    for r in rank:
+        family.setdefault(retrieval_family(r["arm"]), []).append(r)
+    retrieval_arms = [
+        (label(pick["arm"]), pick)
+        for f in RETRIEVAL_FAMILIES
+        if f != "Ceiling" and (pick := best_by_dev(family.get(f, []), "exact"))
+    ]
+    qrank = leaderboard.ranked(ledger, "qualifier")
+    first = [a for a in QUALIFIER_NAMES if any(r["arm"] == a for r in qrank)]
+    qualifier_arms = [
+        (qualifier_name(r["arm"]), r)
+        for r in sorted(
+            qrank,
+            key=lambda r: first.index(r["arm"]) if r["arm"] in first else len(first),
+        )
+    ]
+    return f"""
+<h2 id="tools">Impact of each tool, offline</h2>
+<p>The offline screens ask the same question as the live table, one tool at a time: what changes when the tool is added?
+Each row compares the configuration without the tool with the configuration that adds it, on the same labeled queries,
+without Codex. The configuration with the tool is the dev-split pick of its family; the numbers come from the test split.
+Differences are paired by query, with a 95% bootstrap interval. A tool is better or worse only when the whole interval sits
+on one side of zero. The simulated rows come from the policy model and use intervals over seeds.</p>
+<div class="card"><h3>With and without each tool</h3>{overview}{waiting_note}
+<p class="note">Retrieval rows use the test split; qualifier rows use the test prompts. The vector index row has one timing
+run, so it has no interval. Run <code>python benchmarks/leaderboard.py compare WITHOUT WITH --split test</code> for any
+pair.</p></div>
+<div class="card"><h3>Difference with the tool, in points</h3>{effect_chart(steps)}</div>
+<div class="card"><h3>Retrieval: tool against tool</h3><p class="note">Exact packets on the test split. Each family is
+represented by its dev-split pick. Read along a row: positive numbers mean the row configuration delivered the exact
+packet on more queries than the column configuration. Hover a cell for the interval and the number of queries gained and
+lost.</p>{versus_matrix(retrieval_arms)}</div>
+<div class="card"><h3>Qualifiers: tool against tool</h3><p class="note">Prompts with both labels correct, on the test
+split.</p>{versus_matrix(qualifier_arms)}</div>"""
+
+
+def leaderboard_section(ledger: dict | None) -> str:
+    if not ledger or not ledger["entries"]:
+        return pending(
+            "Leaderboard", "No configuration is recorded yet.", "make leaderboard"
+        )
+    rows = leaderboard.ranked(ledger, "retrieval")
+    live = leaderboard.live_outcomes(ledger)
+    baseline = next((r for r in rows if r["arm"] == "harness-domain"), None)
+    body = []
+    for n, r in enumerate(rows, 1):
+        dev, test = r["dev"], r["test"]
+        if r["ceiling"]:
+            state = '<span class="badge">Ceiling</span>'
+        elif r["failed"]:
+            state = f'<span class="badge" data-tip="{esc("; ".join(r["failed"]))}">✗ {len(r["failed"])} rule{"s" if len(r["failed"]) > 1 else ""}</span>'
+        else:
+            state = '<span class="badge ok">Eligible</span>'
+        empty = [dev[k] for k in ("none", "none_related") if dev.get(k) is not None]
+        cells = [
+            "" if r["ceiling"] else str(n),
+            f'<td class="l">{esc(label(r["arm"]))}</td>',
+            state,
+            f"<strong>{pct(dev['exact'])}</strong>",
+            pct(test["exact"]),
+            versus_cell(baseline, r, "dev"),
+            pct(dev["complete"]),
+            num(dev["extra_per_query"], 2),
+            pct(dev.get("paraphrase")),
+            pct(sum(empty) / len(empty)) if empty else "—",
+            num(dev.get("records_per_query"), 2),
+            num(dev.get("context_chars_per_query"), 0),
+            chars_per_exact(dev.get("context_chars_per_query"), dev["exact"]),
+            num(r.get("lookup_ms"), 2),
+            *live_cells(live, r["arm"]),
+            pct(r["confirmation"]) if r["confirmation"] is not None else NOT_RECORDED,
+            runs_cell(r),
+            esc(r["commit"]),
+        ]
+        body.append(
+            "<tr>"
+            + "".join(c if c.startswith("<td") else f"<td>{c}</td>" for c in cells)
+            + "</tr>"
+        )
+    head = [
+        "#",
+        "Configuration",
+        "Status",
+        "Dev exact",
+        "Test exact",
+        "Dev vs shipped, pts (95% interval)",
+        "Dev complete",
+        "Dev extra / query",
+        "Dev paraphrase",
+        "Dev no-memory empty",
+        "Records / query",
+        "Chars / query",
+        "Chars / exact packet",
+        "Lookup ms",
+        "Live uncached / correct result",
+        "Live end-to-end s / correct result",
+        "Seed 2027 test exact",
+        "Runs",
+        "Commit",
+    ]
+    table_html = (
+        '<div style="overflow-x:auto"><table class="board"><thead><tr>'
+        + "".join(f"<th>{esc(h)}</th>" for h in head)
+        + "</tr></thead><tbody>"
+        + "".join(body)
+        + "</tbody></table></div>"
+    )
+    points = [
+        (
+            label(r["arm"]),
+            r["dev"]["exact"],
+            r["test"]["exact"],
+            0 if not r["failed"] else 1,
+        )
+        for r in rows
+        if not r["ceiling"]
+    ]
+
+    qrows = leaderboard.ranked(ledger, "qualifier")
+    shipped = next((r for r in qrows if r["arm"] == "keywords"), None)
+    qbody = "".join(
+        "<tr>"
+        + "".join(
+            f"<td>{c}</td>"
+            for c in [
+                str(n),
+                esc(r["arm"]),
+                f"<strong>{pct(r['dev']['both'])}</strong>",
+                pct(r["test"]["both"]),
+                versus_cell(shipped, r, "dev"),
+                pct(r["dev"]["kind"]),
+                pct(r["dev"]["implicit_kind"]),
+                pct(r["dev"]["scope"]),
+                pct(r["dev"]["paraphrase_scope"]),
+                pct(r["dev"]["file_scope"]),
+                pct(r["dev"]["retrieval_exact"]),
+                pct(r["test"]["retrieval_exact"]),
+                num(r.get("lookup_ms"), 2),
+                runs_cell(r),
+            ]
+        )
+        + "</tr>"
+        for n, r in enumerate(qrows, 1)
+    )
+    qhead = [
+        "#",
+        "Qualifier",
+        "Dev both correct",
+        "Test both correct",
+        "Dev vs shipped keywords, pts (95% interval)",
+        "Dev kind",
+        "Dev implicit kind",
+        "Dev domain",
+        "Dev paraphrased domain",
+        "Dev module-name domain",
+        "Dev retrieval exact",
+        "Test retrieval exact",
+        "Label ms",
+        "Runs",
+    ]
+    qtable = (
+        '<div style="overflow-x:auto"><table class="board"><thead><tr>'
+        + "".join(f"<th>{esc(h)}</th>" for h in qhead)
+        + f"</tr></thead><tbody>{qbody}</tbody></table></div>"
+    )
+
+    lrows = leaderboard.ranked(ledger, "live")
+    live_html = ""
+    if lrows:
+        lbody = "".join(
+            "<tr>"
+            + "".join(
+                f"<td>{c}</td>"
+                for c in [
+                    str(n),
+                    esc(r["arm"]),
+                    esc(r["source"]),
+                    f"{r['live']['passed']}/{r['live']['trials']}",
+                    num(
+                        r["live"]["input_tokens"] / r["live"]["passed"]
+                        if r["live"].get("input_tokens") and r["live"]["passed"]
+                        else None,
+                        0,
+                    ),
+                    num(r["live"]["uncached_input_per_success"], 0),
+                    num(r["live"].get("seconds_per_success"), 1)
+                    if r["live"].get("seconds_per_success") is not None
+                    else NOT_RECORDED,
+                    num(r["live"]["records_at_start"], 0),
+                    num(r["live"]["recalls_after_rules"], 0),
+                    str(r["runs"]),
+                ]
+            )
+            + "</tr>"
+            for n, r in enumerate(lrows, 1)
+        )
+        live_html = f"""<div class="card"><h3>Live presets</h3><p class="note">Each row is one preset in one paired run. Ranked by
+pass rate, then uncached input per correct result, then end-to-end seconds per correct result. The same preset can differ
+a lot between runs of four tasks, which is why Phase 4 repeats every comparison.</p><table class="board"><thead><tr><th>#</th>
+<th>Preset</th><th>Run</th><th>Passed</th><th>Total input / correct result</th><th>Uncached / correct result</th>
+<th>End-to-end s / correct result</th><th>Records at start</th><th>Searches after rules</th><th>Runs</th></tr></thead>
+<tbody>{lbody}</tbody></table></div>"""
+    attempts = sum(1 for e in ledger["entries"] if e["board"] == "retrieval")
+    return f"""
+<h2 id="leaderboard">Leaderboard for tuning</h2>
+<p>Every configuration that a screen or live run tries gets one entry in <code>results/leaderboard.json</code>, including
+the ones that lose. Each entry keeps a history line for every run that changed its result; hover the runs count to see it.
+Tune on the dev split only. The column against the shipped mode is paired by query: run
+<code>python benchmarks/leaderboard.py compare harness-domain ARM</code> for the same number on the command line. The board ranks eligible configurations by dev exact packets. Test values
+sit beside them, and the seed-2027 column confirms a configuration on a fresh fixture. A configuration is eligible when it
+keeps reference, name, and alias coverage within 2 points of the shipped mode, delivers at most {leaderboard.MAX_EXTRA}
+extra records per query, and looks up in under {leaderboard.MAX_LATENCY_MS:.0f} ms. Hover a failed status to see which
+rule failed. The ledger holds {attempts} retrieval attempts; more attempts make a lucky dev result more likely, so trust a
+lead only after the seed-2027 check.</p>
+<div class="card"><h3>Retrieval configurations</h3>{table_html}</div>
+<div class="card"><h3>Dev against test</h3><p class="note">Points on the diagonal scored the same on both splits. Points far
+below it did better on the data used for tuning than on held-out data.</p>
+{scatter(points, ["Eligible", "Fails a selection rule"])}</div>
+<div class="card"><h3>Qualifiers</h3><p class="note">Ranked by dev prompts with both labels correct. The retrieval columns
+run the shipped domain mode with each qualifier's labels.</p>{qtable}</div>
+{live_html}"""
+
+
+def total(rows: list[dict], key: str) -> str:
+    """Sum a per-task field. A run that lacks the field for any task did not record it."""
+    values = [r.get(key) for r in rows]
+    if not values or any(v is None for v in values):
+        return NOT_RECORDED
+    return f"{sum(values):,}"
+
+
+def usage_rows(rows: list[dict], passed: int) -> list[tuple[str, str]]:
+    """Token totals, and tokens per correct result. Failed attempts count toward the cost."""
+    inp = sum(r["usage"]["input_tokens"] for r in rows)
+    unc = sum(
+        r["usage"]["input_tokens"] - r["usage"]["cached_input_tokens"] for r in rows
+    )
+    out = sum(r["usage"].get("output_tokens", 0) for r in rows)
+
+    def per(value: int) -> str:
+        return f"{value / passed:,.0f}" if passed else "—"
+
+    return [
+        ("Total Codex input tokens, including cached input", f"{inp:,}"),
+        ("Uncached Codex input tokens", f"{unc:,}"),
+        ("Total input per correct result", per(inp)),
+        ("Uncached input per correct result", per(unc)),
+        ("Output tokens per correct result", per(out)),
+    ]
+
+
+def time_rows(
+    agent: list[float | None], memory: list[float | None], passed: int
+) -> list[tuple[str, str]]:
+    """Seconds per correct result. End-to-end time adds memory work before the agent starts."""
+    if not agent or any(a is None for a in agent):
+        return [
+            ("Codex seconds per correct result", NOT_RECORDED),
+            ("End-to-end seconds per correct result", NOT_RECORDED),
+        ]
+    if not passed:
+        return [
+            ("Codex seconds per correct result", "—"),
+            ("End-to-end seconds per correct result", "—"),
+        ]
+    codex = sum(agent)
+    end_to_end = (
+        NOT_RECORDED
+        if any(m is None for m in memory)
+        else f"{(codex + sum(memory)) / passed:,.1f}"
+    )
+    return [
+        ("Codex seconds per correct result", f"{codex / passed:,.1f}"),
+        ("End-to-end seconds per correct result", end_to_end),
+    ]
+
+
+def ratio_chart(
+    rows: list[tuple[str, float, str]], reference: float, unit: str, better: str
+) -> str:
+    """Bars against a reference line at memory off. One series, so the title names it."""
+    left, width, row_h = 200, 360, 26
+    top_value = max(max(v for _, v, _ in rows), reference) * 1.15
+    height = row_h * len(rows) + 34
+    out = [svg_open(left + width + 110, height)]
+    x_ref = left + reference / top_value * width
+    # The reference line goes first, so bars and their labels sit on top of it.
+    out.append(
+        f'<line x1="{x_ref}" x2="{x_ref}" y1="0" y2="{height - 22}" stroke="var(--muted)"/>'
+    )
     for n, (name, value, tip) in enumerate(rows):
-        y = n * row_h + 16
-        w = max(value * width, 0.5)
+        y = n * row_h + 8
+        w = max(value / top_value * width, 0.5)
         out.append(
             f'<text x="{left - 10}" y="{y + 12}" text-anchor="end">{esc(name)}</text>'
         )
@@ -196,9 +1206,264 @@ def bar_chart(
             f'<path d="M{left},{y + 1}h{max(w - 4, 0)}a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-{max(w - 4, 0)}z" fill="var(--s1)"/></g>'
         )
         out.append(
-            f'<text x="{left + w + 6}" y="{y + 12}" class="ink halo">{value:.1%}</text>'
+            f'<text x="{left + w + 6}" y="{y + 12}" class="ink halo">{esc(unit.format(value))}</text>'
         )
+    out.append(
+        f'<text x="{x_ref}" y="{height - 6}" text-anchor="middle" class="muted">memory off</text>'
+    )
+    out.append(
+        f'<text x="{left + width + 100}" y="{height - 6}" text-anchor="end" class="muted">{esc(better)}</text>'
+    )
     return "".join(out) + "</svg>"
+
+
+def outcome_rows(rows: list[dict], passed_key: str = "pass") -> dict:
+    """Compute correctness, token, and time outcomes for one configuration."""
+    n = len(rows)
+    passed = sum(bool(r[passed_key]) for r in rows)
+    inp = sum(r["usage"]["input_tokens"] for r in rows)
+    unc = sum(
+        r["usage"]["input_tokens"] - r["usage"]["cached_input_tokens"] for r in rows
+    )
+    out = sum(r["usage"].get("output_tokens", 0) for r in rows)
+    seconds = [r.get("seconds") for r in rows]
+    memory = [
+        (
+            (r.get("labels") or {}).get("latency_ms")
+            if "labels" in r
+            else r.get("memory_ms")
+        )
+        for r in rows
+    ]
+    agent = sum(seconds) if None not in seconds else None
+    overhead = sum(m or 0 for m in memory) / 1000 if None not in memory else None
+    return {
+        "tasks": n,
+        "passed": passed,
+        "rate": passed / n,
+        "input_task": inp / n,
+        "input_pass": inp / passed if passed else None,
+        "uncached_pass": unc / passed if passed else None,
+        "output_pass": out / passed if passed else None,
+        "seconds_task": agent / n if agent is not None else None,
+        "memory_ms": sorted(m or 0 for m in memory)[n // 2]
+        if None not in memory
+        else None,
+        "e2e_pass": (agent + (overhead or 0)) / passed
+        if agent is not None and passed
+        else None,
+    }
+
+
+def impact_numbers(results: Path) -> list[tuple[str, dict]]:
+    configs = []
+    for mode, name in CODING_ARMS:
+        paths = sorted((results / "coding").glob(f"*/{mode}/tasks.json"))
+        if paths:
+            configs.append(
+                (
+                    name,
+                    outcome_rows([r for p in paths for r in json.loads(p.read_text())]),
+                )
+            )
+    return configs
+
+
+def impact_section(results: Path, live: list[Path]) -> str:
+    configs = impact_numbers(results)
+    if not configs or configs[0][0] != "Memory off":
+        return pending(
+            "Impact of memory",
+            "Run a memory-off arm beside the memory configurations.",
+            "make compare BASELINE=off CANDIDATE=<preset> SUITE=print ROUNDS=2",
+        )
+    off = configs[0][1]
+
+    def cell(
+        value: float | None, base: float | None, fmt: str, lower_better: bool
+    ) -> str:
+        if value is None:
+            return NOT_RECORDED
+        text = fmt.format(value)
+        if base in (None, 0) or value is base:
+            return text
+        change = (value - base) / base * 100
+        good = change < 0 if lower_better else change > 0
+        color = "var(--good)" if good and abs(change) >= 1 else "var(--muted)"
+        return f'{text} <span style="color:{color}">({change:+.0f}%)</span>'
+
+    measures = [
+        ("Correctness", None),
+        (
+            "Tasks passed",
+            [
+                f"{c['passed']}/{c['tasks']}"
+                + (
+                    ""
+                    if c is off
+                    else f' <span class="muted-text">({(c["rate"] - off["rate"]) * 100:+.0f} pts)</span>'
+                )
+                for _, c in configs
+            ],
+        ),
+        ("Tokens", None),
+        (
+            "Total input per task, including cached",
+            [
+                cell(c["input_task"], off["input_task"], "{:,.0f}", True)
+                for _, c in configs
+            ],
+        ),
+        (
+            "Total input per correct result",
+            [
+                cell(c["input_pass"], off["input_pass"], "{:,.0f}", True)
+                for _, c in configs
+            ],
+        ),
+        (
+            "Uncached input per correct result",
+            [
+                cell(c["uncached_pass"], off["uncached_pass"], "{:,.0f}", True)
+                for _, c in configs
+            ],
+        ),
+        (
+            "Output tokens per correct result",
+            [
+                cell(c["output_pass"], off["output_pass"], "{:,.0f}", True)
+                for _, c in configs
+            ],
+        ),
+        ("Speed", None),
+        (
+            "Codex seconds per task",
+            [
+                cell(c["seconds_task"], off["seconds_task"], "{:.1f}", True)
+                for _, c in configs
+            ],
+        ),
+        (
+            "Classifier time before Codex, median ms",
+            [cell(c["memory_ms"], None, "{:,.0f}", True) for _, c in configs],
+        ),
+        (
+            "End-to-end seconds per correct result",
+            [cell(c["e2e_pass"], off["e2e_pass"], "{:.1f}", True) for _, c in configs],
+        ),
+    ]
+    head = "".join(f"<th>{esc(h)}</th>" for h in ["Measure", *[n for n, _ in configs]])
+    body = []
+    for name, values in measures:
+        if values is None:
+            body.append(
+                f'<tr><td colspan="{len(configs) + 1}" style="text-align:left;font-weight:600;color:var(--ink2);padding-top:14px">{esc(name)}</td></tr>'
+            )
+        else:
+            body.append(
+                f"<tr><td>{esc(name)}</td>"
+                + "".join(f"<td>{v}</td>" for v in values)
+                + "</tr>"
+            )
+    table_html = f'<table class="measures"><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>'
+
+    memory = configs[1:]
+    charts = [
+        (
+            "Tasks passed",
+            [
+                (n, c["rate"], f"{n}: {c['passed']}/{c['tasks']} passed")
+                for n, c in configs
+            ],
+            off["rate"],
+            "{:.0%}",
+            "higher is better",
+        ),
+        (
+            "Uncached input per correct result",
+            [
+                (n, c["uncached_pass"], f"{n}: {c['uncached_pass']:,.0f} tokens")
+                for n, c in configs
+                if c["uncached_pass"]
+            ],
+            off["uncached_pass"],
+            "{:,.0f}",
+            "lower is better",
+        ),
+        (
+            "End-to-end seconds per correct result",
+            [
+                (
+                    n,
+                    c["e2e_pass"],
+                    f"{n}: {c['e2e_pass']:.1f} s, including the classifier",
+                )
+                for n, c in configs
+                if c["e2e_pass"]
+            ],
+            off["e2e_pass"],
+            "{:.1f} s",
+            "lower is better",
+        ),
+    ]
+    chart_html = "".join(
+        f'<div class="card"><h3>{esc(t)}</h3>{ratio_chart(rows, ref, fmt, better)}</div>'
+        for t, rows, ref, fmt, better in charts
+    )
+    paired = ""
+    for path in live:
+        data = json.loads(path.read_text())
+        if data["presets"]["before"] == "off" and "paired_difference" in data:
+            d = data["paired_difference"]
+            parts = []
+            for key, name in (
+                ("pass_rate", "pass rate"),
+                ("uncached_input_tokens", "uncached input per task"),
+                ("input_tokens", "total input per task"),
+            ):
+                if key in d:
+                    v = d[key]
+                    scale, fmt = (
+                        (100, "{:+.0f} pts") if key == "pass_rate" else (1, "{:+,.0f}")
+                    )
+                    parts.append(
+                        f"{name} {fmt.format(v['difference'] * scale)} (95% {fmt.format(v['ci95'][0] * scale)} to {fmt.format(v['ci95'][1] * scale)})"
+                    )
+            paired += f'<p class="note">Paired run {esc(path.parent.name)}, {esc(data["presets"]["after"])} minus memory off: {esc("; ".join(parts))}.</p>'
+    best = max(
+        memory, key=lambda nc: (nc[1]["rate"], -(nc[1]["uncached_pass"] or 1e12))
+    )
+
+    def leader(key: str, lower: bool) -> tuple[str, dict]:
+        rows = [nc for nc in memory if nc[1][key] is not None]
+        return (min if lower else max)(rows, key=lambda nc: nc[1][key])
+
+    top_rate = leader("rate", False)
+    top_tokens = leader("uncached_pass", True)
+    top_time = leader("e2e_pass", True)
+    tiles = f"""<div class="tiles">
+<div class="card tile"><div class="v">{(top_rate[1]["rate"] - off["rate"]) * 100:+.0f} pts</div>
+<div class="l">Correctness: tasks passed</div><div class="n">{esc(top_rate[0])}: {top_rate[1]["passed"]}/{top_rate[1]["tasks"]}
+vs {off["passed"]}/{off["tasks"]} with memory off</div></div>
+<div class="card tile"><div class="v">{(top_tokens[1]["uncached_pass"] / off["uncached_pass"] - 1) * 100:+.0f}%</div>
+<div class="l">Tokens: uncached input per correct result</div><div class="n">{esc(top_tokens[0])}:
+{top_tokens[1]["uncached_pass"]:,.0f} vs {off["uncached_pass"]:,.0f} with memory off</div></div>
+<div class="card tile"><div class="v">{(top_time[1]["e2e_pass"] / off["e2e_pass"] - 1) * 100:+.0f}%</div>
+<div class="l">Speed: end-to-end seconds per correct result</div><div class="n">{esc(top_time[0])}:
+{top_time[1]["e2e_pass"]:.1f} s vs {off["e2e_pass"]:.1f} s with memory off</div></div></div>"""
+    return f"""
+<h2 id="impact">Impact of memory</h2>
+<p>A memory system earns its place in three ways: more tasks pass, each correct result costs fewer tokens, and each
+correct result arrives sooner. The table compares each configuration with memory off on the same {off["tasks"]} live Codex
+coding tasks. A correct result is a task that passed its independent check. Percentages in brackets are
+changes against memory off; green marks an improvement.</p>
+{tiles}
+<div class="card">{table_html}
+<p class="note">Read the per-passed-task rows. Memory adds context and lets Codex finish work that it would otherwise abandon,
+so tokens and time per task can rise while tokens and time per correct result fall. Codex seconds exclude the classifier,
+which runs before Codex starts; the end-to-end row adds it. Highest pass rate, then fewest uncached tokens per correct result:
+{esc(best[0])}.</p>{paired}</div>
+{chart_html}"""
 
 
 def heatmap(rows: list[str], cols: list[str], values: dict, note: str) -> str:
@@ -355,21 +1620,16 @@ def pending(title: str, why: str, command: str) -> str:
     )
 
 
-def retrieval_section(report: dict, source: str) -> str:
-    scores = report["scores"]
-    arms = sorted(scores, key=lambda a: -(scores[a]["test_exact"] or 0))
-    bound = scores.get("harness-domain-oracle-scopes", {}).get("test_exact")
-    shipped = scores.get("harness-domain", {}).get("test_exact")
-    rows = [
-        (
-            label(a),
-            scores[a]["test_exact"],
-            f"{label(a)}: exact {scores[a]['test_exact']:.1%}, "
-            f"complete {pct(scores[a]['test_complete'])}, {scores[a]['test_extra_per_query']:.2f} extra records per query",
-        )
-        for a in arms
+def retrieval_section(
+    report: dict, source: str, ledger: dict | None, pending_models: str
+) -> str:
+    """Show the retrieval finalists and where each arm succeeds by query type."""
+    order = (
+        [r["arm"] for r in leaderboard.ranked(ledger, "retrieval")] if ledger else []
+    )
+    arms = [a for a in order if a in report["scores"]] + [
+        a for a in report["scores"] if a not in order
     ]
-    marks = [(shipped, "shipped")] if shipped is not None else []
     types = [t for t in TYPE_LABELS if t in report["detail"][arms[0]]["test"]]
     values = {}
     for a in arms:
@@ -381,72 +1641,43 @@ def retrieval_section(report: dict, source: str) -> str:
                 if t.startswith("none")
                 else row.get("complete")
             )
-    full = [
+    heat = heatmap(arms, [TYPE_LABELS[t] for t in types], values, "on the test split")
+    heat_table = table(
+        ["Arm", *[TYPE_LABELS[t] for t in types]],
         [
-            esc(label(a)),
-            pct(scores[a]["test_exact"]),
-            pct(scores[a]["test_complete"]),
-            num(scores[a]["test_extra_per_query"], 2),
-            pct(scores[a]["test_paraphrase_complete"]),
-            pct(scores[a]["test_related_none_abstained"]),
-            num(scores[a]["test_context_bytes_per_query"], 1),
-            num(scores[a]["median_lookup_ms"], 3),
-        ]
-        for a in arms
-    ]
+            [esc(label(a)), *[pct(values[(a, TYPE_LABELS[t])]) for t in types]]
+            for a in arms
+        ],
+    )
     return f"""
 <h2 id="retrieval">Retrieval</h2>
 <p>Each arm returns the records that it would put in the memory packet, at most three. <strong>Exact</strong> means the
 packet holds every required record and nothing else; on a task that needs no memory, an empty packet is exact.
-<strong>Complete</strong> ignores extra records. Arms tuned thresholds on the dev split; these figures are the
-held-out test split. Source: <code>{esc(source)}</code>.</p>
-<div class="card"><h3>Exact packets on the test split</h3>{bar_chart(rows, marks)}
-<p class="note">The gray line marks the shipped domain mode{"" if shipped is None else f" ({shipped:.1%})"}. The true-domain arm is a
-bound, not a candidate: it receives the correct domains from the labels{"" if bound is None else f" ({bound:.1%})"}.</p>
-{table(["Arm", "Exact", "Complete", "Extra / query", "Paraphrase complete", "Related no-memory abstained", "Bytes / query", "Median ms"], full)}</div>
+<strong>Complete</strong> ignores extra records. Source: <code>{esc(source)}</code>.</p>
+<div class="card"><h3>Finalists</h3><p class="note">Each column is the best arm of one family on the dev split. Points
+in brackets are changes against memory off. The
+values come from the test split. The shipped domain mode is the baseline, and the true-domain arm is a ceiling, not a
+candidate. The live rows fill in when a live preset carries the same name as the arm.</p>{retrieval_finalists(report, ledger)}</div>
+{pending_models}
 <div class="card"><h3>Where each arm succeeds, by query type</h3>
-<p>Cells show the complete rate for queries that need memory, and the abstention rate for the two no-memory types.
-A cell stands out more from the page as its value rises, and each cell shows its value.</p>{heatmap(arms, [TYPE_LABELS[t] for t in types], values, "on the test split")}
-{table(["Arm", *[TYPE_LABELS[t] for t in types]], [[esc(label(a)), *[pct(values[(a, TYPE_LABELS[t])]) for t in types]] for a in arms])}</div>
-<p>Read the paraphrase column first. No lexical arm finds a record whose words differ from the query, so an embedder
-must close that gap without losing the reference, name, and alias columns. Read the two no-memory columns next. An
-arm that always delivers something cannot stay quiet on a related task that needs no rule.</p>"""
+<p class="note">Rows follow the leaderboard order. Cells show the complete rate on the test split for queries that need
+memory, and the abstention rate for the two no-memory types. Read the paraphrase column first: a lexical arm cannot match
+words that differ from the record. Then read the two no-memory columns: an arm that always delivers something cannot stay
+quiet on a related task that needs no rule.</p>{heat}{heat_table}</div>"""
 
 
 def qualifier_section(report: dict, retrieval: dict, source: str) -> str:
-    scores = report["scores"]
-    arms = list(scores)
-    values = {(a, name): scores[a].get(key) for a in arms for key, name in QUAL_METRICS}
-    downstream = {
-        a.removeprefix("harness-domain+"): s
-        for a, s in retrieval["scores"].items()
-        if a.startswith("harness-domain+")
-    }
-    shipped = retrieval["scores"].get("harness-domain", {}).get("test_exact")
-    bound = (
-        retrieval["scores"].get("harness-domain-oracle-scopes", {}).get("test_exact")
-    )
-    rows = [
-        (
-            f"Domain mode + {a}",
-            s["test_exact"],
-            f"Retrieval with labels from {a}: exact {s['test_exact']:.1%}",
-        )
-        for a, s in sorted(downstream.items(), key=lambda kv: -kv[1]["test_exact"])
-    ]
-    marks = [m for m in ((shipped, "shipped"), (bound, "bound")) if m[0] is not None]
+    """Show the qualifier finalists. The leaderboard lists every qualifier."""
     return f"""
 <h2 id="qualifiers">Qualifiers</h2>
 <p>A qualifier labels a task with its kind (fix, feature, refactor, test, documentation, other) and its business
 domains. Half of the 90 test prompts state the kind with a keyword verb; the other half describe the work without one.
-Domains appear as names, aliases, paraphrases, module names, two names, or not at all. Source: <code>{esc(source)}</code>.</p>
-<div class="card"><h3>Label accuracy on the test split</h3>{heatmap(arms, [n for _, n in QUAL_METRICS], values, "accuracy")}
-{table(["Qualifier", *[n for _, n in QUAL_METRICS], "Median ms"], [[esc(a), *[pct(values[(a, n)]) for _, n in QUAL_METRICS], num(scores[a].get("median_label_ms"), 1)] for a in arms])}</div>
-<div class="card"><h3>What the labels do for retrieval</h3><p>The same qualifier labels the retrieval queries. The shipped
-domain mode then retrieves with those domains. This is the number that matters: a label only helps if it changes the packet.
-Gray lines mark the shipped domain mode{"" if shipped is None else f" ({shipped:.1%})"} and the true-domain bound{"" if bound is None else f" ({bound:.1%})"}.</p>
-{bar_chart(rows, marks) if rows else '<p class="note">No downstream arms yet.</p>'}
-{table(["Arm", "Exact", "Complete", "Extra / query"], [[esc(n), pct(s), pct(downstream[n.removeprefix("Domain mode + ")]["test_complete"]), num(downstream[n.removeprefix("Domain mode + ")]["test_extra_per_query"], 2)] for n, s, _ in rows])}</div>"""
+Domains appear as names, aliases, paraphrases, module names, two names, or not at all. A label only helps if it changes
+the memory packet, so the last rows run the shipped domain mode with each qualifier's labels. Source:
+<code>{esc(source)}</code>.</p>
+<div class="card"><h3>Finalists</h3><p class="note">Each column is the best qualifier of one family on the dev split,
+by prompts with both labels correct. The values come from the test split. Points in brackets are changes
+against no qualifier.</p>{qualifier_finalists(report, retrieval)}</div>"""
 
 
 def index_section(report: dict) -> str:
@@ -566,27 +1797,70 @@ def live_section(paths: list[Path]) -> str:
             "No paired Codex comparison exists yet.",
             "make compare BASELINE=learned CANDIDATE=<preset> SUITE=print ROUNDS=2",
         )
-    rows = []
+    cards = []
     for path in paths:
         data = json.loads(path.read_text())
+        columns, measures = [], {}
         for arm in ("before", "after"):
             s = data["scores"][arm]
-            rows.append(
-                [
-                    esc(path.parent.name),
-                    esc(data["presets"][arm]),
-                    f"{s['passed']} / {s['trials']}",
-                    num(s.get("uncached_input_per_success"), 0),
-                    num(s.get("recalls_after_rules"), 0),
-                    pct(s.get("cached_fraction")),
-                ]
+            cases = [c for pair in data["pairs"] for c in pair[arm]["cases"]]
+            columns.append(data["presets"][arm])
+            values = [
+                (
+                    "Memory records returned at task start",
+                    f"{sum(len(c['initial']) for c in cases):,}",
+                ),
+                (
+                    "Initial memory text, in characters",
+                    total(cases, "initial_context_chars"),
+                ),
+                (
+                    "Follow-up memory searches",
+                    f"{sum(call['tool'] == 'recall' for c in cases for call in c['calls']):,}",
+                ),
+                (
+                    "Searches after every required rule arrived",
+                    f"{s['recalls_after_rules']:,}",
+                ),
+                (
+                    "Tasks that needed memory and received every rule",
+                    f"{s['received_all']}/{s['requiring_memory']}",
+                ),
+                *usage_rows(cases, s["passed"]),
+                *time_rows(
+                    [c.get("seconds") for c in cases],
+                    [
+                        None if c.get("memory_ms") is None else c["memory_ms"] / 1000
+                        for c in cases
+                    ],
+                    s["passed"],
+                ),
+                ("Tasks passed", f"{s['passed']}/{s['trials']}"),
+            ]
+            for key, value in values:
+                measures.setdefault(key, []).append(value)
+        diff = data.get("paired_difference", {}).get("uncached_input_tokens")
+        note = ""
+        if diff:
+            verdict = (
+                "The interval excludes zero."
+                if diff["ci_excludes_zero"]
+                else "The interval includes zero, so this run shows no clear difference."
             )
-    trials = {json.loads(p.read_text())["scores"]["before"]["trials"] for p in paths}
-    return f"""<div class="card"><span class="badge part">Early evidence</span>
-<p>These paired Codex runs have {", ".join(map(str, sorted(trials)))} tasks per arm. They show the workflow and the
-direction of an effect, not its size. Phase 4 of the plan repeats them with at least two rounds per suite.</p>
-<table><thead><tr><th>Run</th><th>Preset</th><th>Verified</th><th>Uncached / success</th><th>Repeat searches</th><th>Cached share</th></tr></thead>
-<tbody>{"".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)}</tbody></table></div>"""
+            note = (
+                f'<p class="note">Paired difference in uncached input per task ({esc(columns[1])} minus {esc(columns[0])}): '
+                f"{diff['difference']:+,.0f} tokens, 95% interval {diff['ci95'][0]:+,.0f} to {diff['ci95'][1]:+,.0f}. {verdict}</p>"
+            )
+        suites = sorted({pair["before"]["suite"] for pair in data["pairs"]})
+        cards.append(
+            f'<div class="card"><h3>{esc(path.parent.name)} · {esc(", ".join(suites))} suite · '
+            f"{data['scores']['before']['trials']} tasks per arm</h3>{measure_table(columns, list(measures.items()))}{note}</div>"
+        )
+    return (
+        '<p><span class="badge part">Early evidence</span> These paired runs have few tasks per arm. They show the '
+        "workflow and the direction of an effect, not its size. Phase 4 of the plan repeats them with at least two "
+        "rounds per suite.</p>" + "".join(cards)
+    )
 
 
 def external_section(paths: list[Path]) -> str:
@@ -596,103 +1870,225 @@ def external_section(paths: list[Path]) -> str:
             "No VibeMemBench comparison exists yet.",
             "poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 ...",
         )
-    rows = []
+    cards, skipped = [], []
     for path in paths:
         data = json.loads(path.read_text())
-        cases = len({r["case"] for r in data["results"]})
-        for arm, s in data["summary"].items():
-            rows.append(
-                [
-                    esc(path.parent.name),
-                    esc(arm),
-                    str(cases),
-                    f"{s['verified']} / {s['completed_solvers']}",
-                    num(s.get("uncached_input_per_verified"), 0),
-                ]
+        arms = list(data["summary"])
+        # An aborted run leaves arms with different cases. Its numbers compare nothing, so the report names it only.
+        cases = [
+            frozenset(r["case"] for r in data["results"] if r["arm"] == arm)
+            for arm in arms
+        ]
+        if not cases or not cases[0] or len(set(cases)) > 1:
+            skipped.append(path.parent.name)
+            continue
+        measures: dict[str, list[str]] = {}
+        for arm in arms:
+            s = data["summary"][arm]
+            rows = [r for r in data["results"] if r["arm"] == arm]
+            done = [r for r in rows if r.get("usage")]
+            lookups = sorted(
+                r["memory"]["recall_seconds"]
+                for r in rows
+                if (r.get("memory") or {}).get("recall_seconds") is not None
             )
-    return f"""<div class="card"><span class="badge part">Early evidence</span>
-<p>The existing VibeMemBench runs compare the learned keyword configuration with Hindsight on three cases. One verified
-fix more or less changes every number here. Phase 5 freezes the selected configuration and adds Mem0, Letta or Zep, and
-the plain baselines on at least 30 cases.</p>
-<table><thead><tr><th>Run</th><th>Arm</th><th>Cases</th><th>Verified / completed</th><th>Uncached / verified</th></tr></thead>
-<tbody>{"".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)}</tbody></table></div>"""
+            prep = [
+                r["memory"]["prepare_seconds"]
+                for r in rows
+                if (r.get("memory") or {}).get("prepare_seconds") is not None
+            ]
+            extraction = [
+                ((r.get("memory") or {}).get("retain_usage") or {}).get("input_tokens")
+                for r in rows
+            ]
+            values = [
+                ("Cases", f"{len({r['case'] for r in rows})}"),
+                (
+                    "Memory text per case, mean UTF-8 bytes",
+                    f"{sum(r.get('memory_utf8_bytes') or 0 for r in rows) / len(rows):,.0f}"
+                    if rows
+                    else "—",
+                ),
+                (
+                    "Memory lookup, median seconds",
+                    f"{lookups[len(lookups) // 2]:.2f}" if lookups else NOT_RECORDED,
+                ),
+                (
+                    "Extraction model input tokens",
+                    f"{sum(e for e in extraction if e):,}"
+                    if any(extraction)
+                    else "none",
+                ),
+                (
+                    "Memory preparation, mean seconds per case",
+                    f"{statistics.fmean(prep):,.1f}" if prep else NOT_RECORDED,
+                ),
+                *(usage_rows(done, s["verified"]) if done else []),
+                *(
+                    time_rows(
+                        [r.get("seconds") for r in done],
+                        [(r.get("memory") or {}).get("recall_seconds") for r in done],
+                        s["verified"],
+                    )
+                    if done
+                    else []
+                ),
+                ("Solver runs completed", f"{s['completed_solvers']}/{len(rows)}"),
+                ("Verified fixes", f"{s['verified']}/{len(rows)}"),
+            ]
+            for key, value in values:
+                measures.setdefault(key, []).append(value)
+        width = max(len(v) for v in measures.values())
+        rows_out = [(k, v + ["—"] * (width - len(v))) for k, v in measures.items()]
+        cards.append(
+            f'<div class="card"><h3>{esc(path.parent.name)}</h3>{measure_table(arms, rows_out)}</div>'
+        )
+    return (
+        '<p><span class="badge part">Early evidence</span> The existing VibeMemBench runs compare the learned keyword '
+        "configuration with Hindsight on at most three cases. One verified fix more or less changes every number here. "
+        "Codex token totals exclude the extraction model, which the table lists separately. End-to-end seconds add the "
+        "memory lookup to the Codex time. They exclude memory preparation, which a project pays once for its history and "
+        "not for each task; the preparation row shows it. Phase 5 freezes the selected "
+        "configuration and adds Mem0, Letta or Zep, and the plain baselines on at least 30 cases.</p>"
+        + "".join(cards)
+        + (
+            f'<p class="note">Skipped incomplete runs, where the arms did not run the same cases: {esc(", ".join(skipped))}.</p>'
+            if skipped
+            else ""
+        )
+    )
 
 
-def candidates(retrieval: dict, qualifier: dict, policy: dict, models: bool) -> str:
-    scores = retrieval["scores"]
-    real = {a: s for a, s in scores.items() if a != "harness-domain-oracle-scopes"}
-    best = max(
-        real, key=lambda a: (real[a]["test_exact"], -real[a]["test_extra_per_query"])
-    )
-    para = max(
-        real,
-        key=lambda a: (real[a]["test_paraphrase_complete"] or 0, real[a]["test_exact"]),
-    )
-    q = qualifier["scores"]
-    best_q = max(q, key=lambda a: (q[a]["test_both"], q[a]["test_scope_accuracy"]))
-    main = next(iter(policy["configurations"].values()))
-    best_p = max(
-        (v for v in main["versus_baseline"] if v != "off"),
-        key=lambda v: main["versus_baseline"][v]["pass_rate"]["difference"],
-    )
-    p = main["versus_baseline"][best_p]["pass_rate"]
-    state = "ok" if models else "part"
+EMBEDDER_FAMILIES = (
+    "Vector",
+    "Hybrid BM25 + vector",
+    "Shipped ranking + embedder check",
+    "Reranker",
+)
+
+
+def decisions(ledger: dict | None, indexes: dict, policy: dict) -> str:
+    """Summarize the current pick for each component from the leaderboard and the result files."""
     rows = [
         (
             "Source of truth",
             "SQLite store",
             "Project rule: verification and supersession stay in the store.",
             "ok",
-        ),
-        (
-            "Retrieval arm",
-            label(best),
-            f"Best test exact: {real[best]['test_exact']:.1%} with {real[best]['test_extra_per_query']:.2f} extra records per query.",
-            state,
-        ),
-        (
-            "Paraphrase coverage",
-            label(para),
-            f"Best paraphrase complete: {pct(real[para]['test_paraphrase_complete'])}."
-            + ("" if models else " Embedders are pending."),
-            state,
-        ),
-        (
-            "Vector index",
-            "sqlite-vec",
-            "Exact, milliseconds at 50,000 records, one transaction with the store.",
-            "ok",
-        ),
-        (
-            "Qualifier",
-            best_q,
-            f"Kind {pct(q[best_q]['test_kind_accuracy'])}, domain {pct(q[best_q]['test_scope_accuracy'])} on test prompts.",
-            state,
-        ),
-        (
-            "Policy",
-            POLICY_LABELS.get(best_p, best_p),
-            f"Simulated: {p['difference']:+.3f} pass rate vs fixed ({p['ci95_over_seeds'][0]:+.3f} to {p['ci95_over_seeds'][1]:+.3f}).",
-            "part",
-        ),
+        )
     ]
-    body = "".join(
-        f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {s}">{esc(b)}</span></td><td class="l">{esc(c)}</td></tr>'
-        for a, b, c, s in rows
+    if ledger:
+        board = leaderboard.ranked(ledger, "retrieval")
+        baseline = next((r for r in board if r["arm"] == leaderboard.BASELINE), None)
+        eligible = [r for r in board if not r["failed"] and not r["ceiling"]]
+        if eligible:
+            top = eligible[0]
+            confirmed = (
+                top["confirmation"] is not None
+                and baseline is not None
+                and baseline["confirmation"] is not None
+                and top["confirmation"] > baseline["confirmation"]
+            )
+            note = (
+                f"Top eligible on dev: {pct(top['dev']['exact'])} exact (test {pct(top['test']['exact'])}). "
+                f"{len(eligible)} of {len(board) - 1} configurations are eligible. "
+                + (
+                    "Confirmed on seed 2027."
+                    if confirmed
+                    else "Needs the seed-2027 check."
+                )
+            )
+            rows.append(
+                (
+                    "Retrieval configuration",
+                    label(top["arm"]),
+                    note,
+                    "ok" if confirmed else "part",
+                )
+            )
+        vectors = [
+            r for r in eligible if retrieval_family(r["arm"]) in EMBEDDER_FAMILIES
+        ]
+        if vectors:
+            rows.append(
+                (
+                    "Embedder setup",
+                    label(vectors[0]["arm"]),
+                    f"Best eligible arm with an embedder: {pct(vectors[0]['dev']['exact'])} dev exact.",
+                    "part",
+                )
+            )
+        else:
+            rows.append(
+                (
+                    "Embedder setup",
+                    "Pending",
+                    "No eligible arm uses an embedder yet. Run the model screens.",
+                    "pending",
+                )
+            )
+        qualifiers = leaderboard.ranked(ledger, "qualifier")
+        if qualifiers:
+            q = qualifiers[0]
+            rows.append(
+                (
+                    "Qualifier",
+                    q["arm"],
+                    f"Both labels correct on {pct(q['dev']['both'])} of dev prompts. Retrieval exact with its labels: "
+                    f"{pct(q['dev']['retrieval_exact'])} on dev.",
+                    "part",
+                )
+            )
+    biggest = max(indexes["sizes"], key=int)
+    vec = indexes["sizes"][biggest].get("sqlite-vec")
+    if vec and vec["exact_search"]:
+        rows.append(
+            (
+                "Vector index",
+                "sqlite-vec",
+                f"Exact. {vec['median_query_ms']:.1f} ms median at {int(biggest):,} records. "
+                "Shares a transaction with the store.",
+                "ok",
+            )
+        )
+    main = next(iter(policy["configurations"].values()))["versus_baseline"]
+    best = max(
+        (v for v in main if v != "off"),
+        key=lambda v: main[v]["pass_rate"]["difference"],
     )
-    return f"""<div class="card"><table><thead><tr><th>Component</th><th style="text-align:left">Current candidate</th>
-<th style="text-align:left">Evidence</th></tr></thead><tbody>{body}</tbody></table>
-<p class="note">✓ settled · ◐ leading candidate, more evidence needed. The table recomputes from the inputs each time the report renders.</p></div>"""
+    d = main[best]["pass_rate"]
+    rows.append(
+        (
+            "Retrieval policy",
+            POLICY_LABELS.get(best, best),
+            f"Simulated: {d['difference']:+.3f} pass rate vs fixed ({d['ci95_over_seeds'][0]:+.3f} to "
+            f"{d['ci95_over_seeds'][1]:+.3f}). Needs live runs.",
+            "part",
+        )
+    )
+    names = {"ok": "Settled", "part": "Leading", "pending": "Pending"}
+    body = "".join(
+        f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {state}">{esc(b)}</span></td><td class="l">{esc(c)}</td></tr>'
+        for a, b, c, state in rows
+    )
+    key = " ".join(f'<span class="badge {k}">{v}</span>' for k, v in names.items())
+    return f"""<h2 id="decisions">Decisions so far</h2><div class="card"><table><thead><tr><th>Component</th>
+<th style="text-align:left">Current pick</th><th style="text-align:left">Evidence</th></tr></thead><tbody>{body}</tbody></table>
+<p class="note">{key} The table recomputes from the leaderboard and the result files each time the report renders.</p></div>"""
 
 
 def render(args: argparse.Namespace) -> str:
     results = args.results
     models = args.models if (args.models / "retrieval-screen.json").exists() else None
-    retrieval_path = (models or results) / (
-        "retrieval-screen.json" if models else "screen-retrieval.json"
+    retrieval_path = (
+        models / "retrieval-screen.json"
+        if models
+        else results / "screen-retrieval.json"
     )
-    qualifier_path = (models or results) / (
-        "qualifier-screen.json" if models else "screen-qualifier.json"
+    qualifier_path = (
+        models / "qualifier-screen.json"
+        if models
+        else results / "screen-qualifier.json"
     )
     retrieval, qualifier = load(retrieval_path), load(qualifier_path)
     indexes, policy = (
@@ -703,56 +2099,62 @@ def render(args: argparse.Namespace) -> str:
         raise FileNotFoundError(
             "Run `make screen` and keep the tracked results in place."
         )
+    ledger = load(results / "leaderboard.json")
     live = sorted(
         p
         for p in args.runs.glob("*/comparison.json")
         if "presets" in json.loads(p.read_text())
     )
-    external = sorted(p for p in args.runs.glob("vibemembench-*/comparison.json"))
+    external = sorted(args.runs.glob("vibemembench-*/comparison.json"))
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = "unknown"
-    scores = retrieval["scores"]
-    shipped = scores["harness-domain"]
-    best = max(
-        (a for a in scores if a != "harness-domain-oracle-scopes"),
-        key=lambda a: scores[a]["test_exact"],
-    )
-    para = max(s["test_paraphrase_complete"] or 0 for s in scores.values())
-    q = qualifier["scores"]["keywords"]
-    main = next(iter(policy["configurations"].values()))["versus_baseline"][
-        "domain-greedy-learned"
-    ]["pass_rate"]
+
+    def source(path: Path) -> str:
+        return str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
+
+    coding = (results / "coding").exists()
     stages = [
+        (
+            "Live coding evaluation",
+            "ok" if coding else "pending",
+            "5 configurations × 14 live Codex tasks, with memory off",
+        ),
         ("Labeled fixture", "ok", "133 records, 352 queries, 150 prompts"),
         (
             "Model-free screens",
             "ok",
             "Lexical, FTS5, TF-IDF, shipped modes, module-name qualifier",
         ),
-        ("Vector indexes", "ok", "6 backends at 133, 10,000, and 50,000 records"),
-        ("Policy simulation", "ok", "8 variants × 4 assumption sets × 10 seeds"),
         (
             "Model screens",
             "ok" if models else "pending",
             "Embedders, hybrids, reranker, Laya, local LLM",
         ),
         (
+            "Leaderboard",
+            "ok" if ledger else "pending",
+            "Every configuration tried, ranked on dev with guardrails",
+        ),
+        ("Vector indexes", "ok", "6 backends at 133, 10,000, and 50,000 records"),
+        ("Policy simulation", "ok", "8 variants × 4 assumption sets × 10 seeds"),
+        (
             "Paired live runs",
             "part" if live else "pending",
             f"{len(live)} early comparisons" if live else "Needs quota approval",
         ),
         (
-            "External comparison",
+            "Other memory systems",
             "part" if external else "pending",
             f"{len(external)} early VibeMemBench runs" if external else "After freeze",
         ),
     ]
+    words = {"ok": "Done", "part": "Partial", "pending": "Pending"}
     status = "".join(
-        f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {b}">{"Done" if b == "ok" else "Partial" if b == "part" else "Pending"}</span></td><td class="l">{esc(c)}</td></tr>'
+        f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {b}">{words[b]}</span></td><td class="l">{esc(c)}</td></tr>'
         for a, b, c in stages
     )
     model_card = (
@@ -760,38 +2162,58 @@ def render(args: argparse.Namespace) -> str:
         if models
         else pending(
             "Model screens",
-            "Embedders, the hybrid and reranker arms, Laya, and the local LLM run on the Mac. Their results replace the built-in tables above when they exist.",
+            "Embedders, the hybrid and reranker arms, Laya, and the local LLM run on the Mac. Their results replace the built-in tables in this section.",
             'make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model --llm-url http://127.0.0.1:8080/v1"',
         )
     )
+    sections = [
+        ("impact", "Impact"),
+        ("tools", "Tool effects"),
+        ("status", "Status"),
+        ("decisions", "Decisions"),
+        ("leaderboard", "Leaderboard"),
+        ("retrieval", "Retrieval"),
+        ("qualifiers", "Qualifiers"),
+        ("indexes", "Indexes"),
+        ("policy", "Policy"),
+        ("live", "Live runs"),
+        ("external", "Other systems"),
+        ("limits", "Limits"),
+    ]
+    nav = " · ".join(f'<a href="#{k}">{esc(v)}</a>' for k, v in sections)
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project memory: component study</title><style>{CSS}</style></head><body><div class="viz-root"><main>
 <button class="toggle" id="theme" type="button">Light / dark</button>
 <h1>Project memory: component study</h1>
 <p class="meta">Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC · commit {esc(commit)} · fixture {esc(retrieval["protocol"]["fixture_sha256"][:12])}</p>
-<p>This report tracks the search for the best combination of store, embedder, qualifier, and policy for the project memory
-harness, and its comparison with other memory systems. Each section states where its numbers come from. Simulated results are labeled.</p>
-<div class="tiles">
-<div class="card tile"><div class="v">{scores[best]["test_exact"]:.0%}</div><div class="l">Exact packets, best arm</div><div class="n">{esc(label(best))}; shipped domain mode {shipped["test_exact"]:.0%}</div></div>
-<div class="card tile"><div class="v">{para:.0%}</div><div class="l">Best paraphrase coverage</div><div class="n">{"Includes embedders" if models else "No lexical arm matches different words"}</div></div>
-<div class="card tile"><div class="v">{q["test_implicit_kind_accuracy"]:.0%}</div><div class="l">Keyword task kind on implicit prompts</div><div class="n">Explicit and implicit together: {q["test_kind_accuracy"]:.0%}</div></div>
-<div class="card tile"><div class="v">{main["difference"]:+.1%}</div><div class="l">Simulated pass rate, learned first lookup</div><div class="n">vs fixed retrieval, 95% {main["ci95_over_seeds"][0]:+.1%} to {main["ci95_over_seeds"][1]:+.1%}</div></div>
-</div>
-<h2>Status</h2><div class="card"><table><thead><tr><th>Stage</th><th style="text-align:left">State</th><th style="text-align:left">Scope</th></tr></thead><tbody>{status}</tbody></table></div>
-<h2>Current candidates</h2>{candidates(retrieval, qualifier, policy, bool(models))}
-{retrieval_section(retrieval, str(retrieval_path.relative_to(ROOT) if retrieval_path.is_relative_to(ROOT) else retrieval_path))}
-{model_card}
-{qualifier_section(qualifier, retrieval, str(qualifier_path.relative_to(ROOT) if qualifier_path.is_relative_to(ROOT) else qualifier_path))}
+<p>This report tracks how the project memory system improves correctness, token cost, and speed for Codex, which
+combination of store, embedder, qualifier, and policy does that best, and how it compares with other memory systems. Each
+section names its source. Simulated results are labeled.</p>
+<nav class="nav">{nav}</nav>
+{impact_section(results, live)}
+{tools_section(ledger, policy)}
+<h2 id="status">Status</h2><div class="card"><table><thead><tr><th>Stage</th><th style="text-align:left">State</th>
+<th style="text-align:left">Scope</th></tr></thead><tbody>{status}</tbody></table></div>
+{decisions(ledger, indexes, policy)}
+{leaderboard_section(ledger)}
+<h2 id="evidence">Component evidence</h2>
+<p>The sections below hold the detail behind the leaderboard: retrieval finalists and query types, qualifier
+finalists, vector indexes, and the policy simulation.</p>
+{retrieval_section(retrieval, source(retrieval_path), ledger, model_card)}
+{qualifier_section(qualifier, retrieval, source(qualifier_path))}
 {index_section(indexes)}
 {policy_section(policy)}
-<h2 id="live">Live Codex checks</h2>{live_section(live)}
+<h2 id="live">Live run details</h2>
+{f"<details><summary>Show the measure tables of each paired Codex run</summary>{live_section(live)}</details>" if live else live_section(live)}
 <h2 id="external">Comparison with other memory systems</h2>{external_section(external)}
-<h2>Method and limits</h2><ul>
+<h2 id="limits">Method and limits</h2><ul>
+<li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>
 <li>The fixture is synthetic. Its module names match domain IDs, which favors module-name evidence. Real repositories need a live check.</li>
-<li>Selections use the dev split. Before a default changes, the plan confirms each selection on a second fixture seed.</li>
+<li>Offline differences are paired by query. Their 95% intervals come from a percentile bootstrap with 10,000 resamples.</li>
+<li>Tuning uses the dev split. A configuration advances only after the test split and a second fixture seed confirm it.</li>
 <li>Index timings come from the host that ran <code>vector_indexes.py</code>, with random vectors.</li>
 <li>The policy results come from a model of the agent. Paired live runs must confirm them.</li>
-<li>Live and external runs so far have three or four tasks per arm.</li></ul>
+<li>Paired live runs and external runs so far have three or four tasks per arm.</li></ul>
 <p class="note">Regenerate with <code>make final-report</code>. Plan: <code>docs/claude-code-plan.md</code>.</p>
 </main></div><div id="tip" hidden></div><script>{JS}</script></body></html>"""
 

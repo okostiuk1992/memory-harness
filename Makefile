@@ -16,7 +16,7 @@ SCREEN_ARGS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models final-report docker-test docker-eval docker-simulate
+.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -68,9 +68,11 @@ compare:
 	$(POETRY) run python benchmarks/fixed_rounds.py "$(COMPARE_OUTPUT)" --suite "$(SUITE)" --baseline "$(BASELINE)" --candidate "$(CANDIDATE)" --rounds "$(ROUNDS)"
 	$(POETRY) run python benchmarks/experiment_report.py "$(COMPARE_OUTPUT)/comparison.json" --root "$(EXPERIMENT_ROOT)"
 
+# The screens also refresh the tracked copies in results/, which feed the leaderboard and the report.
 screen: | runs
-	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/retrieval-builtin.json" --export "$(SCREEN_OUTPUT)/retrieval-export.json"
+	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/retrieval-builtin.json" --export "$(SCREEN_OUTPUT)/retrieval-export.json" --track results/screen-retrieval.json
 	$(POETRY) run python benchmarks/screen_qualifier.py "$(SCREEN_OUTPUT)/qualifier-builtin.json" --export "$(SCREEN_OUTPUT)/qualifier-export.json"
+	cp "$(SCREEN_OUTPUT)/qualifier-builtin.json" results/screen-qualifier.json
 
 screen-env: $(SCREEN_VENV)/bin/python
 
@@ -85,7 +87,15 @@ screen-indexes: screen-env | runs
 screen-models: screen-env | runs
 	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
 
-final-report: | runs
+leaderboard:
+	$(POETRY) run python benchmarks/leaderboard.py add --retrieval results/screen-retrieval.json --qualifier results/screen-qualifier.json \
+	  --index results/screen-indexes.json --policy results/policy-simulation.json \
+	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-screen.json),--retrieval $(f)) \
+	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/qualifier-screen.json),--qualifier $(f)) \
+	  $(foreach f,$(wildcard runs/*/comparison.json),$(if $(findstring vibemembench,$(f)),,--live $(f)))
+	$(POETRY) run python benchmarks/leaderboard.py show retrieval
+
+final-report: leaderboard | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html
 
 docker-test: | runs

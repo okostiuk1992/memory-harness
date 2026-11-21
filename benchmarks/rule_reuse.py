@@ -77,6 +77,12 @@ def read_run(folder):
                     len((i.get("aggregated_output") or "").encode()) for i in shell
                 ),
                 "usage": r["usage"],
+                # Older reports lack these fields. The final report shows them as not recorded.
+                "initial_context_bytes": r.get("initial_context_bytes"),
+                "initial_context_chars": r.get("initial_context_chars"),
+                # Codex wall time, and the classifier time before Codex starts.
+                "seconds": r.get("seconds"),
+                "memory_ms": (r.get("labels") or {}).get("latency_ms"),
                 "classifier": r["labels"]["classifier"],
                 "trace_sha256": r["trace_sha256"],
             }

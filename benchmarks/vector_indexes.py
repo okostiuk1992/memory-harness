@@ -42,12 +42,18 @@ class Exact:
         self.np = np
         self.ids = np.asarray(ids)
         self.projects = np.asarray(projects)
-        self.matrix = np.asarray(vectors, dtype=np.float32)
+        # Embedders that run in float16 return vectors whose norms differ from 1 by
+        # about 5e-4. Normalize them so that a dot product is the cosine score.
+        matrix = np.asarray(vectors, dtype=np.float32)
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        self.matrix = matrix / np.where(norms == 0, 1, norms)
         np.save(folder / "vectors.npy", self.matrix)
 
     def search(self, vector, project: str, k: int) -> Hits:
         mask = self.projects == project
-        scores = self.matrix[mask] @ self.np.asarray(vector, dtype=self.np.float32)
+        query = self.np.asarray(vector, dtype=self.np.float32)
+        norm = float(self.np.linalg.norm(query))
+        scores = self.matrix[mask] @ (query / norm if norm else query)
         order = self.np.argsort(-scores, kind="stable")[:k]
         ids = self.ids[mask]
         return [(float(scores[i]), int(ids[i])) for i in order]
@@ -105,6 +111,7 @@ class Faiss:
         import numpy as np
 
         self.np = np
+        self.faiss = faiss
         self.indexes: dict[str, Any] = {}
         dim = len(vectors[0])
         grouped: dict[str, list[int]] = {}
@@ -117,17 +124,19 @@ class Faiss:
                 else faiss.IndexFlatIP(dim)
             )
             index = faiss.IndexIDMap(base)
+            # Normalize so that the inner product is the cosine score, as in the other backends.
+            matrix = np.asarray([vectors[n] for n in rows], dtype=np.float32)
+            faiss.normalize_L2(matrix)
             index.add_with_ids(
-                np.asarray([vectors[n] for n in rows], dtype=np.float32),
-                np.asarray([ids[n] for n in rows], dtype=np.int64),
+                matrix, np.asarray([ids[n] for n in rows], dtype=np.int64)
             )
             self.indexes[project] = index
             faiss.write_index(index, str(folder / f"{project}.faiss"))
 
     def search(self, vector, project: str, k: int) -> Hits:
-        scores, ids = self.indexes[project].search(
-            self.np.asarray([vector], dtype=self.np.float32), k
-        )
+        query = self.np.asarray([vector], dtype=self.np.float32)
+        self.faiss.normalize_L2(query)
+        scores, ids = self.indexes[project].search(query, k)
         return [(float(s), int(i)) for s, i in zip(scores[0], ids[0]) if i != -1]
 
 
@@ -200,6 +209,28 @@ BACKENDS: dict[str, Callable[[], Any]] = {
     "lancedb": Lance,
     "chroma": Chroma,
 }
+BACKEND_MODULES = {
+    "numpy-exact": "numpy",
+    "sqlite-vec": "sqlite_vec",
+    "faiss-flat": "faiss",
+    "faiss-hnsw": "faiss",
+    "lancedb": "lancedb",
+    "chroma": "chromadb",
+}
+
+
+def available(backend: str) -> bool:
+    """Return whether the optional package for a backend is installed."""
+    try:
+        __import__(BACKEND_MODULES[backend])
+    except ImportError:
+        return False
+    return True
+
+
+def installed() -> list[str]:
+    """Return the backends whose optional packages are installed."""
+    return [b for b in BACKENDS if available(b)]
 
 
 def synthetic(count: int, queries: int, dim: int, projects: int, seed: int):
@@ -259,6 +290,13 @@ def measure(backends: list[str], ids, projects, vectors, queries, k: int) -> dic
     return results
 
 
+def measure_installed(ids, projects, vectors, queries, k: int) -> dict:
+    """Measure every installed backend. Return an empty report without NumPy."""
+    if not available("numpy-exact"):
+        return {}
+    return measure(installed(), ids, projects, vectors, queries, k)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("output", type=Path)
@@ -268,9 +306,18 @@ if __name__ == "__main__":
     parser.add_argument("--projects", type=int, default=3)
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument(
-        "--backends", nargs="+", default=list(BACKENDS), choices=list(BACKENDS)
+        "--backends",
+        nargs="+",
+        choices=list(BACKENDS),
+        help="Backends to measure. The default is every installed backend.",
     )
     args = parser.parse_args()
+
+    # An explicit backend list fails on a missing package. The default skips it.
+    skipped = []
+    if args.backends is None:
+        args.backends = installed()
+        skipped = [b for b in BACKENDS if b not in args.backends]
     if args.backends[0] != "numpy-exact":
         args.backends = [
             "numpy-exact",
@@ -287,6 +334,7 @@ if __name__ == "__main__":
             "vectors": "seeded random unit vectors; queries are noisy copies",
             "host": [platform.system(), platform.machine()],
             "python": platform.python_version(),
+            "skipped_backends": skipped,
         },
         "sizes": {},
     }

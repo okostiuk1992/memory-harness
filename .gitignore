@@ -39,6 +39,7 @@ results/*
 !results/screen-qualifier.json
 !results/screen-indexes.json
 !results/policy-simulation.json
+!results/leaderboard.json
 !results/coding/
 !results/paper/
 results/coding/**

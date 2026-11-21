@@ -94,6 +94,7 @@ def score(fixture: dict, delivered: dict[str, list[int]]) -> dict:
                 "context_bytes": sum(
                     len(record_text(records[i]).encode()) for i in ids
                 ),
+                "context_chars": sum(len(record_text(records[i])) for i in ids),
             }
         )
     return rows
@@ -120,6 +121,13 @@ def summary(rows: list[dict]) -> dict:
         "context_bytes_per_query": round(
             statistics.fmean(r["context_bytes"] for r in rows), 1
         ),
+        # These two use the same measures as the live tables: records and characters delivered.
+        "records_per_query": round(
+            statistics.fmean(len(r["delivered"]) for r in rows), 3
+        ),
+        "context_chars_per_query": round(
+            statistics.fmean(r["context_chars"] for r in rows), 1
+        ),
     }
 
 
@@ -135,6 +143,31 @@ def breakdown(rows: list[dict]) -> dict:
         shared = [r for r in part if r["shared_topic"]]
         if shared:
             out[split]["shared_topic"] = summary(shared)
+    return out
+
+
+def outcome_bits(rows: list[dict], key: str = "exact") -> dict[str, str]:
+    """Encode one outcome per query as a string of 0 and 1, in query ID order, per split.
+
+    The ledger keeps these strings so that any two arms on the same fixture can be compared
+    query by query later, without the full per-query rows.
+    """
+    out = {}
+    for split in ("dev", "test"):
+        part = sorted(
+            (r for r in rows if r["split"] == split), key=lambda r: r["query"]
+        )
+        out[split] = "".join("1" if r[key] else "0" for r in part)
+    return out
+
+
+def compact(report: dict) -> dict:
+    """Drop the per-query rows. Keep the outcome strings for paired comparisons."""
+    out = {k: v for k, v in report.items() if k != "cases"}
+    out["note"] = (
+        "Per-query rows are omitted. The outcomes field keeps exact-packet results per query "
+        "in query ID order. Run `make screen` to regenerate the rows from the deterministic fixture."
+    )
     return out
 
 
@@ -299,7 +332,12 @@ def with_scopes(
 
 
 def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
-    arms = {}
+    arms = {
+        "memory-off": (
+            "Memory off. No records are delivered for any query.",
+            *timed(fixture, lambda q: []),
+        )
+    }
     for k in (1, 2, 3):
         arms[f"lexical-top{k}"] = (
             f"Keyword overlap, top {k}",
@@ -336,6 +374,10 @@ def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], fl
             "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
             *timed(fixture, oracle),
         )
+    arms["harness-domain+none"] = (
+        "Shipped domain mode without a qualifier. Every query has the unknown domain.",
+        *with_scopes(fixture, {q["id"]: ["unknown"] for q in fixture["queries"]}),
+    )
     filename_scopes = {
         q["id"]: screen_qualifier.filename_labels(
             q["text"], fixture["catalogs"][q["project"]]
@@ -371,6 +413,7 @@ def run(
         "scores": {},
         "detail": {},
         "cases": {},
+        "outcomes": {},
     }
 
     def add(
@@ -385,6 +428,7 @@ def run(
         report["configurations"][name] = description
         report["detail"][name] = detail
         report["cases"][name] = rows
+        report["outcomes"][name] = {"exact": outcome_bits(rows)}
         test = detail["test"]
         report["scores"][name] = {
             "test_complete": test["all"]["complete"],
@@ -398,6 +442,9 @@ def run(
             "test_paraphrase_complete": test.get("paraphrase", {}).get("complete"),
             "test_shared_topic_exact": test.get("shared_topic", {}).get("exact"),
             "test_context_bytes_per_query": test["all"]["context_bytes_per_query"],
+            "test_records_per_query": test["all"]["records_per_query"],
+            "test_context_chars_per_query": test["all"]["context_chars_per_query"],
+            "test_multi_complete": test.get("multi", {}).get("complete"),
             "median_lookup_ms": round(latency, 4) if latency is not None else None,
             **(extra or {}),
         }
@@ -456,6 +503,11 @@ if __name__ == "__main__":
         "--predictions", metavar="NAME=PATH", action="append", default=[]
     )
     parser.add_argument(
+        "--track",
+        type=Path,
+        help="Also write a compact copy without per-query rows, for results/.",
+    )
+    parser.add_argument(
         "--qualifier",
         metavar="NAME=PATH",
         action="append",
@@ -470,6 +522,9 @@ if __name__ == "__main__":
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
+    if args.track:
+        args.track.parent.mkdir(parents=True, exist_ok=True)
+        args.track.write_text(json.dumps(compact(result), indent=2) + "\n")
     width = max(map(len, result["scores"]))
     print(
         f"{'arm':{width}}  complete  exact  extra  para   shared  none   rel-none  bytes   ms"

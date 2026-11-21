@@ -18,6 +18,16 @@ The final result is one self-contained HTML report with tables, charts, and expl
   - a change to a default mode, policy, or prompt;
   - a step that would use more than 30 minutes of model download or compute.
 
+## Outcomes that decide
+
+The memory system exists to improve three outcomes. Report each one against memory off, per task and per correct result. A correct result is a task or case that passed its independent check:
+
+- Correctness: tasks passed.
+- Tokens: total input, uncached input, and output tokens. Uncached input per correct result is the main token measure.
+- Speed: Codex wall time plus the classifier and retrieval time before Codex starts. End-to-end seconds per correct result is the main speed measure.
+
+Memory can raise tokens and time per task while it lowers them per correct result, because Codex then finishes work that it would otherwise abandon. Report both views. Every live and external comparison includes a memory-off arm on the same tasks. Rank live presets by pass rate, then uncached input per correct result, then end-to-end seconds per correct result. A classifier must pay for its own latency: keep it only if it improves an outcome after its time is counted.
+
 ## Phase 0. Prepare
 
 1. Run `git status` and `git log -3`. The component-screen work is staged and uncommitted. Commit it on a new branch, `screens/offline`, before other changes.
@@ -30,7 +40,7 @@ Gate: `make test` passes, the worker answers, and the model endpoint answers.
 
 ## Phase 1. Run the model screens
 
-1. Run `make screen` to refresh the built-in arms.
+1. Run `make screen` to refresh the built-in arms. It also rewrites the tracked copies `results/screen-retrieval.json` (without per-query rows, with outcome strings) and `results/screen-qualifier.json`.
 2. Run the index check with real hardware: `make screen-indexes`.
 3. Run the model screen. Add `qwen3-0.6b` only if the first run finishes in less than 30 minutes.
 
@@ -72,6 +82,35 @@ Extend `final_report.py` with a "Decisions" section that reads these selections 
 
 Gate: the user approves the selections.
 
+### Tuning loop with the leaderboard
+
+Tune before you select. `results/leaderboard.json` records every configuration that a screen tries, and the HTML report ranks it.
+
+The ledger records all results:
+
+- Every arm of the retrieval and qualifier screens, the vector index screen, the policy simulation (marked simulated), and every live preset has one entry.
+- Each entry keeps a history line for every run that changed its result. Print it with `python benchmarks/leaderboard.py history ARM`.
+- Retrieval and qualifier entries keep one 0/1 outcome per query or prompt, in ID order. Any two arms on the same fixture can then be compared query by query.
+- The retrieval screen includes two arms without a tool: `memory-off` (no records) and `harness-domain+none` (domain mode without a qualifier). The qualifier screen includes `none`.
+
+Compare with and without a tool, or one tool against another, with `python benchmarks/leaderboard.py compare WITHOUT WITH --split dev`. The command prints the paired difference in points, a 95% bootstrap interval, and the queries gained and lost. While you tune, use the dev split. The report shows the same comparisons on the test split.
+
+1. Change one setting. Examples: the embedder, the vector depth or cutoff, the RRF constant or the fusion weights, the reranker cutoff, module-name evidence, the Laya kind threshold, Laya option labels, and `MEMORY_RECALL_TOKEN_BUDGET`.
+2. Run the affected screen, then `make leaderboard` and `make final-report`.
+3. Read the dev columns only while you tune. Do not change a setting because of a test value. A change counts as a gain only when the dev interval against the previous setting is above zero.
+4. Keep the losing entries in the ledger. The attempt count shows how much tuning the lead had.
+5. Stop tuning a family after three attempts without a dev gain of at least one point.
+6. Run the seed-2027 fixture for the top three eligible entries. Add those reports with `make leaderboard`.
+
+A configuration can advance to Phase 3 only if it meets all of these conditions:
+
+- It is eligible on the main fixture.
+- It beats the shipped domain mode on dev exact.
+- It also beats the shipped domain mode on test exact.
+- It also beats the shipped domain mode in the seed-2027 column.
+
+Phase 4 adds the live presets to the same ledger. Phase 5 starts only after the top live preset holds its lead in repeated paired runs.
+
 ## Phase 3. Build the selected components
 
 Build only the approved components. Put each one behind a setting that is off by default.
@@ -84,7 +123,7 @@ Build only the approved components. Put each one behind a setting that is off by
 2. Qualifier: add the selected rule or model behind `MEMORY_CLASSIFIER`. If module names win, add them as weak evidence only when keywords find no domain.
 3. Abstention: if Phase 2 found a cutoff, apply it in `Store._select`. Record the score next to each delivered record in the event history.
 4. Tests: cover older stores, retries, forget and supersede, linked worktrees, and project isolation. Run `make test` and `make eval-retrieval`.
-5. Add a preset for the built configuration to the presets in `benchmarks/fixed_rounds.py`, so that `make compare` can run it.
+5. Add a preset for the built configuration to the presets in `benchmarks/fixed_rounds.py`, so that `make compare` can run it. Give the preset the same name as its offline arm, for example `harness-domain+keywords-filenames`. The tuning board and the finalists join offline and live results by this exact name.
 6. Add the built configuration as an arm to `screen_retrieval.py`. Its results must match the Phase 2 prediction-file arm within 0.01 exact.
 
 Gate: `make test` passes, and the built arm matches the screened arm.
@@ -119,9 +158,9 @@ Gate: the candidate does not lose accuracy, and its uncached input per verified 
    - No memory
    - Full history in context, truncated to the same model input limit
    - A hand-written notes file from the history
-4. Report verified fixes, uncached input per verified fix, memory latency, and the extraction cost of each external system. Keep extraction tokens separate from Codex tokens.
+4. Report verified fixes, tokens and end-to-end seconds per correct result, memory lookup time, and the one-time memory preparation time and extraction tokens of each external system. Keep extraction tokens separate from Codex tokens.
 
-5. Extend the external section of `final_report.py`. Add a chart of verified fixes per system with a 95% interval, and a chart of uncached input per verified fix. Keep the table view.
+5. Extend the external section of `final_report.py`. Add a chart of verified fixes per system with a 95% interval, and charts of uncached input and end-to-end seconds per correct result. Keep the table view.
 
 Gate: the user reviews the comparison before any claim leaves the repository.
 
@@ -135,11 +174,20 @@ Gate: the user reviews the comparison before any claim leaves the repository.
 
 Report rules:
 
+- Keep this section order: Impact of memory, Impact of each tool offline, Status, Decisions so far, Leaderboard, Component evidence (retrieval, qualifiers, indexes, policy), Live run details, Other memory systems, Method and limits.
+- In "Impact of each tool, offline", compare each tool with the configuration without it, as the live impact table compares memory with memory off. Pick the configuration with the tool on dev. Show test values, the paired difference with its 95% interval, and a result: better, worse, or no clear difference. Add one tool-against-tool matrix for retrieval and one for qualifiers. List steps without data as pending, with the command that fills them.
+- Show each fact in one place. Before you add a chart or table, check that no other section already shows the same numbers.
+- Take every pick in "Decisions so far" from the leaderboard or a result file. Never pick by a test value.
+- Leave out runs that stopped early, where the arms did not run the same tasks or cases. Name each skipped run in a note.
+
 - Keep the page self-contained. Use no network fonts, scripts, or images.
 - Label every simulated number as simulated. Name the source file of each section.
 - State the number of tasks or cases next to every live or external result.
 - Use one color per entity across all charts. Use at most six series in one chart. Use a table when there are more.
 - Give every chart a legend or direct labels, hover details, and a table view.
+- Show every comparison of systems or configurations as a table with one row per measure and one column per system. Use these rows when the data exists: memory records returned at task start, initial memory text in characters, follow-up memory searches, total Codex input including cached input, uncached Codex input, tokens and end-to-end seconds per correct result, and tasks passed. The coding, live, and external sections already follow this layout.
+- In the offline sections, show a finalists table in the same layout. Each column is the best arm of one family on the dev split, with test values. The first column is the arm without the tool (memory off, or no qualifier), and the correctness rows show changes against it in points. Include the shipped baseline and the true-domain ceiling. Keep the all-arms charts below it.
+- Show "not recorded" for a measure that a run did not record. Never estimate it. New live runs record initial memory characters and follow-up searches through `make compare`.
 
 ## Kickoff prompt
 

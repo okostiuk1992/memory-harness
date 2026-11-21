@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import math
+import multiprocessing
 import os
 import re
 import statistics
@@ -20,6 +21,7 @@ import sys
 import time
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import memory_world
@@ -378,37 +380,26 @@ def retrieval_arms(
         )
 
     # Confirm that each index returns the exact-search neighbors for these real vectors.
-    if not available("numpy-exact"):
-        return specs
+    # On macOS, torch and faiss each bundle an OpenMP runtime. One process that loads
+    # both can crash, so the check runs in a spawned process that never imports torch.
     ids = [r["id"] for r in records]
-    index_report = vector_indexes.measure(
-        [b for b in vector_indexes.BACKENDS if available(b)],
-        ids,
-        [r["project"] for r in records],
-        [record_vectors[i] for i in ids],
-        [(q["project"], query_vectors[q["id"]]) for q in queries],
-        3,
-    )
+    with ProcessPoolExecutor(
+        1, mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
+        index_report = pool.submit(
+            vector_indexes.measure_installed,
+            ids,
+            [r["project"] for r in records],
+            [record_vectors[i] for i in ids],
+            [(q["project"], query_vectors[q["id"]]) for q in queries],
+            3,
+        ).result()
+    if not index_report:
+        return specs
     (folder / f"indexes-{key}.json").write_text(
         json.dumps(index_report, indent=2) + "\n"
     )
     return specs
-
-
-def available(backend: str) -> bool:
-    module = {
-        "numpy-exact": "numpy",
-        "sqlite-vec": "sqlite_vec",
-        "faiss-flat": "faiss",
-        "faiss-hnsw": "faiss",
-        "lancedb": "lancedb",
-        "chroma": "chromadb",
-    }[backend]
-    try:
-        __import__(module)
-    except ImportError:
-        return False
-    return True
 
 
 def centroid_qualifier(fixture: dict, embedder, key: str) -> dict:

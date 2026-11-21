@@ -327,6 +327,29 @@ The single-match rule from the Codex report sends one record when the policy ski
 
 The arm can change what Codex receives, so step 3 runs.
 
+## Phase 8. Judge which records apply
+
+The guarded arm still fails on 27 of 121 dev queries. A proposal names four kinds of failure:
+
+- A paraphrase gets the wrong record or no record.
+- A related task that needs no memory still gets a record.
+- A two-domain task misses one domain.
+- An unrelated task that needs no memory gets a fallback record.
+
+The proposal says that more thresholds cannot fix these failures, and that a judge of applicability can. Phase 8 tests that claim. The frozen configuration does not change. Each new arm builds on `harness-filenames+minilm-l6-guarded`.
+
+Run the model screens of this phase only when no live run is active. A local model or Laya slows the Docker verifier, and the Phase 7 gold checks already fail under load.
+
+1. Check the proposal against the stored screen results before you write an arm. Count the failures of the guarded arm by query type on dev and test. Measure how often the right record is in the top 3 of minilm-l6, gte-small, and bge-small on dev paraphrases. Compute the upper bound of a perfect verifier and of a perfect selector. Record each number with its source file. Stop the phase if the bounds are below +3 pts on dev.
+2. Add a verifier arm to `screen_models.py`. For each record that the guarded arm delivers, the judge answers yes or no: does this rule govern the requested work? The arm drops each record that the judge rejects. Use neutral option labels, because the Laya label test showed a label bias. Test the local model through `--llm-url` and Laya with its yes, no, or abstain question.
+3. Add a selector arm. Its candidates are the records of the guarded arm and the top 3 of one embedder. Compare minilm-l6, gte-small, and bge-small as the candidate source. The local model reads the task and the candidates in one prompt. It returns the IDs that apply, at most 2, or "none".
+4. Call the judge only when it can change the result. Skip the call when the harness and the vector agree and the lexical match is strong. Tune that rule on dev, and report how many queries call the judge. The median lookup must stay below 1,000 ms, with the judge call included.
+5. Tune the prompt, the pool size, and the skip rule on dev only. Leave out the cross-encoder reranker, because Phase 2 found no useful threshold for it.
+6. Gate: an arm advances when its paired dev difference against the guarded arm has a 95% interval above zero. Test and seed 2027 must show the same result. The id, named, and alias guardrails of Phase 2 apply.
+7. Ask the user before a live comparison. The live check compares the arm with `harness-filenames+minilm-l6-guarded` through `make compare`.
+
+The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
+
 ## Kickoff prompt
 
 Paste this into Claude Code at the repository root:

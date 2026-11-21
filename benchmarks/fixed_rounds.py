@@ -117,6 +117,11 @@ if __name__ == "__main__":
     parser.add_argument("--baseline", choices=PRESETS)
     parser.add_argument("--candidate", choices=PRESETS)
     parser.add_argument("--rounds", type=int, default=2)
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Rebuild comparison.json from finished rounds. Start no Codex task.",
+    )
     args = parser.parse_args()
     if args.worker:
         worker(args.output.resolve(), args.suite)
@@ -133,16 +138,20 @@ if __name__ == "__main__":
         folders = []
         for i in range(args.rounds):
             folder = args.output / f"r{i + 1}-fixed-{args.suite}"
-            paired_round(
-                folder,
-                args.suite,
-                {
-                    "before": args.before_python or sys.executable,
-                    "after": args.after_python or sys.executable,
-                },
-                i + suites.index(args.suite),
-                presets,
-            )
+            if args.report_only:
+                if not folder.is_dir():
+                    parser.error(f"{folder} does not exist. Run the rounds first.")
+            else:
+                paired_round(
+                    folder,
+                    args.suite,
+                    {
+                        "before": args.before_python or sys.executable,
+                        "after": args.after_python or sys.executable,
+                    },
+                    i + suites.index(args.suite),
+                    presets,
+                )
             folders.append(folder)
         if presets:
             from rule_reuse import compare

@@ -5,7 +5,18 @@ import hashlib
 import json
 from pathlib import Path
 
+import followup
+import heldout
+
 from project_memory.codex import uncached_tokens
+
+# The case keys of each live suite come from the suite definitions.
+SUITE_TASKS = {
+    "print": {case[0] for case in heldout.PRINT_CASES},
+    "dispatch": {case[0] for case in followup.CASES},
+    "library": {case[0] for case in followup.LIBRARY_CASES},
+    "transfer": {case[0] for case in followup.TRANSFER_CASES},
+}
 
 
 def memory_calls(events, initial, required):
@@ -87,13 +98,9 @@ def read_run(folder):
                 "trace_sha256": r["trace_sha256"],
             }
         )
-    expected_tasks = (
-        {"stock", "approval", "job", "audit"}
-        if run["suite"] == "print"
-        else {"handoff", "example", "identity", "revision"}
-    )
+    expected_tasks = SUITE_TASKS.get(run["suite"], set())
     if (
-        run["suite"] not in ("print", "library", "dispatch")
+        run["suite"] not in SUITE_TASKS
         or run["mode"] not in ("off", "fixed", "rules", "laya", "domain")
         or len(rows) != len(expected_tasks)
         or {r["task"] for r in rows} != expected_tasks

@@ -283,6 +283,7 @@ Hindsight and Mem0 need a separate approval and setup. Letta and Zep are not in 
 2. Check the page in light and dark mode. Check that no label overlaps a mark, that every chart has a table view, and that hover details appear.
 3. Check every number in the summary tiles and the candidates table against its source JSON.
 4. Copy the page to `results/final-report.html` and add that path to the allowed results in `.gitignore`.
+   The page is 532 KB, and the pre-commit hook rejects files above 500 KB. The user chose to keep the page untracked. Run `make final-report` to build `runs/report/index.html` from the tracked results.
 5. Report the page path and a five-line summary to the user.
 
 Report rules:

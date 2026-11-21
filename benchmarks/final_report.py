@@ -74,11 +74,11 @@ POLICY_LABELS = {
     "off": "Memory off",
 }
 CSS = """
-.viz-root{color-scheme:light;--surface:#fcfcfb;--page:#f9f9f7;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+.viz-root{color-scheme:light;--surface:#fcfcfb;--page:#f9f9f7;--ink:#0b0b0b;--ink2:#52514e;--muted:#706e68;
 --grid:#e1e0d9;--axis:#c3c2b7;--ring:rgba(11,11,11,.10);--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;
 --s5:#e87ba4;--s6:#008300;--good:#006300;--crit:#d03b3b;
 --h0:#cde2fb;--h1:#b7d3f6;--h2:#9ec5f4;--h3:#86b6ef;--h4:#6da7ec;--h5:#3987e5;--h6:#256abf;--h7:#184f95;--h8:#0d366b;
---t0:#0b0b0b;--t1:#0b0b0b;--t2:#0b0b0b;--t3:#0b0b0b;--t4:#0b0b0b;--t5:#fff;--t6:#fff;--t7:#fff;--t8:#fff}
+--t0:#0b0b0b;--t1:#0b0b0b;--t2:#0b0b0b;--t3:#0b0b0b;--t4:#0b0b0b;--t5:#0b0b0b;--t6:#fff;--t7:#fff;--t8:#fff}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#1a1a19;
 --page:#0d0d0d;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--axis:#383835;--ring:rgba(255,255,255,.10);
 --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--good:#0ca30c;--crit:#e66767;
@@ -94,7 +94,8 @@ body{margin:0;background:var(--page)}
 main{max-width:1040px;margin:0 auto;padding:32px 24px 64px}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:40px 0 8px}h3{font-size:16px;margin:24px 0 6px}
 p,li{color:var(--ink2);max-width:76ch}.meta{color:var(--muted);font-size:13px}
-.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 20px;margin:14px 0;overflow-x:auto}
+details{overflow-x:auto}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .tile .v{font-size:30px;font-weight:600;color:var(--ink)}.tile .l{font-size:13px;color:var(--ink2)}
 .tile .n{font-size:12px;color:var(--muted);margin-top:4px}
@@ -1799,6 +1800,20 @@ def policy_section(report: dict) -> str:
         [(0.7, "70%"), (0.8, "80%"), (0.9, "90%"), (1.0, "100%")],
         "pass rate",
     )
+    curve_table = table(
+        ["Tasks completed", *(POLICY_LABELS.get(v, "Fixed retrieval") for v in keep)],
+        [
+            [
+                w["tasks"],
+                *(
+                    f"{main['variants'][v]['windows'][i]['pass_rate']:.1%}"
+                    for v in keep
+                ),
+            ]
+            for i, w in enumerate(windows)
+        ],
+        "Table view, simulated pass rate per window",
+    )
     return f"""
 <h2 id="policy">Retrieval policy (simulation)</h2>
 <p><strong>This section is a simulation.</strong> The store, ranking, and policy are the shipped code, but a model of the
@@ -1808,7 +1823,7 @@ about the agent. Each point is the pass-rate change against fixed retrieval, wit
 {table(["Assumptions", "Variant", "Pass rate vs fixed", "95% interval", "Uncached tokens vs fixed"], rows)}
 <div class="card"><h3>Learning within one store (default assumptions)</h3>{legend([POLICY_LABELS.get(v, "Fixed retrieval") for v in keep])}{curve}
 <p class="note">Fixed retrieval cannot learn. The learned first lookup starts by exploring and then settles on deeper
-lookups where they pay off.</p></div>"""
+lookups where they pay off.</p>{curve_table}</div>"""
 
 
 PRESET_LABELS = {
@@ -2500,8 +2515,9 @@ def decisions(
             "Retrieval policy",
             POLICY_LABELS.get(best, best),
             f"Simulated: {d['difference']:+.3f} pass rate vs fixed ({d['ci95_over_seeds'][0]:+.3f} to "
-            f"{d['ci95_over_seeds'][1]:+.3f}). Needs live runs.",
-            "part",
+            f"{d['ci95_over_seeds'][1]:+.3f}). Every live MemCon preset uses this policy; "
+            "the live run details compare the presets.",
+            "ok",
         )
     )
     names = {"ok": "Settled", "part": "Leading", "pending": "Pending"}

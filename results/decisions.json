@@ -17,10 +17,10 @@
   "decisions": [
     {
       "component": "Retrieval configuration",
-      "pick": "Shipped domain mode with module-name labels, then the minilm-l6 top 1 when the domain finds nothing",
-      "arm": "harness-filenames+minilm-l6-fallback",
+      "pick": "Shipped domain mode with module-name labels, then the minilm-l6 top 1 when the domain finds nothing and no informative request word occurs in an active record",
+      "arm": "harness-filenames+minilm-l6-guarded",
       "rule": "Advance to Phase 3 only if eligible and better than the shipped domain mode on dev, test, and seed-2027 exact.",
-      "result": "Meets all four conditions. Paired against the shipped domain mode: dev +10.7 pts (95% +5.8 to +16.5), test +9.5 pts (+5.2 to +13.9), seed-2027 test +12.0 pts (+6.8 to +17.3).",
+      "result": "Phase 2 picked the fallback arm, which met all four conditions. Phase 4 added the guard. Paired against the shipped domain mode, the guarded arm gains dev +10.7 pts (95% +5.8 to +16.5) and test +9.1 pts (+4.8 to +13.4). Live against the learned mode, it passed 48 of 48 tasks against 45 of 48, with -13.0% uncached input per verified success (95% -31.0% to +3.1%). results/frozen-config.json records the frozen settings.",
       "outcome": "advance"
     },
     {
@@ -68,7 +68,7 @@
       "pick": "sqlite-vec",
       "arm": null,
       "rule": "Keep the SQLite store as the source of truth. A vector index is a derived index over verified records.",
-      "result": "Agreement with exact NumPy search is 1.0 for all six real embedders. On this Mac the median query takes 0.26 ms at 133 records, 2.10 ms at 10,000, and 10.68 ms at 50,000. The project Python cannot load SQLite extensions yet, which Phase 3 must solve.",
+      "result": "Agreement with exact NumPy search is 1.0 for all six real embedders. On this Mac the median query takes 0.26 ms at 133 records, 2.10 ms at 10,000, and 10.68 ms at 50,000. Phase 3 moved the project to Homebrew Python 3.15, which loads SQLite extensions. The store uses sqlite-vec v0.1.9.",
       "outcome": "advance"
     },
     {
@@ -81,11 +81,11 @@
     },
     {
       "component": "Abstention",
-      "pick": "No cutoff",
+      "pick": "Need-memory guard, no cutoff",
       "arm": null,
       "rule": "Report none_related abstention for each finalist. If every finalist stays below 0.5, add a dev-tuned cutoff arm before promotion.",
-      "result": "Every finalist abstains on 0 of 7 dev and 0 of 12 test none_related queries. The dev-tuned cross-encoder cutoff arm tunes to 0.000. A cutoff of 0.6 abstains on 6 of 7 dev queries but drops 41 correct records, and dev exact falls from 73.6% to 44.6%. Live, the fallback added a rule to the no-memory cases transfer/tally and library/identity in 12 of 12 pairs. Codex passed all 12, but used +5,150 uncached tokens per task (95% +394 to +9,693). MEMORY_VECTOR_GUARD=on skips the fallback when an informative request word occurs in an active record. It blocks tally, identity, and the museum counter case, keeps parcel and refund, changes no dev query, and loses one paraphrase query on each test split. It awaits a live comparison.",
-      "outcome": "unmet"
+      "result": "Every finalist abstains on 0 of 7 dev and 0 of 12 test none_related queries. The dev-tuned cross-encoder cutoff arm tunes to 0.000. A cutoff of 0.6 abstains on 6 of 7 dev queries but drops 41 correct records, and dev exact falls from 73.6% to 44.6%. Live, the fallback added a rule to the no-memory cases transfer/tally and library/identity in 12 of 12 pairs. Codex passed all 12, but used +5,150 uncached tokens per task (95% +394 to +9,693). MEMORY_VECTOR_GUARD=on skips the fallback when an informative request word occurs in an active record. It blocks tally, identity, and the museum counter case, keeps parcel and refund, changes no dev query, and loses one paraphrase query on each test split. Live, the guarded arm passed 47 of 48 tasks against 44 of 48 for module names alone, with -18.5% uncached input per verified success (95% -29.2% to -7.5%).",
+      "outcome": "advance"
     }
   ],
   "measurements": {
@@ -206,5 +206,6 @@
       "Laya kind threshold": "It changes the task kind only. Retrieval uses the domain scopes.",
       "RRF constant": "The best RRF arm is 10 pts behind the leader on dev and fails two guardrails."
     }
-  }
+  },
+  "revised": "2026-11-21. Phase 4 replaced the retrieval pick with the guarded arm. The user approved the live comparisons and the frozen configuration."
 }

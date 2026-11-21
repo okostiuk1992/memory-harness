@@ -290,6 +290,7 @@ def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = N
             "MEMORY_CLASSIFIER": "rules",
             "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
             "MEMORY_RETRIEVAL": "lexical",
+            "MEMORY_VECTOR_GUARD": "off",
             **(settings or {}),
         }
         with environment(values):
@@ -346,6 +347,14 @@ BUILT_ARMS = {
         "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules and "
         "MEMORY_RETRIEVAL=hybrid, through the running worker",
         {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER, "MEMORY_RETRIEVAL": "hybrid"},
+    ),
+    "built-harness-filenames+minilm-l6-guarded": (
+        "Built: the hybrid arm with MEMORY_VECTOR_GUARD=on, through the running worker",
+        {
+            "MEMORY_CLASSIFIER": MODULE_CLASSIFIER,
+            "MEMORY_RETRIEVAL": "hybrid",
+            "MEMORY_VECTOR_GUARD": "on",
+        },
     ),
 }
 

@@ -20,6 +20,7 @@ import screen_retrieval  # noqa: E402
 
 from project_memory import codex  # noqa: E402
 from project_memory.catalog import catalog  # noqa: E402
+from project_memory.store import informative_words  # noqa: E402
 
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 
@@ -233,6 +234,7 @@ class ModelRunnerTests(unittest.TestCase):
                 "harness-filenames+hash-fill",
                 "harness-filenames+hash-supplement",
                 "harness-filenames+hash-scoped",
+                "harness-filenames+hash-guarded",
                 "harness-domain+centroid-hash",
             ):
                 self.assertIn(arm, retrieval)
@@ -593,6 +595,23 @@ class FinalReportTests(unittest.TestCase):
             )
             page = self.render(Path(folder))
         self.assertIn("bge-small-top1", page)
+
+
+class NeedMemoryGuardTests(unittest.TestCase):
+    def test_only_informative_words_count_as_lexical_evidence(self):
+        vocabulary = {"courier", "parcel", "weight", "kilogram", "the"}
+
+        def shares(text):
+            return bool(informative_words(text) & vocabulary)
+
+        # A related task names a record topic, in the singular or the plural.
+        self.assertTrue(shares("Implement parcel_tally(parcels)."))
+        self.assertTrue(shares("Count the couriers."))
+        # Stop words, instruction words, and file names carry no evidence.
+        self.assertFalse(
+            shares("Implement the function. Preserve the supplied integer unchanged.")
+        )
+        self.assertFalse(shares("Edit parcel.py to return the chargeable mass."))
 
 
 class LiveDeliveryTests(unittest.TestCase):

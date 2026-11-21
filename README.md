@@ -104,6 +104,8 @@ The keyword rules always run first. In `laya` and `domain` modes, the worker the
 
 Set `MEMORY_RETRIEVAL=hybrid` to add an embedder fallback to the `domain` mode. The default is `lexical`. The fallback applies to the first lookup of a task, and only when the shipped ranking finds no record. It then delivers the nearest active record if its cosine similarity is at least 0.35. Set `MEMORY_VECTOR_MIN_SIMILARITY` to change this cutoff. The event history records the similarity of each fallback record in `vector_scores`.
 
+Set `MEMORY_VECTOR_GUARD=on` to skip the fallback when an informative word of the request occurs in an active record. The shipped ranking rejects such a word when it is too common, and the task then usually needs no memory. Stop words, instruction words, file names, and one-letter words do not count. The default is `off`.
+
 Install the optional extras, and run the worker in the hook and MCP environment.
 
 ```sh

@@ -84,16 +84,43 @@
       "pick": "No cutoff",
       "arm": null,
       "rule": "Report none_related abstention for each finalist. If every finalist stays below 0.5, add a dev-tuned cutoff arm before promotion.",
-      "result": "Every finalist abstains on 0 of 7 dev and 0 of 12 test none_related queries. The dev-tuned cross-encoder cutoff arm tunes to 0.000. A cutoff of 0.6 abstains on 6 of 7 dev queries but drops 41 correct records, and dev exact falls from 73.6% to 44.6%.",
+      "result": "Every finalist abstains on 0 of 7 dev and 0 of 12 test none_related queries. The dev-tuned cross-encoder cutoff arm tunes to 0.000. A cutoff of 0.6 abstains on 6 of 7 dev queries but drops 41 correct records, and dev exact falls from 73.6% to 44.6%. Live, the fallback added a rule to the no-memory cases transfer/tally and library/identity in 12 of 12 pairs. Codex passed all 12, but used +5,150 uncached tokens per task (95% +394 to +9,693). MEMORY_VECTOR_GUARD=on skips the fallback when an informative request word occurs in an active record. It blocks tally, identity, and the museum counter case, keeps parcel and refund, changes no dev query, and loses one paraphrase query on each test split. It awaits a live comparison.",
       "outcome": "unmet"
     }
   ],
   "measurements": {
     "single_query_encode_ms": {
       "source": "One query per call on 80 dev queries after 5 warm-up calls, on this Mac (Darwin arm64, Python 3.15.2).",
-      "minilm-l6": {"cpu": {"median": 7.37, "p95": 9.64}, "mps": {"median": 8.58, "p95": 18.0}},
-      "bge-small": {"cpu": {"median": 13.17, "p95": 15.59}, "mps": {"median": 12.9, "p95": 14.86}},
-      "qwen3-0.6b": {"cpu": {"median": 243.85, "p95": 481.23}, "mps": {"median": 48.82, "p95": 59.48}}
+      "minilm-l6": {
+        "cpu": {
+          "median": 7.37,
+          "p95": 9.64
+        },
+        "mps": {
+          "median": 8.58,
+          "p95": 18.0
+        }
+      },
+      "bge-small": {
+        "cpu": {
+          "median": 13.17,
+          "p95": 15.59
+        },
+        "mps": {
+          "median": 12.9,
+          "p95": 14.86
+        }
+      },
+      "qwen3-0.6b": {
+        "cpu": {
+          "median": 243.85,
+          "p95": 481.23
+        },
+        "mps": {
+          "median": 48.82,
+          "p95": 59.48
+        }
+      }
     },
     "sqlite_vec_median_query_ms": {
       "source": "make screen-indexes on this Mac, 384 dimensions, 300 queries.",
@@ -103,22 +130,72 @@
     },
     "abstention_curve_dev": {
       "source": "BAAI/bge-reranker-base scores on harness records, module-name labels, dev split only.",
-      "columns": ["cutoff", "dev_exact", "none_related_abstained_of_7", "correct_records_dropped"],
-      "rows": [[0.5, 0.736, 0, 0], [0.6, 0.446, 6, 41], [0.7, 0.281, 6, 61], [0.8, 0.107, 7, 83]]
+      "columns": [
+        "cutoff",
+        "dev_exact",
+        "none_related_abstained_of_7",
+        "correct_records_dropped"
+      ],
+      "rows": [
+        [
+          0.5,
+          0.736,
+          0,
+          0
+        ],
+        [
+          0.6,
+          0.446,
+          6,
+          41
+        ],
+        [
+          0.7,
+          0.281,
+          6,
+          61
+        ],
+        [
+          0.8,
+          0.107,
+          7,
+          83
+        ]
+      ]
     }
   },
   "tuning": {
     "family": "Shipped ranking + embedder check",
     "attempts": [
-      {"arm": "harness-filenames+minilm-l6-fill", "setting": "Vector fill depth 1 to 3", "dev_difference_pts": 0.0},
-      {"arm": "harness-filenames+minilm-l6-supplement", "setting": "Vector supplement next to harness records", "dev_difference_pts": 0.0},
-      {"arm": "harness-filenames+minilm-l6-rerank-check", "setting": "Cross-encoder check on harness records", "dev_difference_pts": 0.0}
+      {
+        "arm": "harness-filenames+minilm-l6-fill",
+        "setting": "Vector fill depth 1 to 3",
+        "dev_difference_pts": 0.0
+      },
+      {
+        "arm": "harness-filenames+minilm-l6-supplement",
+        "setting": "Vector supplement next to harness records",
+        "dev_difference_pts": 0.0
+      },
+      {
+        "arm": "harness-filenames+minilm-l6-rerank-check",
+        "setting": "Cross-encoder check on harness records",
+        "dev_difference_pts": 0.0
+      }
     ],
     "stopped": "Three attempts without a dev gain of at least one point.",
     "scoped_family": {
       "attempts": [
-        {"arm": "harness-filenames+minilm-l6-scoped", "setting": "Vector fallback within the centroid-minilm-l6 domain", "dev_difference_pts": -0.8},
-        {"arm": "harness-filenames+minilm-l6-scoped-llm", "setting": "Vector fallback within the local model domain", "dev_difference_pts": 0.0}
+        {
+          "arm": "harness-filenames+minilm-l6-scoped",
+          "setting": "Vector fallback within the centroid-minilm-l6 domain",
+          "dev_difference_pts": -0.8
+        },
+        {
+          "arm": "harness-filenames+minilm-l6-scoped-llm",
+          "setting": "Vector fallback within the local model domain",
+          "dev_difference_pts": 0.0
+        }
       ],
       "finding": "On the 20 dev paraphrase queries, the shipped ranking returns wrong records for 6, which blocks the fallback. The fallback runs for the other 14 and completes 5. The local model names the correct domain for 20 of 20, centroid-minilm-l6 for 15, and Laya for 3. Scoping the fallback to the right domain does not change its top 1.",
       "stopped": "Two attempts without a dev gain. The local model attempt also costs 950 ms per query."

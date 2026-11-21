@@ -104,6 +104,25 @@ def retrieval_setting() -> str:
     return value
 
 
+def vector_guard_setting() -> bool:
+    value = os.getenv("MEMORY_VECTOR_GUARD", "off")
+    if value not in ("off", "on"):
+        raise ValueError("MEMORY_VECTOR_GUARD must be off or on.")
+    return value == "on"
+
+
+def informative_words(text: str) -> set[str]:
+    """Return the words of a request that can tie it to a record, with plural and singular.
+
+    Stop words, instruction words, file names, and one-letter words carry no evidence.
+    """
+    words: set[str] = set()
+    for word in terms(scope_text(text)):
+        if len(word) > 1 and word not in STOP_WORDS and word not in INSTRUCTION_WORDS:
+            words.update((word, word[:-1] if word.endswith("s") else word + "s"))
+    return words
+
+
 def vector_min_similarity() -> float:
     value = float(os.getenv("MEMORY_VECTOR_MIN_SIMILARITY", str(VECTOR_MIN_SIMILARITY)))
     if not 0 <= value <= 1:
@@ -298,6 +317,23 @@ class Store:
                 self.db.execute("BEGIN IMMEDIATE")
                 for (memory, text), vector in zip(batch, vectors):
                     self._put_vector(memory, text, vector)
+
+    def _shares_informative_word(self, query):
+        """Whether an informative query word occurs in an active record or its example.
+
+        The shipped ranking rejects such a word when it is too common. The task is then
+        most likely a related task that needs no memory, so the guard skips the fallback.
+        """
+        words = sorted(informative_words(query))
+        if not words:
+            return False
+        match = " OR ".join('"' + w + '"' for w in words)
+        row = self.db.execute(
+            """SELECT 1 FROM search JOIN memories ON id=search.rowid
+            WHERE search MATCH ? AND status='active' LIMIT 1""",
+            (match,),
+        ).fetchone()
+        return row is not None
 
     def _vector_fallback(self, query_vector):
         """Return the nearest active record above the similarity cutoff, and its score."""
@@ -959,6 +995,9 @@ class Store:
                 and mode == "domain"
                 and not seq
                 and not candidates
+                and not (
+                    vector_guard_setting() and self._shares_informative_word(query)
+                )
             ):
                 # The shipped ranking found nothing. Deliver the nearest record above the cutoff.
                 records, vector_scores = self._vector_fallback(query_vector)

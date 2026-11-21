@@ -155,6 +155,8 @@ Commit `014ab61` builds two settings that are off by default.
 
 `make screen-built` checks the built settings. Both built arms deliver the same records as their screened arms on all 352 queries. With the default settings, `make eval-retrieval` is unchanged. With `hybrid`, the `counter` task, which needs no memory, receives one record at similarity 0.595.
 
+Phase 4 found that this extra record costs tokens live. `MEMORY_VECTOR_GUARD=on` skips the fallback when an informative request word occurs in an active record. The preset `harness-filenames+minilm-l6-guarded` uses it. Its built arm matches its screened arm on all 352 queries.
+
 ## Phase 4. Live checks with Codex
 
 Compare three presets, so that each tool has its own measured effect: `learned` (the shipped `domain` mode), `harness-domain+keywords-filenames` (module names), and `harness-filenames+minilm-l6-fallback` (module names and the embedder). Include the `off` preset on the same tasks. The embedder's own offline gain is clear on dev and seed 2027, but its test interval includes zero (+2.6 pts, 95% −0.4 to +5.6).

@@ -29,7 +29,8 @@ import screen_qualifier
 import screen_retrieval
 import vector_indexes
 
-from project_memory.catalog import KINDS, classify
+from project_memory.catalog import KINDS, classify, terms
+from project_memory.store import informative_words
 
 # Query and document prefixes follow each model card.
 EMBEDDERS = {
@@ -353,6 +354,36 @@ def retrieval_arms(
             f"Shipped domain mode with filename labels. Keep records with {key} similarity at least "
             f"{best[0]:.3f}, else {key} top 1 at least {best[1]:.3f}",
             delivered,
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
+    # Need-memory guard: the fallback arm, but the vector search runs only when the query
+    # shares no informative word with the project's records. A shared word that the
+    # shipped ranking rejected marks a related task that needs no memory.
+    vocabulary: dict[str, set[str]] = {}
+    for r in records:
+        vocabulary.setdefault(r["project"], set()).update(
+            terms(screen_retrieval.record_text(r))
+        )
+    guarded = {
+        q["id"]: harness[q["id"]]
+        or (
+            []
+            if informative_words(q["text"]) & vocabulary[q["project"]]
+            else fallback[q["id"]]
+        )
+        for q in queries
+    }
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-guarded",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top 1 above {best_cut:.3f} "
+            "when empty and no informative query word occurs in a record",
+            guarded,
             harness_ms + encode_ms,
             base,
         )

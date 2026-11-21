@@ -100,7 +100,8 @@ live-deliveries: | runs
 .PHONY: screen-built
 screen-built: | runs
 	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json" --built \
-	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-fallback.json),--predictions "screened-harness-filenames+minilm-l6-fallback=$(f)")
+	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-fallback.json),--predictions "screened-harness-filenames+minilm-l6-fallback=$(f)") \
+	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-guarded.json),--predictions "screened-harness-filenames+minilm-l6-guarded=$(f)")
 
 leaderboard:
 	$(POETRY) run python benchmarks/leaderboard.py add --retrieval results/screen-retrieval.json --qualifier results/screen-qualifier.json \

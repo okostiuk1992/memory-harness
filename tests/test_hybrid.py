@@ -22,7 +22,7 @@ from project_memory.catalog import (
     parse_embedding_reply,
 )
 from project_memory.cli import hook
-from project_memory.store import Store, vector_min_similarity
+from project_memory.store import Store, vector_guard_setting, vector_min_similarity
 
 try:
     import sqlite_vec  # noqa: F401
@@ -190,6 +190,29 @@ class HybridStoreTests(Repositories):
         )
         self.assertEqual(stored["vector_scores"], {str(self.ship): score})
 
+    def test_the_guard_skips_the_fallback_for_a_related_task(self):
+        # A second shipment record makes the shared word common, so the shipped ranking
+        # rejects it. The low cutoff lets the unguarded fallback deliver a record.
+        self.verified(self.store, "Shipment labels use blue ink.", "s")
+        prompt = "Implement shipment_total(shipments). Preserve the supplied integer unchanged."
+        delivered = {}
+        for guard in ("off", "on"):
+            settings = {
+                "MEMORY_VECTOR_GUARD": guard,
+                "MEMORY_VECTOR_MIN_SIMILARITY": "0.1",
+            }
+            with patch.dict(os.environ, settings):
+                self.store.start(guard, prompt, "domain")
+                result = self.store.recall(guard, prompt, "initial")
+            delivered[guard] = [r["id"] for r in result["records"]]
+        self.assertEqual(delivered["off"], [self.ship])
+        self.assertEqual(delivered["on"], [])
+        # The guard keeps the fallback when no informative word occurs in a record.
+        with patch.dict(os.environ, {"MEMORY_VECTOR_GUARD": "on"}):
+            self.store.start("paraphrase", "parcel heavy limit", "domain")
+            result = self.store.recall("paraphrase", "parcel heavy limit", "initial")
+        self.assertEqual([r["id"] for r in result["records"]], [self.ship])
+
     def test_the_shipped_ranking_and_the_cutoff_keep_their_results(self):
         self.store.start("found", "fix billing invoices", "domain")
         result = self.store.recall("found", "fix billing invoices", "initial")
@@ -302,6 +325,9 @@ class HybridStoreTests(Repositories):
         with patch.dict(os.environ, {"MEMORY_VECTOR_MIN_SIMILARITY": "2"}):
             with self.assertRaises(ValueError):
                 vector_min_similarity()
+        with patch.dict(os.environ, {"MEMORY_VECTOR_GUARD": "yes"}):
+            with self.assertRaises(ValueError):
+                vector_guard_setting()
 
 
 if __name__ == "__main__":

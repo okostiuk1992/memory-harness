@@ -38,6 +38,7 @@ DEFAULT_PRESETS = (
     "learned",
     "harness-domain+keywords-filenames",
     "harness-filenames+minilm-l6-fallback",
+    "harness-filenames+minilm-l6-guarded",
 )
 
 
@@ -86,7 +87,7 @@ def passing_checks():
 
 
 def deliveries(root: Path, suite: str, preset: str) -> list[dict]:
-    mode, classifier, initial, retrieval = PRESETS[preset]
+    mode, classifier, initial, retrieval, guard = PRESETS[preset]
     module = SUITES[suite]
     cases: list[dict] = []
     folder = root / suite / preset
@@ -96,6 +97,7 @@ def deliveries(root: Path, suite: str, preset: str) -> list[dict]:
         "MEMORY_ADAPTIVE_INITIAL": initial,
         "MEMORY_ADAPTIVE_POLICY": "ucb",
         "MEMORY_RETRIEVAL": retrieval,
+        "MEMORY_VECTOR_GUARD": guard,
         "MEMORY_STATE": str(folder / "state"),
     }
     with (

@@ -58,6 +58,15 @@ make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model \
 
 Gate: both reports exist, Laya has zero fallbacks, the exact indexes agree, and the HTML report shows the model arms.
 
+### Domain catalog for a real repository
+
+The domain mode labels a task by its catalog. The keyword labeler matches a domain only when every word of its name or of one alias occurs in the prompt. So the catalog decides most of the label quality.
+
+1. Run `make catalog REPO=/path/to/repository`. The script reads the repository only. It works for any programming language and writes `domains.json`, `modules.json`, and `evidence.md` to `runs/catalog/<name>/`.
+2. Review `evidence.md` with the project owner. Remove technical areas, merge synonyms, and add the words that people use in tasks.
+3. Label 50 to 100 past tasks of that repository by hand with the catalog IDs. Compare the keyword labels with the generated catalog and with the reviewed catalog.
+4. Copy the reviewed catalog to `.memory/domains.json` in the repository only after the owner approves it.
+
 ## Phase 2. Select the components
 
 Apply these rules to the dev split in `runs/screen/models/retrieval-screen.json` and `qualifier-screen.json`. Then report the test values for each selection.

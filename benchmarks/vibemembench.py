@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -22,7 +23,18 @@ from project_memory.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
 FROZEN = Path(__file__).resolve().parents[1] / "results/frozen-config.json"
-ARMS = ("learned-keywords", "hindsight", "frozen", "off", "full-history", "notes")
+ARMS = (
+    "learned-keywords",
+    "hindsight",
+    "frozen",
+    "frozen-catalog",
+    "off",
+    "full-history",
+    "notes",
+)
+# The frozen-catalog arm reads <catalogs>/<case>/domains.json. build_catalog.py generates
+# each catalog from the base checkout, and no person reviews it.
+CATALOG_FILE = "domains.json"
 DEFAULT_ARMS = ("learned-keywords", "hindsight")
 # The full-history arm sends every record. This cap stands for the model input limit.
 FULL_HISTORY_BYTES = 200_000
@@ -184,6 +196,24 @@ def notes(records: list[dict]) -> list[str]:
     return [f"{area}: " + "; ".join(items) for area, items in sorted(by_area.items())]
 
 
+def routing(db: sqlite3.Connection) -> dict:
+    """Return how the store routed the target query: its labels and the vector records."""
+    labels = json.loads(
+        db.execute("SELECT labels FROM tasks WHERE id='target'").fetchone()[0]
+    )
+    event = json.loads(
+        db.execute(
+            "SELECT result FROM events WHERE task='target' ORDER BY seq DESC LIMIT 1"
+        ).fetchone()[0]
+    )
+    return {
+        "scopes": labels["scopes"],
+        "scope_source": labels["scope_source"],
+        "classifier": labels.get("classifier_override", labels["classifier"]),
+        "vector_records": len(event.get("vector_scores", {})),
+    }
+
+
 def learned_recall(
     base: Path,
     state: Path,
@@ -222,9 +252,11 @@ def learned_recall(
         start = time.monotonic()
         result = store.recall("target", query, "initial")
         elapsed = time.monotonic() - start
+        route = {"catalog_domains": len(store.nodes), **routing(store.db)}
     return {
         "records": [item["text"] for item in result["records"]],
         "action": result["action"],
+        "routing": route,
         "warmups": warmups,
         "prepare_seconds": round(prep_time, 3),
         "recall_seconds": round(elapsed, 3),
@@ -378,17 +410,31 @@ def solve(base: Path, folder: Path, problem: str, context: str, budget: dict) ->
 def outcomes(results: list[dict]) -> dict:
     summary = {}
     for arm in dict.fromkeys(row["arm"] for row in results):
-        rows = [row for row in results if row["arm"] == arm]
+        arm_rows = [row for row in results if row["arm"] == arm]
+        # A case whose gold patch fails is out of the comparison, so it is not an attempt.
+        rows = [row for row in arm_rows if row["status"] != "gold-blocked"]
         tokens = sum(row.get("uncached_input_tokens", 0) for row in rows)
         verified = sum(row["status"] == "verified" for row in rows)
+        # The solver budget is checked after the run, so a run over budget keeps its
+        # test verdict. This secondary count ignores the token budget.
+        passed_tests = sum(
+            row.get("verdict", {}).get("status") == "verified" for row in rows
+        )
         completed = sum("usage" in row for row in rows)
         summary[arm] = {
             "attempts": len(rows),
+            "gold_blocked": len(arm_rows) - len(rows),
             "completed_solvers": completed,
             "verified": verified,
+            "passed_tests_ignoring_budget": passed_tests,
             "uncached_input_tokens": tokens,
             "uncached_input_per_verified": round(tokens / verified, 2)
             if verified and completed == len(rows)
+            else None,
+            "uncached_input_per_passed_tests_ignoring_budget": round(
+                tokens / passed_tests, 2
+            )
+            if passed_tests and completed == len(rows)
             else None,
         }
     return summary
@@ -407,14 +453,26 @@ def run(args: argparse.Namespace) -> None:
             raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
         if not args.hindsight_version:
             raise ValueError("Name the Hindsight version for the hindsight arm.")
-    frozen = frozen_policy() if "frozen" in arms else None
+    uses_frozen = bool({"frozen", "frozen-catalog"} & set(arms))
+    frozen = frozen_policy() if uses_frozen else None
+    manifest = read_json(args.manifest)
+    if "frozen-catalog" in arms:
+        if args.catalogs is None:
+            raise ValueError("Name the catalog folder for the frozen-catalog arm.")
+        missing = [
+            pin["instance_id"]
+            for pin in manifest["cases"]
+            if not (args.catalogs / pin["instance_id"] / CATALOG_FILE).is_file()
+        ]
+        if missing:
+            raise ValueError(f"No generated catalog for {', '.join(missing)}.")
     args.output.mkdir(parents=True)
     verifier_dir = args.output / "verifier"
     stage_verifier(args.upstream, verifier_dir)
-    manifest = read_json(args.manifest)
     report = {
         "arms": list(arms),
         "frozen": read_json(FROZEN) if frozen else None,
+        "catalogs": str(args.catalogs) if "frozen-catalog" in arms else None,
         "id": uuid.uuid4().hex[:10],
         "dataset": manifest,
         "budget": BUDGET,
@@ -482,6 +540,16 @@ def run(args: argparse.Namespace) -> None:
                     memory = learned_recall(
                         base, cell / "store", history, query, frozen
                     )
+                elif arm == "frozen-catalog":
+                    path = (args.catalogs / name / CATALOG_FILE).resolve()
+                    # An absolute path keeps the catalog out of the base and the solver copy.
+                    policy = {**frozen, "MEMORY_CATALOG": str(path)}
+                    memory = learned_recall(
+                        base, cell / "store", history, query, policy
+                    )
+                    memory["catalog_sha256"] = hashlib.sha256(
+                        path.read_bytes()
+                    ).hexdigest()
                 elif arm == "off":
                     memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
                 elif arm == "full-history":
@@ -578,6 +646,11 @@ def main() -> None:
     compare.add_argument("--manifest", type=Path, default=MANIFEST)
     compare.add_argument("--arms", nargs="+", choices=ARMS, default=list(DEFAULT_ARMS))
     compare.add_argument("--jobs", type=int, default=1)
+    compare.add_argument(
+        "--catalogs",
+        type=lambda value: Path(value).resolve(),
+        help="Generated catalogs, one folder per case, for the frozen-catalog arm.",
+    )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.parquet, args.destination, args.cached_pulls, args.manifest)

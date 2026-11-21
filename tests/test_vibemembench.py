@@ -62,12 +62,75 @@ class VibeMemBenchTests(unittest.TestCase):
             )
             self.assertIn("Name the Hindsight version", run.stderr)
             run = subprocess.run(
+                [sys.executable, script, *common, "--arms", "frozen-catalog"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("Name the catalog folder", run.stderr)
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    script,
+                    *common,
+                    "--arms",
+                    "frozen-catalog",
+                    "--catalogs",
+                    folder,
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("No generated catalog for", run.stderr)
+            self.assertFalse((Path(folder) / "out").exists())
+            run = subprocess.run(
                 [sys.executable, script, *common, "--arms", "nonsense"],
                 capture_output=True,
                 text=True,
             )
             self.assertEqual(run.returncode, 2)
             self.assertIn("invalid choice", run.stderr)
+
+    def test_learned_recall_records_how_the_target_query_was_routed(self):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder) / "repo"
+            base.mkdir()
+            subprocess.run(["git", "init", "-q", str(base)], check=True)
+            record = {
+                "id": "3",
+                "title": "Fix the parser",
+                "files": ["src/parser.py"],
+                "text": "PR 3 fixed the parser in src/parser.py.",
+                "proof": "commit earlier-commit",
+            }
+            memory = bench.learned_recall(
+                base, Path(folder) / "state", [record], "Fix the parser again"
+            )
+            self.assertEqual(memory["routing"]["catalog_domains"], 0)
+            self.assertEqual(memory["routing"]["vector_records"], 0)
+            self.assertEqual(memory["routing"]["scopes"], ["unknown"])
+
+            # An absolute catalog path outside the base reaches the store.
+            catalog = Path(folder) / "catalogs" / "domains.json"
+            catalog.parent.mkdir()
+            catalog.write_text(
+                '{"version": 1, "domains": [{"id": "parsing", "name": "parser"}]}'
+            )
+            policy = {**bench.POLICY, "MEMORY_CATALOG": str(catalog)}
+            memory = bench.learned_recall(
+                base, Path(folder) / "state2", [record], "Fix the parser again", policy
+            )
+            self.assertEqual(memory["routing"]["catalog_domains"], 1)
+            self.assertEqual(memory["routing"]["scopes"], ["parsing"])
+            status = subprocess.run(
+                ["git", "-C", str(base), "status", "--porcelain"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(status.stdout, "")
 
     def test_context_uses_whole_records_and_counts_utf8_and_separators(self):
         self.assertEqual(bench.collect_context(["ä", "two", "x"], 8), "- ä\n- x")
@@ -147,6 +210,22 @@ class VibeMemBenchTests(unittest.TestCase):
         self.assertEqual(summary["hindsight"]["uncached_input_per_verified"], 40)
         self.assertEqual(summary["hindsight"]["completed_solvers"], 2)
         self.assertIsNone(summary["learned-keywords"]["uncached_input_per_verified"])
+        self.assertEqual(summary["hindsight"]["passed_tests_ignoring_budget"], 0)
+        over = {
+            "arm": "off",
+            "status": "budget-exceeded",
+            "usage": {},
+            "uncached_input_tokens": 90,
+            "verdict": {"status": "verified"},
+        }
+        failed = {**over, "verdict": {"status": "failed-tests"}}
+        blocked = {"arm": "off", "status": "gold-blocked"}
+        off = bench.outcomes([over, failed, blocked])["off"]
+        self.assertEqual((off["attempts"], off["gold_blocked"]), (2, 1))
+        self.assertEqual(off["verified"], 0)
+        self.assertEqual(off["passed_tests_ignoring_budget"], 1)
+        self.assertIsNone(off["uncached_input_per_verified"])
+        self.assertEqual(off["uncached_input_per_passed_tests_ignoring_budget"], 180)
         results.append({"arm": "hindsight", "status": "solver-timeout"})
         partial = bench.outcomes(results)["hindsight"]
         self.assertEqual(partial["attempts"], 3)

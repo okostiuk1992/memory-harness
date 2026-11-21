@@ -19,7 +19,7 @@ SCREEN_ARGS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
+.PHONY: catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -115,6 +115,11 @@ leaderboard:
 	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/qualifier-screen.json),--qualifier $(f)) \
 	  $(foreach f,$(wildcard runs/*/comparison.json),$(if $(findstring vibemembench,$(f)),,--live $(f)))
 	$(POETRY) run python benchmarks/leaderboard.py show retrieval
+
+# Propose a domain catalog for a repository. The script only reads REPO.
+catalog:
+	@test -n "$(REPO)" || (echo "Set REPO=/path/to/repository." && exit 2)
+	python3 benchmarks/build_catalog.py "$(REPO)" --out "runs/catalog/$$(basename "$(REPO)")"
 
 final-report: leaderboard live-summary | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html

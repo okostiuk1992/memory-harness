@@ -91,6 +91,11 @@ screen-indexes: screen-env | runs
 screen-models: screen-env | runs
 	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
 
+# Pool the paired live comparisons by preset pair for the report.
+.PHONY: live-summary
+live-summary:
+	$(POETRY) run python benchmarks/live_summary.py results/live-summary.json
+
 # Replay the live suites without Codex and compare the first deliveries of each preset.
 .PHONY: live-deliveries
 live-deliveries: | runs
@@ -111,7 +116,7 @@ leaderboard:
 	  $(foreach f,$(wildcard runs/*/comparison.json),$(if $(findstring vibemembench,$(f)),,--live $(f)))
 	$(POETRY) run python benchmarks/leaderboard.py show retrieval
 
-final-report: leaderboard | runs
+final-report: leaderboard live-summary | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html
 
 docker-test: | runs

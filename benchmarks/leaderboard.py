@@ -261,6 +261,11 @@ def live_entries(comparison: dict, source: str) -> list[dict]:
     return entries
 
 
+def live_suite(entry: dict) -> str:
+    """Return the suites of a live entry. Its configuration ends with them."""
+    return entry["configuration"].rpartition(" on ")[2]
+
+
 def key(entry: dict) -> str:
     return "|".join(
         [
@@ -417,9 +422,11 @@ def ranked(ledger: dict, board: str) -> list[dict]:
             ),
         )
     if board == "live":
+        # Different suites have different tasks, so rank each suite on its own.
         return sorted(
             entries,
             key=lambda e: (
+                live_suite(e),
                 -e["live"]["passed"] / e["live"]["trials"],
                 e["live"]["uncached_input_per_success"] or float("inf"),
                 e["live"].get("seconds_per_success") or float("inf"),

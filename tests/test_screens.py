@@ -13,6 +13,7 @@ import final_report  # noqa: E402
 import followup  # noqa: E402
 import leaderboard  # noqa: E402
 import live_deliveries  # noqa: E402
+import live_summary  # noqa: E402
 import memory_world  # noqa: E402
 import screen_models  # noqa: E402
 import screen_qualifier  # noqa: E402
@@ -597,6 +598,99 @@ class FinalReportTests(unittest.TestCase):
         self.assertIn("bge-small-top1", page)
 
 
+class LiveSummaryTests(unittest.TestCase):
+    def write_round(self, folder: Path, costs: dict[str, tuple[bool, int]]):
+        for arm, (passed, cost) in costs.items():
+            (folder / arm).mkdir(parents=True)
+            cases = [
+                {
+                    "case": key,
+                    "passed": passed if key == "parcel" else True,
+                    "usage": {
+                        "input_tokens": cost,
+                        "cached_input_tokens": 0,
+                        "output_tokens": 1,
+                    },
+                    "event_ids": [[1]] if arm == "after" else [[], [1]],
+                }
+                for key in ("module", "parcel", "refund", "tally")
+            ]
+            (folder / arm / "report.json").write_text(
+                json.dumps({"suite": "transfer", "cases": cases})
+            )
+
+    def test_runs_of_one_preset_pair_pool_and_render_with_a_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runs = Path(folder)
+            for name in ("first", "second"):
+                (runs / name).mkdir()
+                presets = {
+                    "before": "learned",
+                    "after": "harness-domain+keywords-filenames",
+                }
+                (runs / name / "comparison.json").write_text(
+                    json.dumps({"presets": presets})
+                )
+                for n in (1, 2):
+                    self.write_round(
+                        runs / name / f"r{n}-fixed-transfer",
+                        {"before": (False, 30000), "after": (True, 20000)},
+                    )
+            summary = live_summary.summarize(runs)
+        (c,) = summary["comparisons"]
+        self.assertEqual((c["rounds"], c["trials_per_arm"], c["tasks"]), (4, 16, 4))
+        self.assertEqual(c["lookups_per_task"], {"baseline": 2.0, "candidate": 1.0})
+        self.assertLess(c["difference"]["uncached_input_per_success"]["ci95"][1], 0)
+        self.assertEqual(final_report.live_gate(c)[0], "ok")
+        page = final_report.live_summary_section(summary)
+        self.assertIn("Module names vs Shipped domain mode (n=16)", page)
+        self.assertIn("data-tip=", page)
+        self.assertIn("Table view", page)
+        self.assertIn("Passes: the interval excludes any increase", page)
+
+    def test_the_gate_names_a_loss_of_accuracy(self):
+        c = {
+            "baseline_stats": {"passed": 8},
+            "candidate_stats": {"passed": 7},
+            "difference": {"uncached_input_per_success": {"ci95": [-0.3, -0.1]}},
+        }
+        self.assertEqual(
+            final_report.live_gate(c), ("pending", "Fails: fewer tasks passed")
+        )
+        c["candidate_stats"]["passed"] = 8
+        c["difference"]["uncached_input_per_success"]["ci95"] = [-0.3, 0.2]
+        self.assertEqual(final_report.live_gate(c)[0], "part")
+        # An interval entirely above zero shows harm.
+        c["difference"]["uncached_input_per_success"]["ci95"] = [0.05, 0.3]
+        self.assertEqual(
+            final_report.live_gate(c),
+            ("pending", "Fails: the interval shows an increase"),
+        )
+
+    def test_the_live_board_ranks_each_suite_on_its_own(self):
+        def entry(preset, suite, passed):
+            return {
+                "board": "live",
+                "arm": preset,
+                "configuration": f"Preset {preset} on {suite}",
+                "live": {
+                    "passed": passed,
+                    "trials": 4,
+                    "uncached_input_per_success": 1,
+                },
+            }
+
+        ledger = {
+            "entries": [
+                entry("a", "transfer", 2),
+                entry("b", "print", 4),
+                entry("c", "transfer", 4),
+            ]
+        }
+        ranked = [r["arm"] for r in leaderboard.ranked(ledger, "live")]
+        self.assertEqual(ranked, ["b", "c", "a"])
+
+
 class NeedMemoryGuardTests(unittest.TestCase):
     def test_only_informative_words_count_as_lexical_evidence(self):
         vocabulary = {"courier", "parcel", "weight", "kilogram", "the"}
@@ -826,8 +920,14 @@ class LeaderboardTests(unittest.TestCase):
                 "abc",
             )
         rows = leaderboard.ranked(ledger, "live")
-        rates = [r["live"]["passed"] / r["live"]["trials"] for r in rows]
-        self.assertEqual(rates, sorted(rates, reverse=True))
+        # The board ranks each suite on its own. Within a suite, pass rates fall.
+        for suite in {leaderboard.live_suite(r) for r in rows}:
+            rates = [
+                r["live"]["passed"] / r["live"]["trials"]
+                for r in rows
+                if leaderboard.live_suite(r) == suite
+            ]
+            self.assertEqual(rates, sorted(rates, reverse=True), suite)
 
 
 class FakeLaya:

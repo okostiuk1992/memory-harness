@@ -159,7 +159,52 @@ def difference(baseline, candidate, rng, samples):
             else [round(low, 1), round(high, 1)],
             "ci_excludes_zero": low > 0 or high < 0,
         }
+    if paired:
+        result["uncached_input_per_success"] = per_success_change(
+            baseline, candidate, tasks, rng, samples
+        )
     return result
+
+
+def per_success_change(baseline, candidate, tasks, rng, samples):
+    """Return the relative change in uncached input per verified success.
+
+    Resample tasks with all their repeats, so failed attempts keep their cost and the
+    repeats of one task stay together.
+    """
+    by_task = {
+        k: (
+            [t for t in baseline if t["task"] == k],
+            [t for t in candidate if t["task"] == k],
+        )
+        for k in tasks
+    }
+
+    def change(keys):
+        before = [t for k in keys for t in by_task[k][0]]
+        after = [t for k in keys for t in by_task[k][1]]
+        passed_before = sum(t["passed"] for t in before)
+        passed_after = sum(t["passed"] for t in after)
+        if not passed_before or not passed_after:
+            return None
+        cost_before = sum(t["uncached_input_tokens"] for t in before) / passed_before
+        cost_after = sum(t["uncached_input_tokens"] for t in after) / passed_after
+        return cost_after / cost_before - 1
+
+    point = change(tasks)
+    draws = sorted(
+        v
+        for v in (change(rng.choices(tasks, k=len(tasks))) for _ in range(samples))
+        if v is not None
+    )
+    if point is None or len(draws) < 0.95 * samples:
+        return None
+    low, high = draws[int(0.025 * len(draws))], draws[int(0.975 * len(draws)) - 1]
+    return {
+        "relative_change": round(point, 4),
+        "ci95": [round(low, 4), round(high, 4)],
+        "ci_excludes_zero": low > 0 or high < 0,
+    }
 
 
 def compare(groups, baseline=None, samples=10000, seed=0):

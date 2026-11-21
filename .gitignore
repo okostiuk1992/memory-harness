@@ -41,6 +41,7 @@ results/*
 !results/policy-simulation.json
 !results/leaderboard.json
 !results/decisions.json
+!results/live-summary.json
 !results/coding/
 !results/paper/
 results/coding/**

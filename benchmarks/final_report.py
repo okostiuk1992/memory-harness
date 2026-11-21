@@ -13,6 +13,7 @@ import sys
 import json
 import math
 import subprocess
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -1074,12 +1075,19 @@ def leaderboard_section(ledger: dict | None) -> str:
     lrows = leaderboard.ranked(ledger, "live")
     live_html = ""
     if lrows:
+        # The board ranks each suite on its own, so the rank restarts for each suite.
+        ranks, seen = [], {}
+        for r in lrows:
+            suite = leaderboard.live_suite(r)
+            seen[suite] = seen.get(suite, 0) + 1
+            ranks.append(seen[suite])
         lbody = "".join(
             "<tr>"
             + "".join(
                 f"<td>{c}</td>"
                 for c in [
                     str(n),
+                    esc(leaderboard.live_suite(r)),
                     esc(r["arm"]),
                     esc(r["source"]),
                     f"{r['live']['passed']}/{r['live']['trials']}",
@@ -1099,12 +1107,12 @@ def leaderboard_section(ledger: dict | None) -> str:
                 ]
             )
             + "</tr>"
-            for n, r in enumerate(lrows, 1)
+            for n, r in zip(ranks, lrows)
         )
-        live_html = f"""<div class="card"><h3>Live presets</h3><p class="note">Each row is one preset in one paired run. Ranked by
+        live_html = f"""<div class="card"><h3>Live presets</h3><p class="note">Each row is one preset in one paired run. Within each suite, ranked by
 pass rate, then uncached input per correct result, then end-to-end seconds per correct result. The same preset can differ
 a lot between runs of four tasks, which is why Phase 4 repeats every comparison.</p><table class="board"><thead><tr><th>#</th>
-<th>Preset</th><th>Run</th><th>Passed</th><th>Total input / correct result</th><th>Uncached / correct result</th>
+<th>Suite</th><th>Preset</th><th>Run</th><th>Passed</th><th>Total input / correct result</th><th>Uncached / correct result</th>
 <th>End-to-end s / correct result</th><th>Records at start</th><th>Searches after rules</th><th>Runs</th></tr></thead>
 <tbody>{lbody}</tbody></table></div>"""
     attempts = sum(1 for e in ledger["entries"] if e["board"] == "retrieval")
@@ -1578,35 +1586,48 @@ def legend(names: list[str]) -> str:
 
 
 def forest(
-    rows: list[tuple[str, float, float, float]], lo: float, hi: float, title: str
+    rows: list[tuple[str, float, float, float]],
+    lo: float,
+    hi: float,
+    title: str,
+    tick: Callable[[float], str] = lambda v: f"{v:+.2f}",
+    tip: Callable[[str, float, float, float], str] = lambda name, mid, a, b: (
+        f"{name}: {mid:+.3f} pass rate vs fixed, 95% interval {a:+.3f} to {b:+.3f}"
+    ),
 ) -> str:
-    left, width, row_h = 250, 200, 26
+    """Draw each estimate with its 95% interval. The defaults label pass-rate changes."""
+    # About 7 units per character at the page font. Long labels widen the label column.
+    char = 7
+    left = max(250, char * max((len(r[0]) for r in rows), default=0) + 20)
+    width, row_h = 200, 26
+    total = left + width + 20
     height = 30 + row_h * len(rows)
 
     def sx(v: float) -> float:
         return left + (v - lo) / (hi - lo) * width
 
+    title_x = left if left + char * len(title) <= total else 8
     out = [
-        svg_open(left + width + 20, height + 18),
-        f'<text x="{left}" y="12" class="ink">{esc(title)}</text>',
+        svg_open(total, height + 18),
+        f'<text x="{title_x}" y="12" class="ink">{esc(title)}</text>',
     ]
-    for tick in (lo, 0.0, hi):
+    for value in (lo, 0.0, hi):
+        # Leave out the zero label when it would overlap an end label. The zero line stays.
+        if value == 0.0 and min(sx(0) - sx(lo), sx(hi) - sx(0)) < 40:
+            continue
         out.append(
-            f'<text x="{sx(tick)}" y="{height + 12}" text-anchor="middle" class="muted">{tick:+.2f}</text>'
+            f'<text x="{sx(value)}" y="{height + 12}" text-anchor="middle" class="muted">{esc(tick(value))}</text>'
         )
     out.append(
         f'<line x1="{sx(0)}" x2="{sx(0)}" y1="20" y2="{height}" stroke="var(--axis)"/>'
     )
     for n, (name, mid, a, b) in enumerate(rows):
         y = 30 + n * row_h
-        tip = (
-            f"{name}: {mid:+.3f} pass rate vs fixed, 95% interval {a:+.3f} to {b:+.3f}"
-        )
         out.append(
             f'<text x="{left - 10}" y="{y + 4}" text-anchor="end">{esc(name)}</text>'
         )
         out.append(
-            f'<g data-tip="{esc(tip)}"><rect x="{left}" y="{y - 10}" width="{width}" height="20" fill="transparent"/>'
+            f'<g data-tip="{esc(tip(name, mid, a, b))}"><rect x="{left}" y="{y - 10}" width="{width}" height="20" fill="transparent"/>'
             f'<line x1="{sx(a)}" x2="{sx(b)}" y1="{y}" y2="{y}" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/>'
             f'<circle cx="{sx(mid)}" cy="{y}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>'
         )
@@ -1788,6 +1809,123 @@ about the agent. Each point is the pass-rate change against fixed retrieval, wit
 <div class="card"><h3>Learning within one store (default assumptions)</h3>{legend([POLICY_LABELS.get(v, "Fixed retrieval") for v in keep])}{curve}
 <p class="note">Fixed retrieval cannot learn. The learned first lookup starts by exploring and then settles on deeper
 lookups where they pay off.</p></div>"""
+
+
+PRESET_LABELS = {
+    "off": "Memory off",
+    "fixed": "Fixed retrieval",
+    "learned": "Shipped domain mode",
+    "learned-laya": "Domain mode with Laya",
+    "harness-domain+keywords-filenames": "Module names",
+    "harness-filenames+minilm-l6-fallback": "Embedder fallback",
+    "harness-filenames+minilm-l6-guarded": "Guarded embedder fallback",
+}
+# Phase 4 sizes rounds so that the interval can exclude this relative harm.
+HARM_MARGIN = 0.10
+
+
+def live_gate(c: dict) -> tuple[str, str]:
+    """Return the badge state and text of the Phase 4 gate for one pooled comparison."""
+    change = c["difference"].get("uncached_input_per_success")
+    passed = (c["baseline_stats"]["passed"], c["candidate_stats"]["passed"])
+    if passed[1] < passed[0]:
+        return "pending", "Fails: fewer tasks passed"
+    if change is None:
+        return "part", "Not decided: too few passed tasks for the ratio"
+    low, high = change["ci95"]
+    if low > 0:
+        return "pending", "Fails: the interval shows an increase"
+    if high < 0:
+        return "ok", "Passes: the interval excludes any increase"
+    if high < HARM_MARGIN:
+        return "ok", f"Passes: the interval excludes a {HARM_MARGIN:.0%} increase"
+    return "part", "Not decided: the interval includes harm"
+
+
+def live_summary_section(summary: dict | None) -> str:
+    """Draw each pooled paired difference with its 95% interval, and the table view."""
+    if not summary or not summary["comparisons"]:
+        return pending(
+            "Pooled live comparisons",
+            "No paired Codex comparison is pooled yet.",
+            "make live-summary",
+        )
+    rows = summary["comparisons"]
+
+    def name(c: dict) -> str:
+        return f"{PRESET_LABELS.get(c['candidate'], c['candidate'])} vs {PRESET_LABELS.get(c['baseline'], c['baseline'])}"
+
+    cost = [
+        (
+            f"{name(c)} (n={c['trials_per_arm']})",
+            c["difference"]["uncached_input_per_success"]["relative_change"],
+            *c["difference"]["uncached_input_per_success"]["ci95"],
+        )
+        for c in rows
+        if c["difference"].get("uncached_input_per_success")
+    ]
+    passes = [
+        (
+            f"{name(c)} (n={c['trials_per_arm']})",
+            c["difference"]["pass_rate"]["difference"],
+            *c["difference"]["pass_rate"]["ci95"],
+        )
+        for c in rows
+    ]
+
+    def bounds(items: list[tuple[str, float, float, float]]) -> tuple[float, float]:
+        low = min(min(i[2] for i in items), -HARM_MARGIN)
+        high = max(max(i[3] for i in items), HARM_MARGIN)
+        return low - 0.05, high + 0.05
+
+    cost_chart = forest(
+        cost,
+        *bounds(cost),
+        "Uncached input per verified success, relative change",
+        tick=lambda v: f"{v:+.0%}",
+        tip=lambda n, m, a, b: (
+            f"{n}: {m:+.1%} uncached input per verified success, 95% interval {a:+.1%} to {b:+.1%}"
+        ),
+    )
+    pass_chart = forest(
+        passes,
+        *bounds(passes),
+        "Pass rate, difference",
+        tick=lambda v: f"{v * 100:+.0f} pts",
+        tip=lambda n, m, a, b: (
+            f"{n}: {m * 100:+.1f} pts pass rate, 95% interval {a * 100:+.1f} to {b * 100:+.1f}"
+        ),
+    )
+    body = []
+    for c in rows:
+        change = c["difference"].get("uncached_input_per_success")
+        state, verdict = live_gate(c)
+        p = c["difference"]["pass_rate"]
+        body.append(
+            [
+                esc(PRESET_LABELS.get(c["baseline"], c["baseline"])),
+                esc(PRESET_LABELS.get(c["candidate"], c["candidate"])),
+                esc(", ".join(c["suites"])),
+                f"{c['rounds']} round{'s' if c['rounds'] != 1 else ''}, {c['tasks']} tasks, {c['trials_per_arm']} per arm",
+                f"{c['baseline_stats']['passed']}/{c['trials_per_arm']} → {c['candidate_stats']['passed']}/{c['trials_per_arm']}",
+                f"{p['difference'] * 100:+.1f} pts ({p['ci95'][0] * 100:+.1f} to {p['ci95'][1] * 100:+.1f})",
+                f"{change['relative_change']:+.1%} ({change['ci95'][0]:+.1%} to {change['ci95'][1]:+.1%})"
+                if change
+                else NOT_RECORDED,
+                f"{c['lookups_per_task']['baseline']:.2f} → {c['lookups_per_task']['candidate']:.2f}"
+                if c["lookups_per_task"]
+                else NOT_RECORDED,
+                f'<span class="badge {state}">{esc(verdict)}</span>',
+            ]
+        )
+    return f"""<p>Each comparison pools every round of <code>make compare</code> for one pair of presets. The Phase 4 gate needs
+no loss of accuracy, and a 95% interval for uncached input per verified success that excludes harm. Failed attempts keep
+their cost. The intervals resample tasks and keep the repeats of a task together, so a suite with few tasks gives wide
+intervals. Source: <code>results/live-summary.json</code>, from <code>benchmarks/live_summary.py</code>.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px">
+<div class="card">{cost_chart}<p class="note">A point left of zero means less uncached input for each verified success.
+The gate treats an increase of {HARM_MARGIN:.0%} or more as harm.</p></div><div class="card">{pass_chart}</div></div>
+{table(["Baseline", "Candidate", "Suites", "Size", "Passed", "Pass rate (95%)", "Uncached input per verified success (95%)", "Lookups per task", "Phase 4 gate"], body)}"""
 
 
 def live_section(paths: list[Path]) -> str:
@@ -2149,6 +2287,7 @@ def render(args: argparse.Namespace) -> str:
         )
     ledger = load(results / "leaderboard.json")
     chosen = load(results / "decisions.json")
+    pooled = load(results / "live-summary.json")
     live = sorted(
         p
         for p in args.runs.glob("*/comparison.json")
@@ -2253,6 +2392,7 @@ finalists, vector indexes, and the policy simulation.</p>
 {index_section(indexes)}
 {policy_section(policy)}
 <h2 id="live">Live run details</h2>
+{live_summary_section(pooled)}
 {f"<details><summary>Show the measure tables of each paired Codex run</summary>{live_section(live)}</details>" if live else live_section(live)}
 <h2 id="external">Comparison with other memory systems</h2>{external_section(external)}
 <h2 id="limits">Method and limits</h2><ul>

@@ -292,6 +292,26 @@ class BootstrapTests(unittest.TestCase):
             report["groups"]["base"]["repeat_spread"]["print/a"]["repeats"], 5
         )
 
+    def test_per_success_change_keeps_the_cost_of_failed_attempts(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            base = [self.row(t, True, 100) for _ in range(5) for t in "abcd"]
+            cheaper = [self.row(t, True, 50) for _ in range(5) for t in "abcd"]
+            # The same cost per attempt, but task a always fails: 2000 tokens buy 15 passes.
+            failing = [self.row(t, t != "a", 100) for _ in range(5) for t in "abcd"]
+            groups = {
+                "base": [self.write(folder, "a.json", base)],
+                "cheaper": [self.write(folder, "b.json", cheaper)],
+                "failing": [self.write(folder, "c.json", failing)],
+            }
+            report = stats.compare(groups, "base", samples=2000)
+        cheaper = report["differences"]["cheaper"]["uncached_input_per_success"]
+        self.assertEqual(cheaper["relative_change"], -0.5)
+        self.assertTrue(cheaper["ci_excludes_zero"])
+        failing = report["differences"]["failing"]["uncached_input_per_success"]
+        self.assertAlmostEqual(failing["relative_change"], 1 / 3, places=3)
+
     def test_rejects_rows_without_usage(self):
         import tempfile
 

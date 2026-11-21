@@ -187,16 +187,42 @@ make compare BASELINE=harness-domain+keywords-filenames CANDIDATE=harness-filena
 
 4. Repeat for `library` and `dispatch`. Combine the reports with `benchmarks/stats.py`. Report accuracy, uncached input per verified success, and repeat searches.
 5. Size the remaining rounds from the measured spread. Compute how many rounds give a 95% interval for uncached input per verified success that can exclude a harm of 10%. Ask the user for that quota before more rounds.
-6. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the selected policy. Set `--max-input-tokens` to the approved budget.
+6. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the leading preset, `harness-filenames+minilm-l6-guarded`. Mix `transfer` and `library` tasks. Ask the user for the task count and the `--max-input-tokens` budget first. Run it only after the direct comparison below.
 7. Measure abstention live. Use `vector_scores` in the event history to find fallback records on tasks that need no memory. Compare the pass rate, tokens, and time of those tasks with the tasks that received no record. If those records cost an outcome, test a need-memory decision before Phase 5.
 
 8. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
 
-Gate: the candidate does not lose accuracy, and its uncached input per verified success is not worse with a 95% interval that excludes harm.
+### Results so far
+
+- The delivery check found that module names changed no first delivery on `print`, `dispatch`, or `library`. The `transfer` suite adds four cases that exercise the tools.
+- The unguarded embedder added a rule to tasks that need no memory. Codex passed all 12 such pairs, but used +5,150 uncached tokens per task (95% +394 to +9,693).
+- `MEMORY_VECTOR_GUARD=on` skips the fallback when an informative request word occurs in an active record. The preset `harness-filenames+minilm-l6-guarded` uses it.
+- Against module names, the guarded preset passed 47 of 48 tasks, against 44 of 48. Its uncached input per verified success changed by −18.5% (95% −29.2% to −7.5%).
+
+The `transfer` suite hides each rule from the shipped ranking by design. Its gains show that a tool works. They do not show how often it helps in real work. Phase 5 measures that on real repositories.
+
+### Direct comparison with the shipped mode
+
+The leading preset has not been compared live with `learned`, the shipped `domain` mode. A chain of two comparisons is not a direct test. Run it before the long run.
+
+```sh
+make compare BASELINE=learned CANDIDATE=harness-filenames+minilm-l6-guarded SUITE=transfer ROUNDS=6 COMPARE_OUTPUT=runs/live-transfer-leader
+make compare BASELINE=learned CANDIDATE=harness-filenames+minilm-l6-guarded SUITE=library ROUNDS=6 COMPARE_OUTPUT=runs/live-library-leader
+```
+
+Then run `make final-report`. `results/live-summary.json` pools the rounds by preset pair.
+
+Gate: the candidate does not lose accuracy, and its uncached input per verified success is not worse with a 95% interval that excludes harm. `benchmarks/stats.py` resamples tasks with all their repeats, so failed attempts keep their cost. The report applies this rule to the interval of the relative change:
+
+- It passes when the upper bound is below +10%, the harm margin. An upper bound below zero also excludes any increase.
+- It fails when fewer tasks pass, or when the whole interval is above zero.
+- Otherwise it is not decided.
+
+The gate applies to the leading preset against `learned`.
 
 ## Phase 5. Freeze and compare with other systems
 
-1. Tag the frozen configuration. Record the commit, the settings, and the model revisions in `results/frozen-config.json`.
+1. Tag the frozen configuration. Record the commit, the settings, and the model revisions in `results/frozen-config.json`. If the Phase 4 gate holds, the frozen configuration is `harness-filenames+minilm-l6-guarded`: `MEMORY_MODE=domain`, `MEMORY_CLASSIFIER=rules-modules`, `MEMORY_RETRIEVAL=hybrid`, `MEMORY_VECTOR_GUARD=on`, `MEMORY_ADAPTIVE_INITIAL=learned`, and `MEMORY_ADAPTIVE_POLICY=ucb`. Making these settings the default is a change that needs the user's approval.
 2. Prepare a larger VibeMemBench subset. Start with 30 targets from different repositories. Use the existing `vibemembench.py prepare` flow.
 3. Add arms one at a time. Give every arm the same history text, a 2,048-byte memory budget, one target lookup, and one Codex turn.
    - Frozen configuration

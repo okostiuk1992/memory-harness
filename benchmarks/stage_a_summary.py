@@ -2,13 +2,15 @@
 
 Stage A runs in several folders, runs/vibemembench-stage-a-*/comparison.json. Each folder
 runs some cases with some arms. A case whose gold patch fails has no arm results there. A
-later folder can run the arms on that case. This script joins the folders by case and arm
-and rescores each saved verdict with the upstream resolve rule. benchmarks/stats.py
-computes the intervals: it resamples cases.
+later folder can run the arms on that case. This script joins the folders by case, arm, and
+attempt, and rescores each saved verdict with the upstream resolve rule.
+
+By default the summary uses attempt 1 only, the Phase 5 comparison. With --all-attempts it
+pools every attempt. The intervals resample cases and keep all attempts of a case together.
 
 A solver that reaches its time limit reports no token usage. The summary counts its
 uncached input as zero, so the cost of an arm with a timeout is a lower bound. The paired
-cost change leaves out the cases where either arm timed out.
+cost change leaves out the cases where either arm timed out in any attempt.
 """
 
 import argparse
@@ -16,9 +18,10 @@ import json
 import random
 import sqlite3
 import statistics
+from collections.abc import Callable
 from pathlib import Path
 
-from stats import difference, interval, per_success, per_success_change
+from stats import difference, per_success_change
 from vibemembench import BUDGET, routing
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +63,7 @@ def outcome(row: dict) -> dict:
             status = "budget-exceeded"
     usage = row.get("usage") or {}
     return {
+        "attempt": row.get("attempt", 1),
         "status": status,
         "passed": status == "verified",
         "passed_any_cost": tests,
@@ -87,8 +91,8 @@ def stored_routing(folder: Path) -> dict | None:
 
 
 def collect(paths: list[Path]) -> tuple[dict, dict]:
-    """Return the arm results by (case, arm) and the gold result of each case."""
-    results: dict[tuple[str, str], dict] = {}
+    """Return the attempts by (case, arm) and the gold result of each case."""
+    results: dict[tuple[str, str], list[dict]] = {}
     gold: dict[str, dict] = {}
     for path in paths:
         data = json.loads(path.read_text())
@@ -106,96 +110,115 @@ def collect(paths: list[Path]) -> tuple[dict, dict]:
         for row in data["results"]:
             if row["status"] == "gold-blocked":
                 continue
-            key = (row["case"], row["arm"])
-            if key in results:
-                raise ValueError(f"Two runs report {key[1]} on {key[0]}.")
             result = outcome(row)
+            attempts = results.setdefault((row["case"], row["arm"]), [])
+            if any(r["attempt"] == result["attempt"] for r in attempts):
+                raise ValueError(
+                    f"Two runs report {row['arm']} attempt {result['attempt']} on {row['case']}."
+                )
+            folder = (
+                row["arm"]
+                if result["attempt"] == 1
+                else f"{row['arm']}-a{result['attempt']}"
+            )
             route = (row.get("memory") or {}).get("routing")
             if route is None and row["arm"].startswith("frozen"):
-                route = stored_routing(path.parent / row["case"] / row["arm"])
+                route = stored_routing(path.parent / row["case"] / folder)
             result["routing"] = route
             result["source"] = shown(path.parent)
-            results[key] = result
+            attempts.append(result)
+    for attempts in results.values():
+        attempts.sort(key=lambda r: r["attempt"])
     return results, gold
 
 
 def trials(results: dict, arm: str, cases: list[str]) -> list[dict]:
-    """Return stats.py trials. A timeout counts zero tokens, so the cost is a lower bound."""
-    out = []
-    for case in cases:
-        r = results[(case, arm)]
-        out.append(
-            {
-                "task": case,
-                "passed": r["passed"],
-                "uncached_input_tokens": r["uncached_input_tokens"] or 0,
-                "input_tokens": r["input_tokens"] or 0,
-                "output_tokens": r["output_tokens"] or 0,
-            }
-        )
-    return out
+    """Return stats.py trials, one per attempt. A timeout counts zero tokens."""
+    return [
+        {
+            "task": case,
+            "passed": r["passed"],
+            "uncached_input_tokens": r["uncached_input_tokens"] or 0,
+            "input_tokens": r["input_tokens"] or 0,
+            "output_tokens": r["output_tokens"] or 0,
+        }
+        for case in cases
+        for r in results[(case, arm)]
+    ]
 
 
-def per_verified_ci(
-    values: list[float], passed: list[bool], rng: random.Random
+def case_ratio_ci(
+    groups: list[list[dict]],
+    numerator: Callable[[dict], float],
+    denominator: Callable[[dict], float],
+    rng: random.Random,
+    digits: int = 1,
 ) -> list[float] | None:
-    """Resample cases, so failed attempts keep their cost. Return None when few draws pass."""
-    pairs = list(zip(values, passed))
+    """Resample cases with all their attempts. Return None when few draws have a denominator."""
+    totals = [
+        (sum(numerator(r) for r in g), sum(denominator(r) for r in g)) for g in groups
+    ]
     draws = []
     for _ in range(SAMPLES):
-        sample = rng.choices(pairs, k=len(pairs))
-        count = sum(p for _, p in sample)
-        if count:
-            draws.append(sum(v for v, _ in sample) / count)
+        sample = rng.choices(totals, k=len(totals))
+        below = sum(d for _, d in sample)
+        if below:
+            draws.append(sum(n for n, _ in sample) / below)
     if len(draws) < 0.95 * SAMPLES:
         return None
     draws.sort()
     return [
-        round(draws[int(0.025 * len(draws))], 1),
-        round(draws[int(0.975 * len(draws)) - 1], 1),
+        round(draws[int(0.025 * len(draws))], digits),
+        round(draws[int(0.975 * len(draws)) - 1], digits),
     ]
 
 
+def end_to_end(r: dict) -> float:
+    return r["seconds"] + (r["lookup_seconds"] or 0)
+
+
 def arm_summary(results: dict, arm: str, cases: list[str], rng: random.Random) -> dict:
-    rows = [results[(case, arm)] for case in cases]
-    group = trials(results, arm, cases)
+    groups = [results[(case, arm)] for case in cases]
+    rows = [r for g in groups for r in g]
     verified = sum(r["passed"] for r in rows)
-    seconds = [r["seconds"] for r in rows if r["seconds"] is not None]
-    timed = len(seconds) == len(rows)
-    end_to_end = (
-        [r["seconds"] + (r["lookup_seconds"] or 0) for r in rows] if timed else []
-    )
+    tokens = sum(r["uncached_input_tokens"] or 0 for r in rows)
+    timed = all(r["seconds"] is not None for r in rows)
     lookups = sorted(
         r["lookup_seconds"] for r in rows if r["lookup_seconds"] is not None
     )
     routes = [r["routing"] for r in rows if r["routing"]]
     timeouts = sum(not r["completed"] for r in rows)
     return {
-        "cases": len(rows),
+        "cases": len(groups),
+        "attempts": len(rows),
         "verified": verified,
         "verified_rate": round(verified / len(rows), 4),
-        "verified_rate_ci95": [
-            round(v, 4)
-            for v in interval([float(r["passed"]) for r in rows], rng, SAMPLES)
-        ],
+        "verified_rate_ci95": case_ratio_ci(
+            groups, lambda r: float(r["passed"]), lambda r: 1.0, rng, 4
+        ),
         "passed_tests_ignoring_budget": sum(r["passed_any_cost"] for r in rows),
         "budget_exceeded": sum(r["status"] == "budget-exceeded" for r in rows),
         "solver_timeouts": timeouts,
-        "uncached_input_per_verified": round(
-            sum(t["uncached_input_tokens"] for t in group) / verified, 1
-        )
+        "uncached_input_per_verified": round(tokens / verified, 1)
         if verified
         else None,
-        "uncached_input_per_verified_ci95": per_success(group, rng, SAMPLES),
+        "uncached_input_per_verified_ci95": case_ratio_ci(
+            groups,
+            lambda r: r["uncached_input_tokens"] or 0,
+            lambda r: float(r["passed"]),
+            rng,
+        ),
         "cost_is_lower_bound": timeouts > 0,
-        "seconds_per_verified": round(sum(seconds) / verified, 1)
+        "seconds_per_verified": round(sum(r["seconds"] for r in rows) / verified, 1)
         if verified and timed
         else None,
-        "end_to_end_seconds_per_verified": round(sum(end_to_end) / verified, 1)
+        "end_to_end_seconds_per_verified": round(
+            sum(end_to_end(r) for r in rows) / verified, 1
+        )
         if verified and timed
         else None,
-        "end_to_end_seconds_per_verified_ci95": per_verified_ci(
-            end_to_end, [r["passed"] for r in rows], rng
+        "end_to_end_seconds_per_verified_ci95": case_ratio_ci(
+            groups, end_to_end, lambda r: float(r["passed"]), rng
         )
         if timed
         else None,
@@ -214,6 +237,11 @@ def arm_summary(results: dict, arm: str, cases: list[str], rng: random.Random) -
     }
 
 
+def pass_share(results: dict, case: str, arm: str) -> float:
+    attempts = results[(case, arm)]
+    return sum(r["passed"] for r in attempts) / len(attempts)
+
+
 def pair_summary(
     results: dict, baseline: str, candidate: str, cases: list[str], rng: random.Random
 ) -> dict:
@@ -223,8 +251,8 @@ def pair_summary(
     complete = [
         case
         for case in cases
-        if results[(case, baseline)]["completed"]
-        and results[(case, candidate)]["completed"]
+        if all(r["completed"] for r in results[(case, baseline)])
+        and all(r["completed"] for r in results[(case, candidate)])
     ]
     cost = per_success_change(
         [t for t in before if t["task"] in complete],
@@ -237,12 +265,14 @@ def pair_summary(
         "baseline": baseline,
         "candidate": candidate,
         "cases": len(cases),
+        "attempts": [len(before), len(after)],
+        # With one attempt per case, these count the cases that only one arm verified.
         "baseline_only": sum(
-            results[(c, baseline)]["passed"] and not results[(c, candidate)]["passed"]
+            pass_share(results, c, baseline) > pass_share(results, c, candidate)
             for c in cases
         ),
         "candidate_only": sum(
-            results[(c, candidate)]["passed"] and not results[(c, baseline)]["passed"]
+            pass_share(results, c, candidate) > pass_share(results, c, baseline)
             for c in cases
         ),
         "pass_rate": diff["pass_rate"],
@@ -251,46 +281,87 @@ def pair_summary(
     }
 
 
-def summarize(paths: list[Path], seed: int = 0) -> dict:
+def summarize(
+    paths: list[Path],
+    seed: int = 0,
+    arms: list[str] | None = None,
+    all_attempts: bool = False,
+    pairs: list[tuple[str, str]] | None = None,
+) -> dict:
     rng = random.Random(seed)
     results, gold = collect(paths)
-    arms = [a for a in ARM_ORDER if any(arm == a for _, arm in results)]
-    ran = {arm: sorted(c for c, a in results if a == arm) for arm in arms}
-    common = sorted(set.intersection(*(set(v) for v in ran.values()))) if arms else []
-    pairs = []
-    for baseline, candidate in PAIRS:
+    if not all_attempts:
+        results = {
+            key: [r for r in rows if r["attempt"] == 1] for key, rows in results.items()
+        }
+        results = {key: rows for key, rows in results.items() if rows}
+    order = arms or ARM_ORDER
+    present = [a for a in order if any(arm == a for _, arm in results)]
+    ran = {arm: sorted(c for c, a in results if a == arm) for arm in present}
+    common = (
+        sorted(set.intersection(*(set(v) for v in ran.values()))) if present else []
+    )
+    compared = []
+    for baseline, candidate in pairs or PAIRS:
         if baseline in ran and candidate in ran:
             shared = sorted(set(ran[baseline]) & set(ran[candidate]))
             if shared:
-                pairs.append(pair_summary(results, baseline, candidate, shared, rng))
+                compared.append(pair_summary(results, baseline, candidate, shared, rng))
     return {
-        "version": 1,
+        "version": 2,
         "sources": sorted(shown(p) for p in paths),
         "rule": "Upstream resolve rule: passed_match and no verifier error. "
         "A run over the solver token budget fails the official count.",
+        "attempts": "all" if all_attempts else "first",
         "budget": BUDGET,
         "samples": SAMPLES,
         "seed": seed,
-        "arms": arms,
+        "arms": present,
         "common_cases": common,
         "arm_cases": {arm: len(v) for arm, v in ran.items()},
-        "summary": {arm: arm_summary(results, arm, common, rng) for arm in arms},
-        "pairs": pairs,
+        "summary": {arm: arm_summary(results, arm, common, rng) for arm in present},
+        "pairs": compared,
         "excluded": {name: g for name, g in sorted(gold.items()) if not g["verified"]},
         "cases": {
-            case: {arm: results[(case, arm)] for arm in arms if (case, arm) in results}
+            case: {
+                arm: results[(case, arm)] if all_attempts else results[(case, arm)][0]
+                for arm in present
+                if (case, arm) in results
+            }
             for case in sorted({c for c, _ in results})
         },
     }
+
+
+def pair_arg(value: str) -> tuple[str, str]:
+    baseline, _, candidate = value.partition(":")
+    if not baseline or not candidate:
+        raise argparse.ArgumentTypeError(f"Use BASELINE:CANDIDATE, not {value!r}.")
+    return baseline, candidate
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("output", type=Path)
     parser.add_argument("--runs", type=Path, default=ROOT / "runs")
+    parser.add_argument(
+        "--all-attempts",
+        action="store_true",
+        help="Pool every attempt. By default the summary uses attempt 1 only.",
+    )
+    parser.add_argument("--arms", nargs="+", help="The arms to summarize, in order.")
+    parser.add_argument(
+        "--pair",
+        action="append",
+        type=pair_arg,
+        metavar="BASELINE:CANDIDATE",
+        help="A paired comparison. By default the Stage A pairs.",
+    )
     args = parser.parse_args()
     paths = sorted(args.runs.resolve().glob("vibemembench-stage-a-*/comparison.json"))
-    summary = summarize(paths)
+    summary = summarize(
+        paths, arms=args.arms, all_attempts=args.all_attempts, pairs=args.pair
+    )
     args.output.write_text(json.dumps(summary, indent=2) + "\n")
     print(
         f"{len(summary['common_cases'])} common cases, arms {', '.join(summary['arms'])}. "

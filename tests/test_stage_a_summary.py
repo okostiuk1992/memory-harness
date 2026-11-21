@@ -104,8 +104,56 @@ class StageASummaryTests(unittest.TestCase):
                 {},
                 [row("a", "off", "verified", verdict=verdict(True))],
             )
-            with self.assertRaisesRegex(ValueError, "Two runs report off on a"):
+            with self.assertRaisesRegex(
+                ValueError, "Two runs report off attempt 1 on a"
+            ):
                 pool.summarize([first, later, duplicate])
+
+    def test_repeats_pool_by_case_and_the_default_keeps_attempt_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = write(
+                Path(folder),
+                "vibemembench-stage-a-b1",
+                {"a": verdict(True) | {"status": "verified"}},
+                [
+                    row("a", "notes", "verified", verdict=verdict(True)),
+                    row("a", "frozen", "failed-tests", verdict=verdict(False)),
+                ],
+            )
+            repeats = write(
+                Path(folder),
+                "vibemembench-stage-a-p7",
+                {"a": verdict(True) | {"status": "verified"}},
+                [
+                    row(
+                        "a", "notes", "failed-tests", attempt=2, verdict=verdict(False)
+                    ),
+                    row(
+                        "a", "notes", "failed-tests", attempt=3, verdict=verdict(False)
+                    ),
+                    row("a", "frozen", "verified", attempt=2, verdict=verdict(True)),
+                    row("a", "frozen", "verified", attempt=3, verdict=verdict(True)),
+                ],
+            )
+            first_only = pool.summarize([first, repeats])
+            self.assertEqual(first_only["summary"]["notes"]["attempts"], 1)
+            self.assertEqual(first_only["summary"]["frozen"]["verified"], 0)
+
+            pooled = pool.summarize(
+                [first, repeats],
+                arms=["notes", "frozen"],
+                all_attempts=True,
+                pairs=[("notes", "frozen")],
+            )
+            notes, frozen = pooled["summary"]["notes"], pooled["summary"]["frozen"]
+            self.assertEqual((notes["attempts"], notes["verified"]), (3, 1))
+            self.assertEqual((frozen["attempts"], frozen["verified"]), (3, 2))
+            (pair,) = pooled["pairs"]
+            self.assertEqual(pair["attempts"], [3, 3])
+            # Frozen verified more attempts of case a than the notes did.
+            self.assertEqual((pair["baseline_only"], pair["candidate_only"]), (0, 1))
+            self.assertAlmostEqual(pair["pass_rate"]["difference"], 1 / 3, places=4)
+            self.assertEqual(len(pooled["cases"]["a"]["notes"]), 3)
 
 
 if __name__ == "__main__":

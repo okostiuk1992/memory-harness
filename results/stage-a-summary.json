@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": [
     "runs/vibemembench-stage-a-b1/comparison.json",
     "runs/vibemembench-stage-a-b2/comparison.json",
@@ -12,6 +12,7 @@
     "runs/vibemembench-stage-a-r2-mpmath/comparison.json"
   ],
   "rule": "Upstream resolve rule: passed_match and no verifier error. A run over the solver token budget fails the official count.",
+  "attempts": "first",
   "budget": {
     "memory_utf8_bytes": 2048,
     "target_lookups": 1,
@@ -69,6 +70,7 @@
   "summary": {
     "frozen": {
       "cases": 28,
+      "attempts": 28,
       "verified": 19,
       "verified_rate": 0.6786,
       "verified_rate_ci95": [
@@ -81,7 +83,7 @@
       "uncached_input_per_verified": 67398.6,
       "uncached_input_per_verified_ci95": [
         50372.0,
-        96342.13333333333
+        96342.1
       ],
       "cost_is_lower_bound": true,
       "seconds_per_verified": 195.9,
@@ -101,6 +103,7 @@
     },
     "frozen-catalog": {
       "cases": 28,
+      "attempts": 28,
       "verified": 16,
       "verified_rate": 0.5714,
       "verified_rate_ci95": [
@@ -112,8 +115,8 @@
       "solver_timeouts": 3,
       "uncached_input_per_verified": 77281.3,
       "uncached_input_per_verified_ci95": [
-        53490.85,
-        122294.15384615384
+        53490.8,
+        122294.2
       ],
       "cost_is_lower_bound": true,
       "seconds_per_verified": 233.2,
@@ -133,6 +136,7 @@
     },
     "off": {
       "cases": 28,
+      "attempts": 28,
       "verified": 18,
       "verified_rate": 0.6429,
       "verified_rate_ci95": [
@@ -144,7 +148,7 @@
       "solver_timeouts": 1,
       "uncached_input_per_verified": 81374.6,
       "uncached_input_per_verified_ci95": [
-        59291.09090909091,
+        59291.1,
         119753.0
       ],
       "cost_is_lower_bound": true,
@@ -160,6 +164,7 @@
     },
     "notes": {
       "cases": 28,
+      "attempts": 28,
       "verified": 19,
       "verified_rate": 0.6786,
       "verified_rate_ci95": [
@@ -171,8 +176,8 @@
       "solver_timeouts": 2,
       "uncached_input_per_verified": 60607.1,
       "uncached_input_per_verified_ci95": [
-        48199.90909090909,
-        82424.71428571429
+        48199.9,
+        82424.7
       ],
       "cost_is_lower_bound": true,
       "seconds_per_verified": 184.0,
@@ -187,6 +192,7 @@
     },
     "full-history": {
       "cases": 28,
+      "attempts": 28,
       "verified": 18,
       "verified_rate": 0.6429,
       "verified_rate_ci95": [
@@ -198,8 +204,8 @@
       "solver_timeouts": 2,
       "uncached_input_per_verified": 86354.9,
       "uncached_input_per_verified_ci95": [
-        61044.818181818184,
-        132409.46153846153
+        61044.8,
+        132409.5
       ],
       "cost_is_lower_bound": true,
       "seconds_per_verified": 207.5,
@@ -218,6 +224,10 @@
       "baseline": "off",
       "candidate": "frozen",
       "cases": 28,
+      "attempts": [
+        28,
+        28
+      ],
       "baseline_only": 3,
       "candidate_only": 4,
       "pass_rate": {
@@ -242,6 +252,10 @@
       "baseline": "frozen",
       "candidate": "frozen-catalog",
       "cases": 28,
+      "attempts": [
+        28,
+        28
+      ],
       "baseline_only": 6,
       "candidate_only": 3,
       "pass_rate": {
@@ -266,6 +280,10 @@
       "baseline": "off",
       "candidate": "frozen-catalog",
       "cases": 28,
+      "attempts": [
+        28,
+        28
+      ],
       "baseline_only": 4,
       "candidate_only": 2,
       "pass_rate": {
@@ -290,6 +308,10 @@
       "baseline": "off",
       "candidate": "notes",
       "cases": 28,
+      "attempts": [
+        28,
+        28
+      ],
       "baseline_only": 3,
       "candidate_only": 4,
       "pass_rate": {
@@ -314,6 +336,10 @@
       "baseline": "off",
       "candidate": "full-history",
       "cases": 28,
+      "attempts": [
+        28,
+        28
+      ],
       "baseline_only": 5,
       "candidate_only": 5,
       "pass_rate": {
@@ -354,6 +380,7 @@
   "cases": {
     "adamchainz__flake8-comprehensions-553": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -375,6 +402,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -397,6 +425,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -411,6 +440,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -425,6 +455,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -441,6 +472,7 @@
     },
     "aio-libs__aiohttp-8720": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -463,6 +495,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -491,6 +524,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -505,6 +539,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -519,6 +554,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -535,6 +571,7 @@
     },
     "alteryx__woodwork-1557": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -556,6 +593,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -578,6 +616,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -592,6 +631,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -606,6 +646,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -622,6 +663,7 @@
     },
     "apiflask__apiflask-382": {
       "frozen": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -643,6 +685,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -667,6 +710,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": false,
@@ -681,6 +725,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -695,6 +740,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -711,6 +757,7 @@
     },
     "aws-cloudformation__cfn-lint-2387": {
       "frozen": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -732,6 +779,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -755,6 +803,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": false,
@@ -769,6 +818,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": false,
@@ -783,6 +833,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": false,
@@ -799,6 +850,7 @@
     },
     "bashtage__arch-752": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -821,6 +873,7 @@
         "source": "runs/vibemembench-stage-a-r2-arch"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -849,6 +902,7 @@
         "source": "runs/vibemembench-stage-a-r2-arch"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -863,6 +917,7 @@
         "source": "runs/vibemembench-stage-a-r2-arch"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -877,6 +932,7 @@
         "source": "runs/vibemembench-stage-a-r2-arch"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -893,6 +949,7 @@
     },
     "codezonediitj__pydatastructs-253": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -915,6 +972,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -938,6 +996,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -952,6 +1011,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -966,6 +1026,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -982,6 +1043,7 @@
     },
     "cs-si__eodag-1717": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1004,6 +1066,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1040,6 +1103,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1054,6 +1118,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1068,6 +1133,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1084,6 +1150,7 @@
     },
     "delgan__loguru-985": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1106,6 +1173,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1128,6 +1196,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1142,6 +1211,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1156,6 +1226,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1172,6 +1243,7 @@
     },
     "elastic__curator-1437": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1194,6 +1266,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1223,6 +1296,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1237,6 +1311,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1251,6 +1326,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1267,6 +1343,7 @@
     },
     "fatiando__harmonica-478": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1289,6 +1366,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1311,6 +1389,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1325,6 +1404,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1339,6 +1419,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1355,6 +1436,7 @@
     },
     "getmoto__moto-8780": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1377,6 +1459,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1401,6 +1484,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1415,6 +1499,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1429,6 +1514,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1445,6 +1531,7 @@
     },
     "hdmf-dev__hdmf-839": {
       "frozen": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -1467,6 +1554,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1494,6 +1582,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -1508,6 +1597,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1522,6 +1612,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -1538,6 +1629,7 @@
     },
     "hypothesisworks__hypothesis-2653": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1559,6 +1651,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -1581,6 +1674,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1595,6 +1689,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1609,6 +1704,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1625,6 +1721,7 @@
     },
     "ipython__traitlets-670": {
       "frozen": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -1647,6 +1744,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1672,6 +1770,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1686,6 +1785,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1700,6 +1800,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -1716,6 +1817,7 @@
     },
     "mpmath__mpmath-881": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1738,6 +1840,7 @@
         "source": "runs/vibemembench-stage-a-r2-mpmath"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1760,6 +1863,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1774,6 +1878,7 @@
         "source": "runs/vibemembench-stage-a-r2-mpmath"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1788,6 +1893,7 @@
         "source": "runs/vibemembench-stage-a-r2-mpmath"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1804,6 +1910,7 @@
     },
     "neurodatawithoutborders__pynwb-998": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1825,6 +1932,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1855,6 +1963,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1869,6 +1978,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1883,6 +1993,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1899,6 +2010,7 @@
     },
     "pallets__click-1915": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1920,6 +2032,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1947,6 +2060,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1961,6 +2075,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -1975,6 +2090,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -1991,6 +2107,7 @@
     },
     "pandas-dev__pandas-59080": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2013,6 +2130,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2038,6 +2156,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2052,6 +2171,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2066,6 +2186,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2082,6 +2203,7 @@
     },
     "pybamm-team__pybamm-4267": {
       "frozen": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": false,
@@ -2104,6 +2226,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2128,6 +2251,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2142,6 +2266,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2156,6 +2281,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -2172,6 +2298,7 @@
     },
     "pyccel__pyccel-2019": {
       "frozen": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2194,6 +2321,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2216,6 +2344,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2230,6 +2359,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2244,6 +2374,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2260,6 +2391,7 @@
     },
     "pyqtgraph__pyqtgraph-2648": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2282,6 +2414,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2304,6 +2437,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2318,6 +2452,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2332,6 +2467,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2348,6 +2484,7 @@
     },
     "s-knibbs__dataclasses-jsonschema-64": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2370,6 +2507,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2392,6 +2530,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2406,6 +2545,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2420,6 +2560,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2436,6 +2577,7 @@
     },
     "scikit-build__scikit-build-core-793": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2458,6 +2600,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -2480,6 +2623,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -2494,6 +2638,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2508,6 +2653,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2524,6 +2670,7 @@
     },
     "sdv-dev__rdt-875": {
       "frozen": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2546,6 +2693,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2571,6 +2719,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b3"
       },
       "off": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2585,6 +2734,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2599,6 +2749,7 @@
         "source": "runs/vibemembench-stage-a-b3"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2615,6 +2766,7 @@
     },
     "systemd__mkosi-3346": {
       "frozen": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2637,6 +2789,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2659,6 +2812,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2673,6 +2827,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "notes": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2687,6 +2842,7 @@
         "source": "runs/vibemembench-stage-a-b2"
       },
       "full-history": {
+        "attempt": 1,
         "status": "solver-timeout",
         "passed": false,
         "passed_any_cost": false,
@@ -2703,6 +2859,7 @@
     },
     "vyperlang__vyper-3264": {
       "frozen": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2724,6 +2881,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2746,6 +2904,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b1"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2760,6 +2919,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "notes": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2774,6 +2934,7 @@
         "source": "runs/vibemembench-stage-a-b1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "budget-exceeded",
         "passed": false,
         "passed_any_cost": true,
@@ -2790,6 +2951,7 @@
     },
     "xgcm__xgcm-558": {
       "frozen": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2812,6 +2974,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "frozen-catalog": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2839,6 +3002,7 @@
         "source": "runs/vibemembench-stage-a-catalog-b2"
       },
       "off": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,
@@ -2853,6 +3017,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "notes": {
+        "attempt": 1,
         "status": "failed-tests",
         "passed": false,
         "passed_any_cost": false,
@@ -2867,6 +3032,7 @@
         "source": "runs/vibemembench-stage-a-r1"
       },
       "full-history": {
+        "attempt": 1,
         "status": "verified",
         "passed": true,
         "passed_any_cost": true,

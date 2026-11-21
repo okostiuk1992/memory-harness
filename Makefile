@@ -101,6 +101,12 @@ live-summary:
 stage-a-summary:
 	$(POETRY) run python benchmarks/stage_a_summary.py results/stage-a-summary.json
 
+# Pool every attempt of the Phase 7 arms: notes, frozen, and the two together.
+.PHONY: phase7-summary
+phase7-summary:
+	$(POETRY) run python benchmarks/stage_a_summary.py results/phase7-summary.json --all-attempts \
+	  --arms notes frozen frozen-notes --pair notes:frozen-notes --pair notes:frozen --pair frozen:frozen-notes
+
 # Replay the live suites without Codex and compare the first deliveries of each preset.
 .PHONY: live-deliveries
 live-deliveries: | runs

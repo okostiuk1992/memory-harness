@@ -81,6 +81,35 @@ class VibeMemBenchTests(unittest.TestCase):
                 text=True,
             )
             self.assertIn("No generated catalog for", run.stderr)
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    script,
+                    *common,
+                    "--arms",
+                    "off",
+                    "--attempts",
+                    "notes=1-2",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("Name these arms in --arms too: notes", run.stderr)
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    script,
+                    *common,
+                    "--arms",
+                    "off",
+                    "--attempts",
+                    "off=2-1",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("Use attempts from 1 upward", run.stderr)
             self.assertFalse((Path(folder) / "out").exists())
             run = subprocess.run(
                 [sys.executable, script, *common, "--arms", "nonsense"],
@@ -157,6 +186,32 @@ class VibeMemBenchTests(unittest.TestCase):
                     )
                     self.assertEqual(verdict["status"], expected)
                     self.assertEqual(verdict["exit_code"], item["exit_code"])
+
+    def test_attempt_ranges_order_the_schedule_by_attempt(self):
+        import argparse
+
+        self.assertEqual(bench.attempt_range("notes=2-3"), ("notes", 2, 3))
+        self.assertEqual(bench.attempt_range("frozen=1"), ("frozen", 1, 1))
+        for bad in ("notes", "nonsense=1-2", "notes=3-2", "notes=0-1", "notes=a-b"):
+            with self.subTest(bad=bad), self.assertRaises(argparse.ArgumentTypeError):
+                bench.attempt_range(bad)
+        plan = bench.schedule(
+            ("frozen-notes", "notes", "frozen"),
+            {"notes": (2, 3), "frozen": (2, 3), "frozen-notes": (1, 3)},
+        )
+        self.assertEqual(
+            plan,
+            [
+                (1, "frozen-notes"),
+                (2, "frozen-notes"),
+                (2, "notes"),
+                (2, "frozen"),
+                (3, "frozen-notes"),
+                (3, "notes"),
+                (3, "frozen"),
+            ],
+        )
+        self.assertEqual(bench.schedule(("off",), {}), [(1, "off")])
 
     def test_context_uses_whole_records_and_counts_utf8_and_separators(self):
         self.assertEqual(bench.collect_context(["ä", "two", "x"], 8), "- ä\n- x")

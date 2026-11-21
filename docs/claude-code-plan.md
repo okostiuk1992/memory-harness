@@ -303,6 +303,30 @@ Report rules:
 - In the offline sections, show a finalists table in the same layout. Each column is the best arm of one family on the dev split, with test values. The first column is the arm without the tool (memory off, or no qualifier), and the correctness rows show changes against it in points. Include the shipped baseline and the true-domain ceiling. Keep the all-arms charts below it.
 - Show "not recorded" for a measure that a run did not record. Never estimate it. New live runs record initial memory characters and follow-up searches through `make compare`.
 
+## Phase 7. Combine the notes with the frozen recall
+
+Stage A found no arm that beats memory off. Generated notes matched the frozen configuration at a lower cost. Phase 7 tests whether the two together beat the notes alone.
+
+1. Add the `frozen-notes` arm to `vibemembench.py`. It sends the frozen recall first and then the generated notes. It keeps the 2,048-byte budget and all other frozen settings.
+2. Check the deliveries offline before any Codex run. Measure the bytes of each part, the history that both parts repeat, and the notes that the budget cuts. Stop the arm if its context equals the context of an existing arm in most cases.
+3. Run `notes`, `frozen`, and `frozen-notes` three times on the 28 usable Stage A cases. The Stage A runs count as the first attempt of `notes` and `frozen`. Run `bashtage__arch-752` and `mpmath__mpmath-881` alone, because their gold checks fail under parallel load.
+4. Pool the attempts by case with `stage_a_summary.py`. The intervals resample cases with all their attempts.
+5. Gate: `frozen-notes` must verify at least as many fixes as `notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Otherwise, keep the notes alone as the recommendation for a repository without a reviewed catalog.
+
+The single-match rule from the Codex report sends one record when the policy skips and exactly one verified record matches. In Stage A, the frozen recall skips on 4 cases, with 0, 0, 0, and 2 candidates. So the rule changes no Stage A delivery. Test it on the next internal long run instead.
+
+### Offline check
+
+| Measure | Result |
+|---|---|
+| `frozen-notes` context differs from `frozen` | 28 of 28 cases |
+| `frozen-notes` context differs from `notes` | 24 of 28 cases |
+| Cases where the notes name a pull request that the frozen recall does not deliver | 28 of 28 |
+| Notes that the 2,048-byte budget cuts | 0 |
+| Combined context size | 294 to 1,479 bytes |
+
+The arm can change what Codex receives, so step 3 runs.
+
 ## Kickoff prompt
 
 Paste this into Claude Code at the repository root:

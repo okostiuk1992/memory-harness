@@ -28,6 +28,7 @@ ARMS = (
     "hindsight",
     "frozen",
     "frozen-catalog",
+    "frozen-notes",
     "off",
     "full-history",
     "notes",
@@ -442,6 +443,34 @@ def outcomes(results: list[dict]) -> dict:
     return summary
 
 
+def attempt_range(value: str) -> tuple[str, int, int]:
+    """Parse ARM=FIRST-LAST, the attempt numbers that one arm runs."""
+    arm, _, span = value.partition("=")
+    first, _, last = span.partition("-")
+    if arm not in ARMS or not first.isdigit() or not (last or first).isdigit():
+        raise argparse.ArgumentTypeError(f"Use ARM=FIRST-LAST, not {value!r}.")
+    low, high = int(first), int(last or first)
+    if not 1 <= low <= high:
+        raise argparse.ArgumentTypeError(f"Use attempts from 1 upward, not {value!r}.")
+    return arm, low, high
+
+
+def schedule(
+    arms: tuple[str, ...], ranges: dict[str, tuple[int, int]]
+) -> list[tuple[int, str]]:
+    """Return (attempt, arm) pairs in attempt order. An arm runs attempt 1 by default."""
+    spans = {arm: ranges.get(arm, (1, 1)) for arm in arms}
+    attempts = range(
+        min(lo for lo, _ in spans.values()), max(hi for _, hi in spans.values()) + 1
+    )
+    return [
+        (n, arm)
+        for n in attempts
+        for arm in arms
+        if spans[arm][0] <= n <= spans[arm][1]
+    ]
+
+
 def run(args: argparse.Namespace) -> None:
     arms = tuple(args.arms)
     endpoint = args.hindsight_url.rstrip("/")
@@ -455,7 +484,11 @@ def run(args: argparse.Namespace) -> None:
             raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
         if not args.hindsight_version:
             raise ValueError("Name the Hindsight version for the hindsight arm.")
-    uses_frozen = bool({"frozen", "frozen-catalog"} & set(arms))
+    ranges = {arm: (low, high) for arm, low, high in args.attempts}
+    unknown = sorted(set(ranges) - set(arms))
+    if unknown:
+        raise ValueError(f"Name these arms in --arms too: {', '.join(unknown)}.")
+    uses_frozen = bool({"frozen", "frozen-catalog", "frozen-notes"} & set(arms))
     frozen = frozen_policy() if uses_frozen else None
     manifest = read_json(args.manifest)
     if "frozen-catalog" in arms:
@@ -473,6 +506,7 @@ def run(args: argparse.Namespace) -> None:
     stage_verifier(args.upstream, verifier_dir)
     report = {
         "arms": list(arms),
+        "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
         "frozen": read_json(FROZEN) if frozen else None,
         "catalogs": str(args.catalogs) if "frozen-catalog" in arms else None,
         "id": uuid.uuid4().hex[:10],
@@ -521,10 +555,17 @@ def run(args: argparse.Namespace) -> None:
             report["gold"][name] = {**gold, "image": image, "history": history}
             write_report()
         print(f"{name} gold: {gold['status']}", flush=True)
-        for arm in arms[:: 1 if index % 2 == 0 else -1]:
-            cell = folder / arm
+        order = arms[:: 1 if index % 2 == 0 else -1]
+        for attempt, arm in schedule(order, ranges):
+            # Attempt 1 keeps the folder name of the earlier single-attempt runs.
+            cell = folder / (arm if attempt == 1 else f"{arm}-a{attempt}")
             cell.mkdir()
-            row = {"case": name, "arm": arm, "status": "gold-blocked"}
+            row = {
+                "case": name,
+                "arm": arm,
+                "attempt": attempt,
+                "status": "gold-blocked",
+            }
             if gold["status"] != "verified":
                 with report_lock:
                     report["results"].append(row)
@@ -552,6 +593,13 @@ def run(args: argparse.Namespace) -> None:
                     memory["catalog_sha256"] = hashlib.sha256(
                         path.read_bytes()
                     ).hexdigest()
+                elif arm == "frozen-notes":
+                    # The verified recall comes first. The notes fill the rest of the budget.
+                    memory = learned_recall(
+                        base, cell / "store", history, query, frozen
+                    )
+                    memory["recalled_records"] = len(memory["records"])
+                    memory["records"] = memory["records"] + notes(history)
                 elif arm == "off":
                     memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
                 elif arm == "full-history":
@@ -613,7 +661,8 @@ def run(args: argparse.Namespace) -> None:
             with report_lock:
                 report["results"].append(row)
                 write_report()
-            print(f"{name} {arm}: {row['status']}", flush=True)
+            label = arm if attempt == 1 else f"{arm} attempt {attempt}"
+            print(f"{name} {label}: {row['status']}", flush=True)
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         jobs = [
@@ -626,7 +675,9 @@ def run(args: argparse.Namespace) -> None:
     case_order = {
         pin["instance_id"]: index for index, pin in enumerate(manifest["cases"])
     }
-    report["results"].sort(key=lambda row: (case_order[row["case"]], row["arm"]))
+    report["results"].sort(
+        key=lambda row: (case_order[row["case"]], row["arm"], row.get("attempt", 1))
+    )
     write_report()
 
 
@@ -648,6 +699,14 @@ def main() -> None:
     compare.add_argument("--manifest", type=Path, default=MANIFEST)
     compare.add_argument("--arms", nargs="+", choices=ARMS, default=list(DEFAULT_ARMS))
     compare.add_argument("--jobs", type=int, default=1)
+    compare.add_argument(
+        "--attempts",
+        nargs="+",
+        type=attempt_range,
+        default=[],
+        metavar="ARM=FIRST-LAST",
+        help="The attempt numbers of an arm. Each arm runs attempt 1 by default.",
+    )
     compare.add_argument(
         "--catalogs",
         type=lambda value: Path(value).resolve(),

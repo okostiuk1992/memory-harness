@@ -91,6 +91,11 @@ screen-indexes: screen-env | runs
 screen-models: screen-env | runs
 	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
 
+# Replay the live suites without Codex and compare the first deliveries of each preset.
+.PHONY: live-deliveries
+live-deliveries: | runs
+	$(POETRY) run python benchmarks/live_deliveries.py runs/live-deliveries-$$(date +%Y%m%d-%H%M%S)
+
 # Check the built settings against the screened arm. Start the worker first.
 .PHONY: screen-built
 screen-built: | runs

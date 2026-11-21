@@ -31,7 +31,7 @@ Memory can raise tokens and time per task while it lowers them per correct resul
 ## Phase 0. Prepare
 
 1. Run `git status` and `git log -3`. The component-screen work is staged and uncommitted. Commit it on a new branch, `screens/offline`, before other changes.
-2. Run `make setup EXTRAS=laya`, then `make test`. Record any baseline failure.
+2. Run `make setup EXTRAS="laya vectors"`, then `make test`. Record any baseline failure. `make setup` selects Homebrew `python@3.15`, which can load SQLite extensions.
 3. Start the Laya worker in a separate terminal: `poetry run project-memory worker .model`.
 4. Start the local model with llama.cpp on `127.0.0.1:8080` with the alias `qwen2.5-7b-instruct`. Check it with `curl -s http://127.0.0.1:8080/v1/models`.
 5. Run `make screen-env SCREEN_PYTHON=/opt/homebrew/opt/python@3.15/bin/python3.15`. Install it with `brew install python@3.15` if it is missing. This interpreter matches `.python-version` and can load SQLite extensions. The python.org and pyenv builds on this Mac cannot load them, so sqlite-vec fails there. Chroma is skipped on Python 3.15, because `onnxruntime` has no macOS wheel for it.
@@ -146,22 +146,49 @@ Build only the approved components. Put each one behind a setting that is off by
 
 Gate: `make test` passes, and the built arm matches the screened arm.
 
+### Result of the build
+
+Commit `014ab61` builds two settings that are off by default.
+
+- `MEMORY_CLASSIFIER=rules-modules` adds module names as weak domain evidence when the keywords find no domain.
+- `MEMORY_RETRIEVAL=hybrid` adds the `minilm-l6` fallback to the first lookup of a domain-mode task. The worker embeds the text. The store keeps the vectors in a sqlite-vec table and records each fallback score in `vector_scores`. It needs the `vectors` extra.
+
+`make screen-built` checks the built settings. Both built arms deliver the same records as their screened arms on all 352 queries. With the default settings, `make eval-retrieval` is unchanged. With `hybrid`, the `counter` task, which needs no memory, receives one record at similarity 0.595.
+
 ## Phase 4. Live checks with Codex
 
-Ask the user for a quota before this phase. Compare three presets, so that each tool has its own measured effect: the shipped `domain` mode, module names alone, and module names with the embedder. The embedder's own offline gain is clear on dev and seed 2027, but its test interval includes zero (+2.6 pts, 95% −0.4 to +5.6). Three presets need more tasks than the earlier estimate of 150. State the task count in the quota request.
+Compare three presets, so that each tool has its own measured effect: `learned` (the shipped `domain` mode), `harness-domain+keywords-filenames` (module names), and `harness-filenames+minilm-l6-fallback` (module names and the embedder). Include the `off` preset on the same tasks. The embedder's own offline gain is clear on dev and seed 2027, but its test interval includes zero (+2.6 pts, 95% −0.4 to +5.6).
 
-1. Run the readiness check with the new setting and a fresh output directory: `poetry run python checks/readiness.py runs/readiness-hybrid --mode domain`.
-2. Run paired comparisons on each suite. Compare module names with the shipped `domain` mode, and the embedder preset with module names. Use at least two rounds.
+The earlier live runs had one round of 4 tasks per arm. The shipped `domain` mode passed 4 of 4 on each suite, and memory off passed 1 of 4. Pass rate can therefore show only a loss. The token measure decides the gate.
+
+### Check the deliveries before any live run
+
+This step uses no Codex quota.
+
+1. Send each case of the `print`, `library`, and `dispatch` suites through `Store.start` and `Store.recall` with each preset. Use the records that the suite seeds, as `benchmarks/heldout.py` and `benchmarks/followup.py` do. Record the delivered IDs, the label sources, and `vector_scores`.
+2. Compare the deliveries of each preset pair. If two presets deliver the same records on every case, their live comparison measures only Codex variance. Do not run it.
+3. If a tool changes no delivery, add live cases that exercise it. Use the fixture types where it helped offline: a paraphrase of a rule, a task that names only its module file, and a task that needs no memory but uses related words. Give each case an independent check. Real-repository tasks from the Phase 5 VibeMemBench subset are another source.
+4. Report the delivery differences to the user with the quota request.
+
+### Run the live comparisons
+
+Ask the user for a quota before the first live task. State the task count of each part: the comparisons, the memory-off arm, the readiness check, and the long run.
+
+1. Start the worker. Set `MEMORY_CLASSIFIER` and `MEMORY_RETRIEVAL` from the preset in the hook and MCP environment. The MCP process receives `MEMORY_RETRIEVAL` from the forwarded settings.
+2. Run the readiness check with the embedder settings and a fresh output directory: `MEMORY_CLASSIFIER=rules-modules MEMORY_RETRIEVAL=hybrid poetry run python checks/readiness.py runs/readiness-hybrid --mode domain`.
+3. Run two rounds of each comparison that the delivery check kept, on each suite.
 
 ```sh
-make compare BASELINE=learned CANDIDATE=<new-preset> SUITE=print ROUNDS=2 COMPARE_OUTPUT=runs/live-print
+make compare BASELINE=learned CANDIDATE=harness-domain+keywords-filenames SUITE=print ROUNDS=2 COMPARE_OUTPUT=runs/live-print-modules
+make compare BASELINE=harness-domain+keywords-filenames CANDIDATE=harness-filenames+minilm-l6-fallback SUITE=print ROUNDS=2 COMPARE_OUTPUT=runs/live-print-embedder
 ```
 
-3. Repeat for `library` and `dispatch`. Combine the reports with `benchmarks/stats.py`. Report accuracy, uncached input per verified success, and repeat searches.
-4. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the selected policy. Set `--max-input-tokens` to the approved budget.
-5. Measure abstention live. Find the tasks that need no memory but received records. Compare their pass rate, tokens, and time with the tasks that received none. If those records cost an outcome, test a need-memory decision before Phase 5. The fallback scores from Phase 3 show which records were weak matches.
+4. Repeat for `library` and `dispatch`. Combine the reports with `benchmarks/stats.py`. Report accuracy, uncached input per verified success, and repeat searches.
+5. Size the remaining rounds from the measured spread. Compute how many rounds give a 95% interval for uncached input per verified success that can exclude a harm of 10%. Ask the user for that quota before more rounds.
+6. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the selected policy. Set `--max-input-tokens` to the approved budget.
+7. Measure abstention live. Use `vector_scores` in the event history to find fallback records on tasks that need no memory. Compare the pass rate, tokens, and time of those tasks with the tasks that received no record. If those records cost an outcome, test a need-memory decision before Phase 5.
 
-6. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
+8. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
 
 Gate: the candidate does not lose accuracy, and its uncached input per verified success is not worse with a 95% interval that excludes harm.
 

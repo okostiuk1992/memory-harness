@@ -1,4 +1,7 @@
-"""Exercise second searches, revised rules, and abstention in fresh Codex worktrees."""
+"""Exercise second searches, revised rules, and abstention in fresh Codex worktrees.
+
+The transfer suite exercises module-name labels and the embedder fallback.
+"""
 
 import argparse
 import hashlib
@@ -124,6 +127,69 @@ LIBRARY_RULES = [
     ),
     ("catalogue", "Each shelf folder stores 24 slips.", "25 slips need two folders."),
 ]
+# The transfer suite exercises the Phase 3 tools. Its prompts share no informative word
+# with their target rule, so the shipped ranking alone finds nothing for them.
+TRANSFER_RULES = [
+    (
+        "kiosk",
+        "Kiosk receipts number tickets from 500 upward in steps of seven.",
+        "Position 2 gives ticket 514.",
+    ),
+    (
+        "courier",
+        "Courier manifests bill parcel weight in whole half-kilogram units, rounding up.",
+        "1.2 kg bills as 1.5 kg.",
+    ),
+    (
+        "courier",
+        "Courier vans carry at most forty parcel crates.",
+        "41 crates need two vans.",
+    ),
+    (
+        "ledger",
+        "Ledger refunds repay the payment minus a flat fee of 35, never below zero.",
+        "A payment of 200 refunds 165.",
+    ),
+    (
+        "ledger",
+        "Ledger statements print two copies for each account.",
+        "Three accounts need six copies.",
+    ),
+]
+TRANSFER_CASES = [
+    (
+        "module",
+        "Implement serial(i) in adapter.py, following the convention that kiosk.py already uses. The argument counts from zero.",
+        "",
+        "serial",
+        "500+7*n",
+        1,
+    ),
+    (
+        "parcel",
+        "Implement billable(grams) in adapter.py. Return the chargeable mass, in grams, for a package of the given mass.",
+        "",
+        "billable",
+        "-(-n//500)*500",
+        2,
+    ),
+    (
+        "refund",
+        "Implement payback(amount) in adapter.py. Compute what a customer receives after a cancelled purchase.",
+        "",
+        "payback",
+        "max(n-35,0)",
+        4,
+    ),
+    (
+        "tally",
+        "Implement parcel_tally(parcels) in adapter.py. Preserve the supplied integer unchanged.",
+        "",
+        "parcel_tally",
+        "n",
+        None,
+    ),
+]
 LIBRARY_CASES = [
     (
         "handoff",
@@ -168,6 +234,9 @@ def evaluate(root, mode, suite, *, run_task=task):
             "The current collection window opens at an age of 32 days, including day 32.",
             "ORBIT186: age 32 qualifies.",
         )
+    elif suite == "transfer":
+        # This suite has no revision case, so it needs no replacement rule.
+        rules, cases, replacement = TRANSFER_RULES, TRANSFER_CASES, None
     else:
         rules, cases = RULES, CASES
         replacement = (
@@ -285,6 +354,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode", choices=("fixed", "rules", "laya", "domain"), required=True
     )
-    parser.add_argument("--suite", choices=("dispatch", "library"), default="library")
+    parser.add_argument(
+        "--suite", choices=("dispatch", "library", "transfer"), default="library"
+    )
     args = parser.parse_args()
     evaluate(args.output.resolve(), args.mode, args.suite)

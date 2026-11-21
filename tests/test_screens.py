@@ -10,12 +10,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 import experiment_report  # noqa: E402
 import final_report  # noqa: E402
+import followup  # noqa: E402
 import leaderboard  # noqa: E402
+import live_deliveries  # noqa: E402
 import memory_world  # noqa: E402
 import screen_models  # noqa: E402
 import screen_qualifier  # noqa: E402
 import screen_retrieval  # noqa: E402
 
+from project_memory import codex  # noqa: E402
 from project_memory.catalog import catalog  # noqa: E402
 
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
@@ -590,6 +593,61 @@ class FinalReportTests(unittest.TestCase):
             )
             page = self.render(Path(folder))
         self.assertIn("bge-small-top1", page)
+
+
+class LiveDeliveryTests(unittest.TestCase):
+    def test_the_replay_records_first_deliveries_and_starts_no_codex_task(self):
+        def no_codex(*args, **kwargs):
+            raise AssertionError("The replay must not start a Codex task.")
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            unittest.mock.patch.object(codex, "run", no_codex),
+        ):
+            root = Path(folder)
+            learned = live_deliveries.deliveries(root, "print", "learned")
+            modules = live_deliveries.deliveries(
+                root, "print", "harness-domain+keywords-filenames"
+            )
+            off = live_deliveries.deliveries(root, "print", "off")
+        self.assertEqual(len(learned), 4)
+        self.assertEqual(
+            [c["delivered"] for c in learned], [c["delivered"] for c in modules]
+        )
+        self.assertTrue(all(c["delivered"] == [] for c in off))
+        self.assertTrue(any(c["delivered"] for c in learned))
+
+    def test_module_names_find_the_rule_that_the_transfer_suite_hides(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            learned = live_deliveries.deliveries(root, "transfer", "learned")
+            modules = live_deliveries.deliveries(
+                root, "transfer", "harness-domain+keywords-filenames"
+            )
+        by_case = {c["case"]: c for c in modules}
+        self.assertEqual(by_case["module"]["delivered"], [1])
+        self.assertEqual(by_case["module"]["scope_source"], "module_name")
+        self.assertNotEqual(learned[0]["delivered"], [1])
+        # The paraphrase and abstention cases share no informative word with a rule.
+        for case in learned[1:]:
+            self.assertEqual(case["delivered"], [], case["case"])
+
+    def test_transfer_oracles_need_the_rule(self):
+        reference = {
+            "serial": "lambda i: 500 + 7 * i",
+            "billable": "lambda grams: -(-grams // 500) * 500",
+            "payback": "lambda amount: max(amount - 35, 0)",
+            "parcel_tally": "lambda parcels: parcels",
+        }
+        for _, _, _, name, expression, _ in followup.TRANSFER_CASES:
+            f = eval(reference[name])
+            for n in (*range(211), 791, 10005):
+                self.assertEqual(f(n), eval(expression, {"n": n}), name)
+            # Without the rule, the plain identity fails every case that needs memory.
+            if name != "parcel_tally":
+                self.assertFalse(
+                    all(n == eval(expression, {"n": n}) for n in range(211))
+                )
 
 
 class LeaderboardTests(unittest.TestCase):

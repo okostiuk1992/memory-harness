@@ -109,7 +109,7 @@ def paired_round(folder, suite, pythons, start, presets=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    suites = ("library", "dispatch", "print")
+    suites = ("library", "dispatch", "print", "transfer")
     parser.add_argument("--suite", choices=suites, required=True)
     parser.add_argument("--before-python", type=Path)
     parser.add_argument("--after-python", type=Path)

@@ -119,6 +119,12 @@ Phase 2 of `docs/claude-code-plan.md` selected this configuration. Check that th
 make screen-built
 ```
 
+Before a live comparison, replay the live suites without Codex. The command compares the first delivery of each preset on each case. Two presets that deliver the same records on every case cannot differ in a live comparison, except by Codex variance.
+
+```sh
+make live-deliveries
+```
+
 Both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
 
 The adaptive modes use this success-then-cost rule. Set `MEMORY_ADAPTIVE_POLICY=ucb` to enable the adaptive UCB policy. Only the `rules` mode uses the learned Q-values for UCB. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. By default, a single-domain lookup returns one record when it finds a match. Set `MEMORY_ADAPTIVE_INITIAL=learned` to let the policy choose retrieval depth. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.

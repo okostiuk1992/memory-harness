@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "harness-filenames+minilm-l6-guarded",
+  "description": "The configuration that passed the Phase 4 gate. Phase 5 compares it with other memory systems. It is not the default.",
+  "frozen": "2026-11-21",
+  "code_commit": "cb444d995d09546f0d0477c9b51a44ae7e36e27d",
+  "tag": "frozen/guarded-2026-11-21",
+  "settings": {
+    "MEMORY_MODE": "domain",
+    "MEMORY_CLASSIFIER": "rules-modules",
+    "MEMORY_RETRIEVAL": "hybrid",
+    "MEMORY_VECTOR_GUARD": "on",
+    "MEMORY_ADAPTIVE_INITIAL": "learned",
+    "MEMORY_ADAPTIVE_POLICY": "ucb"
+  },
+  "defaults_in_use": {
+    "MEMORY_VECTOR_MIN_SIMILARITY": 0.35,
+    "MEMORY_RECALL_TOKEN_BUDGET": 2048
+  },
+  "models": {
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "worker_checkpoint": "convaiinnovations/laya-typed-decisions@3903ff997712bd73ccb2dc879262dac8f0d443bb",
+    "worker_checkpoint_note": "The classifier setting uses keywords and module names, not Laya. The worker still loads this checkpoint at start, and the embedder runs in the worker.",
+    "codex_model": "gpt-6.2-sol"
+  },
+  "runtime": {
+    "codex_cli": "codex-cli 0.171.0-alpha.13",
+    "python": "3.15.2 (Homebrew python@3.15)",
+    "sqlite": "3.54.1",
+    "sqlite_vec": "v0.1.9",
+    "transformers": "5.23.0",
+    "torch": "2.15.0",
+    "extras": ["laya", "vectors"]
+  },
+  "evidence": {
+    "offline": {
+      "dev_exact": 0.7769,
+      "test_exact": 0.7879,
+      "seed_2027_test_exact": 0.7958,
+      "source": "results/leaderboard.json"
+    },
+    "live_against_learned": {
+      "passed": "45/48 -> 48/48",
+      "uncached_input_per_verified_success": "-13.0% (95% -31.0% to +3.1%)",
+      "source": "results/live-summary.json"
+    },
+    "long_run": {
+      "passed": "99/100",
+      "uncached_input_per_passed_task": 19058,
+      "source": "runs/longrun-guarded/report.json"
+    }
+  }
+}

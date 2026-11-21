@@ -1,0 +1,167 @@
+{
+  "suite": "vector-index-screen",
+  "sizes": {
+    "133": {
+      "numpy-exact": {
+        "exact_search": true,
+        "build_seconds": 0.0,
+        "median_query_ms": 0.014,
+        "p95_query_ms": 0.0169,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 204416
+      },
+      "sqlite-vec": {
+        "exact_search": true,
+        "build_seconds": 0.035,
+        "median_query_ms": 0.226,
+        "p95_query_ms": 0.2886,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 4784128
+      },
+      "faiss-flat": {
+        "exact_search": true,
+        "build_seconds": 0.022,
+        "median_query_ms": 0.0116,
+        "p95_query_ms": 0.0123,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 205622
+      },
+      "faiss-hnsw": {
+        "exact_search": false,
+        "build_seconds": 0.002,
+        "median_query_ms": 0.0124,
+        "p95_query_ms": 0.0131,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 241809
+      },
+      "lancedb": {
+        "exact_search": true,
+        "build_seconds": 0.568,
+        "median_query_ms": 2.9973,
+        "p95_query_ms": 4.2852,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 207311
+      },
+      "chroma": {
+        "exact_search": false,
+        "build_seconds": 0.456,
+        "median_query_ms": 1.008,
+        "p95_query_ms": 1.24,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 651428
+      }
+    },
+    "10000": {
+      "numpy-exact": {
+        "exact_search": true,
+        "build_seconds": 0.008,
+        "median_query_ms": 0.6847,
+        "p95_query_ms": 1.2571,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 15360128
+      },
+      "sqlite-vec": {
+        "exact_search": true,
+        "build_seconds": 0.873,
+        "median_query_ms": 2.1914,
+        "p95_query_ms": 2.4643,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 19169280
+      },
+      "faiss-flat": {
+        "exact_search": true,
+        "build_seconds": 0.045,
+        "median_query_ms": 0.3041,
+        "p95_query_ms": 0.3527,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 15440270
+      },
+      "faiss-hnsw": {
+        "exact_search": false,
+        "build_seconds": 0.787,
+        "median_query_ms": 0.0652,
+        "p95_query_ms": 0.1363,
+        "agreement_at_3_with_exact": 0.53,
+        "disk_bytes": 18155373
+      },
+      "lancedb": {
+        "exact_search": true,
+        "build_seconds": 1.062,
+        "median_query_ms": 9.8638,
+        "p95_query_ms": 10.7203,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 15381087
+      },
+      "chroma": {
+        "exact_search": false,
+        "build_seconds": 6.227,
+        "median_query_ms": 9.3561,
+        "p95_query_ms": 10.3145,
+        "agreement_at_3_with_exact": 0.8522,
+        "disk_bytes": 29535032
+      }
+    },
+    "50000": {
+      "numpy-exact": {
+        "exact_search": true,
+        "build_seconds": 0.047,
+        "median_query_ms": 5.2653,
+        "p95_query_ms": 5.543,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 76800128
+      },
+      "sqlite-vec": {
+        "exact_search": true,
+        "build_seconds": 3.986,
+        "median_query_ms": 10.8728,
+        "p95_query_ms": 11.3169,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 81481728
+      },
+      "faiss-flat": {
+        "exact_search": true,
+        "build_seconds": 0.098,
+        "median_query_ms": 0.7875,
+        "p95_query_ms": 0.9587,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 77200270
+      },
+      "faiss-hnsw": {
+        "exact_search": false,
+        "build_seconds": 3.691,
+        "median_query_ms": 0.1944,
+        "p95_query_ms": 0.26,
+        "agreement_at_3_with_exact": 0.1967,
+        "disk_bytes": 90810477
+      },
+      "lancedb": {
+        "exact_search": true,
+        "build_seconds": 3.221,
+        "median_query_ms": 33.7798,
+        "p95_query_ms": 36.8907,
+        "agreement_at_3_with_exact": 1.0,
+        "disk_bytes": 76909292
+      },
+      "chroma": {
+        "exact_search": false,
+        "build_seconds": 39.544,
+        "median_query_ms": 42.8079,
+        "p95_query_ms": 45.3113,
+        "agreement_at_3_with_exact": 0.4083,
+        "disk_bytes": 106161264
+      }
+    }
+  },
+  "protocol": {
+    "dim": 384,
+    "queries": "300 for 133 and 10,000 records; 200 for 50,000 records",
+    "projects": 3,
+    "k": 3,
+    "vectors": "seeded random unit vectors; queries are noisy copies",
+    "host": [
+      "Linux",
+      "aarch64"
+    ],
+    "python": "3.12.16"
+  }
+}

@@ -1,0 +1,148 @@
+# Plan for Claude Code: select and compare the memory configuration
+
+This plan continues the component search in `results/screen.md`. Claude Code runs it on this Mac. `CLAUDE.md` loads `AGENTS.md`, and every rule there applies. Do the phases in order. Each phase ends with a gate. Do not start a phase before its gate passes.
+
+The final result is one self-contained HTML report with tables, charts, and explanations. `benchmarks/final_report.py` renders it to `runs/report/index.html`. Run `make final-report` at every gate. Show the user the page with the gate result. A stage without results appears as a pending card, so the report is always complete for the evidence that exists.
+
+## Ground rules
+
+- Work on a new branch. Commit at the end of each phase with a message that names the phase.
+- Keep the SQLite store as the single source of truth. A vector index is a derived index over verified records.
+- Keep model, embedder, and Laya imports out of `store.py` and `catalog.py` outside the worker. `tests/test_architecture.py` enforces this rule.
+- Change one component per experiment. Use the same fixture, budget, and model when you compare arms.
+- Select on the dev split and report the test split. Confirm each selection on a fresh fixture seed before you change a default.
+- Identify simulated results as simulations.
+- Stop and ask the user before any of these actions:
+  - a live Codex run, because the current quota decision is offline only;
+  - a new runtime dependency in `pyproject.toml`;
+  - a change to a default mode, policy, or prompt;
+  - a step that would use more than 30 minutes of model download or compute.
+
+## Phase 0. Prepare
+
+1. Run `git status` and `git log -3`. The component-screen work is staged and uncommitted. Commit it on a new branch, `screens/offline`, before other changes.
+2. Run `make setup EXTRAS=laya`, then `make test`. Record any baseline failure.
+3. Start the Laya worker in a separate terminal: `poetry run project-memory worker .model`.
+4. Start the local model with llama.cpp on `127.0.0.1:8080` with the alias `qwen2.5-7b-instruct`. Check it with `curl -s http://127.0.0.1:8080/v1/models`.
+5. Run `make screen-env SCREEN_PYTHON=python3.12`. If PyTorch has no wheel for that version, use Python 3.12 from pyenv.
+
+Gate: `make test` passes, the worker answers, and the model endpoint answers.
+
+## Phase 1. Run the model screens
+
+1. Run `make screen` to refresh the built-in arms.
+2. Run the index check with real hardware: `make screen-indexes`.
+3. Run the model screen. Add `qwen3-0.6b` only if the first run finishes in less than 30 minutes.
+
+```sh
+make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model \
+  --llm-url http://127.0.0.1:8080/v1 --reranker BAAI/bge-reranker-base \
+  --embedders hash minilm-l6 bge-small e5-small gte-small nomic-v1.5 bge-base"
+```
+
+4. Check `runs/screen/models/labels-laya.json`. Each label has a `fallback` field. If any label fell back, restart the worker and run the screen again.
+5. Check each `runs/screen/models/indexes-*.json`. Exact indexes must show agreement 1.0 with NumPy.
+
+6. Run `make final-report`. The model-screen reports replace the built-in retrieval and qualifier tables.
+
+Gate: both reports exist, Laya has zero fallbacks, the exact indexes agree, and the HTML report shows the model arms.
+
+## Phase 2. Select the components
+
+Apply these rules to the dev split in `runs/screen/models/retrieval-screen.json` and `qualifier-screen.json`. Then report the test values for each selection.
+
+| Component | Rule |
+|---|---|
+| Embedder | Highest exact rate among vector and fusion arms. A candidate must keep `id`, `named`, and `alias` complete within 0.02 of the shipped `domain` mode. It must average at most 0.25 extra records per query. Break ties by paraphrase complete, then by query encoding time. |
+| Fusion | Choose among `hybrid-rrf-*`, `harness-filenames+*-checked`, and `harness-filenames+*-fallback` with the same rule. |
+| Reranker | Keep it only if it raises dev exact by at least 0.03 at a median cost below 200 ms per query. |
+| Qualifier | Highest downstream exact rate for `harness-domain+<qualifier>`. Break ties by task-kind accuracy, then by median label time. Compare `laya-labels` with `laya-neutral` to test the option-label effect. |
+| Latency | The selected classifier and embedder together must stay below 1 second at the median on this Mac. The hook times out after 15 seconds. |
+| Abstention | Report `none_related` abstention for each finalist. If every finalist stays below 0.5, add a dev-tuned cutoff arm before promotion. |
+
+Then confirm the selection on a fresh fixture:
+
+1. Add a `--seed` option to `memory_world.build` callers in `screen_retrieval.py`, `screen_qualifier.py`, and `screen_models.py`. Keep seed 2026 as the default.
+2. Run the finalists and the shipped `domain` mode with seed 2027.
+3. Keep a selection only if it still beats the shipped `domain` mode on test exact.
+
+Write the selections, the dev and test values, and the seed-2027 values into `results/screen.md`. Add a short "Decisions" section.
+
+Extend `final_report.py` with a "Decisions" section that reads these selections from a tracked file, for example `results/decisions.json`. Show the dev value, the test value, and the seed-2027 value for each decision.
+
+Gate: the user approves the selections.
+
+## Phase 3. Build the selected components
+
+Build only the approved components. Put each one behind a setting that is off by default.
+
+1. Embedder and index:
+   - Run the embedder in the worker process, the same way as Laya. The core asks the worker for vectors through the existing socket.
+   - Store vectors in a sqlite-vec table in the store's database. Write a vector in the transaction that verifies the record. Remove it when a record is forgotten or superseded.
+   - Index existing verified records when an older store opens, like the examples migration.
+   - Add a setting, for example `MEMORY_RETRIEVAL=lexical|hybrid`.
+2. Qualifier: add the selected rule or model behind `MEMORY_CLASSIFIER`. If module names win, add them as weak evidence only when keywords find no domain.
+3. Abstention: if Phase 2 found a cutoff, apply it in `Store._select`. Record the score next to each delivered record in the event history.
+4. Tests: cover older stores, retries, forget and supersede, linked worktrees, and project isolation. Run `make test` and `make eval-retrieval`.
+5. Add a preset for the built configuration to the presets in `benchmarks/fixed_rounds.py`, so that `make compare` can run it.
+6. Add the built configuration as an arm to `screen_retrieval.py`. Its results must match the Phase 2 prediction-file arm within 0.01 exact.
+
+Gate: `make test` passes, and the built arm matches the screened arm.
+
+## Phase 4. Live checks with Codex
+
+Ask the user for a quota before this phase. The rules below assume about 150 tasks.
+
+1. Run the readiness check with the new setting and a fresh output directory: `poetry run python checks/readiness.py runs/readiness-hybrid --mode domain`.
+2. Run paired comparisons against the shipped `domain` mode on each suite. Use at least two rounds.
+
+```sh
+make compare BASELINE=learned CANDIDATE=<new-preset> SUITE=print ROUNDS=2 COMPARE_OUTPUT=runs/live-print
+```
+
+3. Repeat for `library` and `dispatch`. Combine the reports with `benchmarks/stats.py`. Report accuracy, uncached input per verified success, and repeat searches.
+4. Run `benchmarks/live_longrun.py` with at least 100 tasks in one store for the selected policy. Set `--max-input-tokens` to the approved budget.
+
+5. Extend the live section of `final_report.py`. Read the `benchmarks/stats.py` output and draw each paired difference with its 95% interval, like the policy chart.
+
+Gate: the candidate does not lose accuracy, and its uncached input per verified success is not worse with a 95% interval that excludes harm.
+
+## Phase 5. Freeze and compare with other systems
+
+1. Tag the frozen configuration. Record the commit, the settings, and the model revisions in `results/frozen-config.json`.
+2. Prepare a larger VibeMemBench subset. Start with 30 targets from different repositories. Use the existing `vibemembench.py prepare` flow.
+3. Add arms one at a time. Give every arm the same history text, a 2,048-byte memory budget, one target lookup, and one Codex turn.
+   - Frozen configuration
+   - Hindsight, with the existing local setup
+   - Mem0, self-hosted with a local model
+   - Letta or Zep, self-hosted. Ask the user which one first.
+   - No memory
+   - Full history in context, truncated to the same model input limit
+   - A hand-written notes file from the history
+4. Report verified fixes, uncached input per verified fix, memory latency, and the extraction cost of each external system. Keep extraction tokens separate from Codex tokens.
+
+5. Extend the external section of `final_report.py`. Add a chart of verified fixes per system with a 95% interval, and a chart of uncached input per verified fix. Keep the table view.
+
+Gate: the user reviews the comparison before any claim leaves the repository.
+
+## Phase 6. Publish the final report
+
+1. Run `make final-report`. Open `runs/report/index.html` in a browser.
+2. Check the page in light and dark mode. Check that no label overlaps a mark, that every chart has a table view, and that hover details appear.
+3. Check every number in the summary tiles and the candidates table against its source JSON.
+4. Copy the page to `results/final-report.html` and add that path to the allowed results in `.gitignore`.
+5. Report the page path and a five-line summary to the user.
+
+Report rules:
+
+- Keep the page self-contained. Use no network fonts, scripts, or images.
+- Label every simulated number as simulated. Name the source file of each section.
+- State the number of tasks or cases next to every live or external result.
+- Use one color per entity across all charts. Use at most six series in one chart. Use a table when there are more.
+- Give every chart a legend or direct labels, hover details, and a table view.
+
+## Kickoff prompt
+
+Paste this into Claude Code at the repository root:
+
+> Read `docs/claude-code-plan.md` and follow it from Phase 0. Obey every stop-and-ask rule. At the end of each phase, run `make final-report`, then report the gate result, the commands that you ran, and the numbers that support each decision. Do not start Phase 4 or Phase 5 without my approval. The final deliverable is the HTML report from Phase 6.

@@ -235,6 +235,30 @@ Set `fallback` to a boolean when the classifier reports fallback provenance.
 - Advance promising configurations to paired Codex runs. Compare verified fixes, uncached input per verified fix, and repeat searches.
 - Freeze the selected internal configuration before comparing it with external memory systems.
 
+### Component screens
+
+The component screens use a larger labeled fixture, `benchmarks/memory_world.py`. It has three projects, 133 verified records, 352 retrieval queries, and 150 qualifier prompts. Each retrieval query has a type: reference ID, domain name, alias, paraphrase, module name, two domains, or no memory needed. Each arm returns the records that it would deliver, so abstention counts. Arms can tune thresholds on the dev split. The exports contain dev labels only, and the headline scores use the test split.
+
+Run the screens that need no model with the project environment:
+
+```sh
+make screen
+```
+
+The command writes `runs/screen/retrieval-builtin.json` and `runs/screen/qualifier-builtin.json`. It also writes the exports for external predictors. The built-in retrieval arms are keyword overlap, SQLite FTS5 BM25, TF-IDF, and the shipped `fixed`, `rules`, and `domain` modes. Two further arms supply domain labels to the shipped `domain` mode: the true domains, and keywords with module names as weak evidence.
+
+The model screens need packages that the harness does not use. They run in a separate environment. The default interpreter is Python 3.12, because PyTorch can lag new Python releases.
+
+```sh
+make screen-env SCREEN_PYTHON=python3.12
+make screen-indexes
+make screen-models SCREEN_ARGS="--device mps --laya --llm-url http://127.0.0.1:8080/v1"
+```
+
+`screen-indexes` compares NumPy, sqlite-vec, FAISS, LanceDB, and Chroma as derived indexes. The SQLite store stays the source of truth. `screen-models` embeds the fixture with each local embedder in `--embedders`. For each embedder, it scores vector top-k, a dev-tuned cutoff, BM25 and vector fusion, and the shipped `domain` mode with an embedder check. Add `--reranker NAME` to score a cross-encoder. The qualifier arms are an embedding classifier for each embedder, Laya through the running worker, and a local model through an OpenAI-compatible endpoint. Start the Laya worker before you use `--laya`. Add a label file from another typed decision model with `--labels NAME=PATH`. Use the format that `screen_models.py` writes for `labels-laya.json`.
+
+Download each model before an offline run. The `hash` embedder needs no model. It checks the pipeline and serves as a lexical control.
+
 ### External VibeMemBench comparison
 
 Run this comparison after internal experiments select a configuration.
@@ -356,3 +380,5 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 - Local classification matched seven of eight task types and seven of eight domain labels. For five of the seven correct domain labels, Laya returned `unknown` and a catalog alias supplied the scope. The keyword rules alone match seven of eight domain labels and all eight task types. [Classifier results](results/classifier-local.json)
 - In a bootstrap comparison of the coding trials, fixed retrieval raised the pass rate from 8 of 14 to 14 of 14. No memory mode differed from fixed retrieval in uncached input. Domain ranking used more total input per trial than fixed retrieval. [Coding statistics](results/coding/bootstrap.json)
 - All 18 paper workload configurations completed a one-task smoke check. [Paper smoke scores](results/paper/smoke.md)
+- The offline component screens compare retrieval arms, qualifiers, and vector indexes on the labeled fixture. No lexical arm completes a paraphrase query, and no arm abstains on a related task that needs no memory. Module names as weak domain evidence raise the shipped `domain` mode to the true-domain bound on this fixture. [Component screens](results/screen.md)
+- A simulation of 400 tasks per store favors domain ranking with a learned first lookup under four sets of agent assumptions. [Policy simulation](results/policy-simulation.json)

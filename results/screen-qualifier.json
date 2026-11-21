@@ -1,0 +1,3198 @@
+{
+  "suite": "qualifier-screen",
+  "protocol": {
+    "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+    "world_version": 1,
+    "source_sha256": "74839cd7cc37efa5a79a343c777c8de0493b479623f3c133e353e63a72c4ac70"
+  },
+  "configurations": {
+    "none": "No qualifier. Every prompt has an unknown class and scope.",
+    "keywords": "Shipped keyword rules. Filenames do not count.",
+    "keywords-filenames": "Shipped keyword rules, then a module name that matches a domain"
+  },
+  "scores": {
+    "none": {
+      "test_kind_accuracy": 0.0,
+      "test_scope_accuracy": 0.1333,
+      "test_both": 0.0,
+      "test_implicit_kind_accuracy": 0.0,
+      "test_paraphrase_scope_accuracy": 0.0,
+      "test_file_scope_accuracy": 0.0,
+      "median_label_ms": null
+    },
+    "keywords": {
+      "test_kind_accuracy": 0.5778,
+      "test_scope_accuracy": 0.6111,
+      "test_both": 0.3556,
+      "test_implicit_kind_accuracy": 0.1556,
+      "test_paraphrase_scope_accuracy": 0.0,
+      "test_file_scope_accuracy": 0.0,
+      "median_label_ms": null
+    },
+    "keywords-filenames": {
+      "test_kind_accuracy": 0.5778,
+      "test_scope_accuracy": 0.7667,
+      "test_both": 0.3667,
+      "test_implicit_kind_accuracy": 0.1556,
+      "test_paraphrase_scope_accuracy": 0.0,
+      "test_file_scope_accuracy": 0.9333,
+      "median_label_ms": null
+    }
+  },
+  "detail": {
+    "none": {
+      "dev": {
+        "all": {
+          "prompts": 60,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.2,
+          "both": 0.0,
+          "scope_abstentions": 60
+        },
+        "kind_style=explicit": {
+          "prompts": 30,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.4,
+          "both": 0.0,
+          "scope_abstentions": 30
+        },
+        "kind_style=implicit": {
+          "prompts": 30,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 30
+        },
+        "domain_style=alias": {
+          "prompts": 9,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 9
+        },
+        "domain_style=file": {
+          "prompts": 9,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 9
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=name": {
+          "prompts": 12,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 1.0,
+          "both": 0.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 6,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 6
+        }
+      },
+      "test": {
+        "all": {
+          "prompts": 90,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.1333,
+          "both": 0.0,
+          "scope_abstentions": 90
+        },
+        "kind_style=explicit": {
+          "prompts": 45,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.2667,
+          "both": 0.0,
+          "scope_abstentions": 45
+        },
+        "kind_style=implicit": {
+          "prompts": 45,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 45
+        },
+        "domain_style=alias": {
+          "prompts": 18,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 18
+        },
+        "domain_style=file": {
+          "prompts": 15,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 15
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=name": {
+          "prompts": 15,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 15
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 1.0,
+          "both": 0.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 18,
+          "kind_accuracy": 0.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 18
+        }
+      }
+    },
+    "keywords": {
+      "dev": {
+        "all": {
+          "prompts": 60,
+          "kind_accuracy": 0.5833,
+          "scope_accuracy": 0.7,
+          "both": 0.45,
+          "scope_abstentions": 27
+        },
+        "kind_style=explicit": {
+          "prompts": 30,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.8,
+          "both": 0.8,
+          "scope_abstentions": 18
+        },
+        "kind_style=implicit": {
+          "prompts": 30,
+          "kind_accuracy": 0.1667,
+          "scope_accuracy": 0.6,
+          "both": 0.1,
+          "scope_abstentions": 9
+        },
+        "domain_style=alias": {
+          "prompts": 9,
+          "kind_accuracy": 0.1111,
+          "scope_accuracy": 0.7778,
+          "both": 0.1111,
+          "scope_abstentions": 0
+        },
+        "domain_style=file": {
+          "prompts": 9,
+          "kind_accuracy": 0.1111,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 9
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.25,
+          "scope_accuracy": 0.9167,
+          "both": 0.1667,
+          "scope_abstentions": 0
+        },
+        "domain_style=name": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 0
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 6,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 6
+        }
+      },
+      "test": {
+        "all": {
+          "prompts": 90,
+          "kind_accuracy": 0.5778,
+          "scope_accuracy": 0.6111,
+          "both": 0.3556,
+          "scope_abstentions": 44
+        },
+        "kind_style=explicit": {
+          "prompts": 45,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.6,
+          "both": 0.6,
+          "scope_abstentions": 30
+        },
+        "kind_style=implicit": {
+          "prompts": 45,
+          "kind_accuracy": 0.1556,
+          "scope_accuracy": 0.6222,
+          "both": 0.1111,
+          "scope_abstentions": 14
+        },
+        "domain_style=alias": {
+          "prompts": 18,
+          "kind_accuracy": 0.2222,
+          "scope_accuracy": 1.0,
+          "both": 0.2222,
+          "scope_abstentions": 0
+        },
+        "domain_style=file": {
+          "prompts": 15,
+          "kind_accuracy": 0.0667,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 14
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.1667,
+          "scope_accuracy": 0.8333,
+          "both": 0.0833,
+          "scope_abstentions": 0
+        },
+        "domain_style=name": {
+          "prompts": 15,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 0
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 18,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 18
+        }
+      }
+    },
+    "keywords-filenames": {
+      "dev": {
+        "all": {
+          "prompts": 60,
+          "kind_accuracy": 0.5833,
+          "scope_accuracy": 0.85,
+          "both": 0.4667,
+          "scope_abstentions": 18
+        },
+        "kind_style=explicit": {
+          "prompts": 30,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.8,
+          "both": 0.8,
+          "scope_abstentions": 18
+        },
+        "kind_style=implicit": {
+          "prompts": 30,
+          "kind_accuracy": 0.1667,
+          "scope_accuracy": 0.9,
+          "both": 0.1333,
+          "scope_abstentions": 0
+        },
+        "domain_style=alias": {
+          "prompts": 9,
+          "kind_accuracy": 0.1111,
+          "scope_accuracy": 0.7778,
+          "both": 0.1111,
+          "scope_abstentions": 0
+        },
+        "domain_style=file": {
+          "prompts": 9,
+          "kind_accuracy": 0.1111,
+          "scope_accuracy": 1.0,
+          "both": 0.1111,
+          "scope_abstentions": 0
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.25,
+          "scope_accuracy": 0.9167,
+          "both": 0.1667,
+          "scope_abstentions": 0
+        },
+        "domain_style=name": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 0
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 6,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 6
+        }
+      },
+      "test": {
+        "all": {
+          "prompts": 90,
+          "kind_accuracy": 0.5778,
+          "scope_accuracy": 0.7667,
+          "both": 0.3667,
+          "scope_abstentions": 30
+        },
+        "kind_style=explicit": {
+          "prompts": 45,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.6,
+          "both": 0.6,
+          "scope_abstentions": 30
+        },
+        "kind_style=implicit": {
+          "prompts": 45,
+          "kind_accuracy": 0.1556,
+          "scope_accuracy": 0.9333,
+          "both": 0.1333,
+          "scope_abstentions": 0
+        },
+        "domain_style=alias": {
+          "prompts": 18,
+          "kind_accuracy": 0.2222,
+          "scope_accuracy": 1.0,
+          "both": 0.2222,
+          "scope_abstentions": 0
+        },
+        "domain_style=file": {
+          "prompts": 15,
+          "kind_accuracy": 0.0667,
+          "scope_accuracy": 0.9333,
+          "both": 0.0667,
+          "scope_abstentions": 0
+        },
+        "domain_style=multi": {
+          "prompts": 12,
+          "kind_accuracy": 0.1667,
+          "scope_accuracy": 0.8333,
+          "both": 0.0833,
+          "scope_abstentions": 0
+        },
+        "domain_style=name": {
+          "prompts": 15,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 0
+        },
+        "domain_style=none": {
+          "prompts": 12,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 1.0,
+          "both": 1.0,
+          "scope_abstentions": 12
+        },
+        "domain_style=paraphrase": {
+          "prompts": 18,
+          "kind_accuracy": 1.0,
+          "scope_accuracy": 0.0,
+          "both": 0.0,
+          "scope_abstentions": 18
+        }
+      }
+    }
+  },
+  "labels": {
+    "none": {
+      "p0001": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0002": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0003": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0004": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0005": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0006": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0007": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0008": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0009": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0010": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0011": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0012": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0013": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0014": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0015": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0016": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0017": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0018": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0019": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0020": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0021": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0022": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0023": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0024": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0025": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0026": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0027": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0028": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0029": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0030": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0031": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0032": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0033": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0034": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0035": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0036": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0037": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0038": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0039": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0040": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0041": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0042": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0043": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0044": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0045": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0046": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0047": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0048": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0049": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0050": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0051": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0052": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0053": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0054": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0055": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0056": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0057": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0058": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0059": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0060": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0061": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0062": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0063": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0064": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0065": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0066": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0067": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0068": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0069": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0070": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0071": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0072": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0073": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0074": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0075": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0076": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0077": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0078": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0079": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0080": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0081": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0082": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0083": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0084": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0085": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0086": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0087": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0088": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0089": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0090": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0091": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0092": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0093": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0094": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0095": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0096": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0097": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0098": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0099": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0100": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0101": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0102": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0103": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0104": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0105": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0106": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0107": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0108": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0109": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0110": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0111": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0112": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0113": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0114": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0115": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0116": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0117": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0118": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0119": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0120": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0121": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0122": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0123": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0124": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0125": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0126": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0127": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0128": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0129": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0130": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0131": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0132": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0133": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0134": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0135": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0136": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0137": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0138": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0139": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0140": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0141": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0142": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0143": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0144": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0145": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0146": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0147": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0148": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0149": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0150": {
+        "kind": null,
+        "scopes": [
+          "unknown"
+        ]
+      }
+    },
+    "keywords": {
+      "p0001": {
+        "kind": "fix",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0002": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0003": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0004": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0005": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0006": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "shipping"
+        ]
+      },
+      "p0007": {
+        "kind": "fix",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0008": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0009": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0010": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0011": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0012": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "compliance"
+        ]
+      },
+      "p0013": {
+        "kind": "refactor",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0014": {
+        "kind": "other",
+        "scopes": [
+          "shipping"
+        ]
+      },
+      "p0015": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0016": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0017": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0018": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "inventory"
+        ]
+      },
+      "p0019": {
+        "kind": "refactor",
+        "scopes": [
+          "subscriptions"
+        ]
+      },
+      "p0020": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0021": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0022": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0023": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0024": {
+        "kind": "other",
+        "scopes": [
+          "subscriptions",
+          "returns"
+        ]
+      },
+      "p0025": {
+        "kind": "refactor",
+        "scopes": [
+          "shipping"
+        ]
+      },
+      "p0026": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0027": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0028": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0029": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0030": {
+        "kind": "other",
+        "scopes": [
+          "shipping",
+          "inventory"
+        ]
+      },
+      "p0031": {
+        "kind": "documentation",
+        "scopes": [
+          "inventory"
+        ]
+      },
+      "p0032": {
+        "kind": "other",
+        "scopes": [
+          "inventory"
+        ]
+      },
+      "p0033": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0034": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0035": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0036": {
+        "kind": "other",
+        "scopes": [
+          "subscriptions",
+          "shipping"
+        ]
+      },
+      "p0037": {
+        "kind": "fix",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0038": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0039": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0040": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0041": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0042": {
+        "kind": "other",
+        "scopes": [
+          "returns",
+          "compliance"
+        ]
+      },
+      "p0043": {
+        "kind": "refactor",
+        "scopes": [
+          "subscriptions"
+        ]
+      },
+      "p0044": {
+        "kind": "other",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0045": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0046": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0047": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0048": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "subscriptions"
+        ]
+      },
+      "p0049": {
+        "kind": "feature",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0050": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0051": {
+        "kind": "test",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0052": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0053": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0054": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0055": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0056": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0057": {
+        "kind": "feature",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0058": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0059": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0060": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0061": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0062": {
+        "kind": "other",
+        "scopes": [
+          "appointments",
+          "billing"
+        ]
+      },
+      "p0063": {
+        "kind": "feature",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0064": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0065": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0066": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0067": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0068": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0069": {
+        "kind": "refactor",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0070": {
+        "kind": "other",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0071": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0072": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0073": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0074": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "staffing"
+        ]
+      },
+      "p0075": {
+        "kind": "feature",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0076": {
+        "kind": "other",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0077": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0078": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0079": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0080": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "records"
+        ]
+      },
+      "p0081": {
+        "kind": "refactor",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0082": {
+        "kind": "other",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0083": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0084": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0085": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0086": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "staffing"
+        ]
+      },
+      "p0087": {
+        "kind": "fix",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0088": {
+        "kind": "other",
+        "scopes": [
+          "prescriptions"
+        ]
+      },
+      "p0089": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0090": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0091": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0092": {
+        "kind": "other",
+        "scopes": [
+          "prescriptions",
+          "notifications"
+        ]
+      },
+      "p0093": {
+        "kind": "refactor",
+        "scopes": [
+          "prescriptions"
+        ]
+      },
+      "p0094": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0095": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0096": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0097": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0098": {
+        "kind": "other",
+        "scopes": [
+          "appointments",
+          "prescriptions"
+        ]
+      },
+      "p0099": {
+        "kind": "fix",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0100": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0101": {
+        "kind": "refactor",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0102": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0103": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0104": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0105": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0106": {
+        "kind": "other",
+        "scopes": [
+          "conservation",
+          "security"
+        ]
+      },
+      "p0107": {
+        "kind": "test",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0108": {
+        "kind": "other",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0109": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0110": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0111": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0112": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "conservation"
+        ]
+      },
+      "p0113": {
+        "kind": "fix",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0114": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0115": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0116": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0117": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0118": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions",
+          "security"
+        ]
+      },
+      "p0119": {
+        "kind": "fix",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0120": {
+        "kind": "other",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0121": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0122": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0123": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0124": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "exhibitions",
+          "education"
+        ]
+      },
+      "p0125": {
+        "kind": "refactor",
+        "scopes": [
+          "loans"
+        ]
+      },
+      "p0126": {
+        "kind": "other",
+        "scopes": [
+          "conservation",
+          "exhibitions"
+        ]
+      },
+      "p0127": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0128": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0129": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0130": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "security"
+        ]
+      },
+      "p0131": {
+        "kind": "feature",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0132": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions",
+          "education"
+        ]
+      },
+      "p0133": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0134": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0135": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0136": {
+        "kind": "other",
+        "scopes": [
+          "security",
+          "education"
+        ]
+      },
+      "p0137": {
+        "kind": "refactor",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0138": {
+        "kind": "other",
+        "scopes": [
+          "loans"
+        ]
+      },
+      "p0139": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0140": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0141": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0142": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "education"
+        ]
+      },
+      "p0143": {
+        "kind": "refactor",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0144": {
+        "kind": "other",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0145": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0146": {
+        "kind": "other",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0147": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0148": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "education"
+        ]
+      },
+      "p0149": {
+        "kind": "feature",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0150": {
+        "kind": "other",
+        "scopes": [
+          "conservation"
+        ]
+      }
+    },
+    "keywords-filenames": {
+      "p0001": {
+        "kind": "fix",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0002": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0003": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0004": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0005": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0006": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "shipping"
+        ]
+      },
+      "p0007": {
+        "kind": "fix",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0008": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0009": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0010": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0011": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0012": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "compliance"
+        ]
+      },
+      "p0013": {
+        "kind": "refactor",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0014": {
+        "kind": "other",
+        "scopes": [
+          "shipping"
+        ]
+      },
+      "p0015": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0016": {
+        "kind": "feature",
+        "scopes": [
+          "support"
+        ]
+      },
+      "p0017": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0018": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "inventory"
+        ]
+      },
+      "p0019": {
+        "kind": "refactor",
+        "scopes": [
+          "subscriptions"
+        ]
+      },
+      "p0020": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0021": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0022": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0023": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0024": {
+        "kind": "other",
+        "scopes": [
+          "subscriptions",
+          "returns"
+        ]
+      },
+      "p0025": {
+        "kind": "refactor",
+        "scopes": [
+          "shipping"
+        ]
+      },
+      "p0026": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0027": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0028": {
+        "kind": "other",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0029": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0030": {
+        "kind": "other",
+        "scopes": [
+          "shipping",
+          "inventory"
+        ]
+      },
+      "p0031": {
+        "kind": "documentation",
+        "scopes": [
+          "inventory"
+        ]
+      },
+      "p0032": {
+        "kind": "other",
+        "scopes": [
+          "inventory"
+        ]
+      },
+      "p0033": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0034": {
+        "kind": "other",
+        "scopes": [
+          "inventory"
+        ]
+      },
+      "p0035": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0036": {
+        "kind": "other",
+        "scopes": [
+          "subscriptions",
+          "shipping"
+        ]
+      },
+      "p0037": {
+        "kind": "fix",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0038": {
+        "kind": "other",
+        "scopes": [
+          "returns"
+        ]
+      },
+      "p0039": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0040": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0041": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0042": {
+        "kind": "other",
+        "scopes": [
+          "returns",
+          "compliance"
+        ]
+      },
+      "p0043": {
+        "kind": "refactor",
+        "scopes": [
+          "subscriptions"
+        ]
+      },
+      "p0044": {
+        "kind": "other",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0045": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0046": {
+        "kind": "feature",
+        "scopes": [
+          "support"
+        ]
+      },
+      "p0047": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0048": {
+        "kind": "other",
+        "scopes": [
+          "refunds",
+          "subscriptions"
+        ]
+      },
+      "p0049": {
+        "kind": "feature",
+        "scopes": [
+          "compliance"
+        ]
+      },
+      "p0050": {
+        "kind": "other",
+        "scopes": [
+          "refunds"
+        ]
+      },
+      "p0051": {
+        "kind": "test",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0052": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0053": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0054": {
+        "kind": "other",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0055": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0056": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0057": {
+        "kind": "feature",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0058": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0059": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0060": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0061": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0062": {
+        "kind": "other",
+        "scopes": [
+          "appointments",
+          "billing"
+        ]
+      },
+      "p0063": {
+        "kind": "feature",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0064": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0065": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0066": {
+        "kind": "other",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0067": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0068": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0069": {
+        "kind": "refactor",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0070": {
+        "kind": "other",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0071": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0072": {
+        "kind": "other",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0073": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0074": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "staffing"
+        ]
+      },
+      "p0075": {
+        "kind": "feature",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0076": {
+        "kind": "other",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0077": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0078": {
+        "kind": "other",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0079": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0080": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "records"
+        ]
+      },
+      "p0081": {
+        "kind": "refactor",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0082": {
+        "kind": "other",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0083": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0084": {
+        "kind": "other",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0085": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0086": {
+        "kind": "other",
+        "scopes": [
+          "billing",
+          "staffing"
+        ]
+      },
+      "p0087": {
+        "kind": "fix",
+        "scopes": [
+          "records"
+        ]
+      },
+      "p0088": {
+        "kind": "other",
+        "scopes": [
+          "prescriptions"
+        ]
+      },
+      "p0089": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0090": {
+        "kind": "other",
+        "scopes": [
+          "appointments"
+        ]
+      },
+      "p0091": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0092": {
+        "kind": "other",
+        "scopes": [
+          "prescriptions",
+          "notifications"
+        ]
+      },
+      "p0093": {
+        "kind": "refactor",
+        "scopes": [
+          "prescriptions"
+        ]
+      },
+      "p0094": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0095": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0096": {
+        "kind": "other",
+        "scopes": [
+          "notifications"
+        ]
+      },
+      "p0097": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0098": {
+        "kind": "other",
+        "scopes": [
+          "appointments",
+          "prescriptions"
+        ]
+      },
+      "p0099": {
+        "kind": "fix",
+        "scopes": [
+          "staffing"
+        ]
+      },
+      "p0100": {
+        "kind": "other",
+        "scopes": [
+          "billing"
+        ]
+      },
+      "p0101": {
+        "kind": "refactor",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0102": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0103": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0104": {
+        "kind": "other",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0105": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0106": {
+        "kind": "other",
+        "scopes": [
+          "conservation",
+          "security"
+        ]
+      },
+      "p0107": {
+        "kind": "test",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0108": {
+        "kind": "other",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0109": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0110": {
+        "kind": "other",
+        "scopes": [
+          "loans"
+        ]
+      },
+      "p0111": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0112": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "conservation"
+        ]
+      },
+      "p0113": {
+        "kind": "fix",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0114": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0115": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0116": {
+        "kind": "other",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0117": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0118": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions",
+          "security"
+        ]
+      },
+      "p0119": {
+        "kind": "fix",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0120": {
+        "kind": "other",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0121": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0122": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0123": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0124": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "exhibitions",
+          "education"
+        ]
+      },
+      "p0125": {
+        "kind": "refactor",
+        "scopes": [
+          "loans"
+        ]
+      },
+      "p0126": {
+        "kind": "other",
+        "scopes": [
+          "conservation",
+          "exhibitions"
+        ]
+      },
+      "p0127": {
+        "kind": "documentation",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0128": {
+        "kind": "other",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0129": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0130": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "security"
+        ]
+      },
+      "p0131": {
+        "kind": "feature",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0132": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions",
+          "education"
+        ]
+      },
+      "p0133": {
+        "kind": "refactor",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0134": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0135": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0136": {
+        "kind": "other",
+        "scopes": [
+          "security",
+          "education"
+        ]
+      },
+      "p0137": {
+        "kind": "refactor",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0138": {
+        "kind": "other",
+        "scopes": [
+          "loans"
+        ]
+      },
+      "p0139": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0140": {
+        "kind": "other",
+        "scopes": [
+          "security"
+        ]
+      },
+      "p0141": {
+        "kind": "test",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0142": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "education"
+        ]
+      },
+      "p0143": {
+        "kind": "refactor",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0144": {
+        "kind": "other",
+        "scopes": [
+          "education"
+        ]
+      },
+      "p0145": {
+        "kind": "feature",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0146": {
+        "kind": "other",
+        "scopes": [
+          "exhibitions"
+        ]
+      },
+      "p0147": {
+        "kind": "fix",
+        "scopes": [
+          "unknown"
+        ]
+      },
+      "p0148": {
+        "kind": "other",
+        "scopes": [
+          "loans",
+          "education"
+        ]
+      },
+      "p0149": {
+        "kind": "feature",
+        "scopes": [
+          "conservation"
+        ]
+      },
+      "p0150": {
+        "kind": "other",
+        "scopes": [
+          "conservation"
+        ]
+      }
+    }
+  }
+}

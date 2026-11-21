@@ -1,0 +1,2410 @@
+{
+  "suite": "retrieval-screen",
+  "protocol": {
+    "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+    "world_version": 1,
+    "max_delivered": 3,
+    "source_sha256": "913b3d61906b588ee25f9b00dabf820036824872ef7f1136062de721cf2955b5",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "host": [
+      "Linux",
+      "aarch64"
+    ]
+  },
+  "configurations": {
+    "lexical-top1": "Keyword overlap, top 1",
+    "fts5-bm25-top1": "SQLite FTS5 BM25, top 1",
+    "lexical-top2": "Keyword overlap, top 2",
+    "fts5-bm25-top2": "SQLite FTS5 BM25, top 2",
+    "lexical-top3": "Keyword overlap, top 3",
+    "fts5-bm25-top3": "SQLite FTS5 BM25, top 3",
+    "tfidf-cutoff": "TF-IDF cosine, top 1, cutoff 0.325 tuned on dev",
+    "harness-fixed": "Shipped Store.recall, fixed mode, keyword classifier",
+    "harness-rules": "Shipped Store.recall, rules mode, keyword classifier",
+    "harness-domain": "Shipped Store.recall, domain mode, keyword classifier",
+    "harness-domain-oracle-scopes": "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
+    "harness-domain+keywords-filenames": "Shipped domain mode with keyword labels, then module names as weak domain evidence"
+  },
+  "scores": {
+    "lexical-top1": {
+      "test_complete": 0.5169,
+      "test_exact": 0.5152,
+      "test_extra_per_query": 0.281,
+      "test_mrr": 0.6135,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.5159,
+      "test_context_bytes_per_query": 60.3,
+      "median_lookup_ms": 0.0124
+    },
+    "fts5-bm25-top1": {
+      "test_complete": 0.6184,
+      "test_exact": 0.6061,
+      "test_extra_per_query": 0.195,
+      "test_mrr": 0.7101,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.6349,
+      "test_context_bytes_per_query": 58.9,
+      "median_lookup_ms": 0.0282
+    },
+    "lexical-top2": {
+      "test_complete": 0.657,
+      "test_exact": 0.1429,
+      "test_extra_per_query": 0.935,
+      "test_mrr": 0.6618,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.0714,
+      "test_context_bytes_per_query": 115.5,
+      "median_lookup_ms": 0.0125
+    },
+    "fts5-bm25-top2": {
+      "test_complete": 0.7585,
+      "test_exact": 0.1732,
+      "test_extra_per_query": 0.844,
+      "test_mrr": 0.744,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.0714,
+      "test_context_bytes_per_query": 110.7,
+      "median_lookup_ms": 0.0286
+    },
+    "lexical-top3": {
+      "test_complete": 0.7391,
+      "test_exact": 0.0996,
+      "test_extra_per_query": 1.602,
+      "test_mrr": 0.6812,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.0714,
+      "test_context_bytes_per_query": 167.8,
+      "median_lookup_ms": 0.0122
+    },
+    "fts5-bm25-top3": {
+      "test_complete": 0.8068,
+      "test_exact": 0.0996,
+      "test_extra_per_query": 1.541,
+      "test_mrr": 0.7568,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.0714,
+      "test_context_bytes_per_query": 160.5,
+      "median_lookup_ms": 0.0291
+    },
+    "tfidf-cutoff": {
+      "test_complete": 0.6039,
+      "test_exact": 0.5931,
+      "test_extra_per_query": 0.169,
+      "test_mrr": 0.7005,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.6429,
+      "test_context_bytes_per_query": 56.5,
+      "median_lookup_ms": 0.0204
+    },
+    "harness-fixed": {
+      "test_complete": 0.7343,
+      "test_exact": 0.303,
+      "test_extra_per_query": 0.719,
+      "test_mrr": 0.6981,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.2143,
+      "test_context_bytes_per_query": 101.3,
+      "median_lookup_ms": 2.6858
+    },
+    "harness-rules": {
+      "test_complete": 0.5942,
+      "test_exact": 0.2338,
+      "test_extra_per_query": 0.84,
+      "test_mrr": 0.562,
+      "test_none_abstained": 0.5417,
+      "test_related_none_abstained": 0.0833,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.1349,
+      "test_context_bytes_per_query": 98.0,
+      "median_lookup_ms": 2.8009
+    },
+    "harness-domain": {
+      "test_complete": 0.7198,
+      "test_exact": 0.697,
+      "test_extra_per_query": 0.177,
+      "test_mrr": 0.744,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.6746,
+      "test_context_bytes_per_query": 64.8,
+      "median_lookup_ms": 2.769
+    },
+    "harness-domain-oracle-scopes": {
+      "test_complete": 0.7971,
+      "test_exact": 0.7662,
+      "test_extra_per_query": 0.225,
+      "test_mrr": 0.8213,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.8016,
+      "test_context_bytes_per_query": 72.8,
+      "median_lookup_ms": 2.7716
+    },
+    "harness-domain+keywords-filenames": {
+      "test_complete": 0.7971,
+      "test_exact": 0.7662,
+      "test_extra_per_query": 0.108,
+      "test_mrr": 0.8213,
+      "test_none_abstained": 0.5,
+      "test_related_none_abstained": 0.0,
+      "test_paraphrase_complete": 0.0,
+      "test_shared_topic_exact": 0.8016,
+      "test_context_bytes_per_query": 65.6,
+      "median_lookup_ms": 2.7543
+    }
+  },
+  "detail": {
+    "lexical-top1": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.5648,
+          "exact": 0.5537,
+          "extra_per_query": 0.264,
+          "mrr": 0.6389,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 59.4
+        },
+        "id": {
+          "queries": 19,
+          "complete": 0.5789,
+          "exact": 0.5789,
+          "extra_per_query": 0.421,
+          "mrr": 0.5789,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.1
+        },
+        "named": {
+          "queries": 22,
+          "complete": 0.9545,
+          "exact": 0.9545,
+          "extra_per_query": 0.045,
+          "mrr": 0.9545,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.3
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.6111,
+          "exact": 0.6111,
+          "extra_per_query": 0.389,
+          "mrr": 0.6111,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.8
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.3,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 17.5
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.9,
+          "exact": 0.9,
+          "extra_per_query": 0.1,
+          "mrr": 0.9,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.7
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.111,
+          "mrr": 0.8889,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.2
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 79.6
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.5694,
+          "exact": 0.5694,
+          "extra_per_query": 0.292,
+          "mrr": 0.5694,
+          "none_abstained": null,
+          "context_bytes_per_query": 61.3
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.5169,
+          "exact": 0.5152,
+          "extra_per_query": 0.281,
+          "mrr": 0.6135,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 60.3
+        },
+        "id": {
+          "queries": 37,
+          "complete": 0.4324,
+          "exact": 0.4324,
+          "extra_per_query": 0.568,
+          "mrr": 0.4324,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.1
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.878,
+          "exact": 0.878,
+          "extra_per_query": 0.122,
+          "mrr": 0.878,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.1
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.6571,
+          "exact": 0.6571,
+          "extra_per_query": 0.343,
+          "mrr": 0.6571,
+          "none_abstained": null,
+          "context_bytes_per_query": 74.0
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.27,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 16.4
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.8889,
+          "exact": 0.8889,
+          "extra_per_query": 0.111,
+          "mrr": 0.8889,
+          "none_abstained": null,
+          "context_bytes_per_query": 74.8
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.048,
+          "mrr": 0.9524,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.8
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 77.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.5159,
+          "exact": 0.5159,
+          "extra_per_query": 0.325,
+          "mrr": 0.5159,
+          "none_abstained": null,
+          "context_bytes_per_query": 59.8
+        }
+      }
+    },
+    "fts5-bm25-top1": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.6204,
+          "exact": 0.6033,
+          "extra_per_query": 0.231,
+          "mrr": 0.6759,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 58.6
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 0.9091,
+          "exact": 0.9091,
+          "extra_per_query": 0.091,
+          "mrr": 0.9091,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.4
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.6111,
+          "exact": 0.6111,
+          "extra_per_query": 0.389,
+          "mrr": 0.6111,
+          "none_abstained": null,
+          "context_bytes_per_query": 67.6
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.3,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 17.5
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.85,
+          "exact": 0.85,
+          "extra_per_query": 0.15,
+          "mrr": 0.85,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.0
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.333,
+          "mrr": 0.6667,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.6
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 75.7
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.625,
+          "exact": 0.625,
+          "extra_per_query": 0.236,
+          "mrr": 0.625,
+          "none_abstained": null,
+          "context_bytes_per_query": 60.6
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.6184,
+          "exact": 0.6061,
+          "extra_per_query": 0.195,
+          "mrr": 0.7101,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 58.9
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9024,
+          "exact": 0.9024,
+          "extra_per_query": 0.098,
+          "mrr": 0.9024,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.6
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.5714,
+          "exact": 0.5714,
+          "extra_per_query": 0.429,
+          "mrr": 0.5714,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.6
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.27,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 15.8
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.9444,
+          "exact": 0.9444,
+          "extra_per_query": 0.056,
+          "mrr": 0.9444,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.0
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.095,
+          "mrr": 0.9048,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.0
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 77.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.6349,
+          "exact": 0.6349,
+          "extra_per_query": 0.206,
+          "mrr": 0.6349,
+          "none_abstained": null,
+          "context_bytes_per_query": 58.2
+        }
+      }
+    },
+    "lexical-top2": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.7222,
+          "exact": 0.1736,
+          "extra_per_query": 0.876,
+          "mrr": 0.6944,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 112.3
+        },
+        "id": {
+          "queries": 19,
+          "complete": 0.7895,
+          "exact": 0.4737,
+          "extra_per_query": 0.737,
+          "mrr": 0.6842,
+          "none_abstained": null,
+          "context_bytes_per_query": 104.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.9773,
+          "none_abstained": null,
+          "context_bytes_per_query": 145.4
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.8889,
+          "exact": 0.0,
+          "extra_per_query": 1.111,
+          "mrr": 0.75,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.2
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.6,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 35.0
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.95,
+          "exact": 0.0,
+          "extra_per_query": 1.05,
+          "mrr": 0.925,
+          "none_abstained": null,
+          "context_bytes_per_query": 144.6
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.6667,
+          "exact": 0.6667,
+          "extra_per_query": 0.333,
+          "mrr": 0.9444,
+          "none_abstained": null,
+          "context_bytes_per_query": 141.7
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 154.6
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.6944,
+          "exact": 0.1111,
+          "extra_per_query": 0.917,
+          "mrr": 0.6319,
+          "none_abstained": null,
+          "context_bytes_per_query": 112.9
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.657,
+          "exact": 0.1429,
+          "extra_per_query": 0.935,
+          "mrr": 0.6618,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 115.5
+        },
+        "id": {
+          "queries": 37,
+          "complete": 0.5946,
+          "exact": 0.2973,
+          "extra_per_query": 1.108,
+          "mrr": 0.5135,
+          "none_abstained": null,
+          "context_bytes_per_query": 116.0
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9512,
+          "exact": 0.0,
+          "extra_per_query": 1.049,
+          "mrr": 0.9146,
+          "none_abstained": null,
+          "context_bytes_per_query": 145.7
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.8857,
+          "exact": 0.0,
+          "extra_per_query": 1.114,
+          "mrr": 0.7714,
+          "none_abstained": null,
+          "context_bytes_per_query": 140.0
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.541,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 33.3
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.9444,
+          "exact": 0.0,
+          "extra_per_query": 1.056,
+          "mrr": 0.9167,
+          "none_abstained": null,
+          "context_bytes_per_query": 148.2
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.4762,
+          "exact": 0.4762,
+          "extra_per_query": 0.524,
+          "mrr": 0.9762,
+          "none_abstained": null,
+          "context_bytes_per_query": 148.2
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 152.2
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.6508,
+          "exact": 0.0714,
+          "extra_per_query": 0.96,
+          "mrr": 0.5833,
+          "none_abstained": null,
+          "context_bytes_per_query": 113.8
+        }
+      }
+    },
+    "fts5-bm25-top2": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.75,
+          "exact": 0.1736,
+          "extra_per_query": 0.851,
+          "mrr": 0.7269,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 108.0
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 0.4737,
+          "extra_per_query": 0.526,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 104.1
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.9545,
+          "none_abstained": null,
+          "context_bytes_per_query": 138.0
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.7778,
+          "exact": 0.0,
+          "extra_per_query": 1.222,
+          "mrr": 0.6944,
+          "none_abstained": null,
+          "context_bytes_per_query": 131.6
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.6,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 35.0
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.925,
+          "none_abstained": null,
+          "context_bytes_per_query": 137.4
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.6667,
+          "exact": 0.6667,
+          "extra_per_query": 0.333,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 142.6
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 136.6
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7361,
+          "exact": 0.1111,
+          "extra_per_query": 0.875,
+          "mrr": 0.6806,
+          "none_abstained": null,
+          "context_bytes_per_query": 110.4
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7585,
+          "exact": 0.1732,
+          "extra_per_query": 0.844,
+          "mrr": 0.744,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 110.7
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 0.2973,
+          "extra_per_query": 0.703,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 115.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9756,
+          "exact": 0.0,
+          "extra_per_query": 1.024,
+          "mrr": 0.939,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.0
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.7714,
+          "exact": 0.0,
+          "extra_per_query": 1.229,
+          "mrr": 0.6714,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.9
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.541,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 32.8
+        },
+        "file": {
+          "queries": 36,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.9722,
+          "none_abstained": null,
+          "context_bytes_per_query": 138.6
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.8095,
+          "exact": 0.8095,
+          "extra_per_query": 0.19,
+          "mrr": 0.9524,
+          "none_abstained": null,
+          "context_bytes_per_query": 143.6
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 143.5
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.7302,
+          "exact": 0.0714,
+          "extra_per_query": 0.881,
+          "mrr": 0.6825,
+          "none_abstained": null,
+          "context_bytes_per_query": 110.0
+        }
+      }
+    },
+    "lexical-top3": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.7963,
+          "exact": 0.124,
+          "extra_per_query": 1.529,
+          "mrr": 0.713,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 163.7
+        },
+        "id": {
+          "queries": 19,
+          "complete": 0.9474,
+          "exact": 0.4737,
+          "extra_per_query": 0.842,
+          "mrr": 0.7368,
+          "none_abstained": null,
+          "context_bytes_per_query": 123.5
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.9773,
+          "none_abstained": null,
+          "context_bytes_per_query": 221.7
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.787,
+          "none_abstained": null,
+          "context_bytes_per_query": 201.7
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.9,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 54.9
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.9417,
+          "none_abstained": null,
+          "context_bytes_per_query": 218.8
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.8889,
+          "exact": 0.0,
+          "extra_per_query": 1.111,
+          "mrr": 0.9444,
+          "none_abstained": null,
+          "context_bytes_per_query": 214.6
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 3.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 221.6
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7778,
+          "exact": 0.1111,
+          "extra_per_query": 1.542,
+          "mrr": 0.6597,
+          "none_abstained": null,
+          "context_bytes_per_query": 164.5
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7391,
+          "exact": 0.0996,
+          "extra_per_query": 1.602,
+          "mrr": 0.6812,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 167.8
+        },
+        "id": {
+          "queries": 37,
+          "complete": 0.7838,
+          "exact": 0.2973,
+          "extra_per_query": 1.405,
+          "mrr": 0.5766,
+          "none_abstained": null,
+          "context_bytes_per_query": 152.5
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9756,
+          "exact": 0.0,
+          "extra_per_query": 2.024,
+          "mrr": 0.9228,
+          "none_abstained": null,
+          "context_bytes_per_query": 218.6
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.9714,
+          "exact": 0.0,
+          "extra_per_query": 2.029,
+          "mrr": 0.8,
+          "none_abstained": null,
+          "context_bytes_per_query": 203.4
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.757,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 47.7
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.9722,
+          "exact": 0.0,
+          "extra_per_query": 2.028,
+          "mrr": 0.9259,
+          "none_abstained": null,
+          "context_bytes_per_query": 220.8
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.7143,
+          "exact": 0.0,
+          "extra_per_query": 1.286,
+          "mrr": 0.9762,
+          "none_abstained": null,
+          "context_bytes_per_query": 219.3
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 3.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 227.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.7302,
+          "exact": 0.0714,
+          "extra_per_query": 1.611,
+          "mrr": 0.6098,
+          "none_abstained": null,
+          "context_bytes_per_query": 166.3
+        }
+      }
+    },
+    "fts5-bm25-top3": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.787,
+          "exact": 0.124,
+          "extra_per_query": 1.537,
+          "mrr": 0.733,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 157.3
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 0.4737,
+          "extra_per_query": 0.789,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 122.7
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.9545,
+          "none_abstained": null,
+          "context_bytes_per_query": 208.6
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.8889,
+          "exact": 0.0,
+          "extra_per_query": 2.111,
+          "mrr": 0.7315,
+          "none_abstained": null,
+          "context_bytes_per_query": 198.7
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.9,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 54.9
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.925,
+          "none_abstained": null,
+          "context_bytes_per_query": 205.1
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.8889,
+          "exact": 0.0,
+          "extra_per_query": 1.111,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 207.9
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 3.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 209.0
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7639,
+          "exact": 0.1111,
+          "extra_per_query": 1.556,
+          "mrr": 0.6898,
+          "none_abstained": null,
+          "context_bytes_per_query": 159.9
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.8068,
+          "exact": 0.0996,
+          "extra_per_query": 1.541,
+          "mrr": 0.7568,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 160.5
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 0.2973,
+          "extra_per_query": 1.189,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 149.8
+        },
+        "named": {
+          "queries": 41,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.9472,
+          "none_abstained": null,
+          "context_bytes_per_query": 202.2
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.9714,
+          "exact": 0.0,
+          "extra_per_query": 2.029,
+          "mrr": 0.7381,
+          "none_abstained": null,
+          "context_bytes_per_query": 202.5
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.757,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 47.1
+        },
+        "file": {
+          "queries": 36,
+          "complete": 1.0,
+          "exact": 0.0,
+          "extra_per_query": 2.0,
+          "mrr": 0.9722,
+          "none_abstained": null,
+          "context_bytes_per_query": 205.7
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.9048,
+          "exact": 0.0,
+          "extra_per_query": 1.095,
+          "mrr": 0.9524,
+          "none_abstained": null,
+          "context_bytes_per_query": 211.3
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 3.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 213.7
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.7937,
+          "exact": 0.0714,
+          "extra_per_query": 1.548,
+          "mrr": 0.7037,
+          "none_abstained": null,
+          "context_bytes_per_query": 160.2
+        }
+      }
+    },
+    "tfidf-cutoff": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.6389,
+          "exact": 0.6198,
+          "extra_per_query": 0.19,
+          "mrr": 0.7037,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 57.4
+        },
+        "id": {
+          "queries": 19,
+          "complete": 0.8947,
+          "exact": 0.8947,
+          "extra_per_query": 0.0,
+          "mrr": 0.8947,
+          "none_abstained": null,
+          "context_bytes_per_query": 64.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.0
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.5556,
+          "exact": 0.5556,
+          "extra_per_query": 0.444,
+          "mrr": 0.5556,
+          "none_abstained": null,
+          "context_bytes_per_query": 67.4
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.3,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 17.7
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.1
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.222,
+          "mrr": 0.7778,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.3
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 74.9
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.6806,
+          "exact": 0.6806,
+          "extra_per_query": 0.181,
+          "mrr": 0.6806,
+          "none_abstained": null,
+          "context_bytes_per_query": 60.2
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.6039,
+          "exact": 0.5931,
+          "extra_per_query": 0.169,
+          "mrr": 0.7005,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 56.5
+        },
+        "id": {
+          "queries": 37,
+          "complete": 0.8108,
+          "exact": 0.8108,
+          "extra_per_query": 0.0,
+          "mrr": 0.8108,
+          "none_abstained": null,
+          "context_bytes_per_query": 56.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9512,
+          "exact": 0.9512,
+          "extra_per_query": 0.049,
+          "mrr": 0.9512,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.5
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.6,
+          "exact": 0.6,
+          "extra_per_query": 0.4,
+          "mrr": 0.6,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.9
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.243,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 14.4
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.9722,
+          "exact": 0.9722,
+          "extra_per_query": 0.028,
+          "mrr": 0.9722,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.0
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.048,
+          "mrr": 0.9524,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.6
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 77.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.6429,
+          "exact": 0.6429,
+          "extra_per_query": 0.167,
+          "mrr": 0.6429,
+          "none_abstained": null,
+          "context_bytes_per_query": 56.2
+        }
+      }
+    },
+    "harness-fixed": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.7315,
+          "exact": 0.314,
+          "extra_per_query": 0.719,
+          "mrr": 0.6944,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 98.5
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 0.4737,
+          "extra_per_query": 0.526,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 104.1
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 0.5,
+          "extra_per_query": 0.5,
+          "mrr": 0.9545,
+          "none_abstained": null,
+          "context_bytes_per_query": 104.2
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.7778,
+          "exact": 0.0556,
+          "extra_per_query": 1.167,
+          "mrr": 0.6944,
+          "none_abstained": null,
+          "context_bytes_per_query": 127.9
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.6,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 35.0
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.9,
+          "exact": 0.25,
+          "extra_per_query": 0.85,
+          "mrr": 0.75,
+          "none_abstained": null,
+          "context_bytes_per_query": 121.8
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.6667,
+          "exact": 0.6667,
+          "extra_per_query": 0.333,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 142.6
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.857,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 132.4
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7083,
+          "exact": 0.2639,
+          "extra_per_query": 0.75,
+          "mrr": 0.6319,
+          "none_abstained": null,
+          "context_bytes_per_query": 99.7
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7343,
+          "exact": 0.303,
+          "extra_per_query": 0.719,
+          "mrr": 0.6981,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 101.3
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 0.2973,
+          "extra_per_query": 0.703,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 115.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9756,
+          "exact": 0.4634,
+          "extra_per_query": 0.561,
+          "mrr": 0.939,
+          "none_abstained": null,
+          "context_bytes_per_query": 106.0
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.7714,
+          "exact": 0.0857,
+          "extra_per_query": 1.143,
+          "mrr": 0.6714,
+          "none_abstained": null,
+          "context_bytes_per_query": 130.7
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.541,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 32.8
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.8611,
+          "exact": 0.2222,
+          "extra_per_query": 0.917,
+          "mrr": 0.7083,
+          "none_abstained": null,
+          "context_bytes_per_query": 125.3
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.8095,
+          "exact": 0.8095,
+          "extra_per_query": 0.19,
+          "mrr": 0.9524,
+          "none_abstained": null,
+          "context_bytes_per_query": 143.7
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.667,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 123.4
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.6905,
+          "exact": 0.2143,
+          "extra_per_query": 0.778,
+          "mrr": 0.6071,
+          "none_abstained": null,
+          "context_bytes_per_query": 100.5
+        }
+      }
+    },
+    "harness-rules": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.4907,
+          "exact": 0.2562,
+          "extra_per_query": 0.851,
+          "mrr": 0.5,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 91.8
+        },
+        "id": {
+          "queries": 19,
+          "complete": 0.8421,
+          "exact": 0.6316,
+          "extra_per_query": 0.316,
+          "mrr": 0.8421,
+          "none_abstained": null,
+          "context_bytes_per_query": 81.1
+        },
+        "named": {
+          "queries": 22,
+          "complete": 0.7273,
+          "exact": 0.2273,
+          "extra_per_query": 0.682,
+          "mrr": 0.6591,
+          "none_abstained": null,
+          "context_bytes_per_query": 95.5
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 0.2222,
+          "exact": 0.0556,
+          "extra_per_query": 1.611,
+          "mrr": 0.2222,
+          "none_abstained": null,
+          "context_bytes_per_query": 114.7
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.85,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 51.5
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.65,
+          "exact": 0.2,
+          "extra_per_query": 0.8,
+          "mrr": 0.6,
+          "none_abstained": null,
+          "context_bytes_per_query": 101.3
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.4444,
+          "exact": 0.3333,
+          "extra_per_query": 0.556,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 140.2
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 2.143,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 155.3
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.4861,
+          "exact": 0.2083,
+          "extra_per_query": 0.833,
+          "mrr": 0.4514,
+          "none_abstained": null,
+          "context_bytes_per_query": 88.7
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.5942,
+          "exact": 0.2338,
+          "extra_per_query": 0.84,
+          "mrr": 0.562,
+          "none_abstained": 0.5417,
+          "context_bytes_per_query": 98.0
+        },
+        "id": {
+          "queries": 37,
+          "complete": 0.8919,
+          "exact": 0.4595,
+          "extra_per_query": 0.595,
+          "mrr": 0.8919,
+          "none_abstained": null,
+          "context_bytes_per_query": 102.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 0.9268,
+          "exact": 0.1463,
+          "extra_per_query": 1.098,
+          "mrr": 0.7439,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.3
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 0.4286,
+          "exact": 0.0857,
+          "extra_per_query": 1.371,
+          "mrr": 0.3714,
+          "none_abstained": null,
+          "context_bytes_per_query": 113.2
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.514,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 31.7
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.6944,
+          "exact": 0.2778,
+          "extra_per_query": 0.861,
+          "mrr": 0.6204,
+          "none_abstained": null,
+          "context_bytes_per_query": 109.8
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.5714,
+          "exact": 0.2381,
+          "extra_per_query": 0.619,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 142.5
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0833,
+          "extra_per_query": 1.333,
+          "mrr": null,
+          "none_abstained": 0.0833,
+          "context_bytes_per_query": 97.7
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.5635,
+          "exact": 0.1349,
+          "extra_per_query": 0.952,
+          "mrr": 0.4788,
+          "none_abstained": null,
+          "context_bytes_per_query": 100.7
+        }
+      }
+    },
+    "harness-domain": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.6944,
+          "exact": 0.6694,
+          "extra_per_query": 0.198,
+          "mrr": 0.7269,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 62.5
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.0
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.4
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.3,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 17.5
+        },
+        "file": {
+          "queries": 20,
+          "complete": 0.6,
+          "exact": 0.6,
+          "extra_per_query": 0.4,
+          "mrr": 0.6,
+          "none_abstained": null,
+          "context_bytes_per_query": 68.5
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.4444,
+          "exact": 0.4444,
+          "extra_per_query": 0.333,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 125.9
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 71.9
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.6806,
+          "exact": 0.6806,
+          "extra_per_query": 0.181,
+          "mrr": 0.6806,
+          "none_abstained": null,
+          "context_bytes_per_query": 60.5
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7198,
+          "exact": 0.697,
+          "extra_per_query": 0.177,
+          "mrr": 0.744,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 64.8
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.5
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 74.0
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.27,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 15.8
+        },
+        "file": {
+          "queries": 36,
+          "complete": 0.5556,
+          "exact": 0.5556,
+          "extra_per_query": 0.444,
+          "mrr": 0.5556,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.4
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.7619,
+          "exact": 0.7619,
+          "extra_per_query": 0.143,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.6
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 72.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.6746,
+          "exact": 0.6746,
+          "extra_per_query": 0.167,
+          "mrr": 0.6746,
+          "none_abstained": null,
+          "context_bytes_per_query": 58.3
+        }
+      }
+    },
+    "harness-domain-oracle-scopes": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.7685,
+          "exact": 0.7355,
+          "extra_per_query": 0.248,
+          "mrr": 0.8009,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 70.3
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.0
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.4
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 63.1
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.1
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.4444,
+          "exact": 0.4444,
+          "extra_per_query": 0.333,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 125.7
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 71.9
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7917,
+          "exact": 0.7917,
+          "extra_per_query": 0.208,
+          "mrr": 0.7917,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.9
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7971,
+          "exact": 0.7662,
+          "extra_per_query": 0.225,
+          "mrr": 0.8213,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 72.8
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.5
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 74.0
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 62.5
+        },
+        "file": {
+          "queries": 36,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.0
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.7619,
+          "exact": 0.7619,
+          "extra_per_query": 0.143,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 135.9
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 72.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.8016,
+          "exact": 0.8016,
+          "extra_per_query": 0.198,
+          "mrr": 0.8016,
+          "none_abstained": null,
+          "context_bytes_per_query": 69.4
+        }
+      }
+    },
+    "harness-domain+keywords-filenames": {
+      "dev": {
+        "all": {
+          "queries": 121,
+          "complete": 0.7685,
+          "exact": 0.7355,
+          "extra_per_query": 0.132,
+          "mrr": 0.8009,
+          "none_abstained": 0.4615,
+          "context_bytes_per_query": 62.9
+        },
+        "id": {
+          "queries": 19,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.4
+        },
+        "named": {
+          "queries": 22,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 72.0
+        },
+        "alias": {
+          "queries": 18,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.4
+        },
+        "paraphrase": {
+          "queries": 20,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.3,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 17.5
+        },
+        "file": {
+          "queries": 20,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 70.1
+        },
+        "multi": {
+          "queries": 9,
+          "complete": 0.4444,
+          "exact": 0.4444,
+          "extra_per_query": 0.333,
+          "mrr": 0.8333,
+          "none_abstained": null,
+          "context_bytes_per_query": 125.9
+        },
+        "none": {
+          "queries": 6,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 7,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 74.9
+        },
+        "shared_topic": {
+          "queries": 72,
+          "complete": 0.7917,
+          "exact": 0.7917,
+          "extra_per_query": 0.069,
+          "mrr": 0.7917,
+          "none_abstained": null,
+          "context_bytes_per_query": 60.9
+        }
+      },
+      "test": {
+        "all": {
+          "queries": 231,
+          "complete": 0.7971,
+          "exact": 0.7662,
+          "extra_per_query": 0.108,
+          "mrr": 0.8213,
+          "none_abstained": 0.5,
+          "context_bytes_per_query": 65.6
+        },
+        "id": {
+          "queries": 37,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.2
+        },
+        "named": {
+          "queries": 41,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 71.5
+        },
+        "alias": {
+          "queries": 35,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 74.0
+        },
+        "paraphrase": {
+          "queries": 37,
+          "complete": 0.0,
+          "exact": 0.0,
+          "extra_per_query": 0.27,
+          "mrr": 0.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 15.8
+        },
+        "file": {
+          "queries": 36,
+          "complete": 1.0,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 73.0
+        },
+        "multi": {
+          "queries": 21,
+          "complete": 0.7619,
+          "exact": 0.7619,
+          "extra_per_query": 0.143,
+          "mrr": 1.0,
+          "none_abstained": null,
+          "context_bytes_per_query": 136.6
+        },
+        "none": {
+          "queries": 12,
+          "complete": null,
+          "exact": 1.0,
+          "extra_per_query": 0.0,
+          "mrr": null,
+          "none_abstained": 1.0,
+          "context_bytes_per_query": 0.0
+        },
+        "none_related": {
+          "queries": 12,
+          "complete": null,
+          "exact": 0.0,
+          "extra_per_query": 1.0,
+          "mrr": null,
+          "none_abstained": 0.0,
+          "context_bytes_per_query": 77.3
+        },
+        "shared_topic": {
+          "queries": 126,
+          "complete": 0.8016,
+          "exact": 0.8016,
+          "extra_per_query": 0.04,
+          "mrr": 0.8016,
+          "none_abstained": null,
+          "context_bytes_per_query": 59.4
+        }
+      }
+    }
+  },
+  "note": "Per-query rows are omitted. Run `make screen` to regenerate them from the deterministic fixture."
+}

@@ -26,7 +26,12 @@ def read(path: Path) -> dict:
 
 
 def normalize(data: dict) -> tuple[str, dict, dict]:
-    if data.get("suite") in ("initial-ranking", "qualifier-heldout"):
+    if data.get("suite") in (
+        "initial-ranking",
+        "qualifier-heldout",
+        "retrieval-screen",
+        "qualifier-screen",
+    ):
         return data["suite"], data["protocol"], data["scores"]
     if "fixture_sha256" in data and isinstance(data.get("runs"), dict):
         scores = {}

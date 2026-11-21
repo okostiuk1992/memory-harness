@@ -61,6 +61,26 @@ Source: Ouyang et al., "ReasoningBank: Scaling Agent Self-Evolving with Reasonin
 
 ReasoningBank distills strategies from successful and failed trajectories. A model judges each outcome. A later budget-constrained study of web agents found that over half of the success-labeled entries on Shopping tasks came from failed trajectories ([arXiv:2606.15017](https://arxiv.org/abs/2606.15017)). The harness admits a record only after a verifier or a user confirms it. This rule prevents that contamination. Automatic extraction of pitfalls from failed traces is not implemented. Any such extraction must keep the verification step.
 
+## Typed decision models
+
+Source: Azizi et al., "Labels Override Definitions in Jev-Style Typed Decision Models", [arXiv:2610.02586](https://arxiv.org/abs/2610.02586).
+
+Jev is a closed typed decision model. Laya, Von, and several other open models follow the same approach. A model receives text and typed questions, and it scores each option in one forward pass. The paper reports that Laya follows option labels more than option definitions. For the Laya typed-decisions checkpoint, removing every definition left accuracy almost unchanged. Neutral labels such as A and B raised its accuracy by about 0.15. The authors trace the effect to how Laya renders each option as a label and a definition.
+
+The harness asks Laya for the task class with the labels `fix`, `feature`, and others. Each definition is a short keyword list. The model screen therefore adds two in-process Laya arms. Both use sentence definitions. One arm keeps the task-class labels, and the other uses neutral labels A to F. The weights stay the same, so a difference comes from the labels.
+
+## VibeMemBench and external systems
+
+Source: Fan et al., "VibeMemBench: Evaluating Memory Systems for Coding Agents on Real Repository Coding Tasks", [arXiv:2609.23570](https://arxiv.org/abs/2609.23570).
+
+VibeMemBench has 111 coding targets from 90 repositories and 3,634 earlier trajectories from the same repositories. It scores memory by the downstream coding result. It does not supply gold retrieval labels. The component screens therefore use the labeled synthetic fixture. VibeMemBench measures the frozen configuration against external systems.
+
+The harness already runs Hindsight on three VibeMemBench cases. The planned external comparison adds Mem0, Letta, Zep, and three plain baselines: no memory, the full history in context, and a hand-written notes file. One study of conversational memory reports that memory agents often fail to surpass full-context baselines ([arXiv:2603.23160](https://arxiv.org/abs/2603.23160)). The full-history baseline tests that claim for coding work.
+
+## Component screens
+
+[Component screens](../results/screen.md) record the offline stage. On the labeled fixture, no lexical arm completes a paraphrase query, and no arm abstains on related tasks that need no memory. Module names as weak domain evidence raise shipped domain retrieval to the true-domain bound. At project scale, exact vector search costs milliseconds, so the index choice depends on operations. The embedder, fusion, qualifier, and abstention arms need local models and are pending.
+
 ## Open work
 
 The items below need live Codex runs or a design decision. They are in order of expected value.

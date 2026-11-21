@@ -1,4 +1,5 @@
 .venv/
+.venv-screen/
 .model/
 /.envrc
 /.env
@@ -33,6 +34,11 @@ results/*
 !results/fixed-laya-cache.json
 !results/fixed-consistency.md
 !results/fixed-consistency.json
+!results/screen.md
+!results/screen-retrieval.json
+!results/screen-qualifier.json
+!results/screen-indexes.json
+!results/policy-simulation.json
 !results/coding/
 !results/paper/
 results/coding/**

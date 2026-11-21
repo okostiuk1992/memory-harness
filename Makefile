@@ -9,10 +9,14 @@ ROUNDS ?= 2
 COMPARE_OUTPUT ?= runs/comparison
 EXPERIMENT_ROOT ?= runs/experiments
 REPORT ?=
+SCREEN_PYTHON ?= python3.12
+SCREEN_VENV ?= .venv-screen
+SCREEN_OUTPUT ?= runs/screen
+SCREEN_ARGS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare docker-test docker-eval docker-simulate
+.PHONY: setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models final-report docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -63,6 +67,26 @@ experiment-report:
 compare:
 	$(POETRY) run python benchmarks/fixed_rounds.py "$(COMPARE_OUTPUT)" --suite "$(SUITE)" --baseline "$(BASELINE)" --candidate "$(CANDIDATE)" --rounds "$(ROUNDS)"
 	$(POETRY) run python benchmarks/experiment_report.py "$(COMPARE_OUTPUT)/comparison.json" --root "$(EXPERIMENT_ROOT)"
+
+screen: | runs
+	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/retrieval-builtin.json" --export "$(SCREEN_OUTPUT)/retrieval-export.json"
+	$(POETRY) run python benchmarks/screen_qualifier.py "$(SCREEN_OUTPUT)/qualifier-builtin.json" --export "$(SCREEN_OUTPUT)/qualifier-export.json"
+
+screen-env: $(SCREEN_VENV)/bin/python
+
+$(SCREEN_VENV)/bin/python: benchmarks/requirements-screen.txt
+	"$(SCREEN_PYTHON)" -m venv "$(SCREEN_VENV)"
+	"$(SCREEN_VENV)/bin/python" -m pip install -r benchmarks/requirements-screen.txt
+	touch "$@"
+
+screen-indexes: screen-env | runs
+	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/vector_indexes.py "$(SCREEN_OUTPUT)/indexes.json" --records 133 10000 50000
+
+screen-models: screen-env | runs
+	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
+
+final-report: | runs
+	$(POETRY) run python benchmarks/final_report.py runs/report/index.html
 
 docker-test: | runs
 	$(CONTAINER_RUN)

@@ -18,6 +18,8 @@ PRESETS = {
     "fixed": ("fixed", "rules", "fixed", "lexical", "off"),
     "learned": ("domain", "rules", "learned", "lexical", "off"),
     "learned-laya": ("domain", "laya", "learned", "lexical", "off"),
+    # The first lookup returns up to three records with no policy choice (plan item 12).
+    "learned-three": ("domain", "rules", "three", "lexical", "off"),
     "harness-domain+keywords-filenames": (
         "domain",
         "rules-modules",

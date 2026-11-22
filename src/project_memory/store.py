@@ -758,8 +758,14 @@ class Store:
             related = {
                 s
                 for s in cover
-                if self.nodes.get(s, {}).get("parent") in ids
-                or any(self.nodes.get(i, {}).get("parent") == s for i in ids)
+                if (
+                    self.nodes.get(s, {}).get("parent") in ids
+                    and self.nodes[s]["parent"] not in cover
+                )
+                or any(
+                    self.nodes.get(i, {}).get("parent") == s and i not in cover
+                    for i in ids
+                )
             }
             if direct or related:
                 candidates.append((record, direct, direct | related, size(record)))

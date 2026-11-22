@@ -91,16 +91,27 @@ def rule_labels(prompt, nodes):
     kind = max(scores, key=scores.get) if any(scores.values()) else "other"
     # A filename alone does not establish the business scope of a task.
     scope_words = set(terms(scope_text(prompt)))
-    labels = []
+    matched: dict[str, set[str]] = {}
     for key, node in nodes.items():
-        if any(
-            set(terms(alias)) <= scope_words
-            for alias in [node["name"], *node.get("aliases", [])]
-            if terms(alias)
+        for alias in [node["name"], *node.get("aliases", [])]:
+            words = set(terms(alias))
+            if words and words <= scope_words:
+                matched.setdefault(key, set()).update(words)
+    labels = []
+    for key in matched:
+        children = [k for k in matched if nodes[k].get("parent") == key]
+        # A child name can contain its parent name. Keep the parent only when the task
+        # also names it with other words: then the task concerns both domains.
+        rest = scope_words - set().union(*(matched[k] for k in children))
+        if not children or any(
+            words and words <= rest
+            for words in (
+                set(terms(alias))
+                for alias in [nodes[key]["name"], *nodes[key].get("aliases", [])]
+            )
         ):
             labels.append(key)
-    parents = {nodes[k].get("parent") for k in labels}
-    return kind, [k for k in labels if k not in parents] or ["unknown"]
+    return kind, labels or ["unknown"]
 
 
 def module_scopes(prompt, nodes):

@@ -114,7 +114,10 @@ class ScreenJudgeTests(unittest.TestCase):
                 {"id": 4, "text": "Rule four.", "example": ""},
                 {"id": 9, "text": "Rule nine.", "example": ""},
             ],
-            "queries": [{"id": "q1", "text": "Task one."}],
+            "queries": [
+                {"id": "q1", "text": "Task one.", "split": "dev"},
+                {"id": "q2", "text": "Task two.", "split": "test"},
+            ],
         }
         calls = []
 
@@ -124,11 +127,35 @@ class ScreenJudgeTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             cache = Path(folder) / "select.json"
-            chosen, _ = screen_judges.selections(fixture, {"q1": [4, 9]}, select, cache)
-            again, _ = screen_judges.selections(fixture, {"q1": [4, 9]}, select, cache)
+            pool = {"q1": [4, 9], "q2": [4]}
+            # Only the named splits call the selector.
+            chosen, _ = screen_judges.selections(fixture, pool, select, cache, ("dev",))
+            again, _ = screen_judges.selections(fixture, pool, select, cache, ("dev",))
         self.assertEqual(chosen, {"q1": [9]})
         self.assertEqual(again, chosen)
         self.assertEqual(calls, [["Rule four.", "Rule nine."]])
+
+    def test_the_codex_selector_runs_a_read_only_turn_and_records_the_input(self):
+        seen = {}
+
+        def run(cwd, prompt, **options):
+            seen.update(options, prompt=prompt, git=(Path(cwd) / ".git").is_dir())
+            usage = {"input_tokens": 120, "cached_input_tokens": 100}
+            return {"answer": '{"rules": ["B"]}', "usage": usage}
+
+        usage = []
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(screen_judges.codex, "run", run),
+            patch.object(screen_judges.codex, "isolated_home") as home,
+        ):
+            home.return_value.__enter__.return_value = Path(folder)
+            select = screen_judges.codex_select(Path(folder) / "traces", usage)
+            self.assertEqual(select("Task one.", ["Rule one.", "Rule two."]), [1])
+        self.assertEqual(seen["sandbox"], "read-only")
+        self.assertTrue(seen["git"])
+        self.assertIn("Do not run commands", seen["prompt"])
+        self.assertEqual(usage, [20])
 
 
 if __name__ == "__main__":

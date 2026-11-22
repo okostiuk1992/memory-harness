@@ -439,6 +439,24 @@ The selector does not pass, so it gets no seed-2027 check. It returns no rule fo
 
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 
+### Sol as the selector
+
+The user approved one dev screen with Sol, the live Codex model, on 2026-11-22. `screen_judges.py --mode select --selector codex --splits dev --pool-sizes 3` asked Sol once for each of the 121 dev queries. Each call is a read-only Codex turn with medium reasoning, an isolated home, and an empty folder. The pool is the records of the guarded arm, then the minilm-l6 top 3. The baseline is the stored guarded arm, before the cover fix.
+
+| Arm | Dev exact | Paired against guarded (95%) | Gained / lost |
+|---|---|---|---|
+| Guarded | 94 of 121 | | |
+| Sol selector | 70 of 121 | −19.8 pts (−29.8 to −9.9) | 9 / 33 |
+| Sol first pick only | 93 of 121 | −0.8 pts (−7.4 to +5.0) | 7 / 8 |
+| Guarded when Sol keeps one of its records, else Sol first pick | 97 of 121 | +2.5 pts (−2.5 to +8.3) | 7 / 4 |
+
+- Sol fixes some failures of the guarded arm. Paraphrases go from 5 to 8 of 20, and two-domain tasks from 4 to 6 of 9. Related tasks that need no memory go from 0 to 3 of 7.
+- Sol often adds a second record. Named queries fall from 22 to 12 of 22, and file queries from 20 to 6 of 20. Alias queries fall from 18 to 10 of 18.
+- The two lower rows reuse the cached answers, so they used no more quota. Claude chose them after a look at the dev results, so their values are optimistic.
+- Gate: fails. No arm has a dev interval above zero.
+- Each call took a median of 4.6 seconds and 4,651 uncached input tokens. The 121 calls used 563,017 uncached input tokens. In the long run, a task used about 19,000 to 25,000 uncached input tokens, so one call per task adds about 20%.
+- Decision: do not add a Sol selector. Do not screen test or seed 2027. Perfect domain labels also add nothing on this fixture: the true domains and the keyword labels both reach 76.6% test exact. So Sol as a domain labeler cannot gain here either.
+
 ## Phase 9. Generated notes as a harness feature
 
 Phase 7 found that generated notes lead on a repository without a domain catalog. In Phase 7, the benchmark built the notes from pinned pull requests. Phase 9 builds them in the harness from the git history of the repository, and tests two ways to deliver them. Phase 8 stays paused, because no judge arm passed.

@@ -16,8 +16,11 @@ Judges:
 - laya: Laya in this process, with its yes-or-no question type that can abstain.
 
 With --mode select, the script runs the Phase 8 selector instead. Its candidates are the
-records of the arm and the top k of one embedder. The local model reads the task and all
+records of the arm and the top k of one embedder. The model reads the task and all
 candidates in one prompt, and returns the rules that the task needs: at most two, or none.
+With --selector codex, Codex with the live model selects in a read-only turn. That turn
+uses the Codex quota. --splits limits the calls to some splits. The other queries keep the
+deliveries of the arm, so only the named splits measure the selector.
 """
 
 import argparse
@@ -25,14 +28,19 @@ import json
 import math
 import re
 import statistics
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+import leaderboard
 import memory_world
 import screen_retrieval
+
+from project_memory import codex
 
 ROOT = Path(__file__).resolve().parents[1]
 ARM = "harness-filenames+minilm-l6-guarded"
@@ -150,6 +158,37 @@ def llm_select(url: str, model: str) -> Selector:
     return ask
 
 
+CODEX_EFFORT = "medium"
+CODEX_ANSWER = "Answer with the JSON object only. Do not run commands or read files."
+
+
+def codex_select(traces: Path, usage: list[int]) -> Selector:
+    """Select with the live Codex model in a read-only turn. Record the uncached input."""
+    traces.mkdir(parents=True, exist_ok=True)
+
+    def ask(task: str, rules: list[str]) -> list[int]:
+        prompt = select_prompt(task, rules) + "\n\n" + CODEX_ANSWER
+        with (
+            codex.isolated_home() as home,
+            tempfile.TemporaryDirectory() as empty,
+        ):
+            # Codex runs only in a git repository. The empty one gives it nothing to read.
+            subprocess.run(["git", "init", "-q", empty], check=True)
+            result = codex.run(
+                empty,
+                prompt,
+                trace=traces / f"call-{len(usage) + 1:04d}.jsonl",
+                sandbox="read-only",
+                config=("-c", f'model_reasoning_effort="{CODEX_EFFORT}"'),
+                timeout=180,
+                home=home,
+            )
+        usage.append(codex.uncached_tokens(result["usage"]) or 0)
+        return parse_selection(result["answer"], len(rules))
+
+    return ask
+
+
 def pools(
     delivered: dict[str, list[int]], top: dict[str, list[int]], size: int
 ) -> dict[str, list[int]]:
@@ -161,9 +200,13 @@ def pools(
 
 
 def selections(
-    fixture: dict, pool: dict[str, list[int]], select: Selector, cache: Path
+    fixture: dict,
+    pool: dict[str, list[int]],
+    select: Selector,
+    cache: Path,
+    splits: tuple[str, ...] = ("dev", "test"),
 ) -> tuple[dict[str, list[int]], list[float]]:
-    """Ask the selector once per query. Reuse the answers in the cache file."""
+    """Ask the selector once per query of the splits. Reuse the answers in the cache file."""
     saved = json.loads(cache.read_text()) if cache.is_file() else {}
     if saved and saved.get("fixture_sha256") != fixture["fixture_sha256"]:
         raise ValueError(f"The cache {cache} belongs to another fixture.")
@@ -171,7 +214,7 @@ def selections(
     times: list[float] = saved.get("milliseconds", [])
     records = {r["id"]: r for r in fixture["records"]}
     for q in fixture["queries"]:
-        if q["id"] in chosen:
+        if q["id"] in chosen or q["split"] not in splits:
             continue
         candidates = pool[q["id"]]
         start = time.perf_counter()
@@ -284,6 +327,19 @@ def main() -> None:
         "--embedder", default="minilm-l6", help="The candidate source of the selector."
     )
     parser.add_argument(
+        "--selector",
+        choices=("llm", "codex"),
+        default="llm",
+        help="The selector: the local model at --llm-url, or Codex with the live model.",
+    )
+    parser.add_argument(
+        "--splits",
+        nargs="+",
+        choices=("dev", "test"),
+        default=["dev", "test"],
+        help="Ask the selector only on these splits.",
+    )
+    parser.add_argument(
         "--pool-sizes",
         type=int,
         nargs="+",
@@ -291,10 +347,10 @@ def main() -> None:
         help="Embedder records in the selector pool. Pick the size on dev.",
     )
     args = parser.parse_args()
-    if not args.llm_url and not args.laya_model:
+    if not args.llm_url and not args.laya_model and args.selector != "codex":
         parser.error("Name a judge: --llm-url or --laya-model.")
-    if args.mode == "select" and not args.llm_url:
-        parser.error("The selector needs --llm-url.")
+    if args.mode == "select" and args.selector == "llm" and not args.llm_url:
+        parser.error("The llm selector needs --llm-url.")
     fixture = memory_world.build(args.seed)
     base_path = args.models / f"retrieval-{args.arm}.json"
     base = json.loads(base_path.read_text())
@@ -310,14 +366,23 @@ def main() -> None:
         top = json.loads(top_path.read_text())
         if top["fixture_sha256"] != fixture["fixture_sha256"]:
             parser.error(f"The fixture of {top_path} differs from seed {args.seed}.")
-        select = llm_select(args.llm_url, args.llm_model)
+        splits = tuple(args.splits)
         for size in args.pool_sizes:
-            name = f"select-llm-{args.embedder}-top{size}"
+            usage: list[int] = []
+            name = f"select-{args.selector}-{args.embedder}-top{size}"
+            if args.selector == "codex":
+                select = codex_select(args.output / f"traces-{name}", usage)
+                model = codex.MODEL
+            else:
+                select = llm_select(args.llm_url, args.llm_model)
+                model = args.llm_model
             print(f"Selecting with {name}.", flush=True)
             pool = pools(delivered, top["delivered"], size)
             chosen, times = selections(
-                fixture, pool, select, args.output / f"judgments-{name}.json"
+                fixture, pool, select, args.output / f"judgments-{name}.json", splits
             )
+            # A query outside the splits keeps the deliveries of the arm.
+            chosen = {**delivered, **chosen}
             calls = statistics.median(times) if times else 0.0
             arm = f"{args.arm}-{name}"
             path = args.output / f"retrieval-{arm}.json"
@@ -326,13 +391,15 @@ def main() -> None:
                     {
                         "fixture_sha256": fixture["fixture_sha256"],
                         "configuration": f"{args.arm} plus the {args.embedder} top {size}; "
-                        f"the {args.llm_model} selector keeps at most {MAX_SELECTED} records",
+                        f"the {model} selector keeps at most {MAX_SELECTED} records",
                         "delivered": chosen,
                         # One selector call per query, after the arm and the embedder.
                         "median_lookup_ms": (base["median_lookup_ms"] or 0) + calls,
                         "metrics": {
                             "pool_size": size,
+                            "selector_splits": list(splits),
                             "selector_calls": len(times),
+                            "selector_uncached_input": usage,
                             "median_selector_ms": round(calls, 1),
                             "dev_value": dev_value(dev, chosen),
                         },
@@ -411,6 +478,14 @@ def main() -> None:
     for name in specs:
         arm = name.split("=", 1)[0]
         print(arm, json.dumps(report["scores"][arm]), file=sys.stdout)
+    base_bits = report["outcomes"][args.arm]["exact"]
+    for name in specs[1:]:
+        arm = name.split("=", 1)[0]
+        for split in args.splits if args.mode == "select" else ("dev", "test"):
+            result = leaderboard.paired(
+                base_bits[split], report["outcomes"][arm]["exact"][split]
+            )
+            print(f"{arm} {split} exact against {args.arm}: {json.dumps(result)}")
 
 
 if __name__ == "__main__":

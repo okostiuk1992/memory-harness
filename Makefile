@@ -112,6 +112,14 @@ phase7-summary:
 selector-bounds:
 	$(POETRY) run python benchmarks/selector_bounds.py results/selector-bounds.json
 
+# Judge the records that the guarded arm delivers. Start the local model server first.
+JUDGE_LLM_URL ?= http://127.0.0.1:18889/v1
+JUDGE_LAYA_MODEL ?= .model
+.PHONY: screen-judges
+screen-judges: | runs
+	$(POETRY) run python benchmarks/screen_judges.py "$(SCREEN_OUTPUT)/judges" \
+	  --llm-url "$(JUDGE_LLM_URL)" --laya-model "$(JUDGE_LAYA_MODEL)"
+
 # Replay the live suites without Codex and compare the first deliveries of each preset.
 .PHONY: live-deliveries
 live-deliveries: | runs

@@ -4851,11 +4851,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0208,
+      "lookup_ms": 0.0206,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5160,6 +5160,14 @@
           "test": 0.6061,
           "lookup_ms": 0.0208,
           "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0206,
+          "chars_per_query": 58.9
         }
       ],
       "outcomes": {
@@ -5206,11 +5214,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0203,
+      "lookup_ms": 0.0207,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5515,6 +5523,14 @@
           "test": 0.1732,
           "lookup_ms": 0.0203,
           "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0207,
+          "chars_per_query": 110.7
         }
       ],
       "outcomes": {
@@ -5561,11 +5577,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0212,
+      "lookup_ms": 0.0211,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5870,6 +5886,14 @@
           "test": 0.0996,
           "lookup_ms": 0.0212,
           "chars_per_query": 160.5
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0211,
+          "chars_per_query": 160.5
         }
       ],
       "outcomes": {
@@ -6152,11 +6176,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4797,
+      "lookup_ms": 0.5131,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -6460,6 +6484,14 @@
           "dev": 0.6694,
           "test": 0.697,
           "lookup_ms": 0.4797,
+          "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.6694,
+          "test": 0.697,
+          "lookup_ms": 0.5131,
           "chars_per_query": 64.8
         }
       ],
@@ -7256,11 +7288,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4794,
+      "lookup_ms": 0.503,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -7564,6 +7596,14 @@
           "dev": 0.7355,
           "test": 0.7662,
           "lookup_ms": 0.4794,
+          "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.503,
           "chars_per_query": 65.6
         }
       ],
@@ -8146,7 +8186,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4518,
+      "lookup_ms": 0.449,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -8154,9 +8194,9 @@
         }
       },
       "first_seen": "2026-11-21T08:34:35Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 37,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 38,
       "history": [
         {
           "seen": "2026-11-21T08:34:35Z",
@@ -8453,6 +8493,14 @@
           "test": 0.5455,
           "lookup_ms": 0.4518,
           "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.449,
+          "chars_per_query": 58.3
         }
       ]
     },
@@ -8493,11 +8541,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5404,
+      "lookup_ms": 0.5896,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -8801,6 +8849,14 @@
           "dev": 0.7355,
           "test": 0.7662,
           "lookup_ms": 0.5404,
+          "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.7355,
+          "test": 0.7662,
+          "lookup_ms": 0.5896,
           "chars_per_query": 72.8
         }
       ],
@@ -9639,6 +9695,242 @@
     },
     {
       "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-guarded-verify-laya-governs",
+      "configuration": "harness-filenames+minilm-l6-guarded, then keep each record that the laya-governs judge scores at least 0.175 for: Does this rule govern the requested work?",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7769,
+        "complete": 0.8148,
+        "extra_per_query": 0.165,
+        "records_per_query": 0.967,
+        "context_chars_per_query": 68.4,
+        "mrr": 0.8472,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.4444,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7922,
+        "complete": 0.8357,
+        "extra_per_query": 0.165,
+        "records_per_query": 1.004,
+        "context_chars_per_query": 72.0,
+        "mrr": 0.8599,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2162,
+        "file": 1.0,
+        "multi": 0.7619,
+        "none": 0.8333,
+        "none_related": 0.0
+      },
+      "lookup_ms": 130.6173,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111110111111111111101111101001101"
+        }
+      },
+      "first_seen": "2026-11-22T06:34:40Z",
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.7769,
+          "test": 0.7922,
+          "lookup_ms": 130.6173,
+          "chars_per_query": 72.0
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-guarded-verify-laya-needs",
+      "configuration": "harness-filenames+minilm-l6-guarded, then keep each record that the laya-needs judge scores at least 0.275 for: Does doing this task correctly require the value or constraint that this rule states? A task that only touches the same code without depending on that value does not require it.",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7769,
+        "complete": 0.8148,
+        "extra_per_query": 0.124,
+        "records_per_query": 0.926,
+        "context_chars_per_query": 65.9,
+        "mrr": 0.8472,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.4444,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8009,
+        "complete": 0.8309,
+        "extra_per_query": 0.121,
+        "records_per_query": 0.957,
+        "context_chars_per_query": 69.1,
+        "mrr": 0.8551,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2162,
+        "file": 0.9722,
+        "multi": 0.7619,
+        "none": 1.0,
+        "none_related": 0.0833
+      },
+      "lookup_ms": 141.066,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011110110111111101110111101110111111111011111111111011111011100000011110011100111111111101011100111110111111111111101111101101111"
+        }
+      },
+      "first_seen": "2026-11-22T06:34:40Z",
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.7769,
+          "test": 0.8009,
+          "lookup_ms": 141.066,
+          "chars_per_query": 69.1
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-guarded-verify-llm-governs",
+      "configuration": "harness-filenames+minilm-l6-guarded, then keep each record that the llm-governs judge scores at least 0.925 for: Does this rule govern the requested work?",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7521,
+        "complete": 0.7778,
+        "extra_per_query": 0.074,
+        "records_per_query": 0.818,
+        "context_chars_per_query": 58.0,
+        "mrr": 0.8148,
+        "id": 0.9474,
+        "named": 1.0,
+        "alias": 0.9444,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.2222,
+        "none": 1.0,
+        "none_related": 0.1429
+      },
+      "test": {
+        "exact": 0.7446,
+        "complete": 0.7729,
+        "extra_per_query": 0.082,
+        "records_per_query": 0.835,
+        "context_chars_per_query": 60.1,
+        "mrr": 0.8213,
+        "id": 0.973,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2162,
+        "file": 1.0,
+        "multi": 0.1905,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 259.6226,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111000100111111101100101101111111101111111101111100100111111011011101111111101111010110000011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101000000000011110110111111001110111101110111111111011111111111011110001100000011110111100111111111101011100111110111111111111100000000001111"
+        }
+      },
+      "first_seen": "2026-11-22T06:34:40Z",
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.7521,
+          "test": 0.7446,
+          "lookup_ms": 259.6226,
+          "chars_per_query": 60.1
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+minilm-l6-guarded-verify-llm-needs",
+      "configuration": "harness-filenames+minilm-l6-guarded, then keep each record that the llm-needs judge scores at least 0.900 for: Does doing this task correctly require the value or constraint that this rule states? A task that only touches the same code without depending on that value does not require it.",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.8017,
+        "complete": 0.8148,
+        "extra_per_query": 0.091,
+        "records_per_query": 0.884,
+        "context_chars_per_query": 62.9,
+        "mrr": 0.8426,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.4444,
+        "none": 1.0,
+        "none_related": 0.4286
+      },
+      "test": {
+        "exact": 0.8182,
+        "complete": 0.8309,
+        "extra_per_query": 0.091,
+        "records_per_query": 0.926,
+        "context_chars_per_query": 66.8,
+        "mrr": 0.8599,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2162,
+        "file": 1.0,
+        "multi": 0.7143,
+        "none": 1.0,
+        "none_related": 0.4167
+      },
+      "lookup_ms": 384.105,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111010100111111101101101101111111101111111101111100100111111011011101111111101111011110111011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010011011110110111111101110111101110111111111011111111111011111011100010111110111100111111111101011100111110111111111111101110101101111"
+        }
+      },
+      "first_seen": "2026-11-22T06:34:40Z",
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.8017,
+          "test": 0.8182,
+          "lookup_ms": 384.105,
+          "chars_per_query": 66.8
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
       "arm": "harness-filenames+minilm-l6-rerank-check",
       "configuration": "Shipped domain mode with filename labels. Keep records that BAAI/bge-reranker-base scores at least 0.000, else minilm-l6 top 1 above 0.350",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
@@ -10028,11 +10320,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4638,
+      "lookup_ms": 0.4645,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -10337,6 +10629,14 @@
           "test": 0.303,
           "lookup_ms": 0.4638,
           "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.4645,
+          "chars_per_query": 101.3
         }
       ],
       "outcomes": {
@@ -10383,11 +10683,11 @@
         "none": 1.0,
         "none_related": 0.0833
       },
-      "lookup_ms": 0.5409,
+      "lookup_ms": 0.5629,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -10691,6 +10991,14 @@
           "dev": 0.2562,
           "test": 0.2338,
           "lookup_ms": 0.5409,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.5629,
           "chars_per_query": 98.0
         }
       ],
@@ -11387,11 +11695,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0146,
+      "lookup_ms": 0.0161,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -11695,6 +12003,14 @@
           "dev": 0.5537,
           "test": 0.5152,
           "lookup_ms": 0.0146,
+          "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0161,
           "chars_per_query": 60.3
         }
       ],
@@ -12097,11 +12413,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0147,
+      "lookup_ms": 0.0148,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -12405,6 +12721,14 @@
           "dev": 0.124,
           "test": 0.0996,
           "lookup_ms": 0.0147,
+          "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0148,
           "chars_per_query": 167.8
         }
       ],
@@ -13396,11 +13720,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0278,
+      "lookup_ms": 0.0288,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-21T19:13:15Z",
-      "commit": "96204b3+dirty",
-      "runs": 38,
+      "last_seen": "2026-11-22T06:34:40Z",
+      "commit": "0d4a341",
+      "runs": 39,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -13704,6 +14028,14 @@
           "dev": 0.6198,
           "test": 0.5931,
           "lookup_ms": 0.0278,
+          "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-22T06:34:40Z",
+          "commit": "0d4a341",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0288,
           "chars_per_query": 56.5
         }
       ],

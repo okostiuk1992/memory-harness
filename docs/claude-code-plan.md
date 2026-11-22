@@ -394,6 +394,24 @@ Decision: every bound is above +3 pts, so Phase 8 continues.
 - On related tasks that need no memory, the vector agrees with the delivered record in 19 of 19 cases. So an agreement rule cannot find these cases, and only a judge can.
 - The seed-2027 screen has no per-query cases for the guarded arm. Before step 6, screen the guarded arm on seed 2027, so that its bounds and the arm results can be compared there.
 
+### Step 2 result
+
+`make screen-judges` runs `benchmarks/screen_judges.py`. The verifier needs no embedder, so it is a separate script, not an arm of `screen_models.py`. It reads the stored deliveries of the guarded arm, caches each judgment, and tunes the keep cutoff on dev. `leaderboard.py add` records each arm. The judges are qwen2.5-7b-instruct through llama.cpp and Laya in process.
+
+| Arm | Dev, paired against guarded (95%) | Test, paired against guarded (95%) | Median judge call |
+|---|---|---|---|
+| LLM, question "needs" | +2.5 pts (+0.0 to +5.8), 3 gained, 0 lost | +3.0 pts (+0.4 to +5.6), 8 gained, 1 lost | 383 ms |
+| Laya, question "needs" | +0.0 pts | +1.3 pts (−0.4 to +3.5) | 140 ms |
+| LLM, question "governs" | −2.5 pts (−6.6 to +0.8) | −4.3 pts (−7.8 to −1.3) | 259 ms |
+| Laya, question "governs" | +0.0 pts | +0.4 pts (+0.0 to +1.3) | 130 ms |
+
+- The first question was "Does this rule govern the requested work?" The LLM scored all 19 wrong related records as certain to apply. In the fixture, a related task renames or annotates the function that the rule governs, so the answer yes is correct for that question.
+- The second question asks whether the task needs the value or constraint of the rule to be done correctly. Claude wrote it after a look at dev examples. The test values of the first question were also visible at that time.
+- With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, all 12 unrelated tasks are now correct. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
+- Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for correct records.
+
+Gate: the LLM verifier with the second question does not pass, because the lower bound of its dev interval is 0, not above 0. It is the only arm without a dev loss. A seed-2027 check needs the guarded arm screened on that fixture first.
+
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 
 ## Kickoff prompt

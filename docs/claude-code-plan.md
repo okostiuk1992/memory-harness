@@ -437,6 +437,20 @@ The selector does not pass, so it gets no seed-2027 check. It returns no rule fo
 
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 
+## Phase 9. Generated notes as a harness feature
+
+Phase 7 found that generated notes lead on a repository without a domain catalog. In Phase 7, the benchmark built the notes from pinned pull requests. Phase 9 builds them in the harness from the git history of the repository, and tests two ways to deliver them. Phase 8 stays paused, because no judge arm passed.
+
+1. Add `project-memory notes`. It reads the first-parent git history before `HEAD`. It prefers the latest commits that change a file that the task names, and then fills with the latest commits. It groups the commit titles by top-level folder, newest first, in the Phase 7 format. It keeps whole lines within 2,048 bytes and writes nothing.
+2. Add a skill for Codex and Claude, `skills/project-notes/SKILL.md`. It tells the agent to run `project-memory notes` with the task text before it starts and to read the output as reference data.
+3. Check the notes offline on the 28 usable Stage A cases. Measure the bytes and the selected commits. Make sure that each commit is older than the base commit, so the notes cannot show the fix.
+4. Run four arms three times on the 28 cases, with the isolated solver home:
+   - `harness-notes`: the harness runs the generator and sends its output.
+   - `skill-notes`: the solver home holds the skill, and the harness sends no memory.
+   - `learned-keywords`: the shipped settings.
+   - `off`: no memory.
+5. Gate: `harness-notes` must have at least as many verified fixes as `learned-keywords`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. If it passes, propose notes as the start context for a repository without a reviewed catalog. Report `skill-notes` against `harness-notes` to decide whether the skill is a usable delivery without the harness.
+
 ## Current leaders and next steps
 
 The best configuration depends on the setting.
@@ -455,9 +469,10 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.
-5. Test the single-match rule of Phase 7 on the next internal long run. It targets the only failure of the 100-task run.
+4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes.
+5. After Phase 9, screen a cover rule for tasks that name two domains. The guarded arm gets 4 of 9 dev two-domain queries exact. The screen runs offline, with no model.
 6. Done in code, with the user's approval. `codex.isolated_home()` gives each VibeMemBench solver a private `CODEX_HOME`. It holds only a link to the user's `auth.json`, so the solver loads no global `AGENTS.md`, skills, memories, or rules. If Codex refreshes the sign-in, the new file goes back to the user's home. Each report records `solver_home: isolated`. Earlier runs used the user's home, so do not pool them with later runs. `make compare` still uses the user's home. One live run on 2026-11-22 checked it. Codex signed in through the isolated home, wrote the requested file, and ran no command that read `~/.codex`. `isolated_home()` then removed the isolated folder. The user's `auth.json` kept its mode 0600 and its time stamp.
+7. After step 5, replay the single-match rule of Phase 7 on the store of the 100-task run. It targets the only failure of that run. Run it live only if the replay shows that it changes that delivery.
 
 ## Kickoff prompt
 

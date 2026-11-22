@@ -116,6 +116,15 @@ phase9-summary:
 	  --pair learned-keywords:harness-notes --pair off:harness-notes --pair harness-notes:skill-notes \
 	  --pair off:learned-keywords
 
+# Pool the Phase 10 package arms with the Phase 9 attempts, which used the same budget and solver home.
+.PHONY: phase10-summary
+phase10-summary:
+	$(POETRY) run python benchmarks/stage_a_summary.py results/phase10-summary.json --all-attempts \
+	  --glob 'vibemembench-phase*-*' \
+	  --arms package-notes-8 package-skill harness-notes skill-notes learned-keywords off \
+	  --pair harness-notes:package-notes-8 --pair skill-notes:package-skill \
+	  --pair off:package-notes-8 --pair off:package-skill --pair learned-keywords:package-notes-8
+
 # Compare the harness notes with the git-notes-memory script offline. Check out the package tag first.
 PACKAGE ?= ../git-notes-memory
 .PHONY: package-notes

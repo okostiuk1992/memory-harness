@@ -7,6 +7,7 @@ Check if 8 commits fit within the budget, for the optional arm `package-notes-8`
 
 import argparse
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -48,6 +49,66 @@ def package_notes(script: Path, base: Path, task: str, limit: int, cap: int) -> 
     ):
         raise ValueError(f"{script} printed JSON without notes and changes.")
     return data
+
+
+def checkout(package: Path) -> dict:
+    """Return the commit and the exact tag of a clean package checkout."""
+    if git_output(package, "status", "--porcelain"):
+        raise ValueError(f"The package checkout {package} has changes.")
+    tag = subprocess.run(
+        ["git", "-C", str(package), "describe", "--tags", "--exact-match"],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    return {
+        "path": str(package),
+        "commit": git_output(package, "rev-parse", "HEAD"),
+        "tag": tag or None,
+    }
+
+
+def git_output(root: Path, *args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+
+def package_records(package: Path, base: Path, task: str, limit: int) -> dict:
+    """Return the package notes as records for the benchmark context, and their commits."""
+    data = package_notes(package / SCRIPT, base, task, limit, notes.NOTES_BYTES)
+    # The benchmark adds the "- " of each line again when it builds the context.
+    records = [line.removeprefix("- ") for line in data["notes"].splitlines()]
+    return {"records": records, "commits": [c["ref"] for c in data["changes"]]}
+
+
+def install_skill(package: Path, home: Path) -> Path:
+    """Install the project-notes skill with the package installer into a Codex home.
+
+    Return the installed skill folder. The benchmark copies it into each solver home.
+    """
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "git_notes_memory.cli",
+            "install",
+            "--global",
+            "--agent",
+            "codex",
+            "--skill",
+            "project-notes",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "CODEX_HOME": str(home),
+            "PYTHONPATH": str(package / "src"),
+        },
+    )
+    folder = home / "skills/project-notes"
+    if not (folder / "SKILL.md").is_file():
+        raise ValueError(f"The package installer made no skill in {folder}.")
+    return folder
 
 
 def measure(text: str, commits: list[str]) -> dict:

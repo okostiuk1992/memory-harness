@@ -521,7 +521,14 @@ Steps:
 - The selected commits are the same on all 28 cases. The package changes only the areas. On 9 cases, it joins the lines of top-level files into one `(root)` line. On the other 8, it gives one line the name `(root)` in place of a file name.
 - Thus `package-notes` sends the same commits as `harness-notes`, in 5% fewer bytes over all cases. A live run of `package-notes` can show only the effect of the layout.
 - With 8 commits, all lines fit within 2,048 bytes on all 28 cases. So `package-notes-8` can run. It is the only package arm that sends different commits.
-- The live runs of steps 4 and 5 need the approval of the user.
+- The user approved two live arms on 2026-11-22: `package-skill` and `package-notes-8`. The user did not approve `package-notes`, because it sends the same commits as `harness-notes`. The other arms reuse the Phase 9 attempts.
+- One live Codex turn checked `package-skill`. Codex read the `SKILL.md` of the package from the isolated home and ran its `scripts/notes.py` with the issue text. Then it continued with the task.
+
+### Live run
+
+The run starts after the no-skip long run of item 7 in "Current leaders and next steps". It writes `runs/vibemembench-phase10-*`, with 3 attempts of each arm on the 28 cases. `--package` names a clean checkout of tag `v0.3.0`, and each report records its commit. The benchmark installs the skill with the installer of the package into a staging Codex home. It then copies the skill folder into each solver home. `make phase10-summary` pools the Phase 10 attempts with the Phase 9 attempts.
+
+Gate: `package-notes-8` must have at least as many verified fixes as `harness-notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Report `package-skill` against `skill-notes`, and each package arm against `off`.
 
 ## Current leaders and next steps
 

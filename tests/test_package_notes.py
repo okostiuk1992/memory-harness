@@ -63,6 +63,47 @@ class PackageNotesTests(unittest.TestCase):
         self.assertEqual(summary["measures"]["package"]["lines"]["max"], 2)
         json.dumps(summary)
 
+    def test_the_package_arms_read_a_clean_tagged_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            package = Path(folder) / "package"
+            script = package / package_notes.SCRIPT
+            script.parent.mkdir(parents=True)
+            script.write_text(FAKE)
+            installer = package / "src/git_notes_memory/cli.py"
+            (installer.parent / "__init__.py").write_text("")
+            # The fake installer copies the skill folder into $CODEX_HOME/skills.
+            installer.write_text(
+                "import os, shutil, sys\n"
+                "from pathlib import Path\n"
+                "assert sys.argv[1:] == ['install', '--global', '--agent', 'codex',"
+                " '--skill', 'project-notes']\n"
+                "skill = Path(__file__).parent / 'skills/project-notes'\n"
+                "shutil.copytree(skill, Path(os.environ['CODEX_HOME']) / 'skills/project-notes')\n"
+            )
+            (script.parent.parent / "SKILL.md").write_text("Run the notes script.\n")
+            git(package, "init", "-q")
+            git(package, "add", ".")
+            git(package, "commit", "-q", "-m", "Add the package")
+            git(package, "tag", "v0.3.0")
+
+            found = package_notes.checkout(package)
+            skill = package_notes.install_skill(package, Path(folder) / "home")
+            records = package_notes.package_records(package, package, "", 8)
+            (package / "extra.txt").write_text("x\n")
+            with self.assertRaises(ValueError):
+                package_notes.checkout(package)
+
+        self.assertEqual(found["tag"], "v0.3.0")
+        self.assertEqual(len(found["commit"]), 40)
+        self.assertEqual(skill.name, "project-notes")
+        self.assertEqual(len(records["commits"]), 1)
+        # The records leave out the "- " that the benchmark context adds again.
+        self.assertEqual(
+            records["records"],
+            [r for r in records["records"] if not r.startswith("- ")],
+        )
+        self.assertEqual(len(records["records"]), 1)
+
     def test_output_without_notes_is_an_error(self):
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "bad.py"

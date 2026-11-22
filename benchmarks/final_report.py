@@ -2026,6 +2026,8 @@ STAGE_A_LABELS = {
     "harness-notes": "Notes from the harness",
     "skill-notes": "Notes through the skill",
     "learned-keywords": "Shipped settings",
+    "package-notes-8": "Package notes, 8 commits",
+    "package-skill": "Package skill",
 }
 # The charts use short names, so the label column stays narrow on a phone.
 STAGE_A_SHORT = {
@@ -2038,6 +2040,8 @@ STAGE_A_SHORT = {
     "harness-notes": "Harness notes",
     "skill-notes": "Skill notes",
     "learned-keywords": "Shipped",
+    "package-notes-8": "Package 8",
+    "package-skill": "Package skill",
 }
 
 

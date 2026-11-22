@@ -17,6 +17,7 @@ from threading import Lock
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+import package_notes
 from longrun import environment
 from project_memory import codex, notes as project_notes
 from project_memory.store import Store, git
@@ -34,7 +35,12 @@ ARMS = (
     "notes",
     "harness-notes",
     "skill-notes",
+    "package-notes-8",
+    "package-skill",
 )
+# Phase 10: the git-notes-memory package. Both arms need --package, a clean checkout.
+PACKAGE_ARMS = ("package-notes-8", "package-skill")
+PACKAGE_LIMIT = 8
 # The skill-notes arm offers this skill in the solver home and sends no memory.
 NOTES_SKILL = Path(__file__).resolve().parents[1] / "skills/project-notes"
 # The frozen-catalog arm reads <catalogs>/<case>/domains.json. build_catalog.py generates
@@ -516,7 +522,17 @@ def run(args: argparse.Namespace) -> None:
         ]
         if missing:
             raise ValueError(f"No generated catalog for {', '.join(missing)}.")
+    package = None
+    if set(PACKAGE_ARMS) & set(arms):
+        if args.package is None:
+            raise ValueError("Name the git-notes-memory checkout for the package arms.")
+        package = package_notes.checkout(args.package)
     args.output.mkdir(parents=True)
+    package_skill = (
+        package_notes.install_skill(args.package, args.output / "package-home")
+        if "package-skill" in arms
+        else None
+    )
     verifier_dir = args.output / "verifier"
     stage_verifier(args.upstream, verifier_dir)
     report = {
@@ -524,6 +540,7 @@ def run(args: argparse.Namespace) -> None:
         "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
         "frozen": read_json(FROZEN) if frozen else None,
         "catalogs": str(args.catalogs) if "frozen-catalog" in arms else None,
+        "package": package,
         "id": uuid.uuid4().hex[:10],
         "dataset": manifest,
         "budget": BUDGET,
@@ -636,7 +653,17 @@ def run(args: argparse.Namespace) -> None:
                         "prepare_seconds": 0,
                         "recall_seconds": round(time.monotonic() - start, 3),
                     }
-                elif arm == "skill-notes":
+                elif arm == "package-notes-8":
+                    # The harness runs the notes script of the package with 8 commits.
+                    start = time.monotonic()
+                    memory = {
+                        **package_notes.package_records(
+                            args.package, base, query, PACKAGE_LIMIT
+                        ),
+                        "prepare_seconds": 0,
+                        "recall_seconds": round(time.monotonic() - start, 3),
+                    }
+                elif arm in ("skill-notes", "package-skill"):
                     memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
                 elif arm == "notes":
                     memory = {
@@ -658,7 +685,10 @@ def run(args: argparse.Namespace) -> None:
                 )
                 (cell / "context.txt").write_text(context)
                 row["status"] = "solver-error"
-                skills = (NOTES_SKILL,) if arm == "skill-notes" else ()
+                skills = {
+                    "skill-notes": (NOTES_SKILL,),
+                    "package-skill": (package_skill,),
+                }.get(arm, ())
                 row.update(solve(base, cell, query, context, BUDGET, skills))
                 patch = (cell / "prediction.diff").read_text()
                 if not patch.strip():
@@ -741,6 +771,11 @@ def main() -> None:
         "--catalogs",
         type=lambda value: Path(value).resolve(),
         help="Generated catalogs, one folder per case, for the frozen-catalog arm.",
+    )
+    compare.add_argument(
+        "--package",
+        type=lambda value: Path(value).resolve(),
+        help="A clean git-notes-memory checkout, for the package arms.",
     )
     args = parser.parse_args()
     if args.command == "prepare":

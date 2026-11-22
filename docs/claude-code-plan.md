@@ -530,6 +530,34 @@ The run starts after the no-skip long run of item 7 in "Current leaders and next
 
 Gate: `package-notes-8` must have at least as many verified fixes as `harness-notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Report `package-skill` against `skill-notes`, and each package arm against `off`.
 
+### Result
+
+The run finished on 2026-11-22, in `runs/vibemembench-phase10-*`. It used tag `v0.3.0` of the package, commit `e0041c6`, and an isolated solver home. Each package arm ran 3 attempts on each of the 28 cases. `make phase10-summary` pools these attempts with the Phase 9 attempts into `results/phase10-summary.json`. The intervals resample cases with all their attempts.
+
+| Arm | Verified | Tests pass at any cost | Over budget | Uncached input per fix (95%) |
+|---|---|---|---|---|
+| `learned-keywords` | 61/84 (72.6%) | 63 | 3 | 53,004 (42,833 to 68,804) |
+| `harness-notes` | 60/84 (71.4%) | 64 | 6 | 61,679 (47,756 to 84,010) |
+| `package-notes-8` | 59/84 (70.2%) | 62 | 3 | 56,413 (44,877 to 73,358) |
+| `off` | 58/84 (69.0%) | 60 | 3 | 56,738 (45,403 to 74,379) |
+| `skill-notes` | 55/84 (65.5%) | 61 | 7 | 63,792 (48,643 to 88,414) |
+| `package-skill` | 54/84 (64.3%) | 58 | 10 | 67,950 (51,160 to 95,667) |
+
+| Candidate against baseline | Cases better: baseline, candidate | Verified fixes (95%) | Uncached input per fix (95%) |
+|---|---|---|---|
+| `package-notes-8` against `harness-notes` | 6, 4 | −1.2 pts (−10.7 to +9.5) | −4.5% (−25.3% to +20.5%) |
+| `package-skill` against `skill-notes` | 4, 5 | −1.2 pts (−10.7 to +7.1) | +15.3% (−7.2% to +48.5%) |
+| `package-notes-8` against `off` | 3, 3 | +1.2 pts (−4.8 to +8.3) | +0.3% (−12.9% to +16.0%) |
+| `package-skill` against `off` | 7, 4 | −4.8 pts (−13.1 to +3.6) | +23.1% (+2.3% to +51.3%) |
+| `package-notes-8` against `learned-keywords` | 4, 2 | −2.4 pts (−8.3 to +3.6) | +8.3% (−7.6% to +25.9%) |
+
+Gate: fails. `package-notes-8` has 59 verified fixes, and `harness-notes` has 60. The upper bound of its cost change is +20.5%, above the +10% limit. So the package does not replace the notes of the harness, and no default changes.
+
+- `package-notes-8` exceeds the token budget on 3 attempts, against 6 for `harness-notes`. Its cost per fix is 4.5% lower, but the interval is wide. The 8 commits change the result on 10 cases in both directions, with no clear pattern. For example, `bashtage__arch-752` goes from 0 to 2 fixes, and `sdv-dev__rdt-875` goes from 3 to 1.
+- `package-skill` is the weakest arm. It exceeds the token budget on 10 attempts. Its cost against `off` rises by 23.1%, and this interval excludes zero. A skill that the solver must start costs tokens and adds no fixes.
+- No interval of verified fixes against `off` excludes zero. So the package README cannot claim that the notes help.
+- The shipped settings, `learned-keywords`, keep the most verified fixes at the lowest cost per fix. They stay the start context of a repository without a catalog.
+
 ## Current leaders and next steps
 
 The best configuration depends on the setting.
@@ -548,7 +576,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Phase 10 measures the git-notes-memory package. Its offline check passes: the text differs on 17 of 28 cases, but the commits are the same on all 28. The live runs of Phase 10 need the approval of the user.
+4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Phase 10 measured the git-notes-memory package. Its offline check passed: the text differs on 17 of 28 cases, but the commits are the same on all 28. Phase 10 then failed its gate. The package notes with 8 commits verified 59 of 84 attempts, against 60 for the harness notes. The upper bound of their cost change is +20.5%. The package skill verified 54 of 84 and costs 23.1% more per fix than no memory (95% +2.3% to +51.3%). Step 8 of Phase 10, the update of the package repository, waits for the approval of the user.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

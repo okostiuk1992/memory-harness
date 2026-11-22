@@ -169,7 +169,7 @@ catalog:
 	@test -n "$(REPO)" || (echo "Set REPO=/path/to/repository." && exit 2)
 	python3 benchmarks/build_catalog.py "$(REPO)" --out "runs/catalog/$$(basename "$(REPO)")"
 
-final-report: leaderboard live-summary stage-a-summary phase7-summary phase9-summary | runs
+final-report: leaderboard live-summary stage-a-summary phase7-summary phase9-summary phase10-summary | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html
 
 docker-test: | runs

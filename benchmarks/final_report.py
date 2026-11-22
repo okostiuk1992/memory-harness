@@ -2397,6 +2397,39 @@ resample cases with all their attempts. Source: <code>results/phase9-summary.jso
     return stage_a_section(summary, intro)
 
 
+def phase10_section(summary: dict | None) -> str:
+    """Show the Phase 10 comparison of the git-notes-memory package with the harness notes."""
+    if not summary or not summary["summary"]:
+        return pending(
+            "Phase 10",
+            "No Phase 10 attempt is pooled yet.",
+            "make phase10-summary",
+        )
+    gate = next(
+        (
+            p
+            for p in summary["pairs"]
+            if (p["baseline"], p["candidate"]) == ("harness-notes", "package-notes-8")
+        ),
+        None,
+    )
+    state, verdict = (
+        phase7_gate(gate, "the harness notes") if gate else ("part", "Not decided")
+    )
+    attempts = sorted(
+        {v["attempts"] // v["cases"] for v in summary["summary"].values()}
+    )
+    intro = f"""<p><span class="badge {state}">{esc(verdict)}</span> Phase 10 asks whether the git-notes-memory
+package can replace the notes of the harness. The <code>package-notes-8</code> arm runs the package script with the issue
+text and 8 commits, and sends its output within {summary["budget"]["memory_utf8_bytes"]:,} bytes. The
+<code>package-skill</code> arm installs the package skill, and the harness sends no memory. The other arms are the Phase 9
+attempts. Each arm ran {", ".join(map(str, attempts))} attempts on each of {len(summary["common_cases"])} cases, with an
+isolated solver home. The gate compares <code>package-notes-8</code> with <code>harness-notes</code>. It needs at least as
+many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. Source: <code>results/phase10-summary.json</code>,
+from <code>make phase10-summary</code>.</p>"""
+    return stage_a_section(summary, intro)
+
+
 def external_section(paths: list[Path]) -> str:
     if not paths:
         return pending(
@@ -2694,12 +2727,13 @@ def render(args: argparse.Namespace) -> str:
         p
         for p in args.runs.glob("vibemembench-*/comparison.json")
         if not p.parent.name.startswith(
-            ("vibemembench-stage-a-", "vibemembench-phase9-")
+            ("vibemembench-stage-a-", "vibemembench-phase9-", "vibemembench-phase10-")
         )
     )
     stage_a = load(results / "stage-a-summary.json")
     phase7 = load(results / "phase7-summary.json")
     phase9 = load(results / "phase9-summary.json")
+    phase10 = load(results / "phase10-summary.json")
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
@@ -2807,6 +2841,7 @@ finalists, vector indexes, and the policy simulation.</p>
 <h2 id="external">Comparison with other memory systems</h2>{stage_a_section(stage_a)}
 <h3>Phase 7: the notes with the frozen recall</h3>{phase7_section(phase7)}
 <h3>Phase 9: notes from the git history</h3>{phase9_section(phase9)}
+<h3>Phase 10: the git-notes-memory package</h3>{phase10_section(phase10)}
 {f"<details><summary>Show the early VibeMemBench runs with Hindsight</summary>{external_section(external)}</details>" if external else ""}
 <h2 id="limits">Method and limits</h2><ul>
 <li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>

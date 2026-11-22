@@ -672,6 +672,7 @@ class LiveSummaryTests(unittest.TestCase):
         self.assertEqual(final_report.phase7_gate(pair)[0], "part")
         self.assertIn("make phase7-summary", final_report.phase7_section(None))
         self.assertIn("make phase9-summary", final_report.phase9_section(None))
+        self.assertIn("make phase10-summary", final_report.phase10_section(None))
         pair["pass_rate"]["difference"] = -0.01
         self.assertEqual(
             final_report.phase7_gate(pair, "the shipped settings")[1],

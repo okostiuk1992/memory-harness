@@ -459,6 +459,43 @@ Phase 7 found that generated notes lead on a repository without a domain catalog
 - The generator picks a median of 0% of the Phase 7 pull requests, with a mean of 21%. The Phase 7 notes used the pull requests that changed a file of the gold patch. A harness cannot know those files. So Phase 9 tests notes without that knowledge.
 - One live Codex turn checked the skill arm. Codex read `skills/project-notes/SKILL.md` from the isolated home, ran `project-memory notes` with the issue text, and continued with the task.
 
+### Partial result
+
+The run in `runs/vibemembench-phase9-g1` stopped after 9 of the 28 cases, with 3 attempts on each case. The gate has no result yet.
+
+| Arm | Verified | Tests pass at any cost | Uncached input per fix |
+|---|---|---|---|
+| `learned-keywords` | 21/27 | 21 | 53,500 |
+| `harness-notes` | 19/27 | 21 | 69,885 |
+| `off` | 19/27 | 19 | Not known: 2 attempts report no usage |
+| `skill-notes` | 16/27 | 19 | Not known: 1 attempt reports no usage |
+
+Nine cases are too few for an interval. Run the other 19 cases before any decision.
+
+## Phase 10. Measure the git-notes-memory package
+
+The notes generator is now a separate package, [git-notes-memory](https://github.com/okostiuk1992/git-notes-memory). The package is only this memory system: the notes, and a `project-notes` skill that delivers them. Phase 10 measures the package against the Phase 9 notes, against no memory, and against other memory systems. Start it after the Phase 9 gate.
+
+Version 0.3.0 of the package differs from `project-memory notes` in three ways:
+
+- Files at the top of the repository, such as `README.md` and `Makefile`, share one `(root)` area. Before, each of these files was an area, so one commit showed on many lines. On the package repository, the notes fell from 1,672 to 900 bytes and from 22 to 12 commit mentions, with the same 4 commits. On this repository, they fell from 898 to 780 bytes.
+- A path in the task keeps its leading dot. Before, `.github/workflows/ci.yml` became `github/workflows/ci.yml` and matched no commit.
+- The skill runs its own script, `python3 <skill folder>/scripts/notes.py`. It does not need a command on `PATH`. The script needs Python 3.11 or later.
+
+Steps:
+
+1. Get the script from tag `v0.3.0` of the package. Record the commit of the package in each report. Do not copy the script into this repository.
+2. Check the notes offline on the 28 usable Stage A cases. Run `project-memory notes` and the package script with `--json` and the issue text. For each case, compare the bytes, the lines, the commit mentions, and the selected commits. Count the cases where the two outputs differ.
+3. Gate for the live run: the outputs must differ on at least 10 of the 28 cases. With fewer cases, a live run cannot show a difference. Then report the offline result, and skip steps 4 and 5.
+4. Run these arms three times on the 28 cases, with the isolated solver home and the Phase 9 budget:
+   - `package-notes`: the harness runs the package script and sends its output.
+   - `package-skill`: install the skill with `CODEX_HOME=<isolated home> git-notes-memory install --global --agent codex --skill project-notes`. The harness sends no memory.
+   - Reuse the Phase 9 attempts of `harness-notes`, `skill-notes`, `learned-keywords`, and `off` when the model, the budget, and the solver home are the same. Otherwise, run them again.
+5. Optional arm `package-notes-8`: the package script with `--limit 8`. The new `(root)` area makes the notes shorter, so 8 commits can fit within 2,048 bytes. Run it only if step 2 shows that 8 commits fit on most cases.
+6. Add the Hindsight arm of Phase 5 on the same 28 cases. It needs the separate approval of Phase 5. Report the extraction tokens of Hindsight apart from the Codex tokens.
+7. Gate: `package-notes` must have at least as many verified fixes as `harness-notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Report each package arm against `off` with a 95% interval. The package README can claim that the notes help only when the interval against `off` excludes zero.
+8. Write the summary to `results/phase10-summary.json`. Copy it to the `results/` folder of the package, and update the Results section of the package README.
+
 ## Current leaders and next steps
 
 The best configuration depends on the setting.
@@ -477,7 +514,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes.
+4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes. The run stopped after 9 of 28 cases. Run the other 19 cases. Then do Phase 10, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

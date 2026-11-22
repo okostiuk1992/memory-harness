@@ -12,6 +12,7 @@ The final result is one self-contained HTML report with tables, charts, and expl
 - Change one component per experiment. Use the same fixture, budget, and model when you compare arms.
 - Select on the dev split and report the test split. Confirm each selection on a fresh fixture seed before you change a default.
 - Identify simulated results as simulations.
+- Run each arm at least 3 times per case or task in a live comparison. Pool the attempts by case. In Phase 7, the outcome of one arm changed across 3 attempts on 5 to 9 of 28 cases.
 - Stop and ask the user before any of these actions:
   - a live Codex run, because the current quota decision is offline only;
   - a new runtime dependency in `pyproject.toml`;
@@ -422,6 +423,23 @@ Seed-2027 check. `screen_models.py --embedders minilm-l6 --seed 2027` screened t
 The seed-2027 fixture does not show the gain. On related tasks, exact goes from 0 to 3 of 6 on dev and from 0 to 4 of 13 on test. On unrelated tasks, it goes from 9 to 12 of 12 on test. The verifier also removes a needed record from two-domain tasks. There, exact goes from 11 to 8 of 14 on dev and from 17 to 13 of 22 on test. A judge that reads one record at a time cannot see that a task needs two rules. Step 3 gives the judge all candidates in one prompt, so it can keep two records.
 
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
+
+## Current leaders and next steps
+
+The best configuration depends on the setting.
+
+| Setting | Leader | Evidence |
+|---|---|---|
+| A project with a domain catalog and verified rules that recur | `harness-filenames+minilm-l6-guarded` | Offline exact: 77.7% dev, 78.8% test, 79.6% seed-2027 test. Live against `learned`: 48 of 48 against 45 of 48, and −13.0% uncached input per verified success (95% −31.0% to +3.1%). |
+| A repository without a domain catalog | Generated notes | Phase 7: 60 of 84 attempts verified, at the lowest uncached input and seconds per fix. |
+
+Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
+
+1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. If an arm passes dev and seed 2027, do step 4 of Phase 8: skip the judge call when the harness and the vector agree strongly. One selector call takes about 1.1 seconds, and the lookup limit is 1,000 ms.
+2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
+3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
+4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.
+5. Test the single-match rule of Phase 7 on the next internal long run. It targets the only failure of the 100-task run.
 
 ## Kickoff prompt
 

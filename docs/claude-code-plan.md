@@ -410,7 +410,16 @@ Decision: every bound is above +3 pts, so Phase 8 continues.
 - With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, all 12 unrelated tasks are now correct. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
 - Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for correct records.
 
-Gate: the LLM verifier with the second question does not pass, because the lower bound of its dev interval is 0, not above 0. It is the only arm without a dev loss. A seed-2027 check needs the guarded arm screened on that fixture first.
+Gate: the LLM verifier with the second question does not pass, because the lower bound of its dev interval is 0, not above 0. It is the only arm without a dev loss.
+
+Seed-2027 check. `screen_models.py --embedders minilm-l6 --seed 2027` screened the guarded arm into `runs/screen/models-seed2027-guarded`. Its test exact is 79.6%, the same value as the leaderboard. `screen_judges.py --seed 2027 --cutoff 0.9` then applied the LLM verifier with the dev cutoff of the main fixture.
+
+| Seed 2027 | Guarded | LLM verifier | Paired difference (95%) | Gained / lost |
+|---|---|---|---|---|
+| Dev, 167 queries | 141 | 141 | +0.0 pts (−3.0 to +3.0) | 3 / 3 |
+| Test, 191 queries | 152 | 155 | +1.6 pts (−1.6 to +5.2) | 7 / 4 |
+
+The seed-2027 fixture does not show the gain. On related tasks, exact goes from 0 to 3 of 6 on dev and from 0 to 4 of 13 on test. On unrelated tasks, it goes from 9 to 12 of 12 on test. The verifier also removes a needed record from two-domain tasks. There, exact goes from 11 to 8 of 14 on dev and from 17 to 13 of 22 on test. A judge that reads one record at a time cannot see that a task needs two rules. Step 3 gives the judge all candidates in one prompt, so it can keep two records.
 
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 

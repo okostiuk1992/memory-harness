@@ -170,6 +170,11 @@ def main() -> None:
     parser.add_argument(
         "--questions", nargs="+", choices=list(QUESTIONS), default=list(QUESTIONS)
     )
+    parser.add_argument(
+        "--cutoff",
+        type=float,
+        help="Use this keep cutoff, tuned on the main fixture, instead of tuning on dev.",
+    )
     parser.add_argument("--seed", type=int, default=memory_world.SEED)
     args = parser.parse_args()
     if not args.llm_url and not args.laya_model:
@@ -206,7 +211,10 @@ def main() -> None:
         answers, times = judgments(
             fixture, delivered, make(question), args.output / f"judgments-{name}.json"
         )
-        cutoff = tune(dev, delivered, answers)
+        # A confirmation run keeps the cutoff from the main fixture instead of tuning again.
+        cutoff = (
+            args.cutoff if args.cutoff is not None else tune(dev, delivered, answers)
+        )
         verified = keep(delivered, answers, cutoff)
         calls = statistics.median(times) if times else 0.0
         arm = f"{args.arm}-verify-{name}"

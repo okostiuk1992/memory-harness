@@ -630,6 +630,13 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Guarded arm, a paraphrase that returns, right record first: seed 2026 dev 5 to 14 of 20, test 8 to 28 of 37. Seed 2027 dev 5 to 17 of 23, test 9 to 23 of 28. The other paraphrase of the topic: seed 2026 dev 7 to 5 of 20, test 10 to 13 of 37. Seed 2027 dev 4 to 6 of 23, test 7 to 12 of 28. No other query type changes.
    - Lexical arm: the same gains, but 3 of 12 test tasks that need no memory now get a record on both seeds.
    - Keep the default off. The gain needs wording that returns, and no live run measured the rule. A live run needs tasks that repeat a wording, so the templated long run cannot show the rule.
+11. Done. A long simulation tested whether the learned policy helps before a team shares it. `benchmarks/longrun.py` ran 1,200 tasks per store on 5 seeds, with windows of 100 tasks. The baseline is `domain-greedy`: the greedy rule with the fixed first lookup. These results are a simulation. The agent model assumes that a missing rule lowers the pass rate from 0.97 to 0.45.
+   - `domain-greedy-learned` passed 95.3% of tasks, +7.1 pts against the baseline (95% over seeds +6.7 to +7.5). It improved by +6.2 pts from the first window to the last (+5.0 to +7.2), and it settled after about 200 tasks. At the end, it chose 3 records on 341 of 500 first lookups.
+   - `domain-ucb-learned`, the new default, passed 93.9%, +5.7 pts against the baseline (+5.0 to +6.3). It kept its exploration, so it improved by only +1.4 pts over time (−0.8 to +3.6). Against `domain-greedy-learned`, it passed 1.4 pts fewer tasks (95% 1.0 to 1.8).
+   - `domain-ucb` with the fixed first lookup passed 0.3 pts fewer tasks than the baseline. So UCB alone adds nothing, and the gain comes from the learned depth of the first lookup.
+   - With 5,150 uncached tokens per record, the live cost of one unneeded record, the policies still chose 3 records. The learned greedy arm then used 36,219 uncached tokens per success, against 33,805 for the baseline. The policy ranks success first, so it never trades a pass for tokens.
+   - Conclusion: the policy learns in about 200 tasks in one store. A team of five can share that horizon, but the policy learns only one fact: deliver more records. A fixed first lookup of 3 records can test that fact without a shared policy. No variant runs that lookup yet.
+   - The default stays `ucb` until a live comparison exists. Every live comparison used `ucb`, and this result comes from a simulation.
 
 ## Kickoff prompt
 

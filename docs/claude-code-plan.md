@@ -600,6 +600,12 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - `MEMORY_RETRIEVAL` stays `lexical`, and `MEMORY_VECTOR_GUARD` stays `off`. The live gains of the guarded hybrid come from synthetic suites. These suites hide each rule from the shipped ranking, and their module names match the domain IDs.
    - `make eval-retrieval`, the retrieval screen, the built screen, and `benchmarks/history.py` give the same output with the old and the new defaults. The variants of `benchmarks/longrun.py` now set the policy and the first lookup, so the simulation also gives the same output.
    - A long-run report records the new defaults when the settings are unset.
+9. Done offline. Notes from guessed fix files do not need a live run now.
+   - A prototype guesses the files of the fix from the issue text. It matches module paths and definitions of the named identifiers, and rare names in the file text. It runs no model.
+   - On the 28 Stage A cases, a file of the fix is in its top 3 on 22 cases. These cases also tuned the prototype. On 22 held-out cases of the same repositories, the rate is 15 of 22. The rule of the notes, a file that the issue names, finds a fix file on 3 of 28 and 1 of 22.
+   - With 8 commits, notes from the guessed files share 45 of the 112 pull requests of the Phase 7 notes. The harness notes with 8 commits share 31.
+   - The Phase 7 notes used these pull requests and verified 60 of 84 attempts. The harness notes also verified 60, and `off` verified 58. Thus even the history of the fix files shows no gain against no memory. A live run of the guessed notes is not likely to show a larger gain, so it does not meet the ground rule for a live run.
+   - The prototype stays out of Git.
 
 ## Kickoff prompt
 

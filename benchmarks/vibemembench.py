@@ -376,20 +376,24 @@ def solve(base: Path, folder: Path, problem: str, context: str, budget: dict) ->
     shutil.copytree(base, workspace, symlinks=True)
     trace = folder / "codex.jsonl"
     try:
-        result = codex.run(
-            workspace,
-            solver_prompt(problem, context),
-            trace=trace,
-            timeout=budget["solver_seconds"],
-            config=(
-                "-c",
-                f'model_reasoning_effort="{budget["reasoning_effort"]}"',
-                "-c",
-                'web_search="disabled"',
-                "-c",
-                "tool_output_token_limit=2048",
-            ),
-        )
+        # The user's global Codex instructions are not part of any arm. A private
+        # CODEX_HOME keeps them, and the user's skills and rules, out of the solver.
+        with codex.isolated_home() as home:
+            result = codex.run(
+                workspace,
+                solver_prompt(problem, context),
+                trace=trace,
+                timeout=budget["solver_seconds"],
+                config=(
+                    "-c",
+                    f'model_reasoning_effort="{budget["reasoning_effort"]}"',
+                    "-c",
+                    'web_search="disabled"',
+                    "-c",
+                    "tool_output_token_limit=2048",
+                ),
+                home=home,
+            )
     except subprocess.TimeoutExpired as exc:
         if exc.stdout:
             output = exc.stdout.encode() if isinstance(exc.stdout, str) else exc.stdout
@@ -517,6 +521,8 @@ def run(args: argparse.Namespace) -> None:
         "policy": POLICY,
         "upstream_revision": UPSTREAM_REVISION,
         "parallel_cases": args.jobs,
+        # Runs before this field used the user's CODEX_HOME and global instructions.
+        "solver_home": "isolated",
         "gold": {},
         "results": [],
     }

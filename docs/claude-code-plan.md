@@ -370,6 +370,30 @@ Run the model screens of this phase only when no live run is active. A local mod
 6. Gate: an arm advances when its paired dev difference against the guarded arm has a 95% interval above zero. Test and seed 2027 must show the same result. The id, named, and alias guardrails of Phase 2 apply.
 7. Ask the user before a live comparison. The live check compares the arm with `harness-filenames+minilm-l6-guarded` through `make compare`.
 
+### Step 1 result
+
+`make selector-bounds` writes `results/selector-bounds.json` from the stored screen in `runs/screen/models`. It runs no model. Each number of the proposal agrees with the stored results.
+
+| Measure | Dev (121 queries) | Test (231 queries) |
+|---|---|---|
+| Guarded arm, exact | 94 (77.7%) | 182 (78.8%) |
+| Failures: paraphrase | 15 of 20 | 29 of 37 |
+| Failures: related task that needs no memory | 7 of 7 | 12 of 12 |
+| Failures: two-domain task | 5 of 9 | 5 of 21 |
+| Failures: unrelated task that needs no memory | 0 of 6 | 3 of 12 |
+| Perfect verifier | 101 (83.5%, +5.8 pts) | 197 (85.3%, +6.5 pts) |
+| Perfect selector, guarded + minilm-l6 top 3 | 107 (88.4%, +10.7 pts) | 212 (91.8%, +13.0 pts) |
+| Perfect selector, guarded + gte-small top 3 | 115 (95.0%, +17.4 pts) | 214 (92.6%, +13.9 pts) |
+| Perfect selector, guarded + bge-small top 3 | 114 (94.2%, +16.5 pts) | 213 (92.2%, +13.4 pts) |
+| Paraphrases with the expected records in the top 3: minilm-l6 / gte-small / bge-small | 45% / 80% / 75% | 54% / 59% / 59% |
+| Related no-memory queries where the minilm-l6 top 1 is the delivered record | 6 of 7 | 12 of 12 |
+
+Decision: every bound is above +3 pts, so Phase 8 continues.
+
+- The advantage of gte-small and bge-small as a candidate source is mostly a dev effect. On test, the three top-3 pools hold the expected records about equally often. Do not change the candidate source on dev alone. Start with minilm-l6, which the store already uses.
+- On related tasks that need no memory, the vector agrees with the delivered record in 19 of 19 cases. So an agreement rule cannot find these cases, and only a judge can.
+- The seed-2027 screen has no per-query cases for the guarded arm. Before step 6, screen the guarded arm on seed 2027, so that its bounds and the arm results can be compared there.
+
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 
 ## Kickoff prompt

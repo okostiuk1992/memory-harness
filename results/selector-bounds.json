@@ -1,0 +1,90 @@
+{
+  "arm": "harness-filenames+minilm-l6-guarded",
+  "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+  "source": "runs/screen/models",
+  "splits": {
+    "dev": {
+      "queries": 121,
+      "exact": 94,
+      "failures": {
+        "paraphrase": 15,
+        "multi": 5,
+        "none_related": 7
+      },
+      "type_totals": {
+        "id": 19,
+        "named": 22,
+        "alias": 18,
+        "paraphrase": 20,
+        "file": 20,
+        "multi": 9,
+        "none_related": 7,
+        "none": 6
+      },
+      "perfect_verifier_exact": 101,
+      "related_no_memory_with_a_record": 7,
+      "selector": {
+        "minilm-l6": {
+          "perfect_selector_exact": 107,
+          "paraphrase_top3_hits": 9,
+          "paraphrases": 20,
+          "related_top1_agrees": 6
+        },
+        "gte-small": {
+          "perfect_selector_exact": 115,
+          "paraphrase_top3_hits": 16,
+          "paraphrases": 20,
+          "related_top1_agrees": 6
+        },
+        "bge-small": {
+          "perfect_selector_exact": 114,
+          "paraphrase_top3_hits": 15,
+          "paraphrases": 20,
+          "related_top1_agrees": 6
+        }
+      }
+    },
+    "test": {
+      "queries": 231,
+      "exact": 182,
+      "failures": {
+        "paraphrase": 29,
+        "multi": 5,
+        "none_related": 12,
+        "none": 3
+      },
+      "type_totals": {
+        "file": 36,
+        "alias": 35,
+        "named": 41,
+        "paraphrase": 37,
+        "id": 37,
+        "multi": 21,
+        "none_related": 12,
+        "none": 12
+      },
+      "perfect_verifier_exact": 197,
+      "related_no_memory_with_a_record": 12,
+      "selector": {
+        "minilm-l6": {
+          "perfect_selector_exact": 212,
+          "paraphrase_top3_hits": 20,
+          "paraphrases": 37,
+          "related_top1_agrees": 12
+        },
+        "gte-small": {
+          "perfect_selector_exact": 214,
+          "paraphrase_top3_hits": 22,
+          "paraphrases": 37,
+          "related_top1_agrees": 11
+        },
+        "bge-small": {
+          "perfect_selector_exact": 213,
+          "paraphrase_top3_hits": 22,
+          "paraphrases": 37,
+          "related_top1_agrees": 10
+        }
+      }
+    }
+  }
+}

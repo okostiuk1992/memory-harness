@@ -107,6 +107,11 @@ phase7-summary:
 	$(POETRY) run python benchmarks/stage_a_summary.py results/phase7-summary.json --all-attempts \
 	  --arms notes frozen frozen-notes --pair notes:frozen-notes --pair notes:frozen --pair frozen:frozen-notes
 
+# Bound what a judge of applicability can add to the guarded arm. Runs no model.
+.PHONY: selector-bounds
+selector-bounds:
+	$(POETRY) run python benchmarks/selector_bounds.py results/selector-bounds.json
+
 # Replay the live suites without Codex and compare the first deliveries of each preset.
 .PHONY: live-deliveries
 live-deliveries: | runs

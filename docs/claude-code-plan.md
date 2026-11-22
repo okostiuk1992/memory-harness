@@ -407,9 +407,9 @@ Decision: every bound is above +3 pts, so Phase 8 continues.
 | Laya, question "governs" | +0.0 pts | +0.4 pts (+0.0 to +1.3) | 130 ms |
 
 - The first question was "Does this rule govern the requested work?" The LLM scored all 19 wrong related records as certain to apply. In the fixture, a related task renames or annotates the function that the rule governs, so the answer yes is true for that question.
-- The second question asks whether the task needs the value or constraint of the rule to be done correctly. Claude wrote it after a look at dev examples. The test values of the first question were also visible at that time.
+- The second question asks whether the task needs the value or constraint of the rule to do the work right. Claude wrote it after a look at dev examples. The test values of the first question were also visible at that time.
 - With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, the arm now gets all 12 unrelated tasks exact. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
-- Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for correct records.
+- Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for expected records.
 
 Gate: the LLM verifier with the second question does not pass, because the lower bound of its dev interval is 0, not above 0. It is the only arm without a dev loss.
 
@@ -435,7 +435,7 @@ The best configuration depends on the setting.
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
-1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. Rank the arms by correctness first. One selector call takes about 1.1 seconds. Latency is not a cutoff, so a slower arm can lead when it is more correct.
+1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. Rank the arms by correctness first. One selector call takes about 1.1 seconds. Latency is not a cutoff, so a slower arm can lead when it has more exact results.
 2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
 3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -209,10 +209,11 @@ def named_edit_target(cwd, request):
 
 
 @contextmanager
-def isolated_home() -> Iterator[Path]:
+def isolated_home(skills: Sequence[Path] = ()) -> Iterator[Path]:
     """Yield a private CODEX_HOME that holds only a link to the user's sign-in file.
 
-    Codex then loads no global AGENTS.md, skills, memories, or rules of the user. The
+    Codex then loads no global AGENTS.md, skills, memories, or rules of the user. Each
+    folder in skills is copied to the home, so a benchmark arm can offer one skill. The
     folder holds a link, not a copy, so the credentials stay in one file. If Codex refreshes
     the sign-in and replaces the link with a file, the new file goes back to the user's
     home before the folder is removed. The user keeps the latest token.
@@ -225,6 +226,8 @@ def isolated_home() -> Iterator[Path]:
     link = folder / "auth.json"
     try:
         link.symlink_to(auth)
+        for skill in skills:
+            shutil.copytree(skill, folder / "skills" / Path(skill).name)
         yield folder
     finally:
         if link.exists() and not link.is_symlink():

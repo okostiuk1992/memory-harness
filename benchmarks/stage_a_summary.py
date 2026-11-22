@@ -345,6 +345,11 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--runs", type=Path, default=ROOT / "runs")
     parser.add_argument(
+        "--glob",
+        default="vibemembench-stage-a-*",
+        help="Run folders to pool. Phase 9 uses vibemembench-phase9-*.",
+    )
+    parser.add_argument(
         "--all-attempts",
         action="store_true",
         help="Pool every attempt. By default the summary uses attempt 1 only.",
@@ -358,7 +363,7 @@ def main() -> None:
         help="A paired comparison. By default the Stage A pairs.",
     )
     args = parser.parse_args()
-    paths = sorted(args.runs.resolve().glob("vibemembench-stage-a-*/comparison.json"))
+    paths = sorted(args.runs.resolve().glob(f"{args.glob}/comparison.json"))
     summary = summarize(
         paths, arms=args.arms, all_attempts=args.all_attempts, pairs=args.pair
     )

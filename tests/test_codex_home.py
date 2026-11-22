@@ -32,6 +32,17 @@ class IsolatedHomeTests(unittest.TestCase):
         self.assertFalse(home.exists())
         self.assertEqual(self.auth.read_text(), '{"token": "old"}')
 
+    def test_a_named_skill_is_the_only_skill_in_the_home(self):
+        skill = self.user.parent / "project-notes"
+        skill.mkdir()
+        (skill / "SKILL.md").write_text("---\nname: project-notes\n---\n")
+        with codex.isolated_home([skill]) as home:
+            self.assertEqual(
+                sorted(p.name for p in (home / "skills").iterdir()), ["project-notes"]
+            )
+            self.assertTrue((home / "skills/project-notes/SKILL.md").is_file())
+        self.assertTrue((skill / "SKILL.md").is_file())
+
     def test_a_refreshed_sign_in_goes_back_to_the_user_home(self):
         with codex.isolated_home() as home:
             # Codex can replace the link with a new file when it refreshes the token.

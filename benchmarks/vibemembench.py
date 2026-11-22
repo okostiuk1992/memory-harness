@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from longrun import environment
-from project_memory import codex
+from project_memory import codex, notes as project_notes
 from project_memory.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
@@ -32,7 +32,11 @@ ARMS = (
     "off",
     "full-history",
     "notes",
+    "harness-notes",
+    "skill-notes",
 )
+# The skill-notes arm offers this skill in the solver home and sends no memory.
+NOTES_SKILL = Path(__file__).resolve().parents[1] / "skills/project-notes"
 # The frozen-catalog arm reads <catalogs>/<case>/domains.json. build_catalog.py generates
 # each catalog from the base checkout, and no person reviews it.
 CATALOG_FILE = "domains.json"
@@ -371,14 +375,21 @@ def predicted_patch(workspace: Path) -> str:
     return git(workspace, "diff", "--cached", "--binary", "HEAD") + "\n"
 
 
-def solve(base: Path, folder: Path, problem: str, context: str, budget: dict) -> dict:
+def solve(
+    base: Path,
+    folder: Path,
+    problem: str,
+    context: str,
+    budget: dict,
+    skills: tuple[Path, ...] = (),
+) -> dict:
     workspace = folder / "source"
     shutil.copytree(base, workspace, symlinks=True)
     trace = folder / "codex.jsonl"
     try:
         # The user's global Codex instructions are not part of any arm. A private
         # CODEX_HOME keeps them, and the user's skills and rules, out of the solver.
-        with codex.isolated_home() as home:
+        with codex.isolated_home(skills) as home:
             result = codex.run(
                 workspace,
                 solver_prompt(problem, context),
@@ -615,6 +626,18 @@ def run(args: argparse.Namespace) -> None:
                         "recall_seconds": 0,
                     }
                     cap = FULL_HISTORY_BYTES
+                elif arm == "harness-notes":
+                    # The harness builds the notes from the git history of the base.
+                    start = time.monotonic()
+                    picked = project_notes.select(project_notes.history(base), query)
+                    memory = {
+                        "records": project_notes.lines(picked),
+                        "commits": [c.ref for c in picked],
+                        "prepare_seconds": 0,
+                        "recall_seconds": round(time.monotonic() - start, 3),
+                    }
+                elif arm == "skill-notes":
+                    memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
                 elif arm == "notes":
                     memory = {
                         "records": notes(history),
@@ -635,7 +658,8 @@ def run(args: argparse.Namespace) -> None:
                 )
                 (cell / "context.txt").write_text(context)
                 row["status"] = "solver-error"
-                row.update(solve(base, cell, query, context, BUDGET))
+                skills = (NOTES_SKILL,) if arm == "skill-notes" else ()
+                row.update(solve(base, cell, query, context, BUDGET, skills))
                 patch = (cell / "prediction.diff").read_text()
                 if not patch.strip():
                     row["status"] = "empty-patch"

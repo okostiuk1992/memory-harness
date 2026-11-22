@@ -107,6 +107,14 @@ phase7-summary:
 	$(POETRY) run python benchmarks/stage_a_summary.py results/phase7-summary.json --all-attempts \
 	  --arms notes frozen frozen-notes --pair notes:frozen-notes --pair notes:frozen --pair frozen:frozen-notes
 
+# Pool the Phase 9 attempts: notes from the harness, notes from a skill, the default, and off.
+.PHONY: phase9-summary
+phase9-summary:
+	$(POETRY) run python benchmarks/stage_a_summary.py results/phase9-summary.json --all-attempts \
+	  --glob 'vibemembench-phase9-*' --arms harness-notes skill-notes learned-keywords off \
+	  --pair learned-keywords:harness-notes --pair off:harness-notes --pair harness-notes:skill-notes \
+	  --pair off:learned-keywords
+
 # Bound what a judge of applicability can add to the guarded arm. Runs no model.
 .PHONY: selector-bounds
 selector-bounds:

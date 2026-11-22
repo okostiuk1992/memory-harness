@@ -451,6 +451,14 @@ Phase 7 found that generated notes lead on a repository without a domain catalog
    - `off`: no memory.
 5. Gate: `harness-notes` must have at least as many verified fixes as `learned-keywords`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. If it passes, propose notes as the start context for a repository without a reviewed catalog. Report `skill-notes` against `harness-notes` to decide whether the skill is a usable delivery without the harness.
 
+### Offline check
+
+- The 28 base checkouts are at their pinned base commits. So each commit in the notes is older than the fix.
+- No note is empty. The notes have a median of 350 bytes and a maximum of 918 bytes.
+- Only 3 of 28 issues name a file that a recent commit changes. For the other 25, the generator takes the 4 latest commits.
+- The generator picks a median of 0% of the Phase 7 pull requests, with a mean of 21%. The Phase 7 notes used the pull requests that changed a file of the gold patch. A harness cannot know those files. So Phase 9 tests notes without that knowledge.
+- One live Codex turn checked the skill arm. Codex read `skills/project-notes/SKILL.md` from the isolated home, ran `project-memory notes` with the issue text, and continued with the task.
+
 ## Current leaders and next steps
 
 The best configuration depends on the setting.

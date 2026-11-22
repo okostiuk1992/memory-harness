@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from .catalog import MODEL, REV, worker
+from . import notes
 from .store import MODES, RecallResult, Store
 
 # The MCP process needs the same memory settings as the hook, because follow-up
@@ -287,6 +288,13 @@ def main():
             p.add_argument("task")
             p.add_argument("prompt")
             p.add_argument("--scope", action="append")
+    p = sub.add_parser(
+        "notes",
+        description="Print notes about recent work from the git history, for a task.",
+    )
+    p.add_argument("--task", default="", help="The task text. Named files come first.")
+    p.add_argument("--limit", type=int, default=notes.LIMIT)
+    p.add_argument("--bytes", type=int, default=notes.NOTES_BYTES)
     p = sub.add_parser("recall")
     p.add_argument("task")
     p.add_argument("query")
@@ -369,6 +377,12 @@ def main():
         return
     if a.op == "mcp":
         return mcp(a.project)
+    if a.op == "notes":
+        # Notes read the git history only, so they need no store.
+        text = notes.project_notes(a.project, a.task, a.limit, a.bytes)
+        if text:
+            print(text)
+        return
     s = Store(a.project)
     if a.op in ("install", "uninstall"):
         result = install(s.root, a.op == "uninstall")

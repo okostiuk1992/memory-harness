@@ -88,6 +88,48 @@ class ScreenJudgeTests(unittest.TestCase):
                     {**fixture, "fixture_sha256": "xyz"}, {"q1": [1]}, judge, cache
                 )
 
+    def test_selector_prompt_uses_letters_and_parses_at_most_two_picks(self):
+        prompt = screen_judges.select_prompt("Task one.", ["Rule one.", "Rule two."])
+        self.assertIn("A. Rule one.\nB. Rule two.", prompt)
+        self.assertIn("at most two", prompt)
+        parse = screen_judges.parse_selection
+        self.assertEqual(parse('{"rules": ["B", "a"]}', 2), [1, 0])
+        self.assertEqual(parse('{"rules": ["A", "B", "C"]}', 3), [0, 1])
+        self.assertEqual(parse('{"rules": ["Z", "A", "A"]}', 2), [0])
+        self.assertEqual(parse('{"rules": []}', 2), [])
+        self.assertEqual(parse("no JSON here", 2), [])
+        self.assertEqual(parse('{"rules": "A"}', 2), [])
+
+    def test_pools_keep_the_arm_records_first_without_duplicates(self):
+        delivered = {"q1": [5], "q2": []}
+        top = {"q1": [7, 5, 8], "q2": [1, 2, 3]}
+        self.assertEqual(
+            screen_judges.pools(delivered, top, 2), {"q1": [5, 7], "q2": [1, 2]}
+        )
+
+    def test_selections_map_letters_to_records_and_reuse_the_cache(self):
+        fixture = {
+            "fixture_sha256": "abc",
+            "records": [
+                {"id": 4, "text": "Rule four.", "example": ""},
+                {"id": 9, "text": "Rule nine.", "example": ""},
+            ],
+            "queries": [{"id": "q1", "text": "Task one."}],
+        }
+        calls = []
+
+        def select(task, rules):
+            calls.append(rules)
+            return [1]
+
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder) / "select.json"
+            chosen, _ = screen_judges.selections(fixture, {"q1": [4, 9]}, select, cache)
+            again, _ = screen_judges.selections(fixture, {"q1": [4, 9]}, select, cache)
+        self.assertEqual(chosen, {"q1": [9]})
+        self.assertEqual(again, chosen)
+        self.assertEqual(calls, [["Rule four.", "Rule nine."]])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,11 +14,16 @@ Judges:
 - llm: a local OpenAI-compatible model. It answers A for yes or B for no, and the score
   is P(A) / (P(A) + P(B)) from the token log-probabilities.
 - laya: Laya in this process, with its yes-or-no question type that can abstain.
+
+With --mode select, the script runs the Phase 8 selector instead. Its candidates are the
+records of the arm and the top k of one embedder. The local model reads the task and all
+candidates in one prompt, and returns the rules that the task needs: at most two, or none.
 """
 
 import argparse
 import json
 import math
+import re
 import statistics
 import sys
 import time
@@ -39,6 +44,16 @@ QUESTIONS = {
     "value does not require it.",
 }
 Judge = Callable[[str, str], float | None]
+Selector = Callable[[str, list[str]], list[int]]
+MAX_SELECTED = 2
+SELECT_QUESTION = (
+    "Which of these rules does doing the task correctly require? A task requires a rule "
+    "only when it needs the value or constraint that the rule states. A task that only "
+    "touches the same code without depending on that value does not require it. A task "
+    "can require two rules. "
+    'Return JSON {"rules": [...]} with the letters of the required rules, at most two, '
+    "or an empty list when the task requires none."
+)
 
 
 def llm_judge(url: str, model: str, question: str = QUESTIONS["governs"]) -> Judge:
@@ -88,6 +103,94 @@ def laya_judge(
         return None if answer.get("abstain") else float(answer.get("noul", 0.0))
 
     return ask
+
+
+def select_prompt(task: str, rules: list[str]) -> str:
+    """Label the candidates with neutral letters, as the Laya label test advises."""
+    listed = "\n".join(f"{chr(ord('A') + i)}. {rule}" for i, rule in enumerate(rules))
+    return f"Task: {task}\n\nProject rules:\n{listed}\n\n{SELECT_QUESTION}"
+
+
+def parse_selection(text: str, count: int) -> list[int]:
+    """Return the positions of the chosen letters. Ignore unknown letters and extra picks."""
+    match = re.search(r"\{.*\}", text, re.S)
+    try:
+        value = json.loads(match.group(0)) if match else {}
+    except ValueError:
+        value = {}
+    letters = value.get("rules") if isinstance(value, dict) else None
+    picked: list[int] = []
+    for letter in letters if isinstance(letters, list) else []:
+        if isinstance(letter, str) and len(letter.strip()) == 1:
+            index = ord(letter.strip().upper()) - ord("A")
+            if 0 <= index < count and index not in picked:
+                picked.append(index)
+    return picked[:MAX_SELECTED]
+
+
+def llm_select(url: str, model: str) -> Selector:
+    def ask(task: str, rules: list[str]) -> list[int]:
+        body = json.dumps(
+            {
+                "model": model,
+                "temperature": 0,
+                "messages": [{"role": "user", "content": select_prompt(task, rules)}],
+                "response_format": {"type": "json_object"},
+            }
+        ).encode()
+        request = urllib.request.Request(
+            url.rstrip("/") + "/chat/completions",
+            body,
+            {"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=120) as response:
+            text = json.load(response)["choices"][0]["message"]["content"]
+        return parse_selection(text, len(rules))
+
+    return ask
+
+
+def pools(
+    delivered: dict[str, list[int]], top: dict[str, list[int]], size: int
+) -> dict[str, list[int]]:
+    """Return the records of the arm first, then the embedder top records not yet in the pool."""
+    return {
+        qid: list(dict.fromkeys([*rids, *top[qid][:size]]))
+        for qid, rids in delivered.items()
+    }
+
+
+def selections(
+    fixture: dict, pool: dict[str, list[int]], select: Selector, cache: Path
+) -> tuple[dict[str, list[int]], list[float]]:
+    """Ask the selector once per query. Reuse the answers in the cache file."""
+    saved = json.loads(cache.read_text()) if cache.is_file() else {}
+    if saved and saved.get("fixture_sha256") != fixture["fixture_sha256"]:
+        raise ValueError(f"The cache {cache} belongs to another fixture.")
+    chosen: dict[str, list[int]] = saved.get("chosen", {})
+    times: list[float] = saved.get("milliseconds", [])
+    records = {r["id"]: r for r in fixture["records"]}
+    for q in fixture["queries"]:
+        if q["id"] in chosen:
+            continue
+        candidates = pool[q["id"]]
+        start = time.perf_counter()
+        picked = select(
+            q["text"], [screen_retrieval.record_text(records[i]) for i in candidates]
+        )
+        times.append((time.perf_counter() - start) * 1000)
+        chosen[q["id"]] = [candidates[i] for i in picked]
+        cache.write_text(
+            json.dumps(
+                {
+                    "fixture_sha256": fixture["fixture_sha256"],
+                    "chosen": chosen,
+                    "milliseconds": times,
+                }
+            )
+            + "\n"
+        )
+    return chosen, times
 
 
 def judgments(
@@ -176,9 +279,22 @@ def main() -> None:
         help="Use this keep cutoff, tuned on the main fixture, instead of tuning on dev.",
     )
     parser.add_argument("--seed", type=int, default=memory_world.SEED)
+    parser.add_argument("--mode", choices=("verify", "select"), default="verify")
+    parser.add_argument(
+        "--embedder", default="minilm-l6", help="The candidate source of the selector."
+    )
+    parser.add_argument(
+        "--pool-sizes",
+        type=int,
+        nargs="+",
+        default=[1, 2, 3],
+        help="Embedder records in the selector pool. Pick the size on dev.",
+    )
     args = parser.parse_args()
     if not args.llm_url and not args.laya_model:
         parser.error("Name a judge: --llm-url or --laya-model.")
+    if args.mode == "select" and not args.llm_url:
+        parser.error("The selector needs --llm-url.")
     fixture = memory_world.build(args.seed)
     base_path = args.models / f"retrieval-{args.arm}.json"
     base = json.loads(base_path.read_text())
@@ -188,10 +304,54 @@ def main() -> None:
     dev = [q for q in fixture["queries"] if q["split"] == "dev"]
     args.output.mkdir(parents=True, exist_ok=True)
 
+    specs = [f"{args.arm}={base_path}"]
+    if args.mode == "select":
+        top_path = args.models / f"retrieval-{args.embedder}-top3.json"
+        top = json.loads(top_path.read_text())
+        if top["fixture_sha256"] != fixture["fixture_sha256"]:
+            parser.error(f"The fixture of {top_path} differs from seed {args.seed}.")
+        select = llm_select(args.llm_url, args.llm_model)
+        for size in args.pool_sizes:
+            name = f"select-llm-{args.embedder}-top{size}"
+            print(f"Selecting with {name}.", flush=True)
+            pool = pools(delivered, top["delivered"], size)
+            chosen, times = selections(
+                fixture, pool, select, args.output / f"judgments-{name}.json"
+            )
+            calls = statistics.median(times) if times else 0.0
+            arm = f"{args.arm}-{name}"
+            path = args.output / f"retrieval-{arm}.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "fixture_sha256": fixture["fixture_sha256"],
+                        "configuration": f"{args.arm} plus the {args.embedder} top {size}; "
+                        f"the {args.llm_model} selector keeps at most {MAX_SELECTED} records",
+                        "delivered": chosen,
+                        # One selector call per query, after the arm and the embedder.
+                        "median_lookup_ms": (base["median_lookup_ms"] or 0) + calls,
+                        "metrics": {
+                            "pool_size": size,
+                            "selector_calls": len(times),
+                            "median_selector_ms": round(calls, 1),
+                            "dev_value": dev_value(dev, chosen),
+                        },
+                    }
+                )
+                + "\n"
+            )
+            specs.append(f"{arm}={path}")
+            print(
+                f"  dev value {dev_value(dev, chosen):.2f}, {len(times)} calls, "
+                f"median {calls:.0f} ms",
+                flush=True,
+            )
+        args.questions = []
+
     judges: list[tuple[str, Callable[[str], Judge]]] = []
-    if args.llm_url:
+    if args.llm_url and args.mode == "verify":
         judges.append(("llm", lambda q: llm_judge(args.llm_url, args.llm_model, q)))
-    if args.laya_model:
+    if args.laya_model and args.mode == "verify":
         # Load Laya once and reuse it for each question.
         laya_agents: dict[str, Judge] = {}
         judges.append(
@@ -202,7 +362,6 @@ def main() -> None:
                 ),
             )
         )
-    specs = [f"{args.arm}={base_path}"]
     for (judge_name, make), (prompt, question) in (
         (j, q) for j in judges for q in QUESTIONS.items() if q[0] in args.questions
     ):

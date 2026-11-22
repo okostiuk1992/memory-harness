@@ -422,6 +422,19 @@ Seed-2027 check. `screen_models.py --embedders minilm-l6 --seed 2027` screened t
 
 The seed-2027 fixture does not show the gain. On related tasks, exact goes from 0 to 3 of 6 on dev and from 0 to 4 of 13 on test. On unrelated tasks, it goes from 9 to 12 of 12 on test. The verifier also removes a needed record from two-domain tasks. There, exact goes from 11 to 8 of 14 on dev and from 17 to 13 of 22 on test. A judge that reads one record at a time cannot see that a task needs two rules. Step 3 gives the judge all candidates in one prompt, so it can keep two records.
 
+### Step 3 result
+
+`screen_judges.py --mode select` runs the selector. Its pool is the records of the guarded arm, then the top k records of minilm-l6. The local model reads the task and the pool, with letters as labels. It returns the letters of the rules that the task needs, at most two, or an empty list. The question uses the wording of the second verifier question.
+
+| Arm, main fixture | Dev exact | Test exact | Related tasks that need no memory, exact |
+|---|---|---|---|
+| Guarded | 94 of 121 | 182 of 231 | 0 of 7 dev, 0 of 12 test |
+| Selector, guarded + top 1 | 65 of 121 | 128 of 231 | 7 of 7 dev, 11 of 12 test |
+| Selector, guarded + top 2 | 57 of 121 | 99 of 231 | 3 of 7 dev, 3 of 12 test |
+| Selector, guarded + top 3 | 33 of 121 | 70 of 231 | 1 of 7 dev, 3 of 12 test |
+
+The selector does not pass, so it gets no seed-2027 check. It returns no rule for tasks that need one, such as "Check `batch_size()` in `billing.py`". On the main fixture with the top 1, this happens on 33 file, 20 alias, 6 named, and 6 id queries. It also adds a second record to 14 id queries. The sentence about work that only touches the same code makes the model refuse too often. The verifier asks the same question for one record at a time and keeps these records. The median selector call takes 1.0 seconds.
+
 The bounds of step 1 assume a perfect judge, so a small local model gains less. The fixture also overstates paraphrases: each paraphrase shares no word with its record. Check the share of paraphrases in real tasks before you claim a gain for a real repository.
 
 ## Current leaders and next steps
@@ -435,7 +448,7 @@ The best configuration depends on the setting.
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
-1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. Rank the arms by correctness first. One selector call takes about 1.1 seconds. Latency is not a cutoff, so a slower arm can lead when it has more exact results.
+1. Phase 8 has no arm that passes yet. The verifier with the second question gains on the main fixture, but seed 2027 does not show the gain. The first selector refuses too many needed records. Rank the next arms by correctness first. Latency is not a cutoff.
 2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
 3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.

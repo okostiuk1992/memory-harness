@@ -7,6 +7,11 @@
     "runs/vibemembench-stage-a-catalog-b1/comparison.json",
     "runs/vibemembench-stage-a-catalog-b2/comparison.json",
     "runs/vibemembench-stage-a-catalog-b3/comparison.json",
+    "runs/vibemembench-stage-a-p7-arch/comparison.json",
+    "runs/vibemembench-stage-a-p7-g1/comparison.json",
+    "runs/vibemembench-stage-a-p7-g2/comparison.json",
+    "runs/vibemembench-stage-a-p7-g3/comparison.json",
+    "runs/vibemembench-stage-a-p7-mpmath/comparison.json",
     "runs/vibemembench-stage-a-r1/comparison.json",
     "runs/vibemembench-stage-a-r2-arch/comparison.json",
     "runs/vibemembench-stage-a-r2-mpmath/comparison.json"

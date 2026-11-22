@@ -2023,6 +2023,9 @@ STAGE_A_LABELS = {
     "off": "Memory off",
     "notes": "Generated notes",
     "full-history": "Full history",
+    "harness-notes": "Notes from the harness",
+    "skill-notes": "Notes through the skill",
+    "learned-keywords": "Shipped settings",
 }
 # The charts use short names, so the label column stays narrow on a phone.
 STAGE_A_SHORT = {
@@ -2032,6 +2035,9 @@ STAGE_A_SHORT = {
     "off": "Off",
     "notes": "Notes",
     "full-history": "Full history",
+    "harness-notes": "Harness notes",
+    "skill-notes": "Skill notes",
+    "learned-keywords": "Shipped",
 }
 
 
@@ -2304,11 +2310,14 @@ fixes than the baseline.</p></div>{f'<div class="card">{cost_chart}<p class="not
 {table(["Case", "Gold result", "Expected tests match", "Container exit code"], excluded, f"{len(excluded)} cases left out because the gold patch did not pass") if excluded else ""}"""
 
 
-def phase7_gate(pair: dict) -> tuple[str, str]:
-    """Return the badge state and text of the Phase 7 gate: frozen-notes against notes."""
+def phase7_gate(pair: dict, baseline: str = "the notes alone") -> tuple[str, str]:
+    """Return the badge state and text of a notes gate: frozen-notes against notes in Phase 7.
+
+    Phase 9 uses the same gate for harness-notes against the shipped settings.
+    """
     change = pair["uncached_input_per_verified"]
     if pair["pass_rate"]["difference"] < 0:
-        verdict = "Fails: fewer verified fixes than the notes alone"
+        verdict = f"Fails: fewer verified fixes than {baseline}"
         if change and change["ci95"][0] > 0:
             verdict += ", and the cost interval is above zero"
         return "pending", verdict
@@ -2347,6 +2356,40 @@ the same {summary["budget"]["memory_utf8_bytes"]:,} bytes. Each arm ran {", ".jo
 {len(summary["common_cases"])} cases. Attempt 1 of the notes and the frozen arm is the Stage A run. The gate needs at least
 as many verified fixes as the notes alone and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals resample cases with
 all their attempts. Source: <code>results/phase7-summary.json</code>, from <code>make phase7-summary</code>.</p>"""
+    return stage_a_section(summary, intro)
+
+
+def phase9_section(summary: dict | None) -> str:
+    """Show the Phase 9 comparison of the notes from the harness, the notes skill, and the shipped settings."""
+    if not summary or not summary["summary"]:
+        return pending(
+            "Phase 9",
+            "No Phase 9 attempt is pooled yet.",
+            "make phase9-summary",
+        )
+    gate = next(
+        (
+            p
+            for p in summary["pairs"]
+            if (p["baseline"], p["candidate"]) == ("learned-keywords", "harness-notes")
+        ),
+        None,
+    )
+    state, verdict = (
+        phase7_gate(gate, "the shipped settings") if gate else ("part", "Not decided")
+    )
+    attempts = sorted(
+        {v["attempts"] // v["cases"] for v in summary["summary"].values()}
+    )
+    intro = f"""<p><span class="badge {state}">{esc(verdict)}</span> Phase 9 asks whether notes from the git history
+can be the start context of a repository without a domain catalog. The <code>harness-notes</code> arm runs
+<code>project-memory notes</code> with the issue text and sends its output, within
+{summary["budget"]["memory_utf8_bytes"]:,} bytes. The <code>skill-notes</code> arm gives the solver a skill that runs the
+same command, and the harness sends no memory. Each arm ran {", ".join(map(str, attempts))} attempts on each of
+{len(summary["common_cases"])} cases, with an isolated solver home. The gate compares <code>harness-notes</code> with the
+shipped settings. It needs at least as many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals
+resample cases with all their attempts. Source: <code>results/phase9-summary.json</code>, from
+<code>make phase9-summary</code>.</p>"""
     return stage_a_section(summary, intro)
 
 
@@ -2646,10 +2689,13 @@ def render(args: argparse.Namespace) -> str:
     external = sorted(
         p
         for p in args.runs.glob("vibemembench-*/comparison.json")
-        if not p.parent.name.startswith("vibemembench-stage-a-")
+        if not p.parent.name.startswith(
+            ("vibemembench-stage-a-", "vibemembench-phase9-")
+        )
     )
     stage_a = load(results / "stage-a-summary.json")
     phase7 = load(results / "phase7-summary.json")
+    phase9 = load(results / "phase9-summary.json")
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
@@ -2756,6 +2802,7 @@ finalists, vector indexes, and the policy simulation.</p>
 {f"<details><summary>Show the measure tables of each paired Codex run</summary>{live_section(live)}</details>" if live else live_section(live)}
 <h2 id="external">Comparison with other memory systems</h2>{stage_a_section(stage_a)}
 <h3>Phase 7: the notes with the frozen recall</h3>{phase7_section(phase7)}
+<h3>Phase 9: notes from the git history</h3>{phase9_section(phase9)}
 {f"<details><summary>Show the early VibeMemBench runs with Hindsight</summary>{external_section(external)}</details>" if external else ""}
 <h2 id="limits">Method and limits</h2><ul>
 <li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>

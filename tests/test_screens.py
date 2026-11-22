@@ -671,6 +671,12 @@ class LiveSummaryTests(unittest.TestCase):
         pair["uncached_input_per_verified"] = None
         self.assertEqual(final_report.phase7_gate(pair)[0], "part")
         self.assertIn("make phase7-summary", final_report.phase7_section(None))
+        self.assertIn("make phase9-summary", final_report.phase9_section(None))
+        pair["pass_rate"]["difference"] = -0.01
+        self.assertEqual(
+            final_report.phase7_gate(pair, "the shipped settings")[1],
+            "Fails: fewer verified fixes than the shipped settings",
+        )
 
     def test_the_gate_names_a_loss_of_accuracy(self):
         c = {

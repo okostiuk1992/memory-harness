@@ -459,18 +459,29 @@ Phase 7 found that generated notes lead on a repository without a domain catalog
 - The generator picks a median of 0% of the Phase 7 pull requests, with a mean of 21%. The Phase 7 notes used the pull requests that changed a file of the gold patch. A harness cannot know those files. So Phase 9 tests notes without that knowledge.
 - One live Codex turn checked the skill arm. Codex read `skills/project-notes/SKILL.md` from the isolated home, ran `project-memory notes` with the issue text, and continued with the task.
 
-### Partial result
+### Result
 
-Group 1 of the run, in `runs/vibemembench-phase9-g1`, finished 9 of the 28 cases, with 3 attempts on each case. The run continues with the other groups in `runs/vibemembench-phase9-*`. The gate has no result yet.
+The run finished on 2026-11-22, in `runs/vibemembench-phase9-*`. Each arm ran 3 attempts on each of the 28 cases. `make phase9-summary` pools all 84 attempts of each arm into `results/phase9-summary.json`. The intervals resample cases with all their attempts.
 
-| Arm | Verified | Tests pass at any cost | Uncached input per fix |
+| Arm | Verified | Tests pass at any cost | Over budget | Uncached input per fix (95%) |
+|---|---|---|---|---|
+| `learned-keywords` | 61/84 (72.6%) | 63 | 3 | 53,004 (42,733 to 68,827) |
+| `harness-notes` | 60/84 (71.4%) | 64 | 6 | 61,679 (47,653 to 84,500) |
+| `off` | 58/84 (69.0%) | 60 | 3 | 56,738 (45,398 to 74,418) |
+| `skill-notes` | 55/84 (65.5%) | 61 | 7 | 63,792 (48,612 to 88,021) |
+
+| Candidate against baseline | Cases better: baseline, candidate | Verified fixes (95%) | Uncached input per fix (95%) |
 |---|---|---|---|
-| `learned-keywords` | 21/27 | 21 | 53,500 |
-| `harness-notes` | 19/27 | 21 | 69,885 |
-| `off` | 19/27 | 19 | Not known: 2 attempts report no usage |
-| `skill-notes` | 16/27 | 19 | Not known: 1 attempt reports no usage |
+| `harness-notes` against `learned-keywords` | 3, 3 | −1.2 pts (−10.7 to +7.1) | +13.5% (−6.4% to +39.6%) |
+| `harness-notes` against `off` | 3, 6 | +2.4 pts (−6.0 to +10.7) | +8.5% (−12.3% to +36.2%) |
+| `skill-notes` against `harness-notes` | 7, 2 | −6.0 pts (−13.1 to +1.2) | −2.7% (−14.5% to +10.1%) |
+| `learned-keywords` against `off` | 4, 6 | +3.6 pts (−4.8 to +11.9) | −8.1% (−21.2% to +6.3%) |
 
-Nine cases are too few for an interval. Wait for the other 19 cases before any decision.
+Gate: fails. `harness-notes` has 60 verified fixes, and `learned-keywords` has 61. The upper bound of its cost change is +39.6%, above the +10% limit. So the shipped settings stay the start context, and no default changes.
+
+- The notes pass the tests on 64 attempts, the most of any arm. But 6 of these attempts exceed the token budget, against 3 for `learned-keywords`. The notes from the harness do not know the files of the fix, so they add reading without a gain.
+- `skill-notes` is not a usable delivery without the harness. It verifies 5 fixes fewer than `harness-notes`, and the solver must run a command before it starts.
+- No interval against `off` excludes zero. Memory of any kind does not change the verified fixes on these 28 cases by a measurable amount.
 
 ## Phase 10. Measure the git-notes-memory package
 
@@ -503,7 +514,7 @@ The best configuration depends on the setting.
 | Setting | Leader | Evidence |
 |---|---|---|
 | A project with a domain catalog and verified rules that recur | `harness-filenames+minilm-l6-guarded` | Offline exact: 77.7% dev, 78.8% test, 79.6% seed-2027 test. Live against `learned`: 48 of 48 against 45 of 48, and −13.0% uncached input per verified success (95% −31.0% to +3.1%). |
-| A repository without a domain catalog | Generated notes | Phase 7: 60 of 84 attempts verified, at the lowest uncached input and seconds per fix. |
+| A repository without a domain catalog | The shipped settings, `learned-keywords` | Phase 9: 61 of 84 attempts verified, at the lowest uncached input per fix. Notes from the git history verified 60 of 84 at +13.5% cost. The Phase 7 notes verified 60 of 84, but they used the files of the fix, which a harness cannot know. |
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
@@ -514,7 +525,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes. Group 1 finished 9 of 28 cases, and the run continues with the other 19 cases. Then do Phase 10, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
+4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Do Phase 10 next, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

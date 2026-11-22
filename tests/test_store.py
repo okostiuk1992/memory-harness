@@ -328,6 +328,31 @@ class MemoryTests(ProjectFixture):
         self.assertEqual(result["action"], "cover")
         self.assertEqual({r["id"] for r in result["records"]}, {invoice, refund})
 
+    def test_a_verified_task_teaches_its_wording_to_the_record_it_found(self):
+        scale = self.record("Shipping weighs parcels on the dock scale.", "s")
+        wording = "Correct how heavy boxes get measured before dispatch."
+
+        def first_lookup(task):
+            self.s.start(task, wording, "domain")
+            return [r["id"] for r in self.s.recall(task, wording, "initial")["records"]]
+
+        on = patch.dict(os.environ, {"MEMORY_LEARNED_WORDING": "on"})
+        with on:
+            self.assertEqual(first_lookup("teach"), [])
+            found = self.s.recall("teach", "dock scale for parcels", "follow-up")
+            self.assertEqual([r["id"] for r in found["records"]], [scale])
+            self.s.outcome("teach", True, "The packing test passed.")
+            # A search after the verdict teaches nothing.
+            self.s.recall("teach", "unrelated archive cleanup", "late")
+            self.assertEqual(first_lookup("learned")[:1], [scale])
+        self.assertEqual(first_lookup("rule-off"), [])
+        self.s.outcome("teach", False, "The packing test failed on review.")
+        with on:
+            self.assertEqual(first_lookup("corrected"), [])
+        with patch.dict(os.environ, {"MEMORY_LEARNED_WORDING": "always"}):
+            with self.assertRaisesRegex(ValueError, "MEMORY_LEARNED_WORDING"):
+                first_lookup("bad")
+
     def test_existing_store_and_replayed_events(self):
         mid = self.record("Legacy refund record.", "r")
         first = self.s.recall("new", "refund", "old-turn")

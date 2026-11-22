@@ -19,7 +19,7 @@ SCREEN_ARGS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
+.PHONY: learned-wording catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -150,6 +150,10 @@ live-deliveries: | runs
 
 # Check the built settings against the screened arm. Start the worker first.
 .PHONY: screen-built
+# Run the learned wording rule in task order on the screen fixture. The guarded arm needs the worker.
+learned-wording: | runs
+	$(POETRY) run python benchmarks/learned_wording.py runs/learned-wording.json $(if $(ARM),--arm $(ARM))
+
 screen-built: | runs
 	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json" --built \
 	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-fallback.json),--predictions "screened-harness-filenames+minilm-l6-fallback=$(f)") \

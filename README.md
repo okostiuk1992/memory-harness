@@ -144,6 +144,10 @@ Set `MEMORY_RETRIEVAL=hybrid` to add an embedder fallback to the `domain` mode. 
 
 Set `MEMORY_VECTOR_GUARD=on` to skip the fallback when an informative word of the request occurs in an active record. The shipped ranking rejects such a word when it is too common, and the task then usually needs no memory. Stop words, instruction words, file names, and one-letter words do not count. The default is `off`.
 
+Set `MEMORY_LEARNED_WORDING=on` to let a record learn the wording of tasks. After a task passes, its first query teaches its informative words to one record. That record is the first new record of a follow-up search, or the single record of the vector fallback. The first lookup of a later task then matches these words like the words of the record. The events and the outcomes are the only source of the words, so a corrected verdict removes them. The default is `off`.
+
+`make learned-wording` measures the rule in task order on the screen fixture. A simulated agent searches again with the topic and the domain name when the first lookup misses. The results are a simulation. With the guarded settings, a paraphrase that returns gets the right record first on 14 of 20 dev queries instead of 5. No other query type changes. The other paraphrase of the same topic changes from 7 to 5 of 20 on dev. The live runs have not measured the rule.
+
 Install the optional extras, and run the worker in the hook and MCP environment.
 
 ```sh

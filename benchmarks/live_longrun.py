@@ -41,6 +41,7 @@ POLICY_KEYS = (
     "MEMORY_VECTOR_GUARD",
     "MEMORY_VECTOR_MIN_SIMILARITY",
     "MEMORY_INITIAL_SKIP",
+    "MEMORY_LEARNED_WORDING",
 )
 # Record the value of a setting whose default changed, so an unset value stays clear.
 # Runs before 2026-11-22 left MEMORY_INITIAL_SKIP unset and used "learned". Later the

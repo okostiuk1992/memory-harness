@@ -606,6 +606,12 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - With 8 commits, notes from the guessed files share 45 of the 112 pull requests of the Phase 7 notes. The harness notes with 8 commits share 31.
    - The Phase 7 notes used these pull requests and verified 60 of 84 attempts. The harness notes also verified 60, and `off` verified 58. Thus even the history of the fix files shows no gain against no memory. A live run of the guessed notes is not likely to show a larger gain, so it does not meet the ground rule for a live run.
    - The prototype stays out of Git.
+10. Built behind a setting, off by default. `MEMORY_LEARNED_WORDING=on` teaches a record the wording of a verified task that found it. It targets the main failure of the guarded arm. On the screen, only 5 of 20 dev paraphrases and 8 of 37 test paraphrases get the right record.
+   - The rule reads only the events and the outcomes. After a task passes, its first query teaches its informative words to one record. That record is the first new record of a follow-up search, or the single record of the vector fallback. Events after the verdict do not count.
+   - `make learned-wording` runs the rule in task order on the screen fixture. It is a simulation. When the first lookup misses, a simulated agent searches again with the topic and the domain name. The check fixes the first lookup at one record, because the policy also learns from the simulated verdicts.
+   - Guarded arm, a paraphrase that returns, right record first: seed 2026 dev 5 to 14 of 20, test 8 to 28 of 37. Seed 2027 dev 5 to 17 of 23, test 9 to 23 of 28. The other paraphrase of the topic: seed 2026 dev 7 to 5 of 20, test 10 to 13 of 37. Seed 2027 dev 4 to 6 of 23, test 7 to 12 of 28. No other query type changes.
+   - Lexical arm: the same gains, but 3 of 12 test tasks that need no memory now get a record on both seeds.
+   - Keep the default off. The gain needs wording that returns, and no live run measured the rule. A live run needs tasks that repeat a wording, so the templated long run cannot show the rule.
 
 ## Kickoff prompt
 

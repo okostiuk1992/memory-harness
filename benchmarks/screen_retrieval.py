@@ -280,8 +280,8 @@ def thresholded(ranked, cutoff: float, k: int) -> Search:
 
 
 @contextlib.contextmanager
-def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = None):
-    """Seed one shipped store per project and yield a search function.
+def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
+    """Seed one shipped store per project. Yield the stores and the fixture record IDs.
 
     The defaults use keywords, no worker, and lexical retrieval. settings overrides them.
     """
@@ -309,16 +309,25 @@ def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = N
                     store.edit(mid, "verify", "Fixture check.", example=r["example"])
                     mapping[(project, mid)] = r["id"]
                 stores[project] = store
+            try:
+                yield stores, mapping
+            finally:
+                for store in stores.values():
+                    store.db.close()
 
-            def search(query: dict, scopes: list[str] | None = None) -> list[int]:
-                store = stores[query["project"]]
-                store.start(query["id"], query["text"], mode, scopes)
-                result = store.recall(query["id"], query["text"], "initial")
-                return [mapping[(query["project"], r["id"])] for r in result["records"]]
 
-            yield search
-            for store in stores.values():
-                store.db.close()
+@contextlib.contextmanager
+def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = None):
+    """Seed one shipped store per project and yield a search function."""
+    with seeded_stores(fixture, settings) as (stores, mapping):
+
+        def search(query: dict, scopes: list[str] | None = None) -> list[int]:
+            store = stores[query["project"]]
+            store.start(query["id"], query["text"], mode, scopes)
+            result = store.recall(query["id"], query["text"], "initial")
+            return [mapping[(query["project"], r["id"])] for r in result["records"]]
+
+        yield search
 
 
 def timed(fixture: dict, search: Search) -> tuple[dict[str, list[int]], float]:

@@ -117,6 +117,27 @@ def initial_skip_setting() -> bool:
     return value == "learned"
 
 
+def learned_wording_setting() -> bool:
+    """Whether the ranking also matches the wording of earlier verified tasks.
+
+    With "on", a task that passed teaches its first query to the record that a follow-up
+    search found, or to the single record of the vector fallback. The default is "off".
+    """
+    value = os.getenv("MEMORY_LEARNED_WORDING", "off")
+    if value not in ("off", "on"):
+        raise ValueError("MEMORY_LEARNED_WORDING must be off or on.")
+    return value == "on"
+
+
+def wording_words(text: str) -> set[str]:
+    """Return the words of a request that a record can learn: no stop or instruction words."""
+    return {
+        w
+        for w in terms(scope_text(text))
+        if len(w) > 1 and w not in STOP_WORDS and w not in INSTRUCTION_WORDS
+    }
+
+
 def vector_guard_setting() -> bool:
     value = os.getenv("MEMORY_VECTOR_GUARD", "off")
     if value not in ("off", "on"):
@@ -560,6 +581,41 @@ class Store:
                     return prompt + "\nMatching verified rule: " + matches[0][0]
         return prompt
 
+    def _learned_words(self) -> dict[int, set[str]]:
+        """Return the words that verified tasks taught each record.
+
+        The events and the outcomes are the only source, so a corrected verdict also
+        corrects the words. Only the events before the verdict count.
+        """
+        events: dict[str, list] = {}
+        for r in self.db.execute(
+            """SELECT o.task,o.steps,e.records,e.result FROM outcomes o
+            JOIN events e ON e.task=o.task WHERE o.success=1 ORDER BY o.task,e.seq"""
+        ):
+            rows = events.setdefault(r["task"], [])
+            if len(rows) < r["steps"]:
+                rows.append((json.loads(r["records"]), json.loads(r["result"])))
+        learned: dict[int, set[str]] = {}
+        for rows in events.values():
+            if not rows:
+                continue
+            first_ids, first = rows[0]
+            credited = None
+            for ids, _ in rows[1:]:
+                fresh = [m for m in ids if m not in first_ids]
+                if fresh:
+                    # The first new record of a follow-up search is the one the task found.
+                    credited = fresh[0]
+                    break
+            if credited is None and len(rows) == 1 and len(first_ids) == 1:
+                if first.get("vector_scores"):
+                    credited = first_ids[0]
+            if credited is not None:
+                learned.setdefault(credited, set()).update(
+                    wording_words(first.get("query", ""))
+                )
+        return learned
+
     def _rank(self, query, scopes, use_domains, procedure, focused=False, requested=()):
         tokens = terms(scope_text(query) if focused else query)
         references = reference_ids(query)
@@ -590,6 +646,15 @@ class Store:
             ):
                 hits[r["id"]] = 1 / (i + 1)
                 rows[r["id"]] = r
+        learned = self._learned_words() if focused and learned_wording_setting() else {}
+        taught = [m for m, ws in learned.items() if ws & wanted_words]
+        if taught:
+            for r in self.db.execute(
+                RECORDS
+                + """ WHERE m.status='active' AND m.id IN (SELECT value FROM json_each(?))""",
+                (json.dumps(taught),),
+            ):
+                rows.setdefault(r["id"], r)
 
         def parents(ids):
             return {self.nodes.get(k, {}).get("parent") or k for k in ids}
@@ -626,13 +691,16 @@ class Store:
                 if references and r["example"]
                 else set()
             )
-            if focused and score:
+            if focused and (score or r["id"] in taught):
                 content = [
                     w
                     for w in terms(r["text"] + " " + (r["example"] or ""))
                     if w not in STOP_WORDS and len(w) > 1
                 ]
-                shared = wanted_words.intersection(content)
+                # Learned words count as shared words, not as phrases of the record.
+                shared = wanted_words.intersection(
+                    {*content, *learned.get(r["id"], ())}
+                )
                 if (
                     not matched_refs
                     and len(words) > 2

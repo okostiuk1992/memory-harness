@@ -116,6 +116,12 @@ phase9-summary:
 	  --pair learned-keywords:harness-notes --pair off:harness-notes --pair harness-notes:skill-notes \
 	  --pair off:learned-keywords
 
+# Compare the harness notes with the git-notes-memory script offline. Check out the package tag first.
+PACKAGE ?= ../git-notes-memory
+.PHONY: package-notes
+package-notes:
+	$(POETRY) run python benchmarks/package_notes.py results/phase10-offline.json --package $(PACKAGE)
+
 # Bound what a judge of applicability can add to the guarded arm. Runs no model.
 .PHONY: selector-bounds
 selector-bounds:

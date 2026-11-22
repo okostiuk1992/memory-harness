@@ -507,6 +507,22 @@ Steps:
 7. Gate: `package-notes` must have at least as many verified fixes as `harness-notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Report each package arm against `off` with a 95% interval. The package README can claim that the notes help only when the interval against `off` excludes zero.
 8. Write the summary to `results/phase10-summary.json`. Copy it to the `results/` folder of the package, and update the Results section of the package README.
 
+### Offline check
+
+`make package-notes PACKAGE=<checkout>` ran on 2026-11-22 with tag `v0.3.0`, commit `e0041c6`. The checkout is outside this repository. The result is in `results/phase10-offline.json`.
+
+| Measure, over 28 cases | `project-memory notes` | Package, 4 commits | Package, 8 commits |
+|---|---|---|---|
+| Median bytes (maximum) | 350 (918) | 339 (914) | 706 (1,669) |
+| Lines in all cases | 103 | 91 | 104 |
+| Commit mentions in all cases | 209 | 203 | 404 |
+
+- The text differs on 17 of 28 cases. So the gate of step 3 passes, because it needs 10.
+- The selected commits are the same on all 28 cases. The package changes only the areas. On 9 cases, it joins the lines of top-level files into one `(root)` line. On the other 8, it gives one line the name `(root)` in place of a file name.
+- Thus `package-notes` sends the same commits as `harness-notes`, in 5% fewer bytes over all cases. A live run of `package-notes` can show only the effect of the layout.
+- With 8 commits, all lines fit within 2,048 bytes on all 28 cases. So `package-notes-8` can run. It is the only package arm that sends different commits.
+- The live runs of steps 4 and 5 need the approval of the user.
+
 ## Current leaders and next steps
 
 The best configuration depends on the setting.
@@ -525,7 +541,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Do Phase 10 next, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
+4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Phase 10 measures the git-notes-memory package. Its offline check passes: the text differs on 17 of 28 cases, but the commits are the same on all 28. The live runs of Phase 10 need the approval of the user.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

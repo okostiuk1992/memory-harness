@@ -1,0 +1,1267 @@
+{
+ "package_tag": "v0.3.0",
+ "package_commit": "e0041c6392ab8fabbe6e2362ed8d536ea72008d1",
+ "cases": 28,
+ "text_differs": 17,
+ "commits_differ": 0,
+ "package_8_fits": 28,
+ "measures": {
+  "harness": {
+   "bytes": {
+    "median": 349.5,
+    "max": 918,
+    "total": 12213
+   },
+   "lines": {
+    "median": 3.0,
+    "max": 8,
+    "total": 103
+   },
+   "mentions": {
+    "median": 6.5,
+    "max": 17,
+    "total": 209
+   }
+  },
+  "package": {
+   "bytes": {
+    "median": 339.0,
+    "max": 914,
+    "total": 11563
+   },
+   "lines": {
+    "median": 3.0,
+    "max": 7,
+    "total": 91
+   },
+   "mentions": {
+    "median": 6.0,
+    "max": 15,
+    "total": 203
+   }
+  },
+  "package_8": {
+   "bytes": {
+    "median": 706.0,
+    "max": 1669,
+    "total": 22028
+   },
+   "lines": {
+    "median": 4.0,
+    "max": 7,
+    "total": 104
+   },
+   "mentions": {
+    "median": 13.0,
+    "max": 28,
+    "total": 404
+   }
+  }
+ },
+ "rows": [
+  {
+   "case": "adamchainz__flake8-comprehensions-553",
+   "harness": {
+    "bytes": 245,
+    "lines": 3,
+    "mentions": 4,
+    "commits": [
+     "commit 226a7e0",
+     "commit a562c75",
+     "PR 579",
+     "PR 578"
+    ]
+   },
+   "package": {
+    "bytes": 211,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "commit 226a7e0",
+     "commit a562c75",
+     "PR 579",
+     "PR 578"
+    ]
+   },
+   "package_8": {
+    "bytes": 386,
+    "lines": 2,
+    "mentions": 8,
+    "commits": [
+     "commit 226a7e0",
+     "commit a562c75",
+     "PR 579",
+     "PR 578",
+     "PR 577",
+     "PR 576",
+     "PR 575",
+     "PR 574"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "aio-libs__aiohttp-8720",
+   "harness": {
+    "bytes": 847,
+    "lines": 7,
+    "mentions": 15,
+    "commits": [
+     "PR 8620",
+     "PR 8596",
+     "PR 8510",
+     "PR 8367"
+    ]
+   },
+   "package": {
+    "bytes": 823,
+    "lines": 6,
+    "mentions": 15,
+    "commits": [
+     "PR 8620",
+     "PR 8596",
+     "PR 8510",
+     "PR 8367"
+    ]
+   },
+   "package_8": {
+    "bytes": 1321,
+    "lines": 6,
+    "mentions": 26,
+    "commits": [
+     "PR 8718",
+     "PR 8701",
+     "PR 8620",
+     "PR 8596",
+     "PR 8510",
+     "PR 8367",
+     "PR 8100",
+     "commit dc38630"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "alteryx__woodwork-1557",
+   "harness": {
+    "bytes": 219,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 1554",
+     "PR 1553",
+     "PR 1546",
+     "PR 1544"
+    ]
+   },
+   "package": {
+    "bytes": 219,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 1554",
+     "PR 1553",
+     "PR 1546",
+     "PR 1544"
+    ]
+   },
+   "package_8": {
+    "bytes": 509,
+    "lines": 2,
+    "mentions": 10,
+    "commits": [
+     "PR 1554",
+     "PR 1553",
+     "PR 1546",
+     "PR 1544",
+     "PR 1543",
+     "PR 1541",
+     "PR 1533",
+     "PR 1537"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "apiflask__apiflask-382",
+   "harness": {
+    "bytes": 918,
+    "lines": 5,
+    "mentions": 14,
+    "commits": [
+     "PR 375",
+     "PR 346",
+     "PR 352",
+     "PR 353"
+    ]
+   },
+   "package": {
+    "bytes": 914,
+    "lines": 5,
+    "mentions": 14,
+    "commits": [
+     "PR 375",
+     "PR 346",
+     "PR 352",
+     "PR 353"
+    ]
+   },
+   "package_8": {
+    "bytes": 1669,
+    "lines": 5,
+    "mentions": 26,
+    "commits": [
+     "PR 375",
+     "PR 346",
+     "PR 352",
+     "PR 353",
+     "PR 356",
+     "PR 355",
+     "PR 343",
+     "PR 337"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "aws-cloudformation__cfn-lint-2387",
+   "harness": {
+    "bytes": 322,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 2386",
+     "PR 2382",
+     "PR 2381",
+     "PR 2378"
+    ]
+   },
+   "package": {
+    "bytes": 322,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 2386",
+     "PR 2382",
+     "PR 2381",
+     "PR 2378"
+    ]
+   },
+   "package_8": {
+    "bytes": 650,
+    "lines": 4,
+    "mentions": 13,
+    "commits": [
+     "PR 2386",
+     "PR 2382",
+     "PR 2381",
+     "PR 2378",
+     "PR 2375",
+     "PR 2366",
+     "PR 2370",
+     "PR 2371"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "bashtage__arch-752",
+   "harness": {
+    "bytes": 404,
+    "lines": 5,
+    "mentions": 10,
+    "commits": [
+     "PR 751",
+     "PR 750",
+     "PR 747",
+     "PR 745"
+    ]
+   },
+   "package": {
+    "bytes": 390,
+    "lines": 5,
+    "mentions": 10,
+    "commits": [
+     "PR 751",
+     "PR 750",
+     "PR 747",
+     "PR 745"
+    ]
+   },
+   "package_8": {
+    "bytes": 652,
+    "lines": 5,
+    "mentions": 16,
+    "commits": [
+     "PR 751",
+     "PR 750",
+     "PR 747",
+     "PR 745",
+     "PR 744",
+     "PR 743",
+     "PR 741",
+     "PR 726"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "codezonediitj__pydatastructs-253",
+   "harness": {
+    "bytes": 167,
+    "lines": 1,
+    "mentions": 4,
+    "commits": [
+     "PR 243",
+     "PR 157",
+     "PR 238",
+     "PR 249"
+    ]
+   },
+   "package": {
+    "bytes": 167,
+    "lines": 1,
+    "mentions": 4,
+    "commits": [
+     "PR 243",
+     "PR 157",
+     "PR 238",
+     "PR 249"
+    ]
+   },
+   "package_8": {
+    "bytes": 430,
+    "lines": 2,
+    "mentions": 8,
+    "commits": [
+     "PR 243",
+     "PR 157",
+     "PR 238",
+     "PR 249",
+     "PR 241",
+     "PR 218",
+     "PR 237",
+     "PR 221"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "cs-si__eodag-1717",
+   "harness": {
+    "bytes": 352,
+    "lines": 3,
+    "mentions": 7,
+    "commits": [
+     "PR 1716",
+     "PR 1714",
+     "PR 1709",
+     "PR 1694"
+    ]
+   },
+   "package": {
+    "bytes": 352,
+    "lines": 3,
+    "mentions": 7,
+    "commits": [
+     "PR 1716",
+     "PR 1714",
+     "PR 1709",
+     "PR 1694"
+    ]
+   },
+   "package_8": {
+    "bytes": 973,
+    "lines": 4,
+    "mentions": 18,
+    "commits": [
+     "PR 1716",
+     "PR 1714",
+     "PR 1709",
+     "PR 1694",
+     "PR 1706",
+     "PR 1705",
+     "PR 1703",
+     "PR 1707"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "delgan__loguru-985",
+   "harness": {
+    "bytes": 346,
+    "lines": 3,
+    "mentions": 5,
+    "commits": [
+     "commit 14fa062",
+     "commit 3086159",
+     "commit b28978e",
+     "commit 37a2db2"
+    ]
+   },
+   "package": {
+    "bytes": 344,
+    "lines": 3,
+    "mentions": 5,
+    "commits": [
+     "commit 14fa062",
+     "commit 3086159",
+     "commit b28978e",
+     "commit 37a2db2"
+    ]
+   },
+   "package_8": {
+    "bytes": 895,
+    "lines": 4,
+    "mentions": 13,
+    "commits": [
+     "commit 14fa062",
+     "commit 3086159",
+     "commit b28978e",
+     "commit 37a2db2",
+     "commit f1e94ab",
+     "commit 22bccb7",
+     "PR 982",
+     "PR 980"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "elastic__curator-1437",
+   "harness": {
+    "bytes": 650,
+    "lines": 3,
+    "mentions": 10,
+    "commits": [
+     "PR 1436",
+     "PR 1435",
+     "PR 1433",
+     "PR 1430"
+    ]
+   },
+   "package": {
+    "bytes": 650,
+    "lines": 3,
+    "mentions": 10,
+    "commits": [
+     "PR 1436",
+     "PR 1435",
+     "PR 1433",
+     "PR 1430"
+    ]
+   },
+   "package_8": {
+    "bytes": 1252,
+    "lines": 4,
+    "mentions": 20,
+    "commits": [
+     "PR 1436",
+     "PR 1435",
+     "PR 1433",
+     "PR 1430",
+     "PR 1400",
+     "PR 1432",
+     "PR 1411",
+     "PR 1405"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "fatiando__harmonica-478",
+   "harness": {
+    "bytes": 449,
+    "lines": 6,
+    "mentions": 7,
+    "commits": [
+     "PR 472",
+     "PR 481",
+     "PR 485",
+     "PR 480"
+    ]
+   },
+   "package": {
+    "bytes": 358,
+    "lines": 4,
+    "mentions": 6,
+    "commits": [
+     "PR 472",
+     "PR 481",
+     "PR 485",
+     "PR 480"
+    ]
+   },
+   "package_8": {
+    "bytes": 674,
+    "lines": 4,
+    "mentions": 12,
+    "commits": [
+     "PR 472",
+     "PR 481",
+     "PR 485",
+     "PR 480",
+     "PR 482",
+     "PR 483",
+     "PR 479",
+     "PR 453"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "getmoto__moto-8780",
+   "harness": {
+    "bytes": 574,
+    "lines": 3,
+    "mentions": 8,
+    "commits": [
+     "PR 8755",
+     "PR 8680",
+     "PR 8774",
+     "PR 8777"
+    ]
+   },
+   "package": {
+    "bytes": 574,
+    "lines": 3,
+    "mentions": 8,
+    "commits": [
+     "PR 8755",
+     "PR 8680",
+     "PR 8774",
+     "PR 8777"
+    ]
+   },
+   "package_8": {
+    "bytes": 812,
+    "lines": 4,
+    "mentions": 13,
+    "commits": [
+     "PR 8755",
+     "PR 8680",
+     "PR 8774",
+     "PR 8777",
+     "PR 8775",
+     "commit fa5958b",
+     "commit 897dfde",
+     "commit 053ca57"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "hdmf-dev__hdmf-839",
+   "harness": {
+    "bytes": 257,
+    "lines": 4,
+    "mentions": 6,
+    "commits": [
+     "PR 837",
+     "PR 836",
+     "PR 834",
+     "PR 832"
+    ]
+   },
+   "package": {
+    "bytes": 251,
+    "lines": 4,
+    "mentions": 6,
+    "commits": [
+     "PR 837",
+     "PR 836",
+     "PR 834",
+     "PR 832"
+    ]
+   },
+   "package_8": {
+    "bytes": 608,
+    "lines": 4,
+    "mentions": 16,
+    "commits": [
+     "PR 837",
+     "PR 836",
+     "PR 834",
+     "PR 832",
+     "PR 831",
+     "PR 830",
+     "PR 829",
+     "PR 827"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "hypothesisworks__hypothesis-2653",
+   "harness": {
+    "bytes": 334,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 2651",
+     "commit fb63a09",
+     "PR 2649",
+     "commit 7dd373b"
+    ]
+   },
+   "package": {
+    "bytes": 334,
+    "lines": 2,
+    "mentions": 5,
+    "commits": [
+     "PR 2651",
+     "commit fb63a09",
+     "PR 2649",
+     "commit 7dd373b"
+    ]
+   },
+   "package_8": {
+    "bytes": 692,
+    "lines": 3,
+    "mentions": 10,
+    "commits": [
+     "PR 2651",
+     "commit fb63a09",
+     "PR 2649",
+     "commit 7dd373b",
+     "PR 2634",
+     "commit 833ca43",
+     "PR 2646",
+     "commit 2b470fc"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "ipython__traitlets-670",
+   "harness": {
+    "bytes": 186,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 650",
+     "PR 663",
+     "PR 662",
+     "PR 659"
+    ]
+   },
+   "package": {
+    "bytes": 186,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 650",
+     "PR 663",
+     "PR 662",
+     "PR 659"
+    ]
+   },
+   "package_8": {
+    "bytes": 447,
+    "lines": 4,
+    "mentions": 9,
+    "commits": [
+     "PR 650",
+     "PR 663",
+     "PR 662",
+     "PR 659",
+     "PR 657",
+     "PR 656",
+     "PR 635",
+     "PR 643"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "mpmath__mpmath-881",
+   "harness": {
+    "bytes": 265,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 879",
+     "PR 878",
+     "PR 876",
+     "PR 875"
+    ]
+   },
+   "package": {
+    "bytes": 257,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 879",
+     "PR 878",
+     "PR 876",
+     "PR 875"
+    ]
+   },
+   "package_8": {
+    "bytes": 396,
+    "lines": 2,
+    "mentions": 9,
+    "commits": [
+     "PR 879",
+     "PR 878",
+     "PR 876",
+     "PR 875",
+     "PR 873",
+     "PR 871",
+     "PR 870",
+     "PR 867"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "neurodatawithoutborders__pynwb-998",
+   "harness": {
+    "bytes": 356,
+    "lines": 5,
+    "mentions": 8,
+    "commits": [
+     "PR 1014",
+     "PR 1008",
+     "PR 983",
+     "PR 1004"
+    ]
+   },
+   "package": {
+    "bytes": 292,
+    "lines": 4,
+    "mentions": 7,
+    "commits": [
+     "PR 1014",
+     "PR 1008",
+     "PR 983",
+     "PR 1004"
+    ]
+   },
+   "package_8": {
+    "bytes": 792,
+    "lines": 4,
+    "mentions": 17,
+    "commits": [
+     "PR 1014",
+     "PR 1008",
+     "PR 983",
+     "PR 1004",
+     "PR 997",
+     "commit 577afc0",
+     "PR 981",
+     "PR 987"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "pallets__click-1915",
+   "harness": {
+    "bytes": 551,
+    "lines": 4,
+    "mentions": 10,
+    "commits": [
+     "PR 1914",
+     "PR 1913",
+     "PR 1912",
+     "PR 1910"
+    ]
+   },
+   "package": {
+    "bytes": 546,
+    "lines": 4,
+    "mentions": 10,
+    "commits": [
+     "PR 1914",
+     "PR 1913",
+     "PR 1912",
+     "PR 1910"
+    ]
+   },
+   "package_8": {
+    "bytes": 899,
+    "lines": 5,
+    "mentions": 18,
+    "commits": [
+     "PR 1914",
+     "PR 1913",
+     "PR 1912",
+     "PR 1910",
+     "PR 1890",
+     "PR 1894",
+     "PR 1909",
+     "PR 1908"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "pandas-dev__pandas-59080",
+   "harness": {
+    "bytes": 622,
+    "lines": 8,
+    "mentions": 12,
+    "commits": [
+     "PR 58238",
+     "PR 59021",
+     "PR 58740",
+     "PR 58668"
+    ]
+   },
+   "package": {
+    "bytes": 554,
+    "lines": 7,
+    "mentions": 11,
+    "commits": [
+     "PR 58238",
+     "PR 59021",
+     "PR 58740",
+     "PR 58668"
+    ]
+   },
+   "package_8": {
+    "bytes": 1036,
+    "lines": 7,
+    "mentions": 18,
+    "commits": [
+     "PR 58238",
+     "PR 59021",
+     "PR 59051",
+     "PR 59056",
+     "PR 59067",
+     "PR 59068",
+     "PR 58740",
+     "PR 58668"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "pybamm-team__pybamm-4267",
+   "harness": {
+    "bytes": 632,
+    "lines": 6,
+    "mentions": 8,
+    "commits": [
+     "PR 4284",
+     "PR 4283",
+     "PR 4236",
+     "PR 4163"
+    ]
+   },
+   "package": {
+    "bytes": 517,
+    "lines": 4,
+    "mentions": 7,
+    "commits": [
+     "PR 4284",
+     "PR 4283",
+     "PR 4236",
+     "PR 4163"
+    ]
+   },
+   "package_8": {
+    "bytes": 720,
+    "lines": 4,
+    "mentions": 12,
+    "commits": [
+     "PR 4284",
+     "PR 4283",
+     "PR 4236",
+     "PR 4163",
+     "PR 4259",
+     "PR 4270",
+     "PR 4264",
+     "PR 4269"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "pyccel__pyccel-2019",
+   "harness": {
+    "bytes": 918,
+    "lines": 7,
+    "mentions": 17,
+    "commits": [
+     "PR 1850",
+     "PR 2014",
+     "PR 1972",
+     "PR 1923"
+    ]
+   },
+   "package": {
+    "bytes": 795,
+    "lines": 5,
+    "mentions": 15,
+    "commits": [
+     "PR 1850",
+     "PR 2014",
+     "PR 1972",
+     "PR 1923"
+    ]
+   },
+   "package_8": {
+    "bytes": 1393,
+    "lines": 5,
+    "mentions": 28,
+    "commits": [
+     "PR 1850",
+     "PR 2014",
+     "PR 1972",
+     "PR 1923",
+     "PR 1922",
+     "PR 2002",
+     "PR 2005",
+     "PR 2004"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "pyqtgraph__pyqtgraph-2648",
+   "harness": {
+    "bytes": 318,
+    "lines": 3,
+    "mentions": 5,
+    "commits": [
+     "PR 2643",
+     "PR 2640",
+     "PR 2641",
+     "PR 2639"
+    ]
+   },
+   "package": {
+    "bytes": 318,
+    "lines": 3,
+    "mentions": 5,
+    "commits": [
+     "PR 2643",
+     "PR 2640",
+     "PR 2641",
+     "PR 2639"
+    ]
+   },
+   "package_8": {
+    "bytes": 622,
+    "lines": 5,
+    "mentions": 11,
+    "commits": [
+     "PR 2643",
+     "PR 2640",
+     "PR 2641",
+     "PR 2639",
+     "PR 2638",
+     "PR 2637",
+     "PR 2636",
+     "PR 2515"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "s-knibbs__dataclasses-jsonschema-64",
+   "harness": {
+    "bytes": 696,
+    "lines": 3,
+    "mentions": 10,
+    "commits": [
+     "PR 62",
+     "PR 61",
+     "PR 60",
+     "PR 53"
+    ]
+   },
+   "package": {
+    "bytes": 694,
+    "lines": 3,
+    "mentions": 10,
+    "commits": [
+     "PR 62",
+     "PR 61",
+     "PR 60",
+     "PR 53"
+    ]
+   },
+   "package_8": {
+    "bytes": 1228,
+    "lines": 3,
+    "mentions": 18,
+    "commits": [
+     "PR 62",
+     "PR 61",
+     "PR 60",
+     "PR 53",
+     "PR 48",
+     "PR 45",
+     "PR 43",
+     "PR 37"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "scikit-build__scikit-build-core-793",
+   "harness": {
+    "bytes": 347,
+    "lines": 5,
+    "mentions": 5,
+    "commits": [
+     "PR 792",
+     "PR 795",
+     "PR 791",
+     "PR 789"
+    ]
+   },
+   "package": {
+    "bytes": 318,
+    "lines": 4,
+    "mentions": 5,
+    "commits": [
+     "PR 792",
+     "PR 795",
+     "PR 791",
+     "PR 789"
+    ]
+   },
+   "package_8": {
+    "bytes": 517,
+    "lines": 4,
+    "mentions": 10,
+    "commits": [
+     "PR 792",
+     "PR 795",
+     "PR 791",
+     "PR 789",
+     "PR 788",
+     "commit bceb7fd",
+     "commit 0e53ffc",
+     "commit 24c1aa1"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "sdv-dev__rdt-875",
+   "harness": {
+    "bytes": 343,
+    "lines": 4,
+    "mentions": 5,
+    "commits": [
+     "PR 873",
+     "PR 872",
+     "PR 870",
+     "PR 868"
+    ]
+   },
+   "package": {
+    "bytes": 299,
+    "lines": 3,
+    "mentions": 5,
+    "commits": [
+     "PR 873",
+     "PR 872",
+     "PR 870",
+     "PR 868"
+    ]
+   },
+   "package_8": {
+    "bytes": 833,
+    "lines": 3,
+    "mentions": 14,
+    "commits": [
+     "PR 873",
+     "PR 872",
+     "PR 870",
+     "PR 868",
+     "commit 4ba24e8",
+     "commit 2a5d750",
+     "commit 4a5e1e9",
+     "commit acc1685"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  },
+  {
+   "case": "systemd__mkosi-3346",
+   "harness": {
+    "bytes": 290,
+    "lines": 1,
+    "mentions": 4,
+    "commits": [
+     "commit 746ae80",
+     "commit 429c731",
+     "commit c1ae257",
+     "commit 7d166f7"
+    ]
+   },
+   "package": {
+    "bytes": 290,
+    "lines": 1,
+    "mentions": 4,
+    "commits": [
+     "commit 746ae80",
+     "commit 429c731",
+     "commit c1ae257",
+     "commit 7d166f7"
+    ]
+   },
+   "package_8": {
+    "bytes": 480,
+    "lines": 1,
+    "mentions": 8,
+    "commits": [
+     "commit 746ae80",
+     "commit 429c731",
+     "commit c1ae257",
+     "commit 7d166f7",
+     "commit c6d7f97",
+     "commit 30a5443",
+     "commit c1fd74d",
+     "commit 38429dd"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "vyperlang__vyper-3264",
+   "harness": {
+    "bytes": 387,
+    "lines": 2,
+    "mentions": 8,
+    "commits": [
+     "PR 3104",
+     "PR 3222",
+     "PR 3235",
+     "PR 3240"
+    ]
+   },
+   "package": {
+    "bytes": 387,
+    "lines": 2,
+    "mentions": 8,
+    "commits": [
+     "PR 3104",
+     "PR 3222",
+     "PR 3235",
+     "PR 3240"
+    ]
+   },
+   "package_8": {
+    "bytes": 738,
+    "lines": 2,
+    "mentions": 15,
+    "commits": [
+     "PR 3104",
+     "PR 3222",
+     "PR 3235",
+     "PR 3240",
+     "PR 3242",
+     "PR 3237",
+     "PR 3194",
+     "PR 3231"
+    ],
+    "fits": true
+   },
+   "text_differs": false,
+   "commits_differ": false
+  },
+  {
+   "case": "xgcm__xgcm-558",
+   "harness": {
+    "bytes": 218,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 544",
+     "PR 550",
+     "PR 547",
+     "PR 548"
+    ]
+   },
+   "package": {
+    "bytes": 201,
+    "lines": 2,
+    "mentions": 4,
+    "commits": [
+     "PR 544",
+     "PR 550",
+     "PR 547",
+     "PR 548"
+    ]
+   },
+   "package_8": {
+    "bytes": 404,
+    "lines": 2,
+    "mentions": 8,
+    "commits": [
+     "PR 544",
+     "PR 550",
+     "PR 547",
+     "PR 548",
+     "PR 542",
+     "PR 543",
+     "PR 539",
+     "PR 540"
+    ],
+    "fits": true
+   },
+   "text_differs": true,
+   "commits_differ": false
+  }
+ ]
+}

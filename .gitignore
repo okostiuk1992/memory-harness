@@ -46,6 +46,7 @@ results/*
 !results/stage-a-summary.json
 !results/phase7-summary.json
 !results/phase9-summary.json
+!results/phase10-offline.json
 !results/selector-bounds.json
 !results/coding/
 !results/paper/

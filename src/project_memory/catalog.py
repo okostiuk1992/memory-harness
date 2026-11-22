@@ -210,7 +210,7 @@ def classify(
     kind, scopes = rule_labels(prompt, nodes)
     if explicit is None:
         explicit = tagged_scopes(prompt, nodes)
-    classifier = os.environ.get("MEMORY_CLASSIFIER", "laya")
+    classifier = os.environ.get("MEMORY_CLASSIFIER", "rules")
     from_modules = (
         classifier == MODULE_CLASSIFIER
         and mode in ("laya", "domain")

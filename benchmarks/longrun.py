@@ -61,14 +61,19 @@ TOPICS = [
 ]
 VERBS = (("Fix", "fix"), ("Add", "feature"), ("Test", "test"))
 MIX = {"named": 0.35, "unnamed": 0.25, "reference": 0.15, "pair": 0.10, "self": 0.15}
+# Each variant names its policy and first lookup, so a change of a default changes no variant.
+GREEDY_FIXED = {"MEMORY_ADAPTIVE_POLICY": "greedy", "MEMORY_ADAPTIVE_INITIAL": "fixed"}
 VARIANTS = {
     "off": ("off", {}),
     "fixed": ("fixed", {}),
     "rules-ucb": ("rules", {}),
-    "laya-greedy": ("laya", {}),
-    "domain-greedy": ("domain", {}),
-    "domain-greedy-learned": ("domain", {"MEMORY_ADAPTIVE_INITIAL": "learned"}),
-    "domain-ucb": ("domain", {"MEMORY_ADAPTIVE_POLICY": "ucb"}),
+    "laya-greedy": ("laya", GREEDY_FIXED),
+    "domain-greedy": ("domain", GREEDY_FIXED),
+    "domain-greedy-learned": (
+        "domain",
+        {**GREEDY_FIXED, "MEMORY_ADAPTIVE_INITIAL": "learned"},
+    ),
+    "domain-ucb": ("domain", {**GREEDY_FIXED, "MEMORY_ADAPTIVE_POLICY": "ucb"}),
     "domain-ucb-learned": (
         "domain",
         {"MEMORY_ADAPTIVE_POLICY": "ucb", "MEMORY_ADAPTIVE_INITIAL": "learned"},

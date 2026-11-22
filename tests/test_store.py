@@ -105,6 +105,7 @@ class MemoryTests(ProjectFixture):
         self.s.outcome("new", True, "duplicate")
         self.assertAlmostEqual(q, self.s.one("SELECT q FROM policy")["q"])
 
+    @patch.dict(os.environ, {"MEMORY_CLASSIFIER": "laya"})
     def test_task_type_only_skips_domain_questions(self):
         sock = MagicMock()
         reply = {"kind": "feature", "scopes": ["unknown"], "classifier": "laya"}
@@ -177,6 +178,10 @@ class MemoryTests(ProjectFixture):
             result = self.s.recall(mode, "Prepare a joint estimate.")
             self.assertEqual({r["id"] for r in result["records"]}, {ledger, carrier})
 
+    @patch.dict(
+        os.environ,
+        {"MEMORY_ADAPTIVE_POLICY": "greedy", "MEMORY_ADAPTIVE_INITIAL": "fixed"},
+    )
     def test_verified_success_precedes_cost(self):
         self.record("Refund handling.", "r")
         self.record("Refund deadline.", "r")

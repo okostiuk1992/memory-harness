@@ -288,6 +288,31 @@ class HybridStoreTests(Repositories):
             with self.assertRaisesRegex(ValueError, "MEMORY_INITIAL_SKIP"):
                 self.store.recall("bad", "fix billing invoices", "initial")
 
+    def test_unset_settings_use_the_keywords_the_learned_lookup_and_ucb(self):
+        policies = []
+
+        def choose(policy, credited, available):
+            policies.append((policy, list(available)))
+            return available[0]
+
+        names = (
+            "MEMORY_CLASSIFIER",
+            "MEMORY_ADAPTIVE_INITIAL",
+            "MEMORY_ADAPTIVE_POLICY",
+        )
+        with (
+            patch.dict(os.environ, dict.fromkeys(names, "")),
+            patch("project_memory.store.choose_adaptive_action", choose),
+            patch("project_memory.catalog.socket.socket") as sock,
+        ):
+            for name in names:
+                del os.environ[name]
+            labels = self.store.start("unset", "fix billing invoices", "domain")
+            self.store.recall("unset", "fix billing invoices", "initial")
+        self.assertEqual(labels["classifier"], "rules")
+        sock.assert_not_called()
+        self.assertEqual(policies, [("ucb", ["recall1", "recall2", "recall3"])])
+
     def test_follow_ups_and_retries_do_not_embed_again(self):
         self.store.start("task", "parcel heavy limit", "domain")
         first = self.store.recall("task", "parcel heavy limit", "initial")

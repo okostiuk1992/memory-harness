@@ -520,6 +520,10 @@ class RetrievalTests(ProjectFixture):
         ).fetchall()
         self.assertEqual([json.loads(row[0]) for row in events], [[first]])
 
+    @patch.dict(
+        os.environ,
+        {"MEMORY_ADAPTIVE_POLICY": "greedy", "MEMORY_ADAPTIVE_INITIAL": "fixed"},
+    )
     def test_verified_outcomes_teach_a_cheaper_two_record_search(self):
         east = self.record("Transit table includes garnet.", "project")
         west = self.record("Transit table includes opal.", "project")
@@ -939,6 +943,7 @@ class IntegrationTests(ProjectFixture):
 
         asyncio.run(exercise())
 
+    @patch.dict(os.environ, {"MEMORY_CLASSIFIER": "laya"})
     def test_malformed_worker_replies_fall_back_to_local_classification(self):
         for reply in [
             {},

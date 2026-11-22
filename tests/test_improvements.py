@@ -28,6 +28,8 @@ def worker_reply(reply):
     return patch("project_memory.catalog.socket.socket", sock)
 
 
+# These tests check the Laya worker path, so they select it.
+@patch.dict(os.environ, {"MEMORY_CLASSIFIER": "laya"})
 class ClassifierProvenanceTests(ProjectFixture):
     def test_rules_override_skips_the_worker(self):
         with patch.dict(os.environ, {"MEMORY_CLASSIFIER": "rules"}):

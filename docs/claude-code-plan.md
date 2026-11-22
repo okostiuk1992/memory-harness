@@ -13,6 +13,8 @@ The final result is one self-contained HTML report with tables, charts, and expl
 - Select on the dev split and report the test split. Confirm each selection on a fresh fixture seed before you change a default.
 - Identify simulated results as simulations.
 - Run each arm at least 3 times per case or task in a live comparison. Pool the attempts by case. In Phase 7, the outcome of one arm changed across 3 attempts on 5 to 9 of 28 cases.
+- Run the arms of a cost comparison in the same run, in alternate order. The cache of the model provider changes over time. In the no-skip long run, the cached share fell from 85% to 79% between two runs, and the uncached input per pass rose by 33%. Do not compare the cost of runs at different times.
+- Before a live run of a VibeMemBench arm, show an offline gain that a live run can detect. With 84 attempts per arm, a gain of 2 or 3 verified fixes stays inside the interval.
 - Stop and ask the user before any of these actions:
   - a live Codex run, because the current quota decision is offline only;
   - a new runtime dependency in `pyproject.toml`;
@@ -593,6 +595,11 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - The 15 tasks that need no memory still skip, and all pass.
    - Uncached input per passed task rises from 19,058 to 25,355: +33% (95% +19% to +48%, resampled by task). The rule does not cause this rise. On the 58 tasks with the same first delivery, the uncached input rises by 40%. The total input falls by 2.7%, but the cached share falls from 85% to 79%. So the cache of the model provider explains the rise, and two runs at different times cannot measure the cost of the rule.
    - Decision: the user approved `empty` as the default of `MEMORY_INITIAL_SKIP` on 2026-11-22. `learned` keeps the old rule. The VibeMemBench arms `learned-keywords` and `frozen` keep `learned`, because Phase 10 reuses their Phase 9 attempts. A long-run report now records `empty` when the setting is unset. `make eval-retrieval` gives the same deliveries with both values, because it does not use the learned first lookup.
+8. Done. The defaults now match the settings of every live run. The user approved this change on 2026-11-22.
+   - `MEMORY_CLASSIFIER` is `rules`, not `laya`. `MEMORY_ADAPTIVE_INITIAL` is `learned`, not `fixed`. `MEMORY_ADAPTIVE_POLICY` is `ucb`, not `greedy`.
+   - `MEMORY_RETRIEVAL` stays `lexical`, and `MEMORY_VECTOR_GUARD` stays `off`. The live gains of the guarded hybrid come from synthetic suites. These suites hide each rule from the shipped ranking, and their module names match the domain IDs.
+   - `make eval-retrieval`, the retrieval screen, the built screen, and `benchmarks/history.py` give the same output with the old and the new defaults. The variants of `benchmarks/longrun.py` now set the policy and the first lookup, so the simulation also gives the same output.
+   - A long-run report records the new defaults when the settings are unset.
 
 ## Kickoff prompt
 

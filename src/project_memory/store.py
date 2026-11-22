@@ -722,7 +722,7 @@ class Store:
         return {r["action"]: r for r in rows if r["action"] in available}
 
     def _adaptive_action(self, task_state, available):
-        policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "greedy")
+        policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "ucb")
         if policy not in ("greedy", "ucb"):
             raise ValueError("MEMORY_ADAPTIVE_POLICY must be greedy or ucb.")
         return choose_adaptive_action(
@@ -928,7 +928,7 @@ class Store:
             elif cover:
                 action = "cover"
             elif adaptive:
-                initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "fixed")
+                initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "learned")
                 if initial not in ("fixed", "learned"):
                     raise ValueError(
                         "MEMORY_ADAPTIVE_INITIAL must be fixed or learned."

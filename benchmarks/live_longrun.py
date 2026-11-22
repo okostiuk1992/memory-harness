@@ -43,8 +43,14 @@ POLICY_KEYS = (
     "MEMORY_INITIAL_SKIP",
 )
 # Record the value of a setting whose default changed, so an unset value stays clear.
-# Runs before 2026-11-22 left MEMORY_INITIAL_SKIP unset and used "learned".
-CHANGED_DEFAULTS = {"MEMORY_INITIAL_SKIP": "empty"}
+# Runs before 2026-11-22 left MEMORY_INITIAL_SKIP unset and used "learned". Later the
+# policy, the first lookup, and the classifier changed their defaults.
+CHANGED_DEFAULTS = {
+    "MEMORY_INITIAL_SKIP": "empty",
+    "MEMORY_ADAPTIVE_POLICY": "ucb",
+    "MEMORY_ADAPTIVE_INITIAL": "learned",
+    "MEMORY_CLASSIFIER": "rules",
+}
 
 
 def function(topic):

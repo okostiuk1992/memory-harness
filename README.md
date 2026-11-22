@@ -53,7 +53,12 @@ uv tool install "git+ssh://git@github.com/okostiuk1992/memory-harness.git"
 
 `pipx install` accepts the same address.
 
-The `project-notes` skill tells Codex and Claude Code to run `project-memory notes` at the start of a coding task. Install it for your user, or for one repository.
+The package holds two skills for Codex and Claude Code:
+
+- `project-notes` tells the agent to run `project-memory notes` at the start of a coding task.
+- `project-commits` tells the agent to write commit messages that `@commitlint/config-conventional` accepts, such as `fix(billing): round invoice totals to cents`. The summary names the behavior, rule, or value. The body uses ASD-STE100 sentences. The rules of a repository, such as a commitlint configuration or `AGENTS.md`, come first.
+
+Commit titles in this format make the notes useful, because the notes show the commit titles. Install the skills for your user, or for one repository.
 
 ```sh
 project-memory skill install --global
@@ -62,10 +67,10 @@ project-memory skill install --project
 
 | Option | Codex | Claude Code |
 |---|---|---|
-| `--global` | `$CODEX_HOME/skills/project-notes`, default `~/.codex` | `~/.claude/skills/project-notes` |
-| `--project` | `<repository>/.agents/skills/project-notes` | `<repository>/.claude/skills/project-notes` |
+| `--global` | `$CODEX_HOME/skills/<skill>`, default `~/.codex` | `~/.claude/skills/<skill>` |
+| `--project` | `<repository>/.agents/skills/<skill>` | `<repository>/.claude/skills/<skill>` |
 
-`--project` is the default. Use `--agent codex` or `--agent claude` for one agent. `project-memory skill uninstall` removes the skill. The installer does not replace or remove a skill file that differs from the packaged one. Use `--force` to replace or remove it.
+`--project` is the default. Use `--agent codex` or `--agent claude` for one agent, and `--skill project-notes` or `--skill project-commits` for one skill. `project-memory skill uninstall` removes the skills. The installer does not replace or remove a skill file that differs from the packaged one. It checks all files before it writes, so a refusal changes nothing. Use `--force` to replace or remove a changed file.
 
 Phase 9 of the [plan](docs/claude-code-plan.md) measures whether the notes help Codex. Until that phase ends, treat the skill as an experiment.
 

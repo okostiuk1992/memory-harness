@@ -203,59 +203,62 @@ def atomic(path, content):
     os.replace(f.name, path)
 
 
-SKILL = "project-notes"
+SKILLS = ("project-notes", "project-commits")
 SKILL_AGENTS = ("codex", "claude")
 
 
-def skill_targets(scope, agent, project):
-    """Return the skill folders for each agent: global, or inside the repository."""
+def skill_targets(scope, agent, project, name):
+    """Return the folder of one skill for each agent: global, or inside the repository."""
     agents = SKILL_AGENTS if agent == "all" else (agent,)
     if scope == "global":
         homes = {
             "codex": Path(os.getenv("CODEX_HOME") or Path.home() / ".codex"),
             "claude": Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
         }
-        folders = {name: homes[name] / "skills" for name in agents}
+        folders = {each: homes[each] / "skills" for each in agents}
     else:
         root = Path(git(project, "rev-parse", "--show-toplevel"))
         # Codex reads repository skills from .agents/skills, Claude Code from .claude/skills.
         roots = {"codex": root / ".agents", "claude": root / ".claude"}
-        folders = {name: roots[name] / "skills" for name in agents}
-    return {name: folder.expanduser() / SKILL for name, folder in folders.items()}
+        folders = {each: roots[each] / "skills" for each in agents}
+    return {each: folder.expanduser() / name for each, folder in folders.items()}
 
 
-def skill(action, scope, agent, project, force=False):
-    """Install or remove the packaged skill. Keep a skill file that the user changed."""
-    packaged = (
-        resources.files("project_memory") / "skills" / SKILL / "SKILL.md"
-    ).read_text()
+def skill(action, scope, agent, project, force=False, names=SKILLS):
+    """Install or remove the packaged skills. Keep a skill file that the user changed.
+
+    Check every target before the first write, so a refusal changes nothing.
+    """
+    plan = []
+    for name in names:
+        packaged = (
+            resources.files("project_memory") / "skills" / name / "SKILL.md"
+        ).read_text()
+        for agent_name, folder in skill_targets(scope, agent, project, name).items():
+            target = folder / "SKILL.md"
+            current = target.read_text() if target.is_file() else None
+            if current not in (None, packaged) and not force:
+                verb = "replace" if action == "install" else "remove"
+                raise ValueError(
+                    f"{target} differs from the packaged skill. Use --force to {verb} it."
+                )
+            plan.append((f"{agent_name}:{name}", folder, target, current, packaged))
     results = {}
-    for name, folder in skill_targets(scope, agent, project).items():
-        target = folder / "SKILL.md"
-        current = target.read_text() if target.is_file() else None
+    for key, folder, target, current, packaged in plan:
         if action == "install":
             if current == packaged:
-                results[name] = {"path": str(target), "status": "already installed"}
+                results[key] = {"path": str(target), "status": "already installed"}
                 continue
-            if current is not None and not force:
-                raise ValueError(
-                    f"{target} differs from the packaged skill. Use --force to replace it."
-                )
             folder.mkdir(parents=True, exist_ok=True)
             target.write_text(packaged)
-            results[name] = {"path": str(target), "status": "installed"}
+            results[key] = {"path": str(target), "status": "installed"}
+        elif current is None:
+            results[key] = {"path": str(target), "status": "not installed"}
         else:
-            if current is None:
-                results[name] = {"path": str(target), "status": "not installed"}
-                continue
-            if current != packaged and not force:
-                raise ValueError(
-                    f"{target} differs from the packaged skill. Use --force to remove it."
-                )
             target.unlink()
             if not any(folder.iterdir()):
                 folder.rmdir()
-            results[name] = {"path": str(target), "status": "removed"}
+            results[key] = {"path": str(target), "status": "removed"}
     return results
 
 
@@ -354,7 +357,7 @@ def main():
     p.add_argument("--bytes", type=int, default=notes.NOTES_BYTES)
     p = sub.add_parser(
         "skill",
-        description="Install or remove the project-notes skill for Codex and Claude Code.",
+        description="Install or remove the packaged skills for Codex and Claude Code.",
     )
     p.add_argument("action", choices=("install", "uninstall"))
     where = p.add_mutually_exclusive_group()
@@ -374,6 +377,7 @@ def main():
     )
     p.set_defaults(scope="project")
     p.add_argument("--agent", choices=("all", *SKILL_AGENTS), default="all")
+    p.add_argument("--skill", choices=("all", *SKILLS), default="all")
     p.add_argument(
         "--force", action="store_true", help="Replace or remove a changed skill file."
     )
@@ -461,7 +465,8 @@ def main():
         return mcp(a.project)
     if a.op == "skill":
         try:
-            result = skill(a.action, a.scope, a.agent, a.project, a.force)
+            names = SKILLS if a.skill == "all" else (a.skill,)
+            result = skill(a.action, a.scope, a.agent, a.project, a.force, names)
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             print(f"project-memory skill: {exc}", file=sys.stderr)
             raise SystemExit(1) from exc

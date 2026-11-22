@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -7,9 +8,14 @@ import unittest
 from importlib import resources
 from pathlib import Path
 
-PACKAGED = (
-    resources.files("project_memory") / "skills" / "project-notes" / "SKILL.md"
-).read_text()
+
+def packaged(name: str) -> str:
+    return (
+        resources.files("project_memory") / "skills" / name / "SKILL.md"
+    ).read_text()
+
+
+NOTES, COMMITS = packaged("project-notes"), packaged("project-commits")
 
 
 class SkillInstallTests(unittest.TestCase):
@@ -44,45 +50,57 @@ class SkillInstallTests(unittest.TestCase):
             check=check,
         )
 
-    def test_project_install_writes_both_agents_and_repeats_cleanly(self):
+    def test_project_install_writes_both_skills_for_both_agents(self):
         result = json.loads(self.cli("install").stdout)
-        codex = self.repo / ".agents/skills/project-notes/SKILL.md"
-        claude = self.repo / ".claude/skills/project-notes/SKILL.md"
-        self.assertEqual(codex.read_text(), PACKAGED)
-        self.assertEqual(claude.read_text(), PACKAGED)
-        self.assertEqual({v["status"] for v in result.values()}, {"installed"})
+        self.assertEqual(
+            sorted(result),
+            [
+                "claude:project-commits",
+                "claude:project-notes",
+                "codex:project-commits",
+                "codex:project-notes",
+            ],
+        )
+        for folder in (".agents", ".claude"):
+            skills = self.repo / folder / "skills"
+            self.assertEqual((skills / "project-notes/SKILL.md").read_text(), NOTES)
+            self.assertEqual((skills / "project-commits/SKILL.md").read_text(), COMMITS)
         again = json.loads(self.cli("install").stdout)
         self.assertEqual({v["status"] for v in again.values()}, {"already installed"})
 
-    def test_a_changed_skill_needs_force(self):
-        self.cli("install", "--agent", "claude")
-        target = self.repo / ".claude/skills/project-notes/SKILL.md"
-        target.write_text("My own notes skill.\n")
+    def test_a_changed_skill_needs_force_and_a_refusal_changes_nothing(self):
+        notes = self.repo / ".claude/skills/project-notes/SKILL.md"
+        notes.parent.mkdir(parents=True)
+        notes.write_text("My own notes skill.\n")
         refused = self.cli("install", "--agent", "claude", check=False)
         self.assertEqual(refused.returncode, 1)
         self.assertIn("differs from the packaged skill", refused.stderr)
-        self.assertEqual(target.read_text(), "My own notes skill.\n")
+        self.assertEqual(notes.read_text(), "My own notes skill.\n")
+        # The check runs before the first write, so the commit skill is not installed.
+        self.assertFalse((self.repo / ".claude/skills/project-commits").exists())
         removal = self.cli("uninstall", "--agent", "claude", check=False)
         self.assertEqual(removal.returncode, 1)
-        self.assertTrue(target.exists())
+        self.assertTrue(notes.exists())
         self.cli("install", "--agent", "claude", "--force")
-        self.assertEqual(target.read_text(), PACKAGED)
+        self.assertEqual(notes.read_text(), NOTES)
 
-    def test_global_install_uses_the_user_folders_and_uninstall_cleans_up(self):
-        self.cli("install", "--global", "--agent", "codex")
-        target = self.base / "home/.codex/skills/project-notes/SKILL.md"
-        self.assertEqual(target.read_text(), PACKAGED)
+    def test_global_install_of_one_skill_and_uninstall_clean_up(self):
+        self.cli(
+            "install", "--global", "--agent", "codex", "--skill", "project-commits"
+        )
+        skills = self.base / "home/.codex/skills"
+        self.assertEqual(sorted(p.name for p in skills.iterdir()), ["project-commits"])
         self.assertFalse((self.base / "home/.claude").exists())
         result = json.loads(
-            self.cli("uninstall", "--global", "--agent", "codex").stdout
+            self.cli(
+                "uninstall", "--global", "--agent", "codex", "--skill", "all"
+            ).stdout
         )
-        self.assertEqual(result["codex"]["status"], "removed")
-        self.assertFalse(target.parent.exists())
-        self.assertTrue((self.base / "home/.codex/skills").exists())
-        again = json.loads(self.cli("uninstall", "--global", "--agent", "codex").stdout)
-        self.assertEqual(again["codex"]["status"], "not installed")
+        self.assertEqual(result["codex:project-commits"]["status"], "removed")
+        self.assertEqual(result["codex:project-notes"]["status"], "not installed")
+        self.assertEqual(list(skills.iterdir()), [])
 
-    def test_a_project_install_outside_a_repository_is_an_error(self):
+    def test_invalid_input_is_an_error(self):
         outside = subprocess.run(
             [
                 sys.executable,
@@ -99,15 +117,33 @@ class SkillInstallTests(unittest.TestCase):
         )
         self.assertEqual(outside.returncode, 1)
         self.assertIn("project-memory skill:", outside.stderr)
-        bad = self.cli("install", "--global", "--project", check=False)
-        self.assertEqual(bad.returncode, 2)
+        self.assertEqual(
+            self.cli("install", "--global", "--project", check=False).returncode, 2
+        )
+        self.assertEqual(
+            self.cli("install", "--skill", "other", check=False).returncode, 2
+        )
+
+    def test_the_commit_example_follows_the_conventional_rules(self):
+        # The rules of @commitlint/config-conventional, with the shorter header of the skill.
+        example = re.search(r"for example `([^`]+)`", COMMITS)[1]
+        header = re.fullmatch(
+            r"(?P<type>[a-z]+)(\((?P<scope>[a-z0-9-]+)\))?!?: (?P<subject>.+)", example
+        )
+        self.assertIsNotNone(header)
+        self.assertIn(
+            header["type"], re.findall(r"`([a-z]+)`", COMMITS.split("\n- Scope")[0])
+        )
+        self.assertTrue(header["subject"][0].islower())
+        self.assertFalse(header["subject"].endswith("."))
+        self.assertLessEqual(len(example), 72)
+        self.assertIn("Follow the commit rules of the repository first", COMMITS)
 
     def test_the_benchmark_skill_matches_the_packaged_skill(self):
         # Until Phase 9 ends, the benchmark reads skills/project-notes. Keep the copies equal.
-        root = Path(__file__).resolve().parents[1]
-        old = root / "skills/project-notes/SKILL.md"
+        old = Path(__file__).resolve().parents[1] / "skills/project-notes/SKILL.md"
         if old.exists():
-            self.assertEqual(old.read_text(), PACKAGED)
+            self.assertEqual(old.read_text(), NOTES)
 
 
 if __name__ == "__main__":

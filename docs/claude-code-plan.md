@@ -461,7 +461,7 @@ Phase 7 found that generated notes lead on a repository without a domain catalog
 
 ### Partial result
 
-The run in `runs/vibemembench-phase9-g1` stopped after 9 of the 28 cases, with 3 attempts on each case. The gate has no result yet.
+Group 1 of the run, in `runs/vibemembench-phase9-g1`, finished 9 of the 28 cases, with 3 attempts on each case. The run continues with the other groups in `runs/vibemembench-phase9-*`. The gate has no result yet.
 
 | Arm | Verified | Tests pass at any cost | Uncached input per fix |
 |---|---|---|---|
@@ -470,7 +470,7 @@ The run in `runs/vibemembench-phase9-g1` stopped after 9 of the 28 cases, with 3
 | `off` | 19/27 | 19 | Not known: 2 attempts report no usage |
 | `skill-notes` | 16/27 | 19 | Not known: 1 attempt reports no usage |
 
-Nine cases are too few for an interval. Run the other 19 cases before any decision.
+Nine cases are too few for an interval. Wait for the other 19 cases before any decision.
 
 ## Phase 10. Measure the git-notes-memory package
 
@@ -514,7 +514,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes. The run stopped after 9 of 28 cases. Run the other 19 cases. Then do Phase 10, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
+4. Phase 9 tests generated notes as the start context for a repository without a reviewed catalog. The user approved the phase, its live runs, and the default change if the gate passes. Group 1 finished 9 of 28 cases, and the run continues with the other 19 cases. Then do Phase 10, which measures the git-notes-memory package. The live runs of Phase 10 need the approval of the user.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

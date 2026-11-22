@@ -562,7 +562,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - The 8 tasks with a skip and a candidate get the expected record first. All 8 pass. Their recall calls after the start fall from 9 to 0. In all tasks, these calls fall from 13 to 4.
    - The 15 tasks that need no memory still skip, and all pass.
    - Uncached input per passed task rises from 19,058 to 25,355: +33% (95% +19% to +48%, resampled by task). The rule does not cause this rise. On the 58 tasks with the same first delivery, the uncached input rises by 40%. The total input falls by 2.7%, but the cached share falls from 85% to 79%. So the cache of the model provider explains the rise, and two runs at different times cannot measure the cost of the rule.
-   - Proposal: make `empty` the default of `MEMORY_INITIAL_SKIP`. A change to a default needs the approval of the user.
+   - Decision: the user approved `empty` as the default of `MEMORY_INITIAL_SKIP` on 2026-11-22. `learned` keeps the old rule. The VibeMemBench arms `learned-keywords` and `frozen` keep `learned`, because Phase 10 reuses their Phase 9 attempts. A long-run report now records `empty` when the setting is unset. `make eval-retrieval` gives the same deliveries with both values, because it does not use the learned first lookup.
 
 ## Kickoff prompt
 

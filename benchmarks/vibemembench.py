@@ -56,6 +56,8 @@ POLICY = {
     "MEMORY_RECALL_TOKEN_BUDGET": "2048",
     "MEMORY_RETRIEVAL": "lexical",
     "MEMORY_VECTOR_GUARD": "off",
+    # The Phase 9 attempts used the old rule. Phase 10 reuses them, so keep it here.
+    "MEMORY_INITIAL_SKIP": "learned",
 }
 BUDGET = {
     "memory_utf8_bytes": 2048,
@@ -192,6 +194,8 @@ def frozen_policy() -> dict[str, str]:
     return {
         **{k: v for k, v in settings.items() if k != "MEMORY_MODE"},
         "MEMORY_RECALL_TOKEN_BUDGET": POLICY["MEMORY_RECALL_TOKEN_BUDGET"],
+        # The frozen tag predates the setting, so it used the old rule.
+        "MEMORY_INITIAL_SKIP": settings.get("MEMORY_INITIAL_SKIP", "learned"),
     }
 
 

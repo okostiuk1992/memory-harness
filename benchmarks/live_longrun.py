@@ -42,6 +42,9 @@ POLICY_KEYS = (
     "MEMORY_VECTOR_MIN_SIMILARITY",
     "MEMORY_INITIAL_SKIP",
 )
+# Record the value of a setting whose default changed, so an unset value stays clear.
+# Runs before 2026-11-22 left MEMORY_INITIAL_SKIP unset and used "learned".
+CHANGED_DEFAULTS = {"MEMORY_INITIAL_SKIP": "empty"}
 
 
 def function(topic):
@@ -142,7 +145,9 @@ def fingerprint(mode, count, seed, oracle, run_task):
         "tasks": count,
         "seed": seed,
         "oracle": oracle,
-        "settings": {key: os.environ.get(key) for key in POLICY_KEYS},
+        "settings": {
+            key: os.environ.get(key, CHANGED_DEFAULTS.get(key)) for key in POLICY_KEYS
+        },
         "fixture_sha256": hashlib.sha256(
             Path(longrun.__file__).read_bytes() + Path(__file__).read_bytes()
         ).hexdigest(),

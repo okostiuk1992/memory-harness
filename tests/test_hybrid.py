@@ -250,6 +250,7 @@ class HybridStoreTests(Repositories):
         self.assertEqual((result["records"], "vector_scores" in result), ([], False))
 
     def test_the_initial_skip_setting_removes_skip_when_a_record_matches(self):
+        # The default is "empty": an unset setting offers no skip either.
         offered = []
 
         def record(store, state, available):
@@ -261,10 +262,14 @@ class HybridStoreTests(Repositories):
             "MEMORY_ADAPTIVE_POLICY": "ucb",
         }
         with patch.object(Store, "_adaptive_action", record):
-            for skip in ("learned", "empty"):
-                with patch.dict(os.environ, {**settings, "MEMORY_INITIAL_SKIP": skip}):
-                    self.store.start(skip, "fix billing invoices", "domain")
-                    self.store.recall(skip, "fix billing invoices", "initial")
+            for skip in ("learned", "empty", None):
+                values = {**settings, "MEMORY_INITIAL_SKIP": skip or ""}
+                with patch.dict(os.environ, values):
+                    if skip is None:
+                        del os.environ["MEMORY_INITIAL_SKIP"]
+                    name = skip or "unset"
+                    self.store.start(name, "fix billing invoices", "domain")
+                    self.store.recall(name, "fix billing invoices", "initial")
             # With no candidate, the first lookup skips without a policy choice.
             with patch.dict(os.environ, {**settings, "MEMORY_INITIAL_SKIP": "empty"}):
                 self.store.start("none", "rename a variable", "domain")
@@ -273,6 +278,7 @@ class HybridStoreTests(Repositories):
             offered,
             [
                 ["recall1", "recall2", "recall3", "skip"],
+                ["recall1", "recall2", "recall3"],
                 ["recall1", "recall2", "recall3"],
             ],
         )

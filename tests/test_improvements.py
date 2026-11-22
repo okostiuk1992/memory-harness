@@ -434,5 +434,18 @@ class LiveResumeTests(unittest.TestCase):
             self.assertEqual(self.run_live(base / "crash"), expected)
 
 
+class LongRunSettingsTests(unittest.TestCase):
+    def test_the_report_records_a_changed_default_when_it_is_unset(self):
+        with patch.dict(os.environ, {"MEMORY_INITIAL_SKIP": ""}):
+            del os.environ["MEMORY_INITIAL_SKIP"]
+            unset = live_longrun.fingerprint("domain", 4, 0, False, lambda: None)
+        with patch.dict(os.environ, {"MEMORY_INITIAL_SKIP": "learned"}):
+            old = live_longrun.fingerprint("domain", 4, 0, False, lambda: None)
+        self.assertEqual(unset["settings"]["MEMORY_INITIAL_SKIP"], "empty")
+        self.assertEqual(old["settings"]["MEMORY_INITIAL_SKIP"], "learned")
+        # A setting with an unchanged default stays unset in the report.
+        self.assertIn("MEMORY_VECTOR_GUARD", unset["settings"])
+
+
 if __name__ == "__main__":
     unittest.main()

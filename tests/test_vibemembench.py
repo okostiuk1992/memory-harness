@@ -8,6 +8,11 @@ import vibemembench as bench  # noqa: E402
 
 
 class VibeMemBenchTests(unittest.TestCase):
+    def test_the_reused_arms_keep_the_old_initial_skip_rule(self):
+        # Phase 10 pools these arms with Phase 9 attempts, which let the first lookup skip.
+        self.assertEqual(bench.POLICY["MEMORY_INITIAL_SKIP"], "learned")
+        self.assertEqual(bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "learned")
+
     def test_notes_group_the_history_by_area_newest_first(self):
         records = [
             {

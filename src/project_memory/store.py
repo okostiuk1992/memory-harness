@@ -107,10 +107,11 @@ def retrieval_setting() -> str:
 def initial_skip_setting() -> bool:
     """Whether the learned first lookup may skip when the shipped ranking finds a record.
 
-    With "empty", the first lookup skips only when the ranking finds no record. In the
-    100-task run, each skip that had a candidate had the expected record first.
+    With "empty", the default, the first lookup skips only when the ranking finds no
+    record. In the 100-task run, each skip that had a candidate had the expected record
+    first. "learned" lets the policy skip, as before.
     """
-    value = os.getenv("MEMORY_INITIAL_SKIP", "learned")
+    value = os.getenv("MEMORY_INITIAL_SKIP", "empty")
     if value not in ("learned", "empty"):
         raise ValueError("MEMORY_INITIAL_SKIP must be learned or empty.")
     return value == "learned"

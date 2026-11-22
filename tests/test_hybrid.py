@@ -249,6 +249,39 @@ class HybridStoreTests(Repositories):
             result = self.store.recall("race", "parcel heavy limit", "initial")
         self.assertEqual((result["records"], "vector_scores" in result), ([], False))
 
+    def test_the_initial_skip_setting_removes_skip_when_a_record_matches(self):
+        offered = []
+
+        def record(store, state, available):
+            offered.append(list(available))
+            return available[0]
+
+        settings = {
+            "MEMORY_ADAPTIVE_INITIAL": "learned",
+            "MEMORY_ADAPTIVE_POLICY": "ucb",
+        }
+        with patch.object(Store, "_adaptive_action", record):
+            for skip in ("learned", "empty"):
+                with patch.dict(os.environ, {**settings, "MEMORY_INITIAL_SKIP": skip}):
+                    self.store.start(skip, "fix billing invoices", "domain")
+                    self.store.recall(skip, "fix billing invoices", "initial")
+            # With no candidate, the first lookup skips without a policy choice.
+            with patch.dict(os.environ, {**settings, "MEMORY_INITIAL_SKIP": "empty"}):
+                self.store.start("none", "rename a variable", "domain")
+                result = self.store.recall("none", "rename a variable", "initial")
+        self.assertEqual(
+            offered,
+            [
+                ["recall1", "recall2", "recall3", "skip"],
+                ["recall1", "recall2", "recall3"],
+            ],
+        )
+        self.assertEqual((result["action"], result["records"]), ("skip", []))
+        with patch.dict(os.environ, {**settings, "MEMORY_INITIAL_SKIP": "never"}):
+            self.store.start("bad", "fix billing invoices", "domain")
+            with self.assertRaisesRegex(ValueError, "MEMORY_INITIAL_SKIP"):
+                self.store.recall("bad", "fix billing invoices", "initial")
+
     def test_follow_ups_and_retries_do_not_embed_again(self):
         self.store.start("task", "parcel heavy limit", "domain")
         first = self.store.recall("task", "parcel heavy limit", "initial")

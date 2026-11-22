@@ -485,7 +485,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
 7. Done. The single-match rule fires on none of the 23 first lookups that chose skip in the 100-task run, so it is not built. The replay rebuilt the store as each task saw it, with the rule before the contract change at task 50.
    - On 8 skips, the shipped ranking found candidates. The expected record was first in all 8. `t0038` had 8 candidates, and record 3 was first.
    - On 15 skips, the ranking found no candidate. All 15 were tasks that need no memory.
-   - Proposal: the learned first lookup does not skip when the shipped ranking finds a candidate, and sends the first record instead. In this replay, it fixes `t0038`, adds one record to 7 tasks that passed, and changes no task that needs no memory. A test needs a new long run, so ask the user first.
+   - Proposal: the learned first lookup does not skip when the shipped ranking finds a candidate, and sends the first record instead. In this replay, it fixes `t0038`, adds one record to 7 tasks that passed, and changes no task that needs no memory. The user approved one long run after Phase 9. `MEMORY_INITIAL_SKIP=empty` adds the rule, and the default `learned` keeps the old behavior. The run repeats the guarded long run: seed 0, 100 tasks, the guarded settings, and `--max-input-tokens 15000000`. Only the rule changes. Since that run, the store embeds a query only when the vector search can run, which changes no delivery. Compare the passed tasks, uncached input per passed task, and the deliveries of the 8 tasks with a skip and a candidate.
 
 ## Kickoff prompt
 

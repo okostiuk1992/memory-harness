@@ -104,6 +104,18 @@ def retrieval_setting() -> str:
     return value
 
 
+def initial_skip_setting() -> bool:
+    """Whether the learned first lookup may skip when the shipped ranking finds a record.
+
+    With "empty", the first lookup skips only when the ranking finds no record. In the
+    100-task run, each skip that had a candidate had the expected record first.
+    """
+    value = os.getenv("MEMORY_INITIAL_SKIP", "learned")
+    if value not in ("learned", "empty"):
+        raise ValueError("MEMORY_INITIAL_SKIP must be learned or empty.")
+    return value == "learned"
+
+
 def vector_guard_setting() -> bool:
     value = os.getenv("MEMORY_VECTOR_GUARD", "off")
     if value not in ("off", "on"):
@@ -916,9 +928,10 @@ class Store:
                     )
                 if not seq and not stuck and initial == "learned" and candidates:
                     # The policy learns how many records the first lookup returns.
-                    action = self._adaptive_action(
-                        state, ["recall1", "recall2", "recall3", "skip"]
-                    )
+                    first = ["recall1", "recall2", "recall3"]
+                    if initial_skip_setting():
+                        first.append("skip")
+                    action = self._adaptive_action(state, first)
                 elif not seq and not stuck:
                     action = "recall1" if candidates else "skip"
                 else:

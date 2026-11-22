@@ -557,6 +557,12 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - On 8 skips, the shipped ranking found candidates. The expected record was first in all 8. `t0038` had 8 candidates, and record 3 was first.
    - On 15 skips, the ranking found no candidate. All 15 were tasks that need no memory.
    - Proposal: the learned first lookup does not skip when the shipped ranking finds a candidate, and sends the first record instead. In this replay, it fixes `t0038`, adds one record to 7 tasks that passed, and changes no task that needs no memory. The user approved one long run after Phase 9. `MEMORY_INITIAL_SKIP=empty` adds the rule, and the default `learned` keeps the old behavior. The run repeats the guarded long run: seed 0, 100 tasks, the guarded settings, and `--max-input-tokens 15000000`. Only the rule changes. Since that run, the store embeds a query only when the vector search can run, which changes no delivery. Compare the passed tasks, uncached input per passed task, and the deliveries of the 8 tasks with a skip and a candidate.
+   - Result, in `runs/longrun-guarded-noskip`: the run finished on 2026-11-22 with the same 100 tasks, model, and Codex version.
+   - Passed tasks: 100 of 100, against 99 of 100. `t0038` now passes, because it gets record 3 first.
+   - The 8 tasks with a skip and a candidate get the expected record first. All 8 pass. Their recall calls after the start fall from 9 to 0. In all tasks, these calls fall from 13 to 4.
+   - The 15 tasks that need no memory still skip, and all pass.
+   - Uncached input per passed task rises from 19,058 to 25,355: +33% (95% +19% to +48%, resampled by task). The rule does not cause this rise. On the 58 tasks with the same first delivery, the uncached input rises by 40%. The total input falls by 2.7%, but the cached share falls from 85% to 79%. So the cache of the model provider explains the rise, and two runs at different times cannot measure the cost of the rule.
+   - Proposal: make `empty` the default of `MEMORY_INITIAL_SKIP`. A change to a default needs the approval of the user.
 
 ## Kickoff prompt
 

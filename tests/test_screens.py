@@ -650,6 +650,28 @@ class LiveSummaryTests(unittest.TestCase):
         self.assertIn("Table view", page)
         self.assertIn("Passes: the interval excludes any increase", page)
 
+    def test_the_phase7_gate_needs_fixes_and_a_bounded_cost(self):
+        pair = {
+            "pass_rate": {"difference": -0.05},
+            "uncached_input_per_verified": {"ci95": [0.004, 0.46]},
+        }
+        self.assertEqual(
+            final_report.phase7_gate(pair),
+            (
+                "pending",
+                "Fails: fewer verified fixes than the notes alone, "
+                "and the cost interval is above zero",
+            ),
+        )
+        pair["pass_rate"]["difference"] = 0.0
+        pair["uncached_input_per_verified"]["ci95"] = [-0.2, 0.08]
+        self.assertEqual(final_report.phase7_gate(pair)[0], "ok")
+        pair["uncached_input_per_verified"]["ci95"] = [-0.2, 0.15]
+        self.assertEqual(final_report.phase7_gate(pair)[0], "part")
+        pair["uncached_input_per_verified"] = None
+        self.assertEqual(final_report.phase7_gate(pair)[0], "part")
+        self.assertIn("make phase7-summary", final_report.phase7_section(None))
+
     def test_the_gate_names_a_loss_of_accuracy(self):
         c = {
             "baseline_stats": {"passed": 8},

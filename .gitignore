@@ -44,6 +44,7 @@ results/*
 !results/live-summary.json
 !results/frozen-config.json
 !results/stage-a-summary.json
+!results/phase7-summary.json
 !results/coding/
 !results/paper/
 results/coding/**

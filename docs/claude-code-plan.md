@@ -311,7 +311,7 @@ Stage A found no arm that beats memory off. Generated notes matched the frozen c
 2. Check the deliveries offline before any Codex run. Measure the bytes of each part, the history that both parts repeat, and the notes that the budget cuts. Stop the arm if its context equals the context of an existing arm in most cases.
 3. Run `notes`, `frozen`, and `frozen-notes` three times on the 28 usable Stage A cases. The Stage A runs count as the first attempt of `notes` and `frozen`. Run `bashtage__arch-752` and `mpmath__mpmath-881` alone, because their gold checks fail under parallel load.
 4. Pool the attempts by case with `stage_a_summary.py`. The intervals resample cases with all their attempts.
-5. Gate: `frozen-notes` must verify at least as many fixes as `notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Otherwise, keep the notes alone as the recommendation for a repository without a reviewed catalog.
+5. Gate: `frozen-notes` must have at least as many verified fixes as `notes`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. Otherwise, keep the notes alone as the recommendation for a repository without a reviewed catalog.
 
 The single-match rule from the Codex report sends one record when the policy skips and exactly one verified record matches. In Stage A, the frozen recall skips on 4 cases, with 0, 0, 0, and 2 candidates. So the rule changes no Stage A delivery. Test it on the next internal long run instead.
 
@@ -326,6 +326,28 @@ The single-match rule from the Codex report sends one record when the policy ski
 | Combined context size | 294 to 1,479 bytes |
 
 The arm can change what Codex receives, so step 3 runs.
+
+### Result
+
+Each arm ran 3 attempts on each of 28 cases: 252 attempts in all. `make phase7-summary` writes `results/phase7-summary.json`.
+
+| Arm | Verified (95%) | Tests pass at any cost | Over budget / timeouts | Uncached input per fix (95%) | End-to-end seconds per fix |
+|---|---|---|---|---|---|
+| Generated notes | 60/84, 71% (57% to 85%) | 61 | 3 / 5 | ≥60,762 (50,338 to 76,902) | 179 |
+| Frozen recall + notes | 56/84, 67% (51% to 81%) | 60 | 7 / 5 | ≥71,414 (56,613 to 96,277) | 191 |
+| Frozen | 51/84, 61% (44% to 77%) | 58 | 10 / 8 | ≥75,856 (56,253 to 110,036) | 216 |
+
+| Comparison | Cases better for each arm | Verified fixes (95%) | Uncached input per fix (95%) |
+|---|---|---|---|
+| Frozen recall + notes against notes | notes 4, combined 2 | −4.8 pts (−15.5 to +4.8) | +19.1% (+0.4% to +46.3%), 24 cases |
+| Frozen against notes | notes 8, frozen 3 | −10.7 pts (−22.6 to +1.2) | +17.3% (−8.2% to +52.6%), 23 cases |
+| Frozen recall + notes against frozen | frozen 6, combined 7 | +6.0 pts (−7.1 to +19.0) | +0.3% (−23.9% to +29.0%), 23 cases |
+
+Gate: the gate fails. The combined arm verified fewer fixes than the notes alone, and its cost interval is above zero. Keep the notes alone as the recommendation for a repository without a reviewed catalog.
+
+- The frozen recall adds cost and no accuracy when the notes are present. The recalled records take 352 bytes on average, and the combined context is 864 bytes.
+- With three attempts, the frozen arm falls behind the notes. Stage A, with one attempt, showed a tie at 19 of 28.
+- One attempt is noisy. The outcome changed across the three attempts on 7 notes cases, 5 frozen cases, and 9 combined cases of 28. Compare single-attempt results with this noise in mind.
 
 ## Phase 8. Judge which records apply
 

@@ -2019,6 +2019,7 @@ def live_section(paths: list[Path]) -> str:
 STAGE_A_LABELS = {
     "frozen": "Frozen, no catalog",
     "frozen-catalog": "Frozen + generated catalog",
+    "frozen-notes": "Frozen recall + notes",
     "off": "Memory off",
     "notes": "Generated notes",
     "full-history": "Full history",
@@ -2027,14 +2028,18 @@ STAGE_A_LABELS = {
 STAGE_A_SHORT = {
     "frozen": "Frozen",
     "frozen-catalog": "Catalog",
+    "frozen-notes": "Frozen+notes",
     "off": "Off",
     "notes": "Notes",
     "full-history": "Full history",
 }
 
 
-def stage_a_section(summary: dict | None) -> str:
-    """Draw the Stage A pass rates and paired differences with 95% intervals, and the tables."""
+def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
+    """Draw the pass rates and paired differences with 95% intervals, and the tables.
+
+    Stage A and Phase 7 share this layout. Phase 7 passes its own introduction.
+    """
     if not summary or not summary["summary"]:
         return pending(
             "Stage A",
@@ -2043,6 +2048,7 @@ def stage_a_section(summary: dict | None) -> str:
         )
     arms, stats = summary["arms"], summary["summary"]
     n = len(summary["common_cases"])
+    repeated = summary.get("attempts") == "all"
 
     def arm_name(arm: str) -> str:
         return STAGE_A_LABELS.get(arm, arm)
@@ -2121,9 +2127,17 @@ def stage_a_section(summary: dict | None) -> str:
 
     measures = [
         ("Cases", [f"{stats[a]['cases']}" for a in arms]),
+        *(
+            [("Attempts", [f"{stats[a]['attempts']}" for a in arms])]
+            if repeated
+            else []
+        ),
         (
             "Verified fixes",
-            [f"{stats[a]['verified']}/{stats[a]['cases']}" for a in arms],
+            [
+                f"{stats[a]['verified']}/{stats[a].get('attempts', stats[a]['cases'])}"
+                for a in arms
+            ],
         ),
         (
             "Verified rate, 95% interval",
@@ -2262,14 +2276,23 @@ def stage_a_section(summary: dict | None) -> str:
         else ""
     )
     budget = summary["budget"]
-    return f"""<p><span class="badge part">Review required</span> Stage A runs the frozen configuration and plain baselines on
+    better = (
+        "Cases better for the baseline / the candidate"
+        if repeated
+        else "Only baseline / only candidate verified"
+    )
+    intro = (
+        intro
+        or f"""<p><span class="badge part">Review required</span> Stage A runs the frozen configuration and plain baselines on
 {n} VibeMemBench cases from different repositories. Each arm makes one attempt per case, with at most
 {budget["memory_utf8_bytes"]:,} bytes of memory, {budget["solver_seconds"]} solver seconds, and
 {budget["solver_uncached_input_tokens"]:,} uncached input tokens. A fix counts only when the upstream tests pass within that
 budget. A timeout reports no tokens, so its cost counts as zero and the arm cost is a lower bound (≥). The paired cost
 change leaves out the cases where either arm timed out. The intervals resample cases. The catalog arm uses a catalog that
 <code>build_catalog.py</code> generated from the base checkout, and no person reviewed it. Source:
-<code>results/stage-a-summary.json</code>, from <code>benchmarks/stage_a_summary.py</code>.</p>
+<code>results/stage-a-summary.json</code>, from <code>benchmarks/stage_a_summary.py</code>.</p>"""
+    )
+    return f"""{intro}
 {partial_note}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px">
 <div class="card">{rates}</div><div class="card">{differences}<p class="note">A point right of zero means more verified
@@ -2277,8 +2300,54 @@ fixes than the baseline.</p></div>{f'<div class="card">{cost_chart}<p class="not
 {f'<div class="card">{token_chart}<p class="note">A timeout counts zero tokens, so these values are lower bounds.</p></div>' if token_chart else ""}
 {f'<div class="card">{time_chart}<p class="note">Solver seconds plus the memory lookup. A timeout counts the full solver limit.</p></div>' if time_chart else ""}</div>
 <div class="card" style="overflow-x:auto">{measure_table([arm_name(a) for a in arms], measures)}</div>
-{table(["Baseline", "Candidate", "Cases", "Only baseline / only candidate verified", "Verified fixes (95%)", "Uncached input per verified fix (95%)"], pair_rows, "Paired comparisons, table view")}
+{table(["Baseline", "Candidate", "Cases", better, "Verified fixes (95%)", "Uncached input per verified fix (95%)"], pair_rows, "Paired comparisons, table view")}
 {table(["Case", "Gold result", "Expected tests match", "Container exit code"], excluded, f"{len(excluded)} cases left out because the gold patch did not pass") if excluded else ""}"""
+
+
+def phase7_gate(pair: dict) -> tuple[str, str]:
+    """Return the badge state and text of the Phase 7 gate: frozen-notes against notes."""
+    change = pair["uncached_input_per_verified"]
+    if pair["pass_rate"]["difference"] < 0:
+        verdict = "Fails: fewer verified fixes than the notes alone"
+        if change and change["ci95"][0] > 0:
+            verdict += ", and the cost interval is above zero"
+        return "pending", verdict
+    if change is None:
+        return "part", "Not decided: too few verified fixes for the cost ratio"
+    if change["ci95"][0] > 0:
+        return "pending", "Fails: the cost interval is above zero"
+    if change["ci95"][1] < HARM_MARGIN:
+        return "ok", f"Passes: the cost interval excludes a {HARM_MARGIN:.0%} increase"
+    return "part", "Not decided: the cost interval includes harm"
+
+
+def phase7_section(summary: dict | None) -> str:
+    """Show the Phase 7 comparison of the notes, the frozen recall, and the two together."""
+    if not summary or not summary["summary"]:
+        return pending(
+            "Phase 7",
+            "No Phase 7 attempt is pooled yet.",
+            "make phase7-summary",
+        )
+    gate = next(
+        (
+            p
+            for p in summary["pairs"]
+            if (p["baseline"], p["candidate"]) == ("notes", "frozen-notes")
+        ),
+        None,
+    )
+    state, verdict = phase7_gate(gate) if gate else ("part", "Not decided")
+    attempts = sorted(
+        {v["attempts"] // v["cases"] for v in summary["summary"].values()}
+    )
+    intro = f"""<p><span class="badge {state}">{esc(verdict)}</span> Phase 7 asks whether the frozen recall adds
+anything to the generated notes. The <code>frozen-notes</code> arm sends the frozen recall first and then the notes, within
+the same {summary["budget"]["memory_utf8_bytes"]:,} bytes. Each arm ran {", ".join(map(str, attempts))} attempts on each of
+{len(summary["common_cases"])} cases. Attempt 1 of the notes and the frozen arm is the Stage A run. The gate needs at least
+as many verified fixes as the notes alone and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals resample cases with
+all their attempts. Source: <code>results/phase7-summary.json</code>, from <code>make phase7-summary</code>.</p>"""
+    return stage_a_section(summary, intro)
 
 
 def external_section(paths: list[Path]) -> str:
@@ -2580,6 +2649,7 @@ def render(args: argparse.Namespace) -> str:
         if not p.parent.name.startswith("vibemembench-stage-a-")
     )
     stage_a = load(results / "stage-a-summary.json")
+    phase7 = load(results / "phase7-summary.json")
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
@@ -2685,6 +2755,7 @@ finalists, vector indexes, and the policy simulation.</p>
 {live_summary_section(pooled)}
 {f"<details><summary>Show the measure tables of each paired Codex run</summary>{live_section(live)}</details>" if live else live_section(live)}
 <h2 id="external">Comparison with other memory systems</h2>{stage_a_section(stage_a)}
+<h3>Phase 7: the notes with the frozen recall</h3>{phase7_section(phase7)}
 {f"<details><summary>Show the early VibeMemBench runs with Hindsight</summary>{external_section(external)}</details>" if external else ""}
 <h2 id="limits">Method and limits</h2><ul>
 <li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>

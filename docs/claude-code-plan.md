@@ -637,6 +637,12 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - With 5,150 uncached tokens per record, the live cost of one unneeded record, the policies still chose 3 records. The learned greedy arm then used 36,219 uncached tokens per success, against 33,805 for the baseline. The policy ranks success first, so it never trades a pass for tokens.
    - Conclusion: the policy learns in about 200 tasks in one store. A team of five can share that horizon, but the policy learns only one fact: deliver more records. A fixed first lookup of 3 records can test that fact without a shared policy. No variant runs that lookup yet.
    - The default stays `ucb` until a live comparison exists. Every live comparison used `ucb`, and this result comes from a simulation.
+12. Done. `MEMORY_ADAPTIVE_INITIAL=three` returns up to three records on the first lookup, with no policy choice. The simulation variant `domain-greedy-three` tests it with the same 1,200 tasks, 5 seeds, and assumptions as item 11. These results are a simulation.
+   - `three` passed 96.8% of tasks from the first window on. It passed 1.5 pts more than `domain-greedy-learned` (95% over seeds 1.1 to 1.9), and 2.9 pts more than `domain-ucb-learned` (2.5 to 3.4).
+   - At 700 uncached tokens per record, `three` used 26,530 uncached tokens per success, against 26,878 for `domain-greedy-learned`. At 5,150 tokens per record, it used 36,619, against 36,219 for the learned arm and 33,805 for one record.
+   - The other variants gave the same results as in item 11 with the changed code.
+   - Conclusion: under these assumptions, a fixed rule does what the learned policy learns, without a learning period. So a team does not need to share the policy. The shared records carry the value.
+   - The default stays `learned`. The gain of three records depends on the assumption that a missing rule costs more than two extra records. A live comparison of `three` and `learned` must confirm it, with the arms at the same time.
 
 ## Kickoff prompt
 

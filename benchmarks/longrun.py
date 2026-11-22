@@ -78,6 +78,11 @@ VARIANTS = {
         "domain",
         {"MEMORY_ADAPTIVE_POLICY": "ucb", "MEMORY_ADAPTIVE_INITIAL": "learned"},
     ),
+    # The first lookup always returns up to three records. No policy chooses its depth.
+    "domain-greedy-three": (
+        "domain",
+        {**GREEDY_FIXED, "MEMORY_ADAPTIVE_INITIAL": "three"},
+    ),
 }
 DEFAULTS = {
     "p_ok": 0.97,

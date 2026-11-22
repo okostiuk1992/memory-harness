@@ -997,9 +997,9 @@ class Store:
                 action = "cover"
             elif adaptive:
                 initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "learned")
-                if initial not in ("fixed", "learned"):
+                if initial not in ("fixed", "learned", "three"):
                     raise ValueError(
-                        "MEMORY_ADAPTIVE_INITIAL must be fixed or learned."
+                        "MEMORY_ADAPTIVE_INITIAL must be fixed, learned, or three."
                     )
                 if not seq and not stuck and initial == "learned" and candidates:
                     # The policy learns how many records the first lookup returns.
@@ -1008,7 +1008,9 @@ class Store:
                         first.append("skip")
                     action = self._adaptive_action(state, first)
                 elif not seq and not stuck:
-                    action = "recall1" if candidates else "skip"
+                    # "three" tests the depth that the learned lookup settles on, with no policy.
+                    depth = "recall3" if initial == "three" else "recall1"
+                    action = depth if candidates else "skip"
                 else:
                     if stuck:
                         available.remove("retry")

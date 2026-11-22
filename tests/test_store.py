@@ -353,6 +353,29 @@ class MemoryTests(ProjectFixture):
             with self.assertRaisesRegex(ValueError, "MEMORY_LEARNED_WORDING"):
                 first_lookup("bad")
 
+    def test_the_three_record_first_lookup_needs_no_policy(self):
+        for text in ("Refund rounding.", "Refund deadline.", "Refund approval."):
+            self.record(text, "r")
+        for initial, action, count in (
+            ("three", "recall3", 3),
+            ("fixed", "recall1", 1),
+        ):
+            with patch.dict(os.environ, {"MEMORY_ADAPTIVE_INITIAL": initial}):
+                task = "first-" + initial
+                self.s.start(task, "Fix the refund handling.", "domain")
+                result = self.s.recall(task, "Fix the refund handling.", "initial")
+            self.assertEqual(
+                (result["action"], len(result["records"])), (action, count)
+            )
+        with patch.dict(os.environ, {"MEMORY_ADAPTIVE_INITIAL": "three"}):
+            self.s.start("nothing", "Rename a variable.", "domain")
+            result = self.s.recall("nothing", "Rename a variable.", "initial")
+        self.assertEqual((result["action"], result["records"]), ("skip", []))
+        with patch.dict(os.environ, {"MEMORY_ADAPTIVE_INITIAL": "deep"}):
+            self.s.start("bad", "Fix the refund handling.", "domain")
+            with self.assertRaisesRegex(ValueError, "fixed, learned, or three"):
+                self.s.recall("bad", "Fix the refund handling.", "initial")
+
     def test_existing_store_and_replayed_events(self):
         mid = self.record("Legacy refund record.", "r")
         first = self.s.recall("new", "refund", "old-turn")

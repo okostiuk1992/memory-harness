@@ -1,6 +1,0 @@
-interface:
-  display_name: "ASD-STE100 Technical English"
-  short_description: "Write clear and precise English technical text"
-  default_prompt: "Use $asd-ste100 to write or review this technical text while preserving its meaning."
-policy:
-  allow_implicit_invocation: true

@@ -435,7 +435,7 @@ The best configuration depends on the setting.
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
-1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. If an arm passes dev and seed 2027, do step 4 of Phase 8: skip the judge call when the harness and the vector agree strongly. One selector call takes about 1.1 seconds, and the lookup limit is 1,000 ms.
+1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. If an arm passes dev and seed 2027, do step 4 of Phase 8. That step skips the judge call when the harness and the vector agree strongly. One selector call takes about 1.1 seconds, and the lookup limit is 1,000 ms.
 2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
 3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.

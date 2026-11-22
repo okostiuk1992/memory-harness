@@ -64,3 +64,4 @@ results/paper/**
 !results/paper/*.json
 !results/paper/*.md
 !results/paper/smoke/*/*/validated.json
+/.claude/launch.json

@@ -222,6 +222,33 @@ class HybridStoreTests(Repositories):
         result = self.store.recall("none", "rename a variable", "initial")
         self.assertEqual((result["records"], "vector_scores" in result), ([], False))
 
+    def test_the_query_is_embedded_only_when_the_fallback_can_run(self):
+        def embed_calls(task, prompt):
+            before = self.worker.calls
+            self.store.start(task, prompt, "domain")
+            result = self.store.recall(task, prompt, "initial")
+            return self.worker.calls - before, [r["id"] for r in result["records"]]
+
+        # The shipped ranking finds a record, so the vector search cannot run.
+        self.assertEqual(embed_calls("found", "fix billing invoices"), (0, [self.bill]))
+        # The shipped ranking finds nothing, so the fallback needs the query vector.
+        self.assertEqual(
+            embed_calls("paraphrase", "parcel heavy limit"), (1, [self.ship])
+        )
+        # The guard blocks the fallback for a related task, so no vector is needed.
+        self.verified(self.store, "Shipment labels use blue ink.", "s")
+        prompt = "Implement shipment_total(shipments). Preserve the supplied integer unchanged."
+        with patch.dict(os.environ, {"MEMORY_VECTOR_GUARD": "on"}):
+            self.assertEqual(embed_calls("related", prompt), (0, []))
+
+    def test_a_change_between_the_check_and_the_lookup_skips_the_fallback(self):
+        # The check outside the transaction finds a candidate, so no vector is made. The
+        # lookup then finds none, and it delivers no record instead of an error.
+        with patch.object(Store, "_fallback_can_run", return_value=False):
+            self.store.start("race", "parcel heavy limit", "domain")
+            result = self.store.recall("race", "parcel heavy limit", "initial")
+        self.assertEqual((result["records"], "vector_scores" in result), ([], False))
+
     def test_follow_ups_and_retries_do_not_embed_again(self):
         self.store.start("task", "parcel heavy limit", "domain")
         first = self.store.recall("task", "parcel heavy limit", "initial")

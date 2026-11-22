@@ -807,6 +807,38 @@ class Store:
         result["mode"] = mode
         return {**result, "records": refreshed}
 
+    def _lookup_scopes(self, labels, mode, query, seq):
+        """Return the scopes, the cover scopes, and the preferred scopes of one lookup."""
+        adaptive = mode in ("laya", "domain")
+        scopes = labels["scopes"]
+        requested = labels.get("requested_scopes", [])
+        tagged = (
+            tagged_scopes(query, self.nodes)
+            if mode in ("rules", "laya", "domain")
+            else None
+        )
+        if adaptive and seq:
+            # Use the new search terms. A follow-up can cross the initial task boundary.
+            scopes = tagged or rule_labels(query, self.nodes)[1]
+            requested = scopes
+        cover = requested if adaptive and len(requested) > 1 else []
+        prefer = cover or [s for s in tagged or () if s not in ("unknown", "project")]
+        if mode == "rules":
+            cover = prefer
+        return scopes, cover, prefer
+
+    def _fallback_can_run(self, labels, query):
+        """Whether the vector fallback can run on the first lookup of a domain-mode task.
+
+        It runs only when the shipped ranking finds nothing and the guard does not block it.
+        This check reads the store outside the write transaction, so the query is embedded
+        only when the vector search can deliver a record.
+        """
+        scopes, _, prefer = self._lookup_scopes(labels, "domain", query, 0)
+        if self._rank(query, scopes, True, False, True, prefer):
+            return False
+        return not (vector_guard_setting() and self._shares_informative_word(query))
+
     def recall(
         self, task: str, query: str, event: str | None = None, stuck: bool = False
     ) -> RecallResult:
@@ -816,13 +848,19 @@ class Store:
         query_vector = None
         if self.retrieval == "hybrid" and not stuck:
             # The vector fallback applies to the first lookup of a domain-mode task. Embed
-            # outside the write transaction, and check the conditions again inside it.
+            # outside the write transaction, and check the conditions again inside it. If
+            # another process changes the records between the two checks, this lookup has
+            # no query vector and delivers no fallback record.
             first = self.db.execute(
-                """SELECT mode FROM tasks WHERE id=? AND NOT EXISTS(
+                """SELECT mode,labels FROM tasks WHERE id=? AND NOT EXISTS(
                 SELECT 1 FROM events WHERE task=tasks.id)""",
                 (task,),
             ).fetchone()
-            if first and first[0] == "domain":
+            if (
+                first
+                and first[0] == "domain"
+                and self._fallback_can_run(json.loads(first[1]), query)
+            ):
                 vectors = embed([query[:2000]])
                 query_vector = vectors[0] if vectors else None
         with self.db:
@@ -841,23 +879,7 @@ class Store:
                 "n"
             ]
             adaptive = mode in ("laya", "domain")
-            scopes = labels["scopes"]
-            requested = labels.get("requested_scopes", [])
-            tagged = (
-                tagged_scopes(query, self.nodes)
-                if mode in ("rules", "laya", "domain")
-                else None
-            )
-            if adaptive and seq:
-                # Use the new search terms. A follow-up can cross the initial task boundary.
-                scopes = tagged or rule_labels(query, self.nodes)[1]
-                requested = scopes
-            cover = requested if adaptive and len(requested) > 1 else []
-            prefer = cover or [
-                s for s in tagged or () if s not in ("unknown", "project")
-            ]
-            if mode == "rules":
-                cover = prefer
+            scopes, cover, prefer = self._lookup_scopes(labels, mode, query, seq)
             parts = [labels["kind"], min(seq, 2), bool(stuck), min(size // 10, 5)]
             state = json.dumps(
                 parts + [mode, bool(cover)] if adaptive or cover else parts

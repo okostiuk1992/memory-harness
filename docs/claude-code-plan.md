@@ -449,7 +449,7 @@ The best configuration depends on the setting.
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
 1. Phase 8 has no arm that passes yet. The verifier with the second question gains on the main fixture, but seed 2027 does not show the gain. The first selector refuses too many needed records. Rank the next arms by correctness first. Latency is not a cutoff.
-2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
+2. Done. The store embeds the query only when the vector search can run. That is the first lookup of a domain-mode task when the shipped ranking finds nothing. The guard must also allow the fallback. A read-only check before the write transaction decides this. On the 352 fixture queries, the built guarded arm made 57 query embeddings instead of 352. Its median lookup fell from 6.95 ms to 0.85 ms. `make screen-built` shows the same deliveries as the screen for all 352 queries.
 3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.
 5. Test the single-match rule of Phase 7 on the next internal long run. It targets the only failure of the 100-task run.

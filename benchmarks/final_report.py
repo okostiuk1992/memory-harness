@@ -2025,7 +2025,7 @@ STAGE_A_LABELS = {
     "full-history": "Full history",
     "harness-notes": "Notes from the harness",
     "skill-notes": "Notes through the skill",
-    "learned-keywords": "Shipped settings",
+    "learned-keywords": "Keyword rules with UCB",
     "package-notes-8": "Package notes, 8 commits",
     "package-skill": "Package skill",
 }
@@ -2039,7 +2039,7 @@ STAGE_A_SHORT = {
     "full-history": "Full history",
     "harness-notes": "Harness notes",
     "skill-notes": "Skill notes",
-    "learned-keywords": "Shipped",
+    "learned-keywords": "Keywords, UCB",
     "package-notes-8": "Package 8",
     "package-skill": "Package skill",
 }
@@ -2317,7 +2317,7 @@ fixes than the baseline.</p></div>{f'<div class="card">{cost_chart}<p class="not
 def phase7_gate(pair: dict, baseline: str = "the notes alone") -> tuple[str, str]:
     """Return the badge state and text of a notes gate: frozen-notes against notes in Phase 7.
 
-    Phase 9 uses the same gate for harness-notes against the shipped settings.
+    Phase 9 uses the same gate for harness-notes against the keyword rules with UCB.
     """
     change = pair["uncached_input_per_verified"]
     if pair["pass_rate"]["difference"] < 0:
@@ -2364,7 +2364,7 @@ all their attempts. Source: <code>results/phase7-summary.json</code>, from <code
 
 
 def phase9_section(summary: dict | None) -> str:
-    """Show the Phase 9 comparison of the notes from the harness, the notes skill, and the shipped settings."""
+    """Show the Phase 9 comparison of the notes from the harness, the notes skill, and the keyword rules with UCB."""
     if not summary or not summary["summary"]:
         return pending(
             "Phase 9",
@@ -2380,7 +2380,9 @@ def phase9_section(summary: dict | None) -> str:
         None,
     )
     state, verdict = (
-        phase7_gate(gate, "the shipped settings") if gate else ("part", "Not decided")
+        phase7_gate(gate, "the keyword rules with UCB")
+        if gate
+        else ("part", "Not decided")
     )
     attempts = sorted(
         {v["attempts"] // v["cases"] for v in summary["summary"].values()}
@@ -2390,8 +2392,8 @@ can be the start context of a repository without a domain catalog. The <code>har
 <code>project-memory notes</code> with the issue text and sends its output, within
 {summary["budget"]["memory_utf8_bytes"]:,} bytes. The <code>skill-notes</code> arm gives the solver a skill that runs the
 same command, and the harness sends no memory. Each arm ran {", ".join(map(str, attempts))} attempts on each of
-{len(summary["common_cases"])} cases, with an isolated solver home. The gate compares <code>harness-notes</code> with the
-shipped settings. It needs at least as many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals
+{len(summary["common_cases"])} cases, with an isolated solver home. The gate compares <code>harness-notes</code> with
+<code>learned-keywords</code>: the keyword rules, the UCB policy, and the learned first lookup, with lexical retrieval. It needs at least as many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals
 resample cases with all their attempts. Source: <code>results/phase9-summary.json</code>, from
 <code>make phase9-summary</code>.</p>"""
     return stage_a_section(summary, intro)

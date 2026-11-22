@@ -675,8 +675,8 @@ class LiveSummaryTests(unittest.TestCase):
         self.assertIn("make phase10-summary", final_report.phase10_section(None))
         pair["pass_rate"]["difference"] = -0.01
         self.assertEqual(
-            final_report.phase7_gate(pair, "the shipped settings")[1],
-            "Fails: fewer verified fixes than the shipped settings",
+            final_report.phase7_gate(pair, "the keyword rules with UCB")[1],
+            "Fails: fewer verified fixes than the keyword rules with UCB",
         )
 
     def test_the_gate_names_a_loss_of_accuracy(self):

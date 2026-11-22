@@ -447,7 +447,7 @@ Phase 7 found that generated notes lead on a repository without a domain catalog
 4. Run four arms three times on the 28 cases, with the isolated solver home:
    - `harness-notes`: the harness runs the generator and sends its output.
    - `skill-notes`: the solver home holds the skill, and the harness sends no memory.
-   - `learned-keywords`: the shipped settings.
+   - `learned-keywords`: the keyword rules with UCB. It sets `MEMORY_CLASSIFIER=rules`, `MEMORY_ADAPTIVE_POLICY=ucb`, `MEMORY_ADAPTIVE_INITIAL=learned`, and lexical retrieval. These settings are not the code defaults.
    - `off`: no memory.
 5. Gate: `harness-notes` must have at least as many verified fixes as `learned-keywords`. The 95% upper bound of its change in uncached input per verified fix must be below +10%. If it passes, propose notes as the start context for a repository without a reviewed catalog. Report `skill-notes` against `harness-notes` to decide whether the skill is a usable delivery without the harness.
 
@@ -477,7 +477,7 @@ The run finished on 2026-11-22, in `runs/vibemembench-phase9-*`. Each arm ran 3 
 | `skill-notes` against `harness-notes` | 7, 2 | −6.0 pts (−13.1 to +1.2) | −2.7% (−14.5% to +10.1%) |
 | `learned-keywords` against `off` | 4, 6 | +3.6 pts (−4.8 to +11.9) | −8.1% (−21.2% to +6.3%) |
 
-Gate: fails. `harness-notes` has 60 verified fixes, and `learned-keywords` has 61. The upper bound of its cost change is +39.6%, above the +10% limit. So the shipped settings stay the start context, and no default changes.
+Gate: fails. `harness-notes` has 60 verified fixes, and `learned-keywords` has 61. The upper bound of its cost change is +39.6%, above the +10% limit. So `learned-keywords` stays the start context, and no default changes.
 
 - The notes pass the tests on 64 attempts, the most of any arm. But 6 of these attempts exceed the token budget, against 3 for `learned-keywords`. The notes from the harness do not know the files of the fix, so they add reading without a gain.
 - `skill-notes` is not a usable delivery without the harness. It verifies 5 fixes fewer than `harness-notes`, and the solver must run a command before it starts.
@@ -556,7 +556,7 @@ Gate: fails. `package-notes-8` has 59 verified fixes, and `harness-notes` has 60
 - `package-notes-8` exceeds the token budget on 3 attempts, against 6 for `harness-notes`. Its cost per fix is 4.5% lower, but the interval is wide. The 8 commits change the result on 10 cases in both directions, with no clear pattern. For example, `bashtage__arch-752` goes from 0 to 2 fixes, and `sdv-dev__rdt-875` goes from 3 to 1.
 - `package-skill` is the weakest arm. It exceeds the token budget on 10 attempts. Its cost against `off` rises by 23.1%, and this interval excludes zero. A skill that the solver must start costs tokens and adds no fixes.
 - No interval of verified fixes against `off` excludes zero. So the package README cannot claim that the notes help.
-- The shipped settings, `learned-keywords`, keep the most verified fixes at the lowest cost per fix. They stay the start context of a repository without a catalog.
+- The keyword rules with UCB, `learned-keywords`, keep the most verified fixes at the lowest cost per fix. They stay the start context of a repository without a catalog.
 
 ## Current leaders and next steps
 
@@ -565,7 +565,7 @@ The best configuration depends on the setting.
 | Setting | Leader | Evidence |
 |---|---|---|
 | A project with a domain catalog and verified rules that recur | `harness-filenames+minilm-l6-guarded` | Offline exact: 77.7% dev, 78.8% test, 79.6% seed-2027 test. Live against `learned`: 48 of 48 against 45 of 48, and −13.0% uncached input per verified success (95% −31.0% to +3.1%). |
-| A repository without a domain catalog | The shipped settings, `learned-keywords` | Phase 9: 61 of 84 attempts verified, at the lowest uncached input per fix. Notes from the git history verified 60 of 84 at +13.5% cost. The Phase 7 notes verified 60 of 84, but they used the files of the fix, which a harness cannot know. |
+| A repository without a domain catalog | The keyword rules with UCB, `learned-keywords` | Phase 9: 61 of 84 attempts verified, at the lowest uncached input per fix. Notes from the git history verified 60 of 84 at +13.5% cost. The Phase 7 notes verified 60 of 84, but they used the files of the fix, which a harness cannot know. |
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
@@ -576,7 +576,7 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
    - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
    - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
-4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and the shipped settings verified 61 of 84. The upper bound of the cost change is +39.6%. The shipped settings stay the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Phase 10 measured the git-notes-memory package. Its offline check passed: the text differs on 17 of 28 cases, but the commits are the same on all 28. Phase 10 then failed its gate. The package notes with 8 commits verified 59 of 84 attempts, against 60 for the harness notes. The upper bound of their cost change is +20.5%. The package skill verified 54 of 84 and costs 23.1% more per fix than no memory (95% +2.3% to +51.3%). Step 8 of Phase 10 is done on branch `docs/phase10-results` of the package repository. That branch is not pushed.
+4. Done. Phase 9 failed its gate. Notes from the git history verified 60 of 84 attempts, and `learned-keywords` verified 61 of 84. The upper bound of the cost change is +39.6%. `learned-keywords` stays the start context of a repository without a catalog. Phase 7 found a gain only for notes that knew the files of the fix. Phase 10 measured the git-notes-memory package. Its offline check passed: the text differs on 17 of 28 cases, but the commits are the same on all 28. Phase 10 then failed its gate. The package notes with 8 commits verified 59 of 84 attempts, against 60 for the harness notes. The upper bound of their cost change is +20.5%. The package skill verified 54 of 84 and costs 23.1% more per fix than no memory (95% +2.3% to +51.3%). Branch `docs/phase10-results` of the package repository completes step 8 of Phase 10. Pull request okostiuk1992/git-notes-memory#1 holds it.
 5. Done. The two-domain screen found no cheap gain. The guarded arm fails 5 of 9 dev and 5 of 21 test two-domain queries, in two ways.
    - In 4 of the 10 failures, the task names a child domain and its parent, such as Subscriptions and Billing. The labeler keeps only the child. A screen rule that keeps the parent changed the labels on 4 queries for seed 2026 and on 3 for seed 2027, but no delivery. The store treats the parent scope as a cover of its children, so it delivers the top record of the child again. A fix needs a change to the cover rule in `Store` for at most 2 dev and 2 test queries.
    - In 6 of the 10 failures, the labeler finds both domains, but cover picks a wrong record in one domain. The topic of the other domain matches it better. The task joins each topic to its domain in the fixture template "X for Domain". A rule that reads that template would fit the fixture, not real tasks, so the screen does not build it.

@@ -37,6 +37,38 @@ Open a new Codex session. Use `/hooks` to review and trust the project memory ho
 
 The prompt hook recalls records automatically. Codex can call the local MCP tools `recall`, `submit`, and `inspect`. A new chat starts a new task by default. Further prompts in the same chat reuse its task ID. A caller can set `MEMORY_TASK` to group prompts explicitly. The headless runner passes the same context directly through the local Codex CLI.
 
+## Project notes
+
+`project-memory notes` prints short notes about recent work in a Git repository. It reads the first-parent history before `HEAD`. It prefers the latest commits that change a file that the task names, and fills with the latest commits. It groups the commit titles by top-level folder, newest first, within 2,048 bytes. It writes nothing and needs no store.
+
+```sh
+project-memory notes --task "Fix the rounding in billing.py"
+```
+
+To use the notes in any repository, install the command once for your user. The command needs Python 3.11 or later. The notes and the skill do not need SQLite extensions.
+
+```sh
+uv tool install "git+ssh://git@github.com/okostiuk1992/memory-harness.git"
+```
+
+`pipx install` accepts the same address.
+
+The `project-notes` skill tells Codex and Claude Code to run `project-memory notes` at the start of a coding task. Install it for your user, or for one repository.
+
+```sh
+project-memory skill install --global
+project-memory skill install --project
+```
+
+| Option | Codex | Claude Code |
+|---|---|---|
+| `--global` | `$CODEX_HOME/skills/project-notes`, default `~/.codex` | `~/.claude/skills/project-notes` |
+| `--project` | `<repository>/.agents/skills/project-notes` | `<repository>/.claude/skills/project-notes` |
+
+`--project` is the default. Use `--agent codex` or `--agent claude` for one agent. `project-memory skill uninstall` removes the skill. The installer does not replace or remove a skill file that differs from the packaged one. Use `--force` to replace or remove it.
+
+Phase 9 of the [plan](docs/claude-code-plan.md) measures whether the notes help Codex. Until that phase ends, treat the skill as an experiment.
+
 ## Verify and correct knowledge
 
 A candidate stays outside recall until a project verifier or user confirms its claim. Select the check that proves the specific claim. For example, these commands verify memory 4 and record the task outcome separately.

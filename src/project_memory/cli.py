@@ -9,12 +9,13 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from importlib import resources
 from pathlib import Path
 from typing import TypedDict
 
 from .catalog import MODEL, REV, worker
 from . import notes
-from .store import MODES, RecallResult, Store
+from .store import MODES, RecallResult, Store, git
 
 # The MCP process needs the same memory settings as the hook, because follow-up
 # searches and verifications run there.
@@ -202,6 +203,62 @@ def atomic(path, content):
     os.replace(f.name, path)
 
 
+SKILL = "project-notes"
+SKILL_AGENTS = ("codex", "claude")
+
+
+def skill_targets(scope, agent, project):
+    """Return the skill folders for each agent: global, or inside the repository."""
+    agents = SKILL_AGENTS if agent == "all" else (agent,)
+    if scope == "global":
+        homes = {
+            "codex": Path(os.getenv("CODEX_HOME") or Path.home() / ".codex"),
+            "claude": Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
+        }
+        folders = {name: homes[name] / "skills" for name in agents}
+    else:
+        root = Path(git(project, "rev-parse", "--show-toplevel"))
+        # Codex reads repository skills from .agents/skills, Claude Code from .claude/skills.
+        roots = {"codex": root / ".agents", "claude": root / ".claude"}
+        folders = {name: roots[name] / "skills" for name in agents}
+    return {name: folder.expanduser() / SKILL for name, folder in folders.items()}
+
+
+def skill(action, scope, agent, project, force=False):
+    """Install or remove the packaged skill. Keep a skill file that the user changed."""
+    packaged = (
+        resources.files("project_memory") / "skills" / SKILL / "SKILL.md"
+    ).read_text()
+    results = {}
+    for name, folder in skill_targets(scope, agent, project).items():
+        target = folder / "SKILL.md"
+        current = target.read_text() if target.is_file() else None
+        if action == "install":
+            if current == packaged:
+                results[name] = {"path": str(target), "status": "already installed"}
+                continue
+            if current is not None and not force:
+                raise ValueError(
+                    f"{target} differs from the packaged skill. Use --force to replace it."
+                )
+            folder.mkdir(parents=True, exist_ok=True)
+            target.write_text(packaged)
+            results[name] = {"path": str(target), "status": "installed"}
+        else:
+            if current is None:
+                results[name] = {"path": str(target), "status": "not installed"}
+                continue
+            if current != packaged and not force:
+                raise ValueError(
+                    f"{target} differs from the packaged skill. Use --force to remove it."
+                )
+            target.unlink()
+            if not any(folder.iterdir()):
+                folder.rmdir()
+            results[name] = {"path": str(target), "status": "removed"}
+    return results
+
+
 def install(root, remove=False):
     folder = root / ".codex"
     config, hooks = folder / "config.toml", folder / "hooks.json"
@@ -295,6 +352,31 @@ def main():
     p.add_argument("--task", default="", help="The task text. Named files come first.")
     p.add_argument("--limit", type=int, default=notes.LIMIT)
     p.add_argument("--bytes", type=int, default=notes.NOTES_BYTES)
+    p = sub.add_parser(
+        "skill",
+        description="Install or remove the project-notes skill for Codex and Claude Code.",
+    )
+    p.add_argument("action", choices=("install", "uninstall"))
+    where = p.add_mutually_exclusive_group()
+    where.add_argument(
+        "--global",
+        dest="scope",
+        action="store_const",
+        const="global",
+        help="Use the user folders: ~/.codex/skills and ~/.claude/skills.",
+    )
+    where.add_argument(
+        "--project",
+        dest="scope",
+        action="store_const",
+        const="project",
+        help="Use the repository folders: .agents/skills and .claude/skills (default).",
+    )
+    p.set_defaults(scope="project")
+    p.add_argument("--agent", choices=("all", *SKILL_AGENTS), default="all")
+    p.add_argument(
+        "--force", action="store_true", help="Replace or remove a changed skill file."
+    )
     p = sub.add_parser("recall")
     p.add_argument("task")
     p.add_argument("query")
@@ -377,6 +459,14 @@ def main():
         return
     if a.op == "mcp":
         return mcp(a.project)
+    if a.op == "skill":
+        try:
+            result = skill(a.action, a.scope, a.agent, a.project, a.force)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            print(f"project-memory skill: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+        print(json.dumps(result, ensure_ascii=False))
+        return
     if a.op == "notes":
         # Notes read the git history only, so they need no store.
         text = notes.project_notes(a.project, a.task, a.limit, a.bytes)

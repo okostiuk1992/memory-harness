@@ -28,6 +28,7 @@ import memory_world
 import screen_qualifier
 from longrun import environment
 
+from project_memory.catalog import MODULE_CLASSIFIER, embed, worker_socket
 from project_memory.store import Store
 
 Search = Callable[[dict], list[int]]
@@ -94,6 +95,7 @@ def score(fixture: dict, delivered: dict[str, list[int]]) -> dict:
                 "context_bytes": sum(
                     len(record_text(records[i]).encode()) for i in ids
                 ),
+                "context_chars": sum(len(record_text(records[i])) for i in ids),
             }
         )
     return rows
@@ -120,6 +122,13 @@ def summary(rows: list[dict]) -> dict:
         "context_bytes_per_query": round(
             statistics.fmean(r["context_bytes"] for r in rows), 1
         ),
+        # These two use the same measures as the live tables: records and characters delivered.
+        "records_per_query": round(
+            statistics.fmean(len(r["delivered"]) for r in rows), 3
+        ),
+        "context_chars_per_query": round(
+            statistics.fmean(r["context_chars"] for r in rows), 1
+        ),
     }
 
 
@@ -135,6 +144,31 @@ def breakdown(rows: list[dict]) -> dict:
         shared = [r for r in part if r["shared_topic"]]
         if shared:
             out[split]["shared_topic"] = summary(shared)
+    return out
+
+
+def outcome_bits(rows: list[dict], key: str = "exact") -> dict[str, str]:
+    """Encode one outcome per query as a string of 0 and 1, in query ID order, per split.
+
+    The ledger keeps these strings so that any two arms on the same fixture can be compared
+    query by query later, without the full per-query rows.
+    """
+    out = {}
+    for split in ("dev", "test"):
+        part = sorted(
+            (r for r in rows if r["split"] == split), key=lambda r: r["query"]
+        )
+        out[split] = "".join("1" if r[key] else "0" for r in part)
+    return out
+
+
+def compact(report: dict) -> dict:
+    """Drop the per-query rows. Keep the outcome strings for paired comparisons."""
+    out = {k: v for k, v in report.items() if k != "cases"}
+    out["note"] = (
+        "Per-query rows are omitted. The outcomes field keeps exact-packet results per query "
+        "in query ID order. Run `make screen` to regenerate the rows from the deterministic fixture."
+    )
     return out
 
 
@@ -246,12 +280,18 @@ def thresholded(ranked, cutoff: float, k: int) -> Search:
 
 
 @contextlib.contextmanager
-def harness_stores(fixture: dict, mode: str):
-    """Seed one shipped store per project and yield a search function."""
+def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = None):
+    """Seed one shipped store per project and yield a search function.
+
+    The defaults use keywords, no worker, and lexical retrieval. settings overrides them.
+    """
     with tempfile.TemporaryDirectory() as folder:
         values = {
             "MEMORY_CLASSIFIER": "rules",
             "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
+            "MEMORY_RETRIEVAL": "lexical",
+            "MEMORY_VECTOR_GUARD": "off",
+            **(settings or {}),
         }
         with environment(values):
             stores, mapping = {}, {}
@@ -298,8 +338,48 @@ def with_scopes(
         return timed(fixture, lambda q: search(q, scopes[q["id"]]))
 
 
-def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
+BUILT_ARMS = {
+    "built-harness-domain+keywords-filenames": (
+        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules",
+        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER},
+    ),
+    "built-harness-filenames+minilm-l6-fallback": (
+        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules and "
+        "MEMORY_RETRIEVAL=hybrid, through the running worker",
+        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER, "MEMORY_RETRIEVAL": "hybrid"},
+    ),
+    "built-harness-filenames+minilm-l6-guarded": (
+        "Built: the hybrid arm with MEMORY_VECTOR_GUARD=on, through the running worker",
+        {
+            "MEMORY_CLASSIFIER": MODULE_CLASSIFIER,
+            "MEMORY_RETRIEVAL": "hybrid",
+            "MEMORY_VECTOR_GUARD": "on",
+        },
+    ),
+}
+
+
+def built_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
+    """Run the built settings through the shipped store, with no scopes from the screen."""
+    if embed(["Check the worker."]) is None:
+        raise ValueError(
+            "Start the worker with `poetry run project-memory worker .model` before --built."
+        )
     arms = {}
+    for name, (description, settings) in BUILT_ARMS.items():
+        settings = {**settings, "MEMORY_SOCKET": str(worker_socket())}
+        with harness_stores(fixture, "domain", settings) as search:
+            arms[name] = (description, *timed(fixture, search))
+    return arms
+
+
+def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
+    arms = {
+        "memory-off": (
+            "Memory off. No records are delivered for any query.",
+            *timed(fixture, lambda q: []),
+        )
+    }
     for k in (1, 2, 3):
         arms[f"lexical-top{k}"] = (
             f"Keyword overlap, top {k}",
@@ -336,6 +416,10 @@ def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], fl
             "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
             *timed(fixture, oracle),
         )
+    arms["harness-domain+none"] = (
+        "Shipped domain mode without a qualifier. Every query has the unknown domain.",
+        *with_scopes(fixture, {q["id"]: ["unknown"] for q in fixture["queries"]}),
+    )
     filename_scopes = {
         q["id"]: screen_qualifier.filename_labels(
             q["text"], fixture["catalogs"][q["project"]]
@@ -350,9 +434,13 @@ def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], fl
 
 
 def run(
-    predictions: list[str], export_path: Path | None, qualifiers: list[str] = ()
+    predictions: list[str],
+    export_path: Path | None,
+    qualifiers: list[str] = (),
+    seed: int = memory_world.SEED,
+    built: bool = False,
 ) -> dict:
-    fixture = memory_world.build()
+    fixture = memory_world.build(seed)
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(export(fixture), indent=2) + "\n")
@@ -371,6 +459,7 @@ def run(
         "scores": {},
         "detail": {},
         "cases": {},
+        "outcomes": {},
     }
 
     def add(
@@ -385,6 +474,7 @@ def run(
         report["configurations"][name] = description
         report["detail"][name] = detail
         report["cases"][name] = rows
+        report["outcomes"][name] = {"exact": outcome_bits(rows)}
         test = detail["test"]
         report["scores"][name] = {
             "test_complete": test["all"]["complete"],
@@ -398,11 +488,17 @@ def run(
             "test_paraphrase_complete": test.get("paraphrase", {}).get("complete"),
             "test_shared_topic_exact": test.get("shared_topic", {}).get("exact"),
             "test_context_bytes_per_query": test["all"]["context_bytes_per_query"],
+            "test_records_per_query": test["all"]["records_per_query"],
+            "test_context_chars_per_query": test["all"]["context_chars_per_query"],
+            "test_multi_complete": test.get("multi", {}).get("complete"),
             "median_lookup_ms": round(latency, 4) if latency is not None else None,
             **(extra or {}),
         }
 
-    for name, (description, delivered, latency) in builtin_arms(fixture).items():
+    arms = builtin_arms(fixture)
+    if built:
+        arms |= built_arms(fixture)
+    for name, (description, delivered, latency) in arms.items():
         add(name, description, delivered, latency)
     for spec in predictions:
         name, separator, path = spec.partition("=")
@@ -456,20 +552,41 @@ if __name__ == "__main__":
         "--predictions", metavar="NAME=PATH", action="append", default=[]
     )
     parser.add_argument(
+        "--track",
+        type=Path,
+        help="Also write a compact copy without per-query rows, for results/.",
+    )
+    parser.add_argument(
         "--qualifier",
         metavar="NAME=PATH",
         action="append",
         default=[],
         help="Run domain retrieval with query labels from a qualifier label file.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
+    parser.add_argument(
+        "--built",
+        action="store_true",
+        help="Add the built settings as arms. They need the running worker.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(args.predictions, args.export, args.qualifier)
+        result = run(
+            args.predictions, args.export, args.qualifier, args.seed, args.built
+        )
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
+    if args.track:
+        args.track.parent.mkdir(parents=True, exist_ok=True)
+        args.track.write_text(json.dumps(compact(result), indent=2) + "\n")
     width = max(map(len, result["scores"]))
     print(
         f"{'arm':{width}}  complete  exact  extra  para   shared  none   rel-none  bytes   ms"

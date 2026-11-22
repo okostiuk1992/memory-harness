@@ -1,6 +1,6 @@
 # Component screens for project memory
 
-This report covers the offline stage of the component search. No stage used Codex. The model-based arms need the Mac and are still pending. Each table identifies its evidence. The policy table contains simulated results.
+This report covers the offline stage of the component search. No stage used Codex. The model screens ran on a Mac with Apple silicon. Each table identifies its evidence. The policy table contains simulated results.
 
 ## Method
 
@@ -84,26 +84,71 @@ Random vectors are the worst case for HNSW. Real embeddings cluster, so approxim
 
 Under every assumption set, a learned first lookup with domain ranking gives the best pass rate. Greedy and UCB selection do not differ measurably. Only greedy selection with a learned first lookup improves from the first 50 tasks to the last 50 under every assumption set. Uncached input stays within about 1,000 tokens of fixed retrieval. These results come from a model of the agent. Live runs must confirm them.
 
-## Candidates after the offline stage
+## Model screens
 
-| Component | Candidate | Evidence | Open question |
-|---|---|---|---|
-| Source of truth | SQLite store | Required by the project rules | None |
-| Lexical retrieval | Shipped `domain` ranking | Best model-free arm | None |
-| Vector index | sqlite-vec | Exact results, one file, one transaction | Confirm agreement with real embeddings |
-| Embedder | Pending | None yet | Close the paraphrase gap without extra records |
-| Fusion | Pending: hybrid RRF, or harness with an embedder check | None yet | Keep the `id`, `named`, and `alias` results |
-| Qualifier | Keywords with module names | Matches the true-domain bound for retrieval | False matches on real module names. Implicit kinds |
-| Abstention | Pending | No arm abstains on `none_related` | Tune a cutoff, or test a need-memory qualifier |
-| Policy | Domain ranking, greedy, learned first lookup | Simulation only | Live paired runs |
+The model screens ran on a Mac with Apple silicon, Python 3.15.2, and the MPS device. Seven embedders were screened: `hash`, `minilm-l6`, `bge-small`, `e5-small`, `gte-small`, `bge-base`, and `qwen3-0.6b`. The reranker was `BAAI/bge-reranker-base`. The qualifiers were Laya through the worker, Laya in process, and `qwen2.5-7b-instruct` (Q4_K_M) through llama.cpp. `nomic-v1.5` did not run, because its remote code needs transformers 4.x.
 
-## Next step
+The selection used the dev split. The test split and a fresh fixture with seed 2027 confirmed it. Each tuned arm tunes its thresholds again on the dev split of the seed-2027 fixture.
 
-Run the model arms on the Mac. Start the Laya worker and the local language model first.
+| Arm | Dev exact | Test exact | Seed-2027 test exact | Dev extra per query | Dev paraphrase complete |
+|---|---:|---:|---:|---:|---:|
+| Memory off | 0.107 | 0.104 | 0.131 | 0.00 | 0.00 |
+| Shipped `domain` mode | 0.669 | 0.697 | 0.681 | 0.20 | 0.00 |
+| Shipped `domain` mode with module names | 0.736 | 0.766 | 0.759 | 0.13 | 0.00 |
+| Module names, then `minilm-l6` top 1 when empty | 0.777 | 0.792 | 0.801 | 0.18 | 0.25 |
+| Module names, then `bge-small` top 1 when empty | 0.777 | 0.796 | 0.764 | 0.16 | 0.25 |
+| Module names, then `qwen3-0.6b` top 1 when empty | 0.777 | 0.796 | 0.822 | 0.18 | 0.25 |
+| Best RRF hybrid, `gte-small` | 0.678 | 0.654 | Not run | 0.24 | 0.20 |
+| Best vector arm, `gte-small` with a cutoff | 0.653 | 0.645 | Not run | 0.27 | 0.35 |
+
+The embedder closes a quarter of the paraphrase gap on dev. The vector arms alone lose `id` and `alias` queries, so the embedder works best as a fallback after the shipped ranking.
+
+Three tuning attempts on the leading arm gave no dev gain. They tested a vector fill depth of up to three records, a vector supplement next to the domain records, and a cross-encoder check on the domain records. Each attempt is in `results/leaderboard.json`.
+
+A second family limited the vector fallback to one domain. The domain came from `centroid-minilm-l6` or from the local model. The centroid attempt lost 0.8 pts on dev, and the local model attempt changed no query. On the 20 dev paraphrase queries, the shipped ranking returns wrong records for 6, so the fallback does not run for them. The fallback runs for 14 and completes 5. The local model names the correct domain for all 20, but the right domain does not change the vector top 1.
+
+## Decisions
+
+These selections are proposals. They need approval before Phase 3. `results/decisions.json` holds the picks, the rules, and the measurements that no screen report holds.
+
+| Component | Pick | Dev | Test | Seed 2027 | Result |
+|---|---|---:|---:|---:|---|
+| Retrieval configuration | Module names, then `minilm-l6` top 1 when empty | 0.777 | 0.792 | 0.801 | Better than the shipped mode on all three. Paired gains: +10.7, +9.5, and +12.0 pts. Each 95% interval is above zero. |
+| Embedder | `minilm-l6` | 0.777 | 0.792 | 0.801 | Three embedders tie on dev exact and paraphrase. `minilm-l6` encodes one query in 7.4 ms on the CPU. |
+| Fusion | Shipped ranking first, embedder as the fallback | 0.777 | 0.792 | 0.801 | The checked arm tunes its check to zero, so it equals the fallback. RRF fails the `id` and `alias` guardrails. |
+| Reranker | None | 0.777 | 0.792 | Not run | As a check on the leading arm, the cross-encoder adds +0.0 pts on dev and costs 14 ms per query. |
+| Qualifier | Keywords with module names | 0.736 | 0.766 | 0.759 | Laya and the local model give lower downstream exact and take 297 ms and 950 ms per label. |
+| Vector index | sqlite-vec | | | | Agreement with exact search is 1.00 for six real embedders. The median query takes 10.7 ms at 50,000 records on this Mac. |
+| Latency | Within budget | | | | Labels take 0.04 ms. One `minilm-l6` query takes 7.4 ms on the CPU. The budget is 1 second. |
+| Abstention | No cutoff | 0/7 | 0/12 | | The dev-tuned cutoff is zero. A cutoff that abstains on 6 of 7 dev queries drops 41 correct records. |
+
+The embedder step adds +4.1 pts on dev (95% +0.8 to +8.3) and +4.2 pts on seed 2027 (95% +0.5 to +7.9). On the main test split, its gain is +2.6 pts, and the interval includes zero (−0.4 to +5.6).
+
+Laya option labels change the task kind. Task-class labels give 100% kind accuracy on dev prompts. Neutral A-F labels give 73.3%.
+
+## Open items
+
+| Item | Effect | Next step |
+|---|---|---|
+| Abstention on `none_related` queries | No arm abstains. A cutoff costs more than it saves. | Test a need-memory qualifier, or accept the gap |
+| SQLite extensions in the project Python | The pyenv build cannot load sqlite-vec | Rebuild Python with loadable extensions, or use another interpreter, in Phase 3 |
+| Module names on real repositories | The fixture names modules after domain IDs | Check false matches in the live runs |
+| `nomic-v1.5` | Not screened | Patch its remote code, or pin an older embedding stack |
+
+## Reproduce
+
+Start the Laya worker and the local language model first.
 
 ```sh
-make screen-env SCREEN_PYTHON=python3.12
-make screen-models SCREEN_ARGS="--device mps --laya --llm-url http://127.0.0.1:8080/v1 --reranker BAAI/bge-reranker-base"
+make screen
+make screen-indexes
+make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model --llm-url http://127.0.0.1:8080/v1 --reranker BAAI/bge-reranker-base --embedders hash minilm-l6 bge-small e5-small gte-small bge-base qwen3-0.6b"
+make final-report
 ```
 
-The command writes `runs/screen/models/retrieval-screen.json` and `runs/screen/models/qualifier-screen.json`. These reports include the built-in arms, so all arms share one table.
+For the seed-2027 confirmation, run the finalists and add the reports to the ledger.
+
+```sh
+PYTHONPATH=src .venv-screen/bin/python benchmarks/screen_models.py runs/screen/models-seed2027 --device mps --seed 2027 --embedders bge-small minilm-l6 qwen3-0.6b
+poetry run python benchmarks/leaderboard.py add --retrieval runs/screen/models-seed2027/retrieval-screen.json --qualifier runs/screen/models-seed2027/qualifier-screen.json
+```

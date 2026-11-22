@@ -4,17 +4,17 @@ The harness stores verified project knowledge across tasks. It classifies each t
 
 ## Install
 
-Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. The interpreter must support SQLite FTS5.
+Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. The interpreter must support SQLite FTS5 and load SQLite extensions. On macOS, use Homebrew Python. The python.org and pyenv builds cannot load SQLite extensions, so the sqlite-vec index fails there.
 If Poetry is absent, install it with `pipx install 'poetry==2.5.1'`.
 Run these commands from this package directory.
 
 ```sh
-pyenv install -s "$(cat .python-version)"
+brew install python@3.15
 make setup
 make test
 ```
 
-If you use a different Python manager, pass the path to its Python 3.15.2 executable as `PYTHON`.
+`make setup` selects Homebrew `python@3.15` first, then pyenv, then `python3`. It stops if the interpreter cannot load SQLite extensions. To use another interpreter, pass the path to its Python 3.15.2 executable as `PYTHON`.
 Poetry installs dependencies from `poetry.lock` in `.venv`.
 To install the optional Laya classifier and run its worker, use these commands.
 
@@ -36,6 +36,43 @@ project-memory doctor
 Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. Inspect the resulting changes before sharing machine-specific executable paths. Run `project-memory uninstall` to remove the integration.
 
 The prompt hook recalls records automatically. Codex can call the local MCP tools `recall`, `submit`, and `inspect`. A new chat starts a new task by default. Further prompts in the same chat reuse its task ID. A caller can set `MEMORY_TASK` to group prompts explicitly. The headless runner passes the same context directly through the local Codex CLI.
+
+## Project notes
+
+`project-memory notes` prints short notes about recent work in a Git repository. It reads the first-parent history before `HEAD`. It prefers the latest commits that change a file that the task names, and fills with the latest commits. It groups the commit titles by top-level folder, newest first, within 2,048 bytes. It writes nothing and needs no store.
+
+```sh
+project-memory notes --task "Fix the rounding in billing.py"
+```
+
+To use the notes in any repository, install the command once for your user. The command needs Python 3.11 or later. The notes and the skill do not need SQLite extensions.
+
+```sh
+uv tool install "git+ssh://git@github.com/okostiuk1992/memory-harness.git"
+```
+
+`pipx install` accepts the same address.
+
+The package holds two skills for Codex and Claude Code:
+
+- `project-notes` tells the agent to run `project-memory notes` at the start of a coding task.
+- `project-commits` tells the agent to write commit messages that `@commitlint/config-conventional` accepts, such as `fix(billing): round invoice totals to cents`. The summary names the behavior, rule, or value. The body uses ASD-STE100 sentences. The rules of a repository, such as a commitlint configuration or `AGENTS.md`, come first.
+
+Commit titles in this format make the notes useful, because the notes show the commit titles. Install the skills for your user, or for one repository.
+
+```sh
+project-memory skill install --global
+project-memory skill install --project
+```
+
+| Option | Codex | Claude Code |
+|---|---|---|
+| `--global` | `$CODEX_HOME/skills/<skill>`, default `~/.codex` | `~/.claude/skills/<skill>` |
+| `--project` | `<repository>/.agents/skills/<skill>` | `<repository>/.claude/skills/<skill>` |
+
+`--project` is the default. Use `--agent codex` or `--agent claude` for one agent, and `--skill project-notes` or `--skill project-commits` for one skill. `project-memory skill uninstall` removes the skills. The installer does not replace or remove a skill file that differs from the packaged one. It checks all files before it writes, so a refusal changes nothing. Use `--force` to replace or remove a changed file.
+
+Phase 9 of the [plan](docs/claude-code-plan.md) measures whether the notes help Codex. Until that phase ends, treat the skill as an experiment.
 
 ## Verify and correct knowledge
 
@@ -93,15 +130,44 @@ The default mode is `domain`. Set `MEMORY_MODE` to `off`, `fixed`, `rules`, or `
 
 ### Classifier options
 
-The keyword rules always run first. In `laya` and `domain` modes, the worker then asks Laya for the task kind. In `domain` mode, it also asks Laya for the domain. Each task label records its source in `kind_source` and `scope_source`. A `scope_source` of `catalog_alias` means that Laya returned `unknown` and a catalog name or alias supplied the scope. Use these fields to attribute accuracy to the model or to the keywords.
+The keyword rules always run first. By default, `MEMORY_CLASSIFIER=rules` uses only the keyword rules, and every live comparison used them. With `MEMORY_CLASSIFIER=laya`, in `laya` and `domain` modes, the worker then asks Laya for the task kind. In `domain` mode, it also asks Laya for the domain. Each task label records its source in `kind_source` and `scope_source`. A `scope_source` of `catalog_alias` means that Laya returned `unknown` and a catalog name or alias supplied the scope. Use these fields to attribute accuracy to the model or to the keywords.
 
-- Set `MEMORY_CLASSIFIER=rules` to use the keyword rules in `laya` and `domain` modes. The labels then include `classifier_override`. Use this setting as an ablation that keeps the adaptive policy and removes the model.
+- `MEMORY_CLASSIFIER=rules` is the default. It uses the keyword rules in `laya` and `domain` modes. The labels then include `classifier_override`.
+- Set `MEMORY_CLASSIFIER=laya` to ask the Laya worker. Without a running worker, the labels come from the keyword rules and include `fallback`.
+- Set `MEMORY_CLASSIFIER=rules-modules` to use the keyword rules and add module names as weak evidence. When the keywords find no domain, a Python module whose name matches a domain ID, name, or alias supplies the scope. The label then has `scope_source` set to `module_name`. The fixture names modules after domain IDs, so check false matches on a real repository.
 - Set `MEMORY_LAYA_DEVICE` before you start the worker to select the Laya device. The default is `cpu`, which the recorded results used. Laya also documents `mps` for Apple silicon. This harness has not measured `mps`.
 - Set `MEMORY_LAYA_MIN_KIND_CONFIDENCE` to a value from 0 to 1 to prefer the keyword kind over a low-confidence Laya kind. This applies only when the keywords find a kind and the two kinds differ. The label then keeps the model kind in `model_kind`. Laya reports confidence as one minus normalized entropy, and its documentation says the shipped checkpoints are over-confident. Fit the threshold on labeled prompts from your project. By default, the harness does not apply a threshold.
 
-Both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
+### Hybrid retrieval
 
-The adaptive modes use this success-then-cost rule. Set `MEMORY_ADAPTIVE_POLICY=ucb` to enable the adaptive UCB policy. Only the `rules` mode uses the learned Q-values for UCB. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. By default, a single-domain lookup returns one record when it finds a match. Set `MEMORY_ADAPTIVE_INITIAL=learned` to let the policy choose retrieval depth. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.
+Set `MEMORY_RETRIEVAL=hybrid` to add an embedder fallback to the `domain` mode. The default is `lexical`. The fallback applies to the first lookup of a task, and only when the shipped ranking finds no record. It then delivers the nearest active record if its cosine similarity is at least 0.35. Set `MEMORY_VECTOR_MIN_SIMILARITY` to change this cutoff. The event history records the similarity of each fallback record in `vector_scores`.
+
+Set `MEMORY_VECTOR_GUARD=on` to skip the fallback when an informative word of the request occurs in an active record. The shipped ranking rejects such a word when it is too common, and the task then usually needs no memory. Stop words, instruction words, file names, and one-letter words do not count. The default is `off`.
+
+Install the optional extras, and run the worker in the hook and MCP environment.
+
+```sh
+make setup EXTRAS="laya vectors"
+poetry run project-memory worker .model
+```
+
+The worker loads `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a24` from the local Hugging Face cache on its first embedding request. The store keeps one vector for each active record in a sqlite-vec table in its own database. The vector of a record changes in the transaction that verifies, restores, forgets, or supersedes it. When a store opens with this setting, it indexes active records without a current vector. If the worker is unavailable, the store uses lexical retrieval and indexes the records later.
+
+Phase 2 of `docs/claude-code-plan.md` selected this configuration. Check that the built settings deliver the same records as the screened arm.
+
+```sh
+make screen-built
+```
+
+Before a live comparison, replay the live suites without Codex. The command compares the first delivery of each preset on each case. Two presets that deliver the same records on every case cannot differ in a live comparison, except by Codex variance.
+
+```sh
+make live-deliveries
+```
+
+With `MEMORY_ADAPTIVE_INITIAL=fixed`, both adaptive modes begin with one matching record for single-domain tasks. When a prompt names several domains, they select a rule for each domain when available. A shared rule can cover several domains. Follow-up searches can retrieve more records. The policy favors verified success, then lower mean uncached input at equal success rates when all compared observations have usage. It tries the least-used action when no action has succeeded and when the number of judged trials in that state is a multiple of eight.
+
+Set `MEMORY_ADAPTIVE_POLICY=greedy` to use only this success-then-cost rule. The default is `ucb`, the adaptive UCB policy, which every live comparison used. Only the `rules` mode uses the learned Q-values for UCB. The harness also updates Q-values for adaptive tasks, but adaptive modes do not read them. By default, `MEMORY_ADAPTIVE_INITIAL=learned` lets the policy choose the retrieval depth of the first lookup. The first lookup then skips only when the shipped ranking finds no record. Set `MEMORY_ADAPTIVE_INITIAL=fixed` to return one record when a single-domain lookup finds a match. Set `MEMORY_INITIAL_SKIP=learned` to let the policy skip when the ranking finds a record. The default is `empty`. In a 100-task live run, `empty` passed 100 tasks and `learned` passed 99. A policy that learns needs many judged tasks in the same store. The MemCon paper reports convergence in about 30 episodes per state. Each recorded evaluation starts with an empty store and runs 4 to 7 tasks in it. Thus they measure the ranking rules, not a learned policy. Set `MEMORY_RECALL_TOKEN_BUDGET` to limit the record list per search. The default is 2,048. The harness uses serialized bytes as a conservative token limit and preserves complete rules and examples. Tool instructions and other Codex input are outside this limit.
 
 Rule labels use the business terms in the prompt. A filename alone does not establish a domain. The Laya task-only mode skips the model's domain questions. The DDD mode also ranks records by their domain and subdomain.
 
@@ -247,10 +313,10 @@ make screen
 
 The command writes `runs/screen/retrieval-builtin.json` and `runs/screen/qualifier-builtin.json`. It also writes the exports for external predictors. The built-in retrieval arms are keyword overlap, SQLite FTS5 BM25, TF-IDF, and the shipped `fixed`, `rules`, and `domain` modes. Two further arms supply domain labels to the shipped `domain` mode: the true domains, and keywords with module names as weak evidence.
 
-The model screens need packages that the harness does not use. They run in a separate environment. The default interpreter is Python 3.12, because PyTorch can lag new Python releases.
+The model screens need packages that the harness does not use. They run in a separate environment. The default interpreter is the project interpreter. Chroma is skipped on Python 3.15, because `onnxruntime` has no macOS wheel for it.
 
 ```sh
-make screen-env SCREEN_PYTHON=python3.12
+make screen-env
 make screen-indexes
 make screen-models SCREEN_ARGS="--device mps --laya --llm-url http://127.0.0.1:8080/v1"
 ```

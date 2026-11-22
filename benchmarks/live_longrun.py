@@ -37,7 +37,20 @@ POLICY_KEYS = (
     "MEMORY_LAYA_MIN_KIND_CONFIDENCE",
     "MEMORY_CLASSIFY_TIMEOUT",
     "MEMORY_SOCKET",
+    "MEMORY_RETRIEVAL",
+    "MEMORY_VECTOR_GUARD",
+    "MEMORY_VECTOR_MIN_SIMILARITY",
+    "MEMORY_INITIAL_SKIP",
 )
+# Record the value of a setting whose default changed, so an unset value stays clear.
+# Runs before 2026-11-22 left MEMORY_INITIAL_SKIP unset and used "learned". Later the
+# policy, the first lookup, and the classifier changed their defaults.
+CHANGED_DEFAULTS = {
+    "MEMORY_INITIAL_SKIP": "empty",
+    "MEMORY_ADAPTIVE_POLICY": "ucb",
+    "MEMORY_ADAPTIVE_INITIAL": "learned",
+    "MEMORY_CLASSIFIER": "rules",
+}
 
 
 def function(topic):
@@ -138,7 +151,9 @@ def fingerprint(mode, count, seed, oracle, run_task):
         "tasks": count,
         "seed": seed,
         "oracle": oracle,
-        "settings": {key: os.environ.get(key) for key in POLICY_KEYS},
+        "settings": {
+            key: os.environ.get(key, CHANGED_DEFAULTS.get(key)) for key in POLICY_KEYS
+        },
         "fixture_sha256": hashlib.sha256(
             Path(longrun.__file__).read_bytes() + Path(__file__).read_bytes()
         ).hexdigest(),

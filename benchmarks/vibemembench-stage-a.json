@@ -1,0 +1,309 @@
+{
+  "dataset": "Tongyi-ConvAI/VibeMemBench",
+  "revision": "11164976b4f920cdb0d0cd570ca572e49acea1e8",
+  "split": "test",
+  "parquet_sha256": "22238743ca143276e3ff4616f569b3921c42945bfee1a6aa8fa376a02feebb98",
+  "selection": "Python cases, one per repository, the smoke cases first, then seed 2026. History: the 4 latest pull requests merged before the base commit that changed a gold-patch file, then the latest merged pull requests.",
+  "cases": [
+    {
+      "instance_id": "adamchainz__flake8-comprehensions-553",
+      "base_commit": "226a7e0e58b231d8ae47080a4459172b9a29b708",
+      "history_prs": [
+        427,
+        500,
+        511,
+        516
+      ]
+    },
+    {
+      "instance_id": "alteryx__woodwork-1557",
+      "base_commit": "5ac90a788d92769243f3003852b60d2a9ac33591",
+      "history_prs": [
+        1532,
+        1533,
+        1534,
+        1544
+      ]
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-2387",
+      "base_commit": "1c42cb657b3c65690b957d944fbf3bdfd62adb7c",
+      "history_prs": [
+        2059,
+        2253,
+        2320,
+        2339
+      ]
+    },
+    {
+      "instance_id": "vyperlang__vyper-3264",
+      "base_commit": "02339dfda0f3caabad142060d511d10bfe93c520",
+      "history_prs": [
+        3182,
+        3196,
+        3209,
+        3240
+      ]
+    },
+    {
+      "instance_id": "neurodatawithoutborders__pynwb-998",
+      "base_commit": "af9c98a08e36bc863a3b7ab7be739e3d08a6a632",
+      "history_prs": [
+        937,
+        949,
+        959,
+        977
+      ]
+    },
+    {
+      "instance_id": "pallets__click-1915",
+      "base_commit": "329b1001755452c96dcefcf4a3c799a2463710e0",
+      "history_prs": [
+        1504,
+        1698,
+        1754,
+        1805
+      ]
+    },
+    {
+      "instance_id": "dbt-labs__dbt-redshift-420",
+      "base_commit": "aa98c958981fe112079e55b5831daf32b45b39f4",
+      "history_prs": [
+        339,
+        346,
+        375,
+        398
+      ]
+    },
+    {
+      "instance_id": "apiflask__apiflask-382",
+      "base_commit": "fc902cfd325aea37d20ea4f6a1b203e6f18fc49b",
+      "history_prs": [
+        336,
+        346,
+        352,
+        353
+      ]
+    },
+    {
+      "instance_id": "hypothesisworks__hypothesis-2653",
+      "base_commit": "a5d11a227a6d7828ed641464e78ffe71996511fc",
+      "history_prs": [
+        2556,
+        2579,
+        2586,
+        2591
+      ]
+    },
+    {
+      "instance_id": "aio-libs__aiohttp-8720",
+      "base_commit": "ea84f22423bccb022f088deec2fe081f1f1fa29a",
+      "history_prs": [
+        8096,
+        8292,
+        8320,
+        8367
+      ]
+    },
+    {
+      "instance_id": "pyqtgraph__pyqtgraph-2648",
+      "base_commit": "3d3344d335d936209f65bf521cf24ff68f758302",
+      "history_prs": [
+        1927,
+        2606,
+        2608,
+        2640
+      ]
+    },
+    {
+      "instance_id": "delgan__loguru-985",
+      "base_commit": "14fa062bdb4388d77250b1f7224024fea3c84bbf",
+      "history_prs": [
+        694,
+        720,
+        743,
+        852
+      ]
+    },
+    {
+      "instance_id": "pandas-dev__pandas-59080",
+      "base_commit": "a5e812d86deb62872f8d514d894a22931fc84217",
+      "history_prs": [
+        58238,
+        59051,
+        59067,
+        59068
+      ]
+    },
+    {
+      "instance_id": "bashtage__arch-752",
+      "base_commit": "2c8e9ef56ece657f741e187c0149683280503350",
+      "history_prs": [
+        745,
+        747,
+        750,
+        751
+      ]
+    },
+    {
+      "instance_id": "getmoto__moto-8780",
+      "base_commit": "54ca6d0c7776fb861f8a082e86085d05ebdb82f3",
+      "history_prs": [
+        8645,
+        8668,
+        8688,
+        8777
+      ]
+    },
+    {
+      "instance_id": "http-apis__hydrus-556",
+      "base_commit": "93fd7a2bb3a5da207706c01ea1f654c3340bce38",
+      "history_prs": [
+        488,
+        490,
+        493,
+        528
+      ]
+    },
+    {
+      "instance_id": "xgcm__xgcm-558",
+      "base_commit": "1e22b27af505eb52b9e24d296bfdc1b32eb74bac",
+      "history_prs": [
+        483,
+        512,
+        514,
+        515
+      ]
+    },
+    {
+      "instance_id": "systemd__mkosi-3346",
+      "base_commit": "746ae80822b857357f52350310219be32c0032a3",
+      "history_prs": [
+        3157,
+        3182,
+        3243,
+        3285
+      ]
+    },
+    {
+      "instance_id": "cs-si__eodag-1717",
+      "base_commit": "036b86bbefeed905c9962a7a4bf7bca8258246fb",
+      "history_prs": [
+        1400,
+        1465,
+        1486,
+        1676
+      ]
+    },
+    {
+      "instance_id": "mpmath__mpmath-881",
+      "base_commit": "99e3b464afb883e5088d56d34909a11765da9c8e",
+      "history_prs": [
+        819,
+        823,
+        830,
+        834
+      ]
+    },
+    {
+      "instance_id": "pybamm-team__pybamm-4267",
+      "base_commit": "668e563b01749bcbb55a017e39b0cf94d8256619",
+      "history_prs": [
+        4005,
+        4072,
+        4129,
+        4179
+      ]
+    },
+    {
+      "instance_id": "s-knibbs__dataclasses-jsonschema-64",
+      "base_commit": "dad240edc81fc6138d26f3248539d876a777f45d",
+      "history_prs": [
+        53,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "instance_id": "hdmf-dev__hdmf-839",
+      "base_commit": "04435bb0b97e8f63d328a1bf6a2bbeb5dd6d84f1",
+      "history_prs": [
+        829,
+        830,
+        832,
+        834
+      ]
+    },
+    {
+      "instance_id": "sdv-dev__rdt-875",
+      "base_commit": "bb3262e2fa88264dbc8b4d9f497dddd87adee0f2",
+      "history_prs": [
+        848,
+        857,
+        862,
+        867
+      ]
+    },
+    {
+      "instance_id": "scikit-build__scikit-build-core-793",
+      "base_commit": "b383472e249c3c07dabc9054ad32426a5d06ceeb",
+      "history_prs": [
+        741,
+        781,
+        786,
+        788
+      ]
+    },
+    {
+      "instance_id": "elastic__curator-1437",
+      "base_commit": "63d5a3c1e49989189d24119f4db508f616ed67a0",
+      "history_prs": [
+        1143,
+        1325,
+        1350,
+        1430
+      ]
+    },
+    {
+      "instance_id": "ipython__traitlets-670",
+      "base_commit": "191ff75e93d56446b2c051f4dbb33e2f0e7be71d",
+      "history_prs": [
+        509,
+        528,
+        542,
+        618
+      ]
+    },
+    {
+      "instance_id": "pyccel__pyccel-2019",
+      "base_commit": "0e6fc86787c2e5d3cc2299872c9340052fcfe05a",
+      "history_prs": [
+        1922,
+        1923,
+        1972,
+        2014
+      ]
+    },
+    {
+      "instance_id": "fatiando__harmonica-478",
+      "base_commit": "2d390345b6e9d7ebb695875bef693b3b4e5b0c8d",
+      "history_prs": [
+        402,
+        438,
+        448,
+        464
+      ]
+    },
+    {
+      "instance_id": "codezonediitj__pydatastructs-253",
+      "base_commit": "bbacdcaf2ee42b64a93fe7be57670e9afd216b76",
+      "history_prs": [
+        210,
+        219,
+        220,
+        233
+      ]
+    }
+  ]
+}

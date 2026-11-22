@@ -105,6 +105,7 @@ class MemoryTests(ProjectFixture):
         self.s.outcome("new", True, "duplicate")
         self.assertAlmostEqual(q, self.s.one("SELECT q FROM policy")["q"])
 
+    @patch.dict(os.environ, {"MEMORY_CLASSIFIER": "laya"})
     def test_task_type_only_skips_domain_questions(self):
         sock = MagicMock()
         reply = {"kind": "feature", "scopes": ["unknown"], "classifier": "laya"}
@@ -177,6 +178,10 @@ class MemoryTests(ProjectFixture):
             result = self.s.recall(mode, "Prepare a joint estimate.")
             self.assertEqual({r["id"] for r in result["records"]}, {ledger, carrier})
 
+    @patch.dict(
+        os.environ,
+        {"MEMORY_ADAPTIVE_POLICY": "greedy", "MEMORY_ADAPTIVE_INITIAL": "fixed"},
+    )
     def test_verified_success_precedes_cost(self):
         self.record("Refund handling.", "r")
         self.record("Refund deadline.", "r")
@@ -302,6 +307,26 @@ class MemoryTests(ProjectFixture):
         self.assertEqual(
             rule_labels("Apply the return policy to the order.", nodes)[1], ["returns"]
         )
+
+    def test_a_task_that_names_a_child_and_its_parent_gets_both(self):
+        nodes = self.s.nodes
+        self.assertEqual(
+            rule_labels("Fix the refund rounding on billing invoices.", nodes)[1],
+            ["b", "r"],
+        )
+        self.assertEqual(rule_labels("Fix the refund rounding.", nodes)[1], ["r"])
+        # A child name that contains the parent name does not name the parent.
+        nested = {
+            "b": {"name": "Billing"},
+            "r": {"name": "Billing refunds", "parent": "b"},
+        }
+        self.assertEqual(rule_labels("Fix billing refunds.", nested)[1], ["r"])
+        invoice = self.record("Invoices close on the last day of the month.", "b")
+        refund = self.record("Refunds round down to seventeen cents.", "r")
+        self.s.start("both", "Fix the refund rounding on billing invoices.", "domain")
+        result = self.s.recall("both", "refund rounding on billing invoices")
+        self.assertEqual(result["action"], "cover")
+        self.assertEqual({r["id"] for r in result["records"]}, {invoice, refund})
 
     def test_existing_store_and_replayed_events(self):
         mid = self.record("Legacy refund record.", "r")

@@ -1,5 +1,6 @@
 """Persist project experience and adapt the published MemCon bandit for coding tasks."""
 
+import array
 import hashlib
 import json
 import math
@@ -15,8 +16,12 @@ from typing import Any, NotRequired, TypedDict
 from .policy import choose_adaptive_action
 
 from .catalog import (
+    EMBED_BATCH,
+    EMBEDDER_ID,
+    EMBEDDING_DIM,
     catalog,
     classify,
+    embed,
     rule_labels,
     scope_ids,
     scope_text,
@@ -77,6 +82,80 @@ END;
 """
 RECORDS = """SELECT m.id,m.text,m.kind,m.scopes,m.revision,x.verified AS example
  FROM memories m LEFT JOIN examples x ON x.memory=m.id"""
+# The vector index is derived from active records. sources holds the digest of the text
+# that each vector encodes, so a changed example or embedder triggers a new vector.
+VECTOR_SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS vector_model(id INTEGER PRIMARY KEY CHECK(id=1), model TEXT NOT NULL)",
+    f"""CREATE VIRTUAL TABLE IF NOT EXISTS vectors USING vec0(memory INTEGER PRIMARY KEY,
+ embedding float[{EMBEDDING_DIM}] distance_metric=cosine)""",
+    """CREATE TABLE IF NOT EXISTS vector_sources(memory INTEGER PRIMARY KEY REFERENCES memories(id),
+ digest TEXT NOT NULL)""",
+)
+# Phase 2 tuned this similarity on the dev split for the selected embedder.
+VECTOR_MIN_SIMILARITY = 0.35
+# The fallback reads this many neighbors and keeps the first active record.
+VECTOR_NEIGHBORS = 8
+
+
+def retrieval_setting() -> str:
+    value = os.getenv("MEMORY_RETRIEVAL", "lexical")
+    if value not in ("lexical", "hybrid"):
+        raise ValueError("MEMORY_RETRIEVAL must be lexical or hybrid.")
+    return value
+
+
+def initial_skip_setting() -> bool:
+    """Whether the learned first lookup may skip when the shipped ranking finds a record.
+
+    With "empty", the default, the first lookup skips only when the ranking finds no
+    record. In the 100-task run, each skip that had a candidate had the expected record
+    first. "learned" lets the policy skip, as before.
+    """
+    value = os.getenv("MEMORY_INITIAL_SKIP", "empty")
+    if value not in ("learned", "empty"):
+        raise ValueError("MEMORY_INITIAL_SKIP must be learned or empty.")
+    return value == "learned"
+
+
+def vector_guard_setting() -> bool:
+    value = os.getenv("MEMORY_VECTOR_GUARD", "off")
+    if value not in ("off", "on"):
+        raise ValueError("MEMORY_VECTOR_GUARD must be off or on.")
+    return value == "on"
+
+
+def informative_words(text: str) -> set[str]:
+    """Return the words of a request that can tie it to a record, with plural and singular.
+
+    Stop words, instruction words, file names, and one-letter words carry no evidence.
+    """
+    words: set[str] = set()
+    for word in terms(scope_text(text)):
+        if len(word) > 1 and word not in STOP_WORDS and word not in INSTRUCTION_WORDS:
+            words.update((word, word[:-1] if word.endswith("s") else word + "s"))
+    return words
+
+
+def vector_min_similarity() -> float:
+    value = float(os.getenv("MEMORY_VECTOR_MIN_SIMILARITY", str(VECTOR_MIN_SIMILARITY)))
+    if not 0 <= value <= 1:
+        raise ValueError("MEMORY_VECTOR_MIN_SIMILARITY must be between 0 and 1.")
+    return value
+
+
+def vector_text(record) -> str:
+    """Return the text that a record's vector encodes: the claim and its verified example."""
+    return record["text"] + ("\n" + record["example"] if record["example"] else "")
+
+
+def text_digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def pack(vector: list[float]) -> bytes:
+    """Store a unit-length float32 vector. Float16 embedders return norms near 1."""
+    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+    return array.array("f", (x / norm for x in vector)).tobytes()
 
 
 def git(cwd, *args):
@@ -121,6 +200,8 @@ class RecallResult(TypedDict):
     mode: str
     document_rule_id: NotRequired[int]
     guidance: NotRequired[str]
+    # The cosine similarity of each record that the vector fallback delivered.
+    vector_scores: NotRequired[dict[str, float]]
 
 
 class Store:
@@ -152,6 +233,141 @@ class Store:
                     )
                     self.db.execute("PRAGMA user_version=1")
         self.nodes = catalog(self.root)
+        self.retrieval = retrieval_setting()
+        if self.retrieval == "hybrid":
+            self._open_vectors()
+            self.index_vectors()
+
+    def _open_vectors(self):
+        try:
+            # The vectors extra is optional. A lexical store never loads it.
+            import sqlite_vec
+        except ImportError as exc:
+            raise RuntimeError(
+                "Install the vectors extra to use MEMORY_RETRIEVAL=hybrid."
+            ) from exc
+        if not hasattr(self.db, "enable_load_extension"):
+            raise RuntimeError(
+                "This Python cannot load SQLite extensions. Use a build that can, such as Homebrew Python."
+            )
+        self.db.enable_load_extension(True)
+        try:
+            sqlite_vec.load(self.db)
+        finally:
+            self.db.enable_load_extension(False)
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            for statement in VECTOR_SCHEMA:
+                self.db.execute(statement)
+            row = self.db.execute("SELECT model FROM vector_model").fetchone()
+            if row is None or row[0] != EMBEDDER_ID:
+                # Vectors from another embedder are not comparable. Index again.
+                for (memory,) in self.db.execute(
+                    "SELECT memory FROM vectors"
+                ).fetchall():
+                    self._drop_vector(memory)
+                self.db.execute(
+                    "INSERT OR REPLACE INTO vector_model(id,model) VALUES(1,?)",
+                    (EMBEDDER_ID,),
+                )
+
+    def _drop_vector(self, memory):
+        self.db.execute("DELETE FROM vectors WHERE memory=?", (memory,))
+        self.db.execute("DELETE FROM vector_sources WHERE memory=?", (memory,))
+
+    def _put_vector(self, memory, text, vector):
+        """Write the vector inside the caller's transaction if the record still has this text."""
+        row = self.db.execute(
+            RECORDS + " WHERE m.id=? AND m.status='active'", (memory,)
+        ).fetchone()
+        if row is None or vector_text(row) != text:
+            return False
+        self._drop_vector(memory)
+        self.db.execute(
+            "INSERT INTO vectors(memory,embedding) VALUES(?,?)", (memory, pack(vector))
+        )
+        self.db.execute(
+            "INSERT INTO vector_sources(memory,digest) VALUES(?,?)",
+            (memory, text_digest(text)),
+        )
+        return True
+
+    def index_vectors(self):
+        """Index active records that lack a current vector. Drop vectors of other records.
+
+        Embedding runs outside the write transactions. A missing worker leaves the remaining
+        records for the next open, and a repeated call writes nothing new.
+        """
+        sources = dict(
+            self.db.execute("SELECT memory,digest FROM vector_sources").fetchall()
+        )
+        active = {
+            r["id"]: vector_text(r)
+            for r in self.db.execute(RECORDS + " WHERE m.status='active'")
+        }
+        stale = [m for m in sources if m not in active]
+        stale += [
+            m
+            for (m,) in self.db.execute("SELECT memory FROM vectors").fetchall()
+            if m not in sources and m not in stale
+        ]
+        if stale:
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                for memory in stale:
+                    self._drop_vector(memory)
+        missing = [
+            (memory, text)
+            for memory, text in sorted(active.items())
+            if sources.get(memory) != text_digest(text)
+        ]
+        for start in range(0, len(missing), EMBED_BATCH):
+            batch = missing[start : start + EMBED_BATCH]
+            vectors = embed([text for _, text in batch])
+            if vectors is None:
+                return
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                for (memory, text), vector in zip(batch, vectors):
+                    self._put_vector(memory, text, vector)
+
+    def _shares_informative_word(self, query):
+        """Whether an informative query word occurs in an active record or its example.
+
+        The shipped ranking rejects such a word when it is too common. The task is then
+        most likely a related task that needs no memory, so the guard skips the fallback.
+        """
+        words = sorted(informative_words(query))
+        if not words:
+            return False
+        match = " OR ".join('"' + w + '"' for w in words)
+        row = self.db.execute(
+            """SELECT 1 FROM search JOIN memories ON id=search.rowid
+            WHERE search MATCH ? AND status='active' LIMIT 1""",
+            (match,),
+        ).fetchone()
+        return row is not None
+
+    def _vector_fallback(self, query_vector):
+        """Return the nearest active record above the similarity cutoff, and its score."""
+        neighbors = self.db.execute(
+            """SELECT memory,distance FROM vectors WHERE embedding MATCH ? AND k=?
+            ORDER BY distance""",
+            (pack(query_vector), VECTOR_NEIGHBORS),
+        ).fetchall()
+        # A KNN query accepts one ORDER BY term. Break equal distances by record ID.
+        for memory, distance in sorted(neighbors, key=lambda n: (n[1], n[0])):
+            row = self.db.execute(
+                RECORDS + " WHERE m.id=? AND m.status='active'", (memory,)
+            ).fetchone()
+            if row is None:
+                continue
+            similarity = 1 - distance
+            if similarity < vector_min_similarity():
+                break
+            records = self._select([dict(row)], 1, [])
+            return records, {str(memory): round(similarity, 4)} if records else {}
+        return [], {}
 
     def one(self, sql, args=()):
         row = self.db.execute(sql, args).fetchone()
@@ -222,6 +438,15 @@ class Store:
     def edit(
         self, memory, operation, proof="", replaces=None, scopes=None, example=None
     ):
+        indexed = None
+        if self.retrieval == "hybrid" and operation in ("verify", "restore"):
+            # Embed outside the write transaction. The record can only become active here.
+            before = self.inspect(memory)
+            if example is not None and example.strip():
+                before = {**before, "example": example.strip()}
+            text = vector_text(before)
+            vectors = embed([text])
+            indexed = (text, vectors[0]) if vectors else None
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             row = self.inspect(memory)
@@ -280,6 +505,13 @@ class Store:
                 )
             else:
                 raise ValueError("Invalid operation for this record.")
+            if self.retrieval == "hybrid":
+                if replaces is not None and operation == "verify":
+                    self._drop_vector(replaces)
+                if operation == "forget":
+                    self._drop_vector(memory)
+                elif indexed is not None:
+                    self._put_vector(memory, *indexed)
             return self.inspect(memory)
 
     def prompt_query(self, cwd, prompt, mode):
@@ -490,7 +722,7 @@ class Store:
         return {r["action"]: r for r in rows if r["action"] in available}
 
     def _adaptive_action(self, task_state, available):
-        policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "greedy")
+        policy = os.getenv("MEMORY_ADAPTIVE_POLICY", "ucb")
         if policy not in ("greedy", "ucb"):
             raise ValueError("MEMORY_ADAPTIVE_POLICY must be greedy or ucb.")
         return choose_adaptive_action(
@@ -526,8 +758,14 @@ class Store:
             related = {
                 s
                 for s in cover
-                if self.nodes.get(s, {}).get("parent") in ids
-                or any(self.nodes.get(i, {}).get("parent") == s for i in ids)
+                if (
+                    self.nodes.get(s, {}).get("parent") in ids
+                    and self.nodes[s]["parent"] not in cover
+                )
+                or any(
+                    self.nodes.get(i, {}).get("parent") == s and i not in cover
+                    for i in ids
+                )
             }
             if direct or related:
                 candidates.append((record, direct, direct | related, size(record)))
@@ -588,12 +826,62 @@ class Store:
         result["mode"] = mode
         return {**result, "records": refreshed}
 
+    def _lookup_scopes(self, labels, mode, query, seq):
+        """Return the scopes, the cover scopes, and the preferred scopes of one lookup."""
+        adaptive = mode in ("laya", "domain")
+        scopes = labels["scopes"]
+        requested = labels.get("requested_scopes", [])
+        tagged = (
+            tagged_scopes(query, self.nodes)
+            if mode in ("rules", "laya", "domain")
+            else None
+        )
+        if adaptive and seq:
+            # Use the new search terms. A follow-up can cross the initial task boundary.
+            scopes = tagged or rule_labels(query, self.nodes)[1]
+            requested = scopes
+        cover = requested if adaptive and len(requested) > 1 else []
+        prefer = cover or [s for s in tagged or () if s not in ("unknown", "project")]
+        if mode == "rules":
+            cover = prefer
+        return scopes, cover, prefer
+
+    def _fallback_can_run(self, labels, query):
+        """Whether the vector fallback can run on the first lookup of a domain-mode task.
+
+        It runs only when the shipped ranking finds nothing and the guard does not block it.
+        This check reads the store outside the write transaction, so the query is embedded
+        only when the vector search can deliver a record.
+        """
+        scopes, _, prefer = self._lookup_scopes(labels, "domain", query, 0)
+        if self._rank(query, scopes, True, False, True, prefer):
+            return False
+        return not (vector_guard_setting() and self._shares_informative_word(query))
+
     def recall(
         self, task: str, query: str, event: str | None = None, stuck: bool = False
     ) -> RecallResult:
         if not query.strip():
             raise ValueError("Supply a recall query.")
         event = event or uuid.uuid4().hex
+        query_vector = None
+        if self.retrieval == "hybrid" and not stuck:
+            # The vector fallback applies to the first lookup of a domain-mode task. Embed
+            # outside the write transaction, and check the conditions again inside it. If
+            # another process changes the records between the two checks, this lookup has
+            # no query vector and delivers no fallback record.
+            first = self.db.execute(
+                """SELECT mode,labels FROM tasks WHERE id=? AND NOT EXISTS(
+                SELECT 1 FROM events WHERE task=tasks.id)""",
+                (task,),
+            ).fetchone()
+            if (
+                first
+                and first[0] == "domain"
+                and self._fallback_can_run(json.loads(first[1]), query)
+            ):
+                vectors = embed([query[:2000]])
+                query_vector = vectors[0] if vectors else None
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             t = self.one("SELECT * FROM tasks WHERE id=?", (task,))
@@ -610,23 +898,7 @@ class Store:
                 "n"
             ]
             adaptive = mode in ("laya", "domain")
-            scopes = labels["scopes"]
-            requested = labels.get("requested_scopes", [])
-            tagged = (
-                tagged_scopes(query, self.nodes)
-                if mode in ("rules", "laya", "domain")
-                else None
-            )
-            if adaptive and seq:
-                # Use the new search terms. A follow-up can cross the initial task boundary.
-                scopes = tagged or rule_labels(query, self.nodes)[1]
-                requested = scopes
-            cover = requested if adaptive and len(requested) > 1 else []
-            prefer = cover or [
-                s for s in tagged or () if s not in ("unknown", "project")
-            ]
-            if mode == "rules":
-                cover = prefer
+            scopes, cover, prefer = self._lookup_scopes(labels, mode, query, seq)
             parts = [labels["kind"], min(seq, 2), bool(stuck), min(size // 10, 5)]
             state = json.dumps(
                 parts + [mode, bool(cover)] if adaptive or cover else parts
@@ -656,16 +928,17 @@ class Store:
             elif cover:
                 action = "cover"
             elif adaptive:
-                initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "fixed")
+                initial = os.getenv("MEMORY_ADAPTIVE_INITIAL", "learned")
                 if initial not in ("fixed", "learned"):
                     raise ValueError(
                         "MEMORY_ADAPTIVE_INITIAL must be fixed or learned."
                     )
                 if not seq and not stuck and initial == "learned" and candidates:
                     # The policy learns how many records the first lookup returns.
-                    action = self._adaptive_action(
-                        state, ["recall1", "recall2", "recall3", "skip"]
-                    )
+                    first = ["recall1", "recall2", "recall3"]
+                    if initial_skip_setting():
+                        first.append("skip")
+                    action = self._adaptive_action(state, first)
                 elif not seq and not stuck:
                     action = "recall1" if candidates else "skip"
                 else:
@@ -702,11 +975,15 @@ class Store:
                     "UPDATE memories SET status='superseded',replaced_by=? WHERE id=?",
                     tuple(dup),
                 )
+                if self.retrieval == "hybrid":
+                    self._drop_vector(dup[1])
             if action == "forget":
                 self.db.execute(
                     "UPDATE memories SET previous=status,status='forgotten' WHERE id=?",
                     (stale[0],),
                 )
+                if self.retrieval == "hybrid":
+                    self._drop_vector(stale[0])
             ranked = candidates
             if action == "retry" and (not adaptive or not candidates):
                 initial = self.db.execute(
@@ -754,6 +1031,18 @@ class Store:
             )
             if mode == "fixed" and not seq and not stuck:
                 records = self._fixed_initial(records, query, scopes)
+            vector_scores = {}
+            if (
+                query_vector is not None
+                and mode == "domain"
+                and not seq
+                and not candidates
+                and not (
+                    vector_guard_setting() and self._shares_informative_word(query)
+                )
+            ):
+                # The shipped ranking found nothing. Deliver the nearest record above the cutoff.
+                records, vector_scores = self._vector_fallback(query_vector)
             result: RecallResult = {
                 "task": task,
                 "event": event,
@@ -763,6 +1052,8 @@ class Store:
                 "records": records,
                 "mode": mode,
             }
+            if vector_scores:
+                result["vector_scores"] = vector_scores
             self.db.execute(
                 "INSERT INTO events(task,event,state,action,records,result) VALUES(?,?,?,?,?,?)",
                 (

@@ -10,11 +10,35 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 
+# Each preset is (mode, classifier, first lookup, retrieval, vector guard). The Phase 3
+# presets carry the exact names of their offline arms, so the leaderboard joins offline
+# and live results.
 PRESETS = {
-    "off": ("off", "rules", "fixed"),
-    "fixed": ("fixed", "rules", "fixed"),
-    "learned": ("domain", "rules", "learned"),
-    "learned-laya": ("domain", "laya", "learned"),
+    "off": ("off", "rules", "fixed", "lexical", "off"),
+    "fixed": ("fixed", "rules", "fixed", "lexical", "off"),
+    "learned": ("domain", "rules", "learned", "lexical", "off"),
+    "learned-laya": ("domain", "laya", "learned", "lexical", "off"),
+    "harness-domain+keywords-filenames": (
+        "domain",
+        "rules-modules",
+        "learned",
+        "lexical",
+        "off",
+    ),
+    "harness-filenames+minilm-l6-fallback": (
+        "domain",
+        "rules-modules",
+        "learned",
+        "hybrid",
+        "off",
+    ),
+    "harness-filenames+minilm-l6-guarded": (
+        "domain",
+        "rules-modules",
+        "learned",
+        "hybrid",
+        "on",
+    ),
 }
 
 
@@ -45,12 +69,14 @@ def paired_round(folder, suite, pythons, start, presets=None):
         for arm, python in pythons.items():
             env = os.environ.copy()
             if presets:
-                mode, classifier, initial = PRESETS[presets[arm]]
+                mode, classifier, initial, retrieval, guard = PRESETS[presets[arm]]
                 env.update(
                     MEMORY_BENCHMARK_MODE=mode,
                     MEMORY_CLASSIFIER=classifier,
                     MEMORY_ADAPTIVE_INITIAL=initial,
                     MEMORY_ADAPTIVE_POLICY="ucb",
+                    MEMORY_RETRIEVAL=retrieval,
+                    MEMORY_VECTOR_GUARD=guard,
                 )
             processes[arm] = subprocess.Popen(
                 [python, __file__, str(folder / arm), "--suite", suite, "--worker"],
@@ -94,7 +120,7 @@ def paired_round(folder, suite, pythons, start, presets=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    suites = ("library", "dispatch", "print")
+    suites = ("library", "dispatch", "print", "transfer")
     parser.add_argument("--suite", choices=suites, required=True)
     parser.add_argument("--before-python", type=Path)
     parser.add_argument("--after-python", type=Path)
@@ -102,6 +128,11 @@ if __name__ == "__main__":
     parser.add_argument("--baseline", choices=PRESETS)
     parser.add_argument("--candidate", choices=PRESETS)
     parser.add_argument("--rounds", type=int, default=2)
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Rebuild comparison.json from finished rounds. Start no Codex task.",
+    )
     args = parser.parse_args()
     if args.worker:
         worker(args.output.resolve(), args.suite)
@@ -118,16 +149,20 @@ if __name__ == "__main__":
         folders = []
         for i in range(args.rounds):
             folder = args.output / f"r{i + 1}-fixed-{args.suite}"
-            paired_round(
-                folder,
-                args.suite,
-                {
-                    "before": args.before_python or sys.executable,
-                    "after": args.after_python or sys.executable,
-                },
-                i + suites.index(args.suite),
-                presets,
-            )
+            if args.report_only:
+                if not folder.is_dir():
+                    parser.error(f"{folder} does not exist. Run the rounds first.")
+            else:
+                paired_round(
+                    folder,
+                    args.suite,
+                    {
+                        "before": args.before_python or sys.executable,
+                        "after": args.after_python or sys.executable,
+                    },
+                    i + suites.index(args.suite),
+                    presets,
+                )
             folders.append(folder)
         if presets:
             from rule_reuse import compare

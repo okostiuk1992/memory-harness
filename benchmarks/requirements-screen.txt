@@ -6,6 +6,7 @@ numpy>=2.0
 sqlite-vec>=0.1.6
 faiss-cpu>=1.8
 lancedb>=0.20
-chromadb>=1.0
+# onnxruntime, a chromadb requirement, has no macOS wheel for Python 3.15.
+chromadb>=1.0; python_version < "3.15"
 # The in-process Laya arms use the revision pinned in pyproject.toml.
 laya @ git+https://github.com/NandhaKishorM/laya.git@416dd9ed20da2d43fc40e23712e9adceefabf634

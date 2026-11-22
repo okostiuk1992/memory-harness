@@ -6,20 +6,23 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
-from .cli import MEMORY_POLICY, RULE_USE, has_rule, memory_data, prompt_recall
+from .cli import (
+    FORWARDED,
+    MEMORY_POLICY,
+    RULE_USE,
+    has_rule,
+    memory_data,
+    prompt_recall,
+)
 from .store import Store, git, read_small_text
 
 MODEL = "gpt-6.2-sol"
-FORWARDED = (
-    "MEMORY_STATE",
-    "MEMORY_CATALOG",
-    "MEMORY_RECALL_TOKEN_BUDGET",
-    "MEMORY_ADAPTIVE_POLICY",
-    "MEMORY_ADAPTIVE_INITIAL",
-)
 BUNDLED = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 
 
@@ -205,7 +208,47 @@ def named_edit_target(cwd, request):
     return None
 
 
-def run(cwd, prompt, *, trace, sandbox="workspace-write", config=(), timeout=180):
+@contextmanager
+def isolated_home(skills: Sequence[Path] = ()) -> Iterator[Path]:
+    """Yield a private CODEX_HOME that holds only a link to the user's sign-in file.
+
+    Codex then loads no global AGENTS.md, skills, memories, or rules of the user. Each
+    folder in skills is copied to the home, so a benchmark arm can offer one skill. The
+    folder holds a link, not a copy, so the credentials stay in one file. If Codex refreshes
+    the sign-in and replaces the link with a file, the new file goes back to the user's
+    home before the folder is removed. The user keeps the latest token.
+    """
+    real = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex").expanduser()
+    auth = real / "auth.json"
+    if not auth.is_file():
+        raise FileNotFoundError(f"Sign in to Codex first. {auth} does not exist.")
+    folder = Path(tempfile.mkdtemp(prefix="codex-home-"))
+    link = folder / "auth.json"
+    try:
+        link.symlink_to(auth)
+        for skill in skills:
+            shutil.copytree(skill, folder / "skills" / Path(skill).name)
+        yield folder
+    finally:
+        if link.exists() and not link.is_symlink():
+            try:
+                os.replace(link, auth)
+            except OSError:
+                shutil.copy2(link, auth)
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def run(
+    cwd,
+    prompt,
+    *,
+    trace,
+    sandbox="workspace-write",
+    config=(),
+    timeout=180,
+    home: Path | None = None,
+):
+    """Run one Codex turn. With home, Codex uses that CODEX_HOME instead of the user's."""
     cmd = [
         binary(),
         "--ask-for-approval",
@@ -224,8 +267,9 @@ def run(cwd, prompt, *, trace, sandbox="workspace-write", config=(), timeout=180
         "-",
     ]
     start = time.monotonic()
+    env = {**os.environ, "CODEX_HOME": str(home)} if home else None
     proc = subprocess.run(
-        cmd, input=prompt, text=True, capture_output=True, timeout=timeout
+        cmd, input=prompt, text=True, capture_output=True, timeout=timeout, env=env
     )
     trace.write_text(proc.stdout)
     messages, usage = [], {}

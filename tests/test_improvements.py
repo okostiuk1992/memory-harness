@@ -28,6 +28,8 @@ def worker_reply(reply):
     return patch("project_memory.catalog.socket.socket", sock)
 
 
+# These tests check the Laya worker path, so they select it.
+@patch.dict(os.environ, {"MEMORY_CLASSIFIER": "laya"})
 class ClassifierProvenanceTests(ProjectFixture):
     def test_rules_override_skips_the_worker(self):
         with patch.dict(os.environ, {"MEMORY_CLASSIFIER": "rules"}):
@@ -292,6 +294,26 @@ class BootstrapTests(unittest.TestCase):
             report["groups"]["base"]["repeat_spread"]["print/a"]["repeats"], 5
         )
 
+    def test_per_success_change_keeps_the_cost_of_failed_attempts(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            base = [self.row(t, True, 100) for _ in range(5) for t in "abcd"]
+            cheaper = [self.row(t, True, 50) for _ in range(5) for t in "abcd"]
+            # The same cost per attempt, but task a always fails: 2000 tokens buy 15 passes.
+            failing = [self.row(t, t != "a", 100) for _ in range(5) for t in "abcd"]
+            groups = {
+                "base": [self.write(folder, "a.json", base)],
+                "cheaper": [self.write(folder, "b.json", cheaper)],
+                "failing": [self.write(folder, "c.json", failing)],
+            }
+            report = stats.compare(groups, "base", samples=2000)
+        cheaper = report["differences"]["cheaper"]["uncached_input_per_success"]
+        self.assertEqual(cheaper["relative_change"], -0.5)
+        self.assertTrue(cheaper["ci_excludes_zero"])
+        failing = report["differences"]["failing"]["uncached_input_per_success"]
+        self.assertAlmostEqual(failing["relative_change"], 1 / 3, places=3)
+
     def test_rejects_rows_without_usage(self):
         import tempfile
 
@@ -412,6 +434,19 @@ class LiveResumeTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.run_live(base / "crash", fail_at=6)
             self.assertEqual(self.run_live(base / "crash"), expected)
+
+
+class LongRunSettingsTests(unittest.TestCase):
+    def test_the_report_records_a_changed_default_when_it_is_unset(self):
+        with patch.dict(os.environ, {"MEMORY_INITIAL_SKIP": ""}):
+            del os.environ["MEMORY_INITIAL_SKIP"]
+            unset = live_longrun.fingerprint("domain", 4, 0, False, lambda: None)
+        with patch.dict(os.environ, {"MEMORY_INITIAL_SKIP": "learned"}):
+            old = live_longrun.fingerprint("domain", 4, 0, False, lambda: None)
+        self.assertEqual(unset["settings"]["MEMORY_INITIAL_SKIP"], "empty")
+        self.assertEqual(old["settings"]["MEMORY_INITIAL_SKIP"], "learned")
+        # A setting with an unchanged default stays unset in the report.
+        self.assertIn("MEMORY_VECTOR_GUARD", unset["settings"])
 
 
 if __name__ == "__main__":

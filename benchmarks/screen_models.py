@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import math
+import multiprocessing
 import os
 import re
 import statistics
@@ -20,6 +21,7 @@ import sys
 import time
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import memory_world
@@ -27,7 +29,8 @@ import screen_qualifier
 import screen_retrieval
 import vector_indexes
 
-from project_memory.catalog import KINDS, classify
+from project_memory.catalog import KINDS, classify, terms
+from project_memory.store import informative_words
 
 # Query and document prefixes follow each model card.
 EMBEDDERS = {
@@ -59,6 +62,8 @@ EMBEDDERS = {
         {},
     ),
 }
+# Qualifiers whose domain labels feed the scoped fallback arms.
+SCOPE_QUALIFIERS = ("laya", "llm")
 DEFAULT_EMBEDDERS = (
     "hash",
     "minilm-l6",
@@ -153,8 +158,23 @@ def write_prediction(
     return f"{name}={path}"
 
 
+def dev_value(dev: list[dict], search: Callable[[dict], list[int]]) -> float:
+    """Score dev queries as the other tuned arms do: complete or abstained, minus extras."""
+    value = 0.0
+    for q in dev:
+        got, expected = set(search(q)), set(q["expected"])
+        value += (expected <= got if expected else not got) - 0.25 * len(got - expected)
+    return value
+
+
 def retrieval_arms(
-    fixture: dict, key: str, embedder, folder: Path, reranker: str | None, device: str
+    fixture: dict,
+    key: str,
+    embedder,
+    folder: Path,
+    reranker: str | None,
+    device: str,
+    scope_labels: dict[str, dict] | None = None,
 ) -> list[str]:
     records = fixture["records"]
     queries = fixture["queries"]
@@ -339,6 +359,121 @@ def retrieval_arms(
         )
     )
 
+    # Need-memory guard: the fallback arm, but the vector search runs only when the query
+    # shares no informative word with the project's records. A shared word that the
+    # shipped ranking rejected marks a related task that needs no memory.
+    vocabulary: dict[str, set[str]] = {}
+    for r in records:
+        vocabulary.setdefault(r["project"], set()).update(
+            terms(screen_retrieval.record_text(r))
+        )
+    guarded = {
+        q["id"]: harness[q["id"]]
+        or (
+            []
+            if informative_words(q["text"]) & vocabulary[q["project"]]
+            else fallback[q["id"]]
+        )
+        for q in queries
+    }
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-guarded",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top 1 above {best_cut:.3f} "
+            "when empty and no informative query word occurs in a record",
+            guarded,
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
+    # Tuning attempt 1, vector fill depth: the fallback arm with up to three vector records.
+    def fill(q: dict, cut: float, depth: int) -> list[int]:
+        return harness[q["id"]] or [
+            i for sc, i in vector_ranked(q)[:depth] if sc >= cut
+        ]
+
+    # Ties go to the smaller depth and then the higher cutoff, which deliver fewer records.
+    depth, cut = max(
+        ((d, c / 40) for d in (1, 2, 3) for c in range(41)),
+        key=lambda p: (dev_value(dev, lambda q: fill(q, p[1], p[0])), -p[0], p[1]),
+    )
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-fill",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top {depth} above {cut:.3f} when empty",
+            {q["id"]: fill(q, cut, depth) for q in queries},
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
+    # Tuning attempt 2, vector supplement: the fallback arm, plus the vector top 1 next to
+    # harness records when it is new and its similarity reaches a dev-tuned cutoff.
+    def supplement(q: dict, extra: float) -> list[int]:
+        delivered = fallback[q["id"]]
+        top = vector_ranked(q)[:1]
+        if harness[q["id"]] and top and top[0][0] >= extra:
+            if top[0][1] not in delivered:
+                return [*delivered, top[0][1]]
+        return delivered
+
+    extra = max(
+        (c / 40 for c in range(41)),
+        key=lambda c: (dev_value(dev, lambda q: supplement(q, c)), c),
+    )
+    specs.append(
+        write_prediction(
+            folder,
+            f"harness-filenames+{key}-supplement",
+            fixture,
+            f"Shipped domain mode with filename labels, then {key} top 1 above {best_cut:.3f} when empty. "
+            f"Add the {key} top 1 to harness records when its similarity is at least {extra:.3f}",
+            {q["id"]: supplement(q, extra) for q in queries},
+            harness_ms + encode_ms,
+            base,
+        )
+    )
+
+    # Scoped vector fallback: when the harness delivers nothing, rank only the records of
+    # the domain that a qualifier names. An unknown domain keeps the whole project.
+    def scoped(q: dict, cut: float, in_scope: dict[str, set[int]]) -> list[int]:
+        if harness[q["id"]]:
+            return harness[q["id"]]
+        ranked = [(s, i) for s, i in vector_ranked(q) if i in in_scope[q["id"]]]
+        return [i for s, i in ranked[:1] if s >= cut]
+
+    for source, labels in (scope_labels or {}).items():
+        in_scope = {}
+        for q in queries:
+            scopes = set(labels["query_labels"][q["id"]]["scopes"]) - {"unknown"}
+            in_scope[q["id"]] = {
+                r["id"] for r in grouped[q["project"]] if scopes & set(r["scopes"])
+            } or {r["id"] for r in grouped[q["project"]]}
+        scoped_cut = max(
+            (c / 40 for c in range(41)),
+            key=lambda c: (dev_value(dev, lambda q: scoped(q, c, in_scope)), c),
+        )
+        # The centroid arm keeps its first name, so its ledger entry stays the same.
+        name = "centroid-" + key if source == "centroid" else source
+        suffix = "" if source == "centroid" else f"-{source}"
+        specs.append(
+            write_prediction(
+                folder,
+                f"harness-filenames+{key}-scoped{suffix}",
+                fixture,
+                f"Shipped domain mode with filename labels, then {key} top 1 above {scoped_cut:.3f} "
+                f"within the {name} domain when empty",
+                {q["id"]: scoped(q, scoped_cut, in_scope) for q in queries},
+                harness_ms + encode_ms + (labels.get("median_label_ms") or 0.0),
+                base,
+            )
+        )
+
     if reranker:
         from sentence_transformers import (
             CrossEncoder,
@@ -377,38 +512,60 @@ def retrieval_arms(
             )
         )
 
+        # Tuning attempt 3, abstention checker: the fallback arm, but the cross-encoder
+        # must accept each harness record. Score the harness records once per query.
+        scored, check_ms = {}, []
+        for q in queries:
+            ids = harness[q["id"]]
+            start = time.perf_counter()
+            raw = model.predict([(q["text"], texts[i]) for i in ids]) if ids else []
+            check_ms.append((time.perf_counter() - start) * 1000)
+            scored[q["id"]] = [
+                (1 / (1 + math.exp(-float(s))), i) for s, i in zip(raw, ids)
+            ]
+
+        def accepted(q: dict, keep: float) -> list[int]:
+            kept = [i for s, i in scored[q["id"]] if s >= keep]
+            return kept or [i for s, i in vector_ranked(q)[:1] if s >= best_cut]
+
+        keep = max(
+            (c / 40 for c in range(41)),
+            key=lambda c: (dev_value(dev, lambda q: accepted(q, c)), -c),
+        )
+        specs.append(
+            write_prediction(
+                folder,
+                f"harness-filenames+{key}-rerank-check",
+                fixture,
+                f"Shipped domain mode with filename labels. Keep records that {reranker} scores at least "
+                f"{keep:.3f}, else {key} top 1 above {best_cut:.3f}",
+                {q["id"]: accepted(q, keep) for q in queries},
+                harness_ms + encode_ms + statistics.median(check_ms),
+                base,
+            )
+        )
+
     # Confirm that each index returns the exact-search neighbors for these real vectors.
-    if not available("numpy-exact"):
-        return specs
+    # On macOS, torch and faiss each bundle an OpenMP runtime. One process that loads
+    # both can crash, so the check runs in a spawned process that never imports torch.
     ids = [r["id"] for r in records]
-    index_report = vector_indexes.measure(
-        [b for b in vector_indexes.BACKENDS if available(b)],
-        ids,
-        [r["project"] for r in records],
-        [record_vectors[i] for i in ids],
-        [(q["project"], query_vectors[q["id"]]) for q in queries],
-        3,
-    )
+    with ProcessPoolExecutor(
+        1, mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
+        index_report = pool.submit(
+            vector_indexes.measure_installed,
+            ids,
+            [r["project"] for r in records],
+            [record_vectors[i] for i in ids],
+            [(q["project"], query_vectors[q["id"]]) for q in queries],
+            3,
+        ).result()
+    if not index_report:
+        return specs
     (folder / f"indexes-{key}.json").write_text(
         json.dumps(index_report, indent=2) + "\n"
     )
     return specs
-
-
-def available(backend: str) -> bool:
-    module = {
-        "numpy-exact": "numpy",
-        "sqlite-vec": "sqlite_vec",
-        "faiss-flat": "faiss",
-        "faiss-hnsw": "faiss",
-        "lancedb": "lancedb",
-        "chroma": "chromadb",
-    }[backend]
-    try:
-        __import__(module)
-    except ImportError:
-        return False
-    return True
 
 
 def centroid_qualifier(fixture: dict, embedder, key: str) -> dict:
@@ -672,24 +829,21 @@ def main() -> None:
         default=[],
         help="Add a qualifier label file from another typed decision model.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
     folder = args.output
     folder.mkdir(parents=True, exist_ok=True)
-    fixture = memory_world.build()
+    fixture = memory_world.build(args.seed)
 
     retrieval_specs: list[str] = []
     qualifier_specs: list[str] = list(args.labels)
-    for key in args.embedders:
-        print(f"Embedding with {key}.", flush=True)
-        embedder = load_embedder(key, args.device)
-        retrieval_specs += retrieval_arms(
-            fixture, key, embedder, folder, args.reranker, args.device
-        )
-        path = folder / f"labels-centroid-{key}.json"
-        path.write_text(json.dumps(centroid_qualifier(fixture, embedder, key)) + "\n")
-        qualifier_specs.append(f"centroid-{key}={path}")
     extra: list[tuple[str, Callable[[], dict]]] = []
     if args.laya:
         extra += [
@@ -715,17 +869,53 @@ def main() -> None:
         extra.append(
             ("llm", lambda: llm_qualifier(fixture, args.llm_url, args.llm_model))
         )
+    # Label with the model qualifiers before the embedders. The scoped fallback arms read
+    # the domain labels of these qualifiers and of every label file in --labels.
+    scope_labels: dict[str, dict] = {}
     for name, make in extra:
         print(f"Labeling with {name}.", flush=True)
+        labels = make()
         path = folder / f"labels-{name}.json"
-        path.write_text(json.dumps(make()) + "\n")
+        path.write_text(json.dumps(labels) + "\n")
         qualifier_specs.append(f"{name}={path}")
+        if name in SCOPE_QUALIFIERS:
+            scope_labels[name] = labels
+    for spec in args.labels:
+        name, separator, path = spec.partition("=")
+        try:
+            labels = json.loads(Path(path).read_text())
+        except (OSError, ValueError) as exc:
+            parser.error(f"Cannot read the label file for {name}: {exc}")
+        if not separator or not isinstance(labels, dict):
+            parser.error(f"Give --labels as NAME=PATH to a label file: {spec}")
+        if labels.get("fixture_sha256") != fixture["fixture_sha256"]:
+            parser.error(f"The fixture differs for {name}.")
+        if not isinstance(labels.get("query_labels"), dict):
+            parser.error(f"The label file for {name} has no query labels.")
+        scope_labels[name] = labels
 
-    retrieval = screen_retrieval.run(retrieval_specs, None, qualifier_specs)
+    for key in args.embedders:
+        print(f"Embedding with {key}.", flush=True)
+        embedder = load_embedder(key, args.device)
+        centroid = centroid_qualifier(fixture, embedder, key)
+        retrieval_specs += retrieval_arms(
+            fixture,
+            key,
+            embedder,
+            folder,
+            args.reranker,
+            args.device,
+            {"centroid": centroid, **scope_labels},
+        )
+        path = folder / f"labels-centroid-{key}.json"
+        path.write_text(json.dumps(centroid) + "\n")
+        qualifier_specs.append(f"centroid-{key}={path}")
+
+    retrieval = screen_retrieval.run(retrieval_specs, None, qualifier_specs, args.seed)
     (folder / "retrieval-screen.json").write_text(
         json.dumps(retrieval, indent=2) + "\n"
     )
-    qualifiers = screen_qualifier.run(qualifier_specs, None)
+    qualifiers = screen_qualifier.run(qualifier_specs, None, args.seed)
     (folder / "qualifier-screen.json").write_text(
         json.dumps(qualifiers, indent=2) + "\n"
     )

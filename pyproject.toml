@@ -10,6 +10,8 @@ dependencies = ["mcp>=1.12,<2"]
 
 [project.optional-dependencies]
 laya = ["laya @ git+https://github.com/NandhaKishorM/laya.git@416dd9ed20da2d43fc40e23712e9adceefabf634"]
+# The vector index for MEMORY_RETRIEVAL=hybrid. It needs a Python that loads SQLite extensions.
+vectors = ["sqlite-vec>=0.1.9,<0.2"]
 
 [project.scripts]
 project-memory = "project_memory.cli:main"
@@ -29,6 +31,6 @@ files = ["src/project_memory"]
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-module = ["huggingface_hub", "laya", "torch"]
+module = ["huggingface_hub", "laya", "sqlite_vec", "torch", "transformers"]
 ignore_missing_imports = true
 follow_imports = "skip"

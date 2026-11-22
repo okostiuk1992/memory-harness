@@ -16,6 +16,7 @@ import json
 import os
 import re
 import statistics
+import time
 from pathlib import Path
 
 import memory_world
@@ -138,8 +139,32 @@ def score_prompts(fixture: dict, labels: dict) -> dict:
     return out
 
 
-def run(predictions: list[str], export_path: Path | None) -> dict:
-    fixture = memory_world.build()
+def prompt_outcomes(fixture: dict, labels: dict) -> dict[str, dict[str, str]]:
+    """Encode per-prompt results as strings of 0 and 1, in prompt ID order, per split."""
+    out: dict[str, dict[str, str]] = {"kind": {}, "scope": {}, "both": {}}
+    for split in ("dev", "test"):
+        part = sorted(
+            (p for p in fixture["prompts"] if p["split"] == split),
+            key=lambda p: p["id"],
+        )
+        kind = [labels[p["id"]]["kind"] == p["expected_kind"] for p in part]
+        scope = [
+            sorted(labels[p["id"]]["scopes"]) == sorted(p["expected_scopes"])
+            for p in part
+        ]
+        for name, values in (
+            ("kind", kind),
+            ("scope", scope),
+            ("both", [a and b for a, b in zip(kind, scope)]),
+        ):
+            out[name][split] = "".join("1" if v else "0" for v in values)
+    return out
+
+
+def run(
+    predictions: list[str], export_path: Path | None, seed: int = memory_world.SEED
+) -> dict:
+    fixture = memory_world.build(seed)
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(export(fixture), indent=2) + "\n")
@@ -159,6 +184,7 @@ def run(predictions: list[str], export_path: Path | None) -> dict:
         "scores": {},
         "detail": {},
         "labels": {},
+        "outcomes": {},
     }
 
     def add(name: str, labels: dict, latency: float | None = None) -> None:
@@ -166,6 +192,7 @@ def run(predictions: list[str], export_path: Path | None) -> dict:
         detail = score_prompts(fixture, labels)
         report["detail"][name] = detail
         report["labels"][name] = labels
+        report["outcomes"][name] = prompt_outcomes(fixture, labels)
         test = detail["test"]
         report["scores"][name] = {
             "test_kind_accuracy": test["all"]["kind_accuracy"],
@@ -179,8 +206,20 @@ def run(predictions: list[str], export_path: Path | None) -> dict:
             "median_label_ms": latency,
         }
 
+    catalogs = fixture["catalogs"]
     for name, labels in builtin_labels(fixture, prompts).items():
-        add(name, labels)
+        timer = {"keywords": keyword_labels, "keywords-filenames": filename_labels}.get(
+            name
+        )
+        latency = None
+        if timer:
+            times = []
+            for r in prompts:
+                start = time.perf_counter()
+                timer(r["text"], catalogs[r["project"]])
+                times.append((time.perf_counter() - start) * 1000)
+            latency = round(statistics.median(times), 3)
+        add(name, labels, latency)
     for spec in predictions:
         name, separator, path = spec.partition("=")
         if not separator or not name or name in report["scores"]:
@@ -207,10 +246,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "--predictions", metavar="NAME=PATH", action="append", default=[]
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=memory_world.SEED,
+        help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(args.predictions, args.export)
+        result = run(args.predictions, args.export, args.seed)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)

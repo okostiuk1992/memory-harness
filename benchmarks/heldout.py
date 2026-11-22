@@ -262,6 +262,9 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
                 "initial_context_bytes": len(cli.context(events[0]).encode())
                 if mode != "off"
                 else 0,
+                "initial_context_chars": len(cli.context(events[0]))
+                if mode != "off"
+                else 0,
                 "recall_calls_after_start": len(events) - 1,
                 "labels": r["labels"],
                 "usage": usage,

@@ -39,6 +39,16 @@ results/*
 !results/screen-qualifier.json
 !results/screen-indexes.json
 !results/policy-simulation.json
+!results/leaderboard.json
+!results/decisions.json
+!results/live-summary.json
+!results/frozen-config.json
+!results/stage-a-summary.json
+!results/phase7-summary.json
+!results/phase9-summary.json
+!results/phase10-offline.json
+!results/phase10-summary.json
+!results/selector-bounds.json
 !results/coding/
 !results/paper/
 results/coding/**
@@ -54,3 +64,4 @@ results/paper/**
 !results/paper/*.json
 !results/paper/*.md
 !results/paper/smoke/*/*/validated.json
+/.claude/launch.json

@@ -8,6 +8,8 @@ from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from rule_reuse import SUITE_TASKS
+
 LIVE_METRICS = (
     "trials",
     "passed",
@@ -50,7 +52,7 @@ def normalize(data: dict) -> tuple[str, dict, dict]:
     if "pairs" in data and "presets" in data:
         cases = [pair["before"] for pair in data["pairs"]]
         suite = cases[0]["suite"]
-        if suite not in ("print", "library", "dispatch"):
+        if suite not in SUITE_TASKS:
             raise ValueError("The live experiment has an unsupported suite.")
         protocol = {
             "fixtures": sorted({case["fixture_sha256"] for case in cases}),

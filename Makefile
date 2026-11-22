@@ -33,7 +33,7 @@ lock:
 	$(POETRY) lock
 
 lint:
-	$(POETRY) run ruff check src benchmarks checks tests
+	$(POETRY) run ruff check src benchmarks checks tests agent-skills
 
 pre-commit:
 	$(POETRY) run pre-commit run --all-files
@@ -43,6 +43,7 @@ install-hooks:
 
 test_unit:
 	$(POETRY) run python -m unittest discover -s tests -v
+	PYTHONPATH=agent-skills/src $(POETRY) run python -m unittest discover -s agent-skills/tests -v
 
 typecheck:
 	$(POETRY) run mypy

@@ -450,9 +450,14 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
 
 1. Phase 8 has no arm that passes yet. The verifier with the second question gains on the main fixture, but seed 2027 does not show the gain. The first selector refuses too many needed records. Rank the next arms by correctness first. Latency is not a cutoff.
 2. Done. The store embeds the query only when the vector search can run. That is the first lookup of a domain-mode task when the shipped ranking finds nothing. The guard must also allow the fallback. A read-only check before the write transaction decides this. On the 352 fixture queries, the built guarded arm made 57 query embeddings instead of 352. Its median lookup fell from 6.95 ms to 0.85 ms. `make screen-built` shows the same deliveries as the screen for all 352 queries.
-3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
+3. Done. The traces of the 252 Phase 7 attempts show no single cause for the extra tokens of the frozen arm.
+   - The median attempt uses about the same uncached input: 44,156 tokens for frozen and 43,535 for the notes. Both run a median of 22 commands of the same kinds.
+   - Frozen uses more on 15 of 27 cases, by a median of 7,811 tokens. The over-budget attempts are 10 of 76 for frozen and 3 of 79 for the notes (Fisher two-sided p = 0.044). Five of the 10 come from two expensive cases: `hdmf-dev__hdmf-839` and `bashtage__arch-752`. Three cases exceed the budget in both arms.
+   - A frozen record names the changed files of its pull request, about 6.6 files per attempt. Codex opens or searches 2.8 of them. The token use does not rise with that count. The notes group the same pull requests by area and name fewer files.
+   - Every attempt of every arm reads the global Codex instructions in `~/.codex/AGENTS.md` and the ASD-STE100 skill that they name. Codex reads `AGENTS.md` about 3.4 times per attempt. These reads add about 11,700 tokens, about a quarter of the median uncached input. `codex.run` passes `--ignore-user-config`, but Codex still loads the global `AGENTS.md`.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.
 5. Test the single-match rule of Phase 7 on the next internal long run. It targets the only failure of the 100-task run.
+6. Run the benchmark solver without the user's global instructions. Give each solver an isolated `CODEX_HOME` that holds only the sign-in data. This changes the budget for every arm, so later results are not comparable with earlier ones. Ask the user before this change.
 
 ## Kickoff prompt
 

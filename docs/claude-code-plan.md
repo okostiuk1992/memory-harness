@@ -366,7 +366,7 @@ Run the model screens of this phase only when no live run is active. A local mod
 1. Check the proposal against the stored screen results before you write an arm. Count the failures of the guarded arm by query type on dev and test. Measure how often the right record is in the top 3 of minilm-l6, gte-small, and bge-small on dev paraphrases. Compute the upper bound of a perfect verifier and of a perfect selector. Record each number with its source file. Stop the phase if the bounds are below +3 pts on dev.
 2. Add a verifier arm to `screen_models.py`. For each record that the guarded arm delivers, the judge answers yes or no: does this rule govern the requested work? The arm drops each record that the judge rejects. Use neutral option labels, because the Laya label test showed a label bias. Test the local model through `--llm-url` and Laya with its yes, no, or abstain question.
 3. Add a selector arm. Its candidates are the records of the guarded arm and the top 3 of one embedder. Compare minilm-l6, gte-small, and bge-small as the candidate source. The local model reads the task and the candidates in one prompt. It returns the IDs that apply, at most 2, or "none".
-4. Call the judge only when it can change the result. Skip the call when the harness and the vector agree and the lexical match is strong. Tune that rule on dev, and report how many queries call the judge. The median lookup must stay below 1,000 ms, with the judge call included.
+4. Correctness decides. Latency is not a cutoff: report it, and use it only to break a tie in correctness and tokens. A skip rule is optional. It skips the judge call when the harness and the vector agree and the lexical match is strong. Keep a skip rule only if it loses no dev query against the arm that always calls the judge. Report how many queries call the judge and the median lookup time.
 5. Tune the prompt, the pool size, and the skip rule on dev only. Leave out the cross-encoder reranker, because Phase 2 found no useful threshold for it.
 6. Gate: an arm advances when its paired dev difference against the guarded arm has a 95% interval above zero. Test and seed 2027 must show the same result. The id, named, and alias guardrails of Phase 2 apply.
 7. Ask the user before a live comparison. The live check compares the arm with `harness-filenames+minilm-l6-guarded` through `make compare`.
@@ -406,7 +406,7 @@ Decision: every bound is above +3 pts, so Phase 8 continues.
 | LLM, question "governs" | −2.5 pts (−6.6 to +0.8) | −4.3 pts (−7.8 to −1.3) | 259 ms |
 | Laya, question "governs" | +0.0 pts | +0.4 pts (+0.0 to +1.3) | 130 ms |
 
-- The first question was "Does this rule govern the requested work?" The LLM scored all 19 wrong related records as certain to apply. In the fixture, a related task renames or annotates the function that the rule governs, so the answer yes is correct for that question.
+- The first question was "Does this rule govern the requested work?" The LLM scored all 19 wrong related records as certain to apply. In the fixture, a related task renames or annotates the function that the rule governs, so the answer yes is true for that question.
 - The second question asks whether the task needs the value or constraint of the rule to be done correctly. Claude wrote it after a look at dev examples. The test values of the first question were also visible at that time.
 - With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, all 12 unrelated tasks are now correct. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
 - Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for correct records.
@@ -435,7 +435,7 @@ The best configuration depends on the setting.
 
 Do these steps in order. Each step keeps the gates of its phase and the stop-and-ask rules.
 
-1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. If an arm passes dev and seed 2027, do step 4 of Phase 8. That step skips the judge call when the harness and the vector agree strongly. One selector call takes about 1.1 seconds, and the lookup limit is 1,000 ms.
+1. Finish Phase 8. The selector has the most headroom. It reads all candidates in one prompt, so it can keep the two records of a two-domain task. Rank the arms by correctness first. One selector call takes about 1.1 seconds. Latency is not a cutoff, so a slower arm can lead when it is more correct.
 2. Embed the query only when the vector search will run. Today the hybrid path embeds each first query before it checks the lexical result and the guard. Stage A delivered no vector record, so this step saves latency and changes no delivery. Check it with `make eval-retrieval` and the tests for older stores.
 3. Find why the frozen recall makes Codex use more tokens on a repository without a catalog. In Phase 7, the frozen arm exceeded the token budget in 10 of 84 attempts, and the notes in 3. Compare the traces of these attempts before a change.
 4. Propose generated notes as the start context for a repository without a reviewed catalog. This is a change to a default, so ask the user first.

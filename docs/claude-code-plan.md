@@ -408,7 +408,7 @@ Decision: every bound is above +3 pts, so Phase 8 continues.
 
 - The first question was "Does this rule govern the requested work?" The LLM scored all 19 wrong related records as certain to apply. In the fixture, a related task renames or annotates the function that the rule governs, so the answer yes is true for that question.
 - The second question asks whether the task needs the value or constraint of the rule to be done correctly. Claude wrote it after a look at dev examples. The test values of the first question were also visible at that time.
-- With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, all 12 unrelated tasks are now correct. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
+- With the second question, the LLM verifier removes the record on 3 of 7 dev and 5 of 12 test related tasks. On test, the arm now gets all 12 unrelated tasks exact. It loses one two-domain query on test. The id, named, alias, and file queries stay at 100%.
 - Laya separates the records only weakly: the median score is 0.42 for wrong related records and 0.49 for correct records.
 
 Gate: the LLM verifier with the second question does not pass, because the lower bound of its dev interval is 0, not above 0. It is the only arm without a dev loss.

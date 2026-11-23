@@ -5,6 +5,7 @@ other entries of the file. A second install with the same Python changes nothing
 """
 
 import json
+import os
 import shlex
 import sqlite3
 import subprocess
@@ -431,6 +432,97 @@ def cli_command() -> str:
     return shlex.join([sys.executable, "-m", "project_memory.cli"])
 
 
+def command_link() -> Path:
+    """The link in the user command folder. Most shells put it on the PATH."""
+    return Path.home() / ".local/bin/project-memory"
+
+
+def link_target() -> Path:
+    return Path(sys.executable).parent / "project-memory"
+
+
+def link_problem(link: Path) -> str | None:
+    """Check the link before any write. Refuse a file or a link of another install."""
+    if not link_target().exists():
+        return f"{link_target()} does not exist. Install the package first."
+    if link.parent.exists() and not link.parent.is_dir():
+        return f"{link.parent} is not a folder."
+    if link.is_symlink():
+        if link.resolve() == link_target().resolve():
+            return None
+        return f"{link} links to another install, {os.readlink(link)}."
+    if link.exists():
+        return f"{link} exists and is not a link to this project-memory command."
+    return None
+
+
+def update_link(link: Path, remove: bool) -> dict[str, object]:
+    if remove:
+        # Remove only the link to this install.
+        if link.is_symlink() and link.resolve() == link_target().resolve():
+            link.unlink()
+        return {"link": str(link), "linked": link.is_symlink()}
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if not link.is_symlink():
+        link.symlink_to(link_target())
+    folders = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    on_path = any(
+        Path(p).expanduser().resolve() == link.parent.resolve() for p in folders
+    )
+    return {"link": str(link), "linked": True, "on_path": on_path}
+
+
+# The reminder hook prints what waits for the user after a pull or a branch change.
+# It reads the store and the catalog only. It never runs a check.
+HOOK_SIGNATURE = "# project-memory reminder hook"
+GIT_HOOKS = ("post-merge", "post-checkout")
+
+
+def hooks_folder(project: str | Path) -> Path:
+    folder = Path(
+        git(project, "rev-parse", "--path-format=absolute", "--git-path", "hooks")
+    )
+    common = Path(
+        git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    )
+    if not folder.resolve().is_relative_to(common.resolve()):
+        # core.hooksPath points into the worktree, where the hooks are team files,
+        # or to a folder that other repositories share.
+        raise ValueError(
+            f"core.hooksPath points to {folder}. Add the reminder there yourself."
+        )
+    return folder
+
+
+def hook_script(name: str) -> str:
+    # post-checkout gets 1 as its third argument for a branch change, 0 for files.
+    guard = '[ "$3" = "1" ] || exit 0\n' if name == "post-checkout" else ""
+    command = shlex.join([sys.executable, "-m", "project_memory.cli"])
+    return (
+        "#!/bin/sh\n"
+        f"{HOOK_SIGNATURE}. `project-memory uninstall --git-hooks` removes it.\n"
+        + guard
+        + f'{command} --project "$(git rev-parse --show-toplevel)" remind || true\n'
+    )
+
+
+def hook_writes(project: str | Path, remove: bool) -> list[tuple[Path, str | None]]:
+    """Plan the hook files. Refuse to replace a hook that install did not write."""
+    folder = hooks_folder(project)
+    writes: list[tuple[Path, str | None]] = []
+    for name in GIT_HOOKS:
+        path = folder / name
+        owned = path.is_file() and HOOK_SIGNATURE in path.read_text(errors="replace")
+        if path.exists() and not owned:
+            if remove:
+                continue
+            raise ValueError(f"{path} exists. Add the reminder to it yourself.")
+        text = None if remove else hook_script(name)
+        if not unchanged(path, text):
+            writes.append((path, text))
+    return writes
+
+
 def write_or_restore(writes: list[tuple[Path, str | None]]) -> None:
     """Write or remove each file. If a step fails, restore the files already changed."""
     done: list[tuple[Path, str | None, bool]] = []
@@ -464,6 +556,8 @@ def install_repository(
     drop_catalog: bool = False,
     agents: tuple[str, ...] = ("codex",),
     git_exclude: bool = True,
+    link_command: bool = False,
+    git_hooks: bool = False,
 ) -> dict[str, object]:
     """Install or remove the integration, and write the repository settings.
 
@@ -471,6 +565,8 @@ def install_repository(
     fails, restore the files already written. Removal keeps the settings file, because
     it belongs to the store that the worktrees share. With git_exclude, the agent files
     go into the exclude file of the repository. Removal always takes them out.
+    link_command adds or removes the user command link, and git_hooks the reminder
+    hooks of the repository.
     """
     root = Path(git(project, "rev-parse", "--show-toplevel"))
     folder = store_folder(project)
@@ -514,6 +610,11 @@ def install_repository(
         text = exclude_text(exclude, add, drop)
         if not unchanged(exclude, text):
             writes.append((exclude, text))
+    hooks = hook_writes(project, remove) if git_hooks else []
+    writes += hooks
+    link = command_link()
+    if link_command and not remove and (problem := link_problem(link)):
+        raise ValueError(problem)
     result: dict[str, object] = {}
     if profile and settings is not None:
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -521,6 +622,13 @@ def install_repository(
         result["profile"] = profile
         result["settings"] = settings
     write_or_restore(writes)
+    for path, text in hooks:
+        if text is not None:
+            path.chmod(0o755)
+    if git_hooks:
+        result["git_hooks"] = [str(hooks_folder(project) / name) for name in GIT_HOOKS]
+    if link_command:
+        result.update(update_link(link, remove))
     result["command"] = cli_command()
     if settings is None:
         try:

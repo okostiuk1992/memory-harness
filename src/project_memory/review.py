@@ -9,6 +9,7 @@ import shlex
 import subprocess
 from collections.abc import Callable
 
+from .catalog import catalog_coverage, shared_modules
 from .store import Store
 
 ACTIONS = {
@@ -161,3 +162,52 @@ def decide(
             say(f"Not done: {visible(str(exc))}")
             if "no longer candidate" in str(exc):
                 return True
+
+
+# A saved check counts as old when this many commits came after the run that saved it.
+OLD_CHECK_COMMITS = 20
+
+
+def reminder(store: Store) -> str:
+    """Return one line about the work that waits for the user, or an empty string."""
+    parts = []
+    candidates = store.one(
+        "SELECT count(*) AS n FROM memories WHERE status='candidate'"
+    )["n"]
+    if candidates:
+        parts.append(f"{candidates} candidates to review (project-memory review)")
+    aliases = len(store.alias_proposals())
+    if aliases:
+        parts.append(f"{aliases} alias proposals (project-memory aliases list)")
+    if store.nodes:
+        path = store.catalog_path()
+        coverage = catalog_coverage(store.root, store.nodes, shared_modules(path))
+        uncovered = coverage["uncovered_modules"]
+        if uncovered:
+            parts.append(f"modules without a domain: {', '.join(uncovered[:3])}")
+        if coverage["stale_module_aliases"] or coverage["stale_shared_modules"]:
+            parts.append("catalog names removed modules (project-memory catalog-check)")
+    checks = store.stored_checks()
+    old = 0
+    if checks:
+        # One Git call for all checks. A revision outside the recent commits, or one
+        # that this clone does not have, makes the check old.
+        recent = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(store.root),
+                "rev-list",
+                "-n",
+                str(OLD_CHECK_COMMITS),
+                "HEAD",
+            ],
+            capture_output=True,
+            text=True,
+        ).stdout.split()
+        old = sum(1 for check in checks if check["revision"] not in recent)
+    if old:
+        parts.append(
+            f"{old} saved checks ran {OLD_CHECK_COMMITS}+ commits ago (project-memory recheck)"
+        )
+    return "project-memory: " + "; ".join(parts) if parts else ""

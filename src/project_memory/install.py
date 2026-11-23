@@ -7,6 +7,7 @@ other entries of the file. A second install with the same Python changes nothing
 import json
 import os
 import shlex
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -470,6 +471,43 @@ def update_link(link: Path, remove: bool) -> dict[str, object]:
         Path(p).expanduser().resolve() == link.parent.resolve() for p in folders
     )
     return {"link": str(link), "linked": True, "on_path": on_path}
+
+
+def command_state(agents: tuple[str, ...]) -> dict[str, object]:
+    """Report whether `project-memory` on PATH runs this install, and how to fix it.
+
+    The hooks run this install by its full path. Another install on PATH reads and
+    writes the same store with different code. agents are the agents that this
+    worktree has, so the suggested install command keeps them.
+    """
+    target = link_target()
+    found = shutil.which("project-memory")
+    if found and target.exists() and Path(found).resolve() == target.resolve():
+        return {"command_on_path": True}
+    link = command_link()
+    agent = "all" if set(agents) == set(AGENTS) else (agents[0] if agents else "codex")
+    relink = f"`{cli_command()} install --agent {agent} --link-command`"
+    entries = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    if found:
+        hint = (
+            f"PATH runs {found}, which is a different installation. "
+            f"The hooks use {cli_command()}."
+        )
+    elif link.is_symlink() and not link.exists():
+        hint = f"{link} is a broken link. Remove it, then run {relink}."
+    elif link.is_symlink() and link.resolve() == target.resolve():
+        named = any(
+            Path(p).expanduser().resolve() == link.parent.resolve() for p in entries
+        )
+        hint = (
+            f"PATH names {link.parent} with a literal ~. zsh does not expand it. "
+            "Use the full path."
+            if named
+            else f"Add {link.parent} to PATH."
+        )
+    else:
+        hint = link_problem(link) or f"Run {relink} in this repository."
+    return {"command_on_path": False, "command_hint": hint}
 
 
 # The reminder hook prints what waits for the user after a pull or a branch change.

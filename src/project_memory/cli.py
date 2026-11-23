@@ -29,6 +29,7 @@ from .install import (
     agent_paths,
     catalog_warnings,
     cli_command,
+    command_state,
     install_repository,
     installed,
     not_ignored,
@@ -765,6 +766,9 @@ def main():
             },
             # The same checks as install: the catalog, sqlite-vec, and the worker.
             "command": cli_command(),
+            **command_state(
+                tuple(agent for agent in AGENTS if installed(s.root, agent))
+            ),
             "problems": profile_problems(effective, s.root),
             "warnings": catalog_warnings(effective, s.root),
             "pending_aliases": len(s.alias_proposals()),

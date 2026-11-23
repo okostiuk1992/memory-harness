@@ -74,7 +74,7 @@ A committed `.memory/domains.json` is the best home for a catalog, because the t
 project-memory install --link-command --git-hooks
 ```
 
-`--link-command` adds the link `~/.local/bin/project-memory` to the command of this installation. Most shells have this folder on the `PATH`. The result reports `on_path`. The installer refuses to replace a file, or a link to another installation. `uninstall --link-command` removes only the link to this installation.
+`--link-command` adds the link `~/.local/bin/project-memory` to the command of this installation. Most shells have this folder on the `PATH`. The result reports `on_path`. The installer refuses to replace a file, or a link to another installation. `uninstall --link-command` removes only the link to this installation. Later, `doctor` reports `command_on_path`: whether `project-memory` on your `PATH` runs the same installation as the hooks. If it does not, `command_hint` tells you what to do. For example, it names another installation that takes the name, or a missing `PATH` folder.
 
 `--git-hooks` adds `post-merge` and `post-checkout` hooks to the shared Git hooks folder, so every worktree gets them. After a pull or a branch change, a hook runs `project-memory remind`. That command prints one line only when something waits for you:
 
@@ -83,6 +83,16 @@ project-memory: 3 candidates to review (project-memory review); 1 alias proposal
 ```
 
 The line can also name modules without a domain, catalog entries for removed modules, and saved checks that ran 20 or more commits ago. `remind` reads the store and the catalog. It never runs a check, because a check can be slow or need services. It creates no store when the repository has none. A hook never makes the Git command fail. The installer refuses to replace a hook that it did not write. It also refuses when `core.hooksPath` points outside the Git folder of the repository. Such a folder holds team files or hooks of other repositories. `uninstall --git-hooks` removes the hooks.
+
+### Maintain the catalog
+
+Do these steps when a reminder names them, or when you change modules:
+
+1. For candidates to review, run `project-memory review`.
+2. For alias proposals, run `project-memory aliases list`. Accept or reject each proposal.
+3. For modules without a domain, or catalog entries for removed modules, run `project-memory catalog-check`. Fix each entry in `uncovered_modules`, `stale_module_aliases`, and `stale_shared_modules`.
+4. After you edit the catalog, run `project-memory catalog-check --prompt "..."` with the words of a typical task. Read `overlaps` and the domains of each prompt.
+5. Commit the catalog changes through a pull request.
 
 ### Domain aliases from tasks
 

@@ -12,7 +12,16 @@ from importlib import resources
 from pathlib import Path
 from typing import TypedDict
 
-from .catalog import MODEL, REV, catalog_overlaps, classify, draft_catalog, worker
+from .catalog import (
+    MODEL,
+    REV,
+    catalog_coverage,
+    catalog_overlaps,
+    classify,
+    draft_catalog,
+    shared_modules,
+    worker,
+)
 from . import notes
 from .install import (
     AGENTS,
@@ -641,6 +650,7 @@ def main():
             "catalog": str(s.catalog_path()),
             "domains": len(s.nodes),
             "overlaps": catalog_overlaps(s.nodes),
+            **catalog_coverage(s.root, s.nodes, shared_modules(s.catalog_path())),
             "prompts": [{"prompt": text, "scopes": labels(text)} for text in a.prompt],
             "recent": {
                 "tasks": len(recent),

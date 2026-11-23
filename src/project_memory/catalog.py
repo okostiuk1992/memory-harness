@@ -69,12 +69,21 @@ def read_catalog(path: Path) -> dict[str, dict[str, Any]]:
         raise ValueError(f"The catalog {path} is not valid: {exc}") from exc
 
 
+def shared_modules(path: Path) -> list[str]:
+    """Return the modules that the catalog marks as shared. read_catalog checks them."""
+    data = json.loads(path.read_text()) if path.is_file() else {}
+    return list(data.get("shared_modules", []))
+
+
 def checked_catalog(data: object) -> dict[str, dict[str, Any]]:
     if not isinstance(data, dict):
         raise ValueError("A catalog is a JSON object.")
     version = data.get("version")
     if type(version) is not int or version != 1:
         raise ValueError("Unsupported domain catalog version.")
+    shared = data.get("shared_modules", [])
+    if not isinstance(shared, list) or not all(isinstance(m, str) for m in shared):
+        raise ValueError("shared_modules must be a list of module names.")
     domains = data.get("domains")
     if not isinstance(domains, list) or not all(valid_domain_node(n) for n in domains):
         raise ValueError(
@@ -106,6 +115,32 @@ def domain_name(module: str) -> str:
     return module.replace("_", " ").replace("-", " ").strip().capitalize()
 
 
+def project_modules(root: Path) -> list[tuple[str, str, tuple[str, ...]]]:
+    """Return each tracked Python module that can hold project rules.
+
+    Each item is the file, the module name, and the subpackage folders below the
+    package. Tests, migrations, scripts, and private modules are left out.
+    """
+    files = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True
+    ).split("\0")
+    modules = []
+    for file in sorted(f for f in files if f):
+        parts = Path(file).parts
+        if parts[0] == "src":
+            parts = parts[1:]
+        module = Path(parts[-1]).stem
+        if (
+            len(parts) < 2
+            or DRAFT_SKIPPED_FOLDERS.intersection(parts[:-1])
+            or module in DRAFT_SKIPPED_FILES
+            or module.startswith(("_", "test_"))
+        ):
+            continue
+        modules.append((file, module, tuple(parts[1:-1])))
+    return modules
+
+
 def draft_catalog(root: Path) -> dict[str, Any]:
     """Propose one domain for each Python module that Git tracks, for the user to edit.
 
@@ -114,23 +149,9 @@ def draft_catalog(root: Path) -> dict[str, Any]:
     module classifier matches a module name in a prompt to the domain ID. Add a
     description and aliases in the words that tasks use.
     """
-    files = subprocess.check_output(
-        ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True
-    ).split("\0")
     domains: dict[str, dict[str, Any]] = {}
     skipped: list[str] = []
-    for file in sorted(f for f in files if f):
-        parts = Path(file).parts
-        if parts[0] == "src":
-            parts = parts[1:]
-        folders, module = parts[1:-1], Path(parts[-1]).stem
-        if (
-            len(parts) < 2
-            or DRAFT_SKIPPED_FOLDERS.intersection(parts[:-1])
-            or module in DRAFT_SKIPPED_FILES
-            or module.startswith(("_", "test_"))
-        ):
-            continue
+    for file, module, folders in project_modules(root):
         if not usable_domain_id(module):
             skipped.append(file)
             continue
@@ -269,12 +290,62 @@ def rule_labels(prompt, nodes):
     return kind, labels or ["unknown"]
 
 
-def module_scopes(prompt, nodes):
-    """Return the domains whose ID, name, or alias names a Python module in the prompt."""
+def module_names(nodes: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """Map each ID, name, and alias to its domain, as the module classifier reads them."""
     names = {}
     for key, node in nodes.items():
         for alias in [key, node["name"], *node.get("aliases", [])]:
             names[alias.casefold()] = key
+    return names
+
+
+def tracked_python_names(root: Path) -> set[str]:
+    """Return the casefolded names of all tracked Python modules and their folders."""
+    files = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True
+    ).split("\0")
+    names: set[str] = set()
+    for file in filter(None, files):
+        path = Path(file)
+        names.update(part.casefold() for part in path.parent.parts)
+        names.add(path.stem.casefold())
+    return names
+
+
+def catalog_coverage(
+    root: Path, nodes: dict[str, dict[str, Any]], shared: list[str]
+) -> dict[str, list[Any]]:
+    """Find modules that no domain names, and module names that no module has.
+
+    A module is covered when a domain ID, name, or alias, or a shared module entry,
+    names the module or one of its package folders. A shared module or package holds
+    the rules of many domains. An alias in snake_case counts as a module name, so it
+    is stale when no tracked module or folder has that name.
+    """
+    names = set(module_names(nodes))
+    shared_names = {m.casefold() for m in shared}
+    known = names | shared_names
+    present = tracked_python_names(root)
+    return {
+        "uncovered_modules": [
+            file
+            for file, module, folders in project_modules(root)
+            if not known.intersection(n.casefold() for n in (module, *folders))
+        ],
+        "stale_module_aliases": [
+            {"domain": key, "alias": alias}
+            for key, node in nodes.items()
+            for alias in node.get("aliases", [])
+            if re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)+", alias, re.I)
+            and alias.casefold() not in present
+        ],
+        "stale_shared_modules": [m for m in shared if m.casefold() not in present],
+    }
+
+
+def module_scopes(prompt, nodes):
+    """Return the domains whose ID, name, or alias names a Python module in the prompt."""
+    names = module_names(nodes)
     modules = re.findall(r"([\w-]+)\.py\b", prompt)
     return sorted({names[m.casefold()] for m in modules if m.casefold() in names})
 

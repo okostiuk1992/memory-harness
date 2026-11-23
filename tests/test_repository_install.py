@@ -1122,6 +1122,81 @@ class CatalogCheckTests(RepositoryFixture):
         doctor = json.loads(self.cli(self.main, "doctor").stdout)
         self.assertEqual(doctor["warnings"], [])
 
+    def test_coverage_of_modules_and_module_aliases(self):
+        for name in (
+            "pkg/billing.py",
+            "pkg/ledger.py",
+            "pkg/models.py",
+            "tests/test_x.py",
+        ):
+            path = self.main / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("")
+        git("-C", str(self.main), "add", ".")
+        self.catalog.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "shared_modules": ["models", "gone"],
+                    "domains": [
+                        {
+                            "id": "billing",
+                            "name": "Billing",
+                            "aliases": ["old_invoices"],
+                        },
+                    ],
+                }
+            )
+        )
+        report = json.loads(self.cli(self.main, "catalog-check").stdout)
+        self.assertEqual(report["uncovered_modules"], ["pkg/ledger.py"])
+        self.assertEqual(
+            report["stale_module_aliases"],
+            [{"domain": "billing", "alias": "old_invoices"}],
+        )
+        self.assertEqual(report["stale_shared_modules"], ["gone"])
+
+    def test_coverage_compares_names_like_the_classifier(self):
+        for name in (
+            "pkg/Foo_Bar.py",
+            "pkg/Ledger.py",
+            "scripts/run_eval.py",
+            "pkg/shared_models/__init__.py",
+            "pkg/shared_models/user.py",
+        ):
+            path = self.main / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("")
+        git("-C", str(self.main), "add", ".")
+        self.catalog.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "shared_modules": ["ledger", "shared_models"],
+                    "domains": [
+                        {"id": "x", "name": "X", "aliases": ["foo_bar", "run_eval"]},
+                    ],
+                }
+            )
+        )
+        report = json.loads(self.cli(self.main, "catalog-check").stdout)
+        self.assertEqual(
+            (
+                report["uncovered_modules"],
+                report["stale_module_aliases"],
+                report["stale_shared_modules"],
+            ),
+            ([], [], []),
+        )
+
+    def test_shared_modules_must_be_names(self):
+        self.catalog.write_text(
+            json.dumps({"version": 1, "shared_modules": "x", "domains": []})
+        )
+        run = self.cli(self.main, "catalog-check")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("shared_modules must be a list", run.stderr)
+
     def test_unreadable_catalog_is_a_message(self):
         self.catalog.write_text(json.dumps({"version": 1, "domains": [{"id": "x"}]}))
         run = self.cli(self.main, "catalog-check")

@@ -218,7 +218,15 @@ def overlapping_domain(
             elif child_of_words:
                 clash = other <= words
             else:
-                clash = other <= words or words <= other
+                # A background label inside a foreground label is safe: the rules drop
+                # the background domain. The reverse hides the background domain.
+                inside_words = other <= words and not (
+                    is_background(nodes, key) and not is_background(nodes, domain)
+                )
+                around_words = words <= other and not (
+                    is_background(nodes, domain) and not is_background(nodes, key)
+                )
+                clash = inside_words or around_words
             if clash:
                 return key
     return None
@@ -262,13 +270,17 @@ def tagged_scopes(prompt, nodes):
     return scope_ids(nodes, tags) if tags else None
 
 
+def is_background(nodes: dict[str, dict[str, Any]], key: str) -> bool:
+    return bool(nodes.get(key, {}).get("background"))
+
+
 def foreground(nodes, labels):
     """Drop background domains when the task also names another domain.
 
     A background domain is a data-model noun or a technical layer, such as users or api.
     Most prompts name one, so it labels a task only when no other domain matches.
     """
-    kept = [k for k in labels if not nodes.get(k, {}).get("background")]
+    kept = [k for k in labels if not is_background(nodes, k)]
     return kept if kept else labels
 
 
@@ -284,6 +296,9 @@ def rule_labels(prompt, nodes):
             words = set(terms(alias))
             if words and words <= scope_words:
                 matched.setdefault(key, set()).update(words)
+    # Drop background matches first, so a background child cannot hide its parent.
+    if any(not is_background(nodes, k) for k in matched):
+        matched = {k: v for k, v in matched.items() if not is_background(nodes, k)}
     labels = []
     for key in matched:
         children = [k for k in matched if nodes[k].get("parent") == key]
@@ -298,7 +313,7 @@ def rule_labels(prompt, nodes):
             )
         ):
             labels.append(key)
-    return kind, foreground(nodes, labels) or ["unknown"]
+    return kind, labels or ["unknown"]
 
 
 def module_names(nodes: dict[str, dict[str, Any]]) -> dict[str, str]:
@@ -448,15 +463,21 @@ def classify(
     if explicit is None:
         explicit = tagged_scopes(prompt, nodes)
     classifier = os.environ.get("MEMORY_CLASSIFIER", "rules")
-    from_modules = (
+    # Module names count when the rules found no domain, or only background domains.
+    weak_rules = scopes == ["unknown"] or all(is_background(nodes, k) for k in scopes)
+    from_modules = False
+    if (
         classifier == MODULE_CLASSIFIER
         and mode in ("laya", "domain")
         and explicit is None
-        and scopes == ["unknown"]
-    )
-    if from_modules:
-        scopes = foreground(nodes, module_scopes(prompt, nodes)) or scopes
-        from_modules = scopes != ["unknown"]
+        and weak_rules
+    ):
+        named = [k for k in module_scopes(prompt, nodes) if k not in scopes]
+        if named:
+            ruled = [k for k in scopes if k != "unknown"]
+            combined = foreground(nodes, [*named, *ruled])
+            from_modules = combined != ruled
+            scopes = combined
     requested = scope_ids(nodes, explicit if explicit is not None else scopes)
     model_nodes = nodes if mode == "domain" and explicit is None else {}
     # Each label records its source, so an evaluation can attribute it to Laya or to keywords.

@@ -11,7 +11,7 @@ from importlib import resources
 from pathlib import Path
 from typing import TypedDict
 
-from .catalog import MODEL, REV, draft_catalog, worker
+from .catalog import MODEL, REV, classify, draft_catalog, worker
 from . import notes
 from .install import (
     AGENTS,
@@ -30,6 +30,7 @@ from .store import (
     RecallResult,
     Store,
     apply_settings,
+    domain_proposals_setting,
     git,
     read_settings,
 )
@@ -126,6 +127,8 @@ def hook(request: object, mode: str = "domain", host: str = "codex") -> str:
     # CLAUDE_PROJECT_DIR is the folder where the session started, like the MCP server.
     project = (host == "claude" and os.getenv("CLAUDE_PROJECT_DIR")) or payload["cwd"]
     apply_settings(project)
+    # Check the setting before any write, so a bad value skips the whole prompt.
+    ask_aliases = domain_proposals_setting()
     store = Store(project)
     prompt = payload["prompt"]
     store.start(task, prompt, mode)
@@ -143,7 +146,23 @@ def hook(request: object, mode: str = "domain", host: str = "codex") -> str:
     result = prompt_recall(
         store, payload["cwd"], task, prompt, mode, payload["turn_id"]
     )
-    return context(result)
+    text = context(result)
+    # The task keeps the labels of its first prompt. Classify this prompt again.
+    if ask_aliases and store.nodes:
+        if classify(prompt, store.nodes, "domain")["scopes"] == ["unknown"]:
+            text += "\n" + alias_request(task, store.nodes)
+    return text
+
+
+def alias_request(task: str, nodes: dict) -> str:
+    """Ask for the words of this prompt when they named no catalog domain."""
+    return (
+        "No catalog domain matched this prompt. Catalog domain IDs: "
+        + ", ".join(sorted(nodes))
+        + ". If the work belongs to one of them, call project_memory.propose_aliases "
+        f"once with task {task}, that domain ID, and 1 to 3 short phrases from this "
+        "prompt that name the domain. Do not propose generic words."
+    )
 
 
 def context(result: RecallResult) -> str:
@@ -201,6 +220,22 @@ def mcp(project):
     def inspect(memory: int) -> str:
         """Read a record and its verification evidence from this project."""
         return compact(Store(project).inspect(memory))
+
+    try:
+        ask_aliases = domain_proposals_setting()
+    except ValueError as exc:
+        # Recall, submit, and inspect still work. The hook reports the same error.
+        print(
+            f"Project memory: {exc} The server has no propose_aliases tool.",
+            file=sys.stderr,
+        )
+        ask_aliases = False
+    if ask_aliases:
+
+        @server.tool(structured_output=False)
+        def propose_aliases(task: str, domain: str, aliases: list[str]) -> str:
+            """Propose phrases from the prompt that name a catalog domain. The user reviews them."""
+            return compact(Store(project).propose_aliases(task, domain, aliases))
 
     server.run(transport="stdio")
 
@@ -306,6 +341,11 @@ def main():
                 choices=PROFILES,
                 help="Write these settings for every worktree of the repository.",
             )
+            p.add_argument(
+                "--no-git-exclude",
+                action="store_true",
+                help="Do not add the agent files to the exclude file of the repository.",
+            )
             which = p.add_mutually_exclusive_group()
             which.add_argument(
                 "--catalog",
@@ -316,6 +356,12 @@ def main():
                 action="store_true",
                 help="Remove the saved catalog path from the settings. Needs --profile.",
             )
+    p = sub.add_parser(
+        "aliases",
+        description="Review the aliases that agents proposed for catalog domains.",
+    )
+    p.add_argument("action", choices=("list", "accept", "reject"))
+    p.add_argument("proposals", type=int, nargs="*")
     sub.add_parser(
         "catalog-draft",
         description="Print a draft domain catalog with one domain for each Python module.",
@@ -489,6 +535,7 @@ def main():
                 catalog_path=catalog_path,
                 drop_catalog=drop_catalog,
                 agents=AGENTS if a.agent == "all" else (a.agent,),
+                git_exclude=not getattr(a, "no_git_exclude", False),
             )
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             print(f"project-memory {a.op}: {exc}", file=sys.stderr)
@@ -556,6 +603,15 @@ def main():
         if not all(r["passed"] for r in result):
             raise SystemExit(1)
         return
+    elif a.op == "aliases":
+        if a.action == "list":
+            if a.proposals:
+                parser.error("aliases list takes no proposal IDs.")
+            result = s.alias_proposals()
+        else:
+            if not a.proposals:
+                parser.error(f"aliases {a.action} needs proposal IDs.")
+            result = [s.decide_alias(i, a.action == "accept") for i in a.proposals]
     elif a.op == "stats":
         result = s.utility()
     elif a.op == "outcome":
@@ -577,8 +633,6 @@ def main():
             for t in ("tasks", "events", "outcomes", "policy", "costs")
         }
     elif a.op == "doctor":
-        from .catalog import classify
-
         found = None if settings_error else read_settings(s.folder)
         effective = {k: os.environ[k] for k in PROFILE_SETTINGS if k in os.environ}
         path = s.folder / SETTINGS_FILE
@@ -607,6 +661,7 @@ def main():
             },
             # The same checks as install: the catalog, sqlite-vec, and the worker.
             "problems": profile_problems(effective, s.root),
+            "pending_aliases": len(s.alias_proposals()),
             "worktrees": [worktree_state(root) for root in worktrees(a.project)],
         }
     else:

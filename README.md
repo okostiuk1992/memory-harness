@@ -33,7 +33,7 @@ project-memory install
 project-memory doctor
 ```
 
-Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. A second install replaces its entries where they are and keeps the order of the other entries. The install result and `doctor` list in `not_ignored` each agent file that Git does not ignore, tracked or not. These files hold the path of the harness Python, so keep them out of commits. Run `project-memory uninstall` to remove the integration.
+Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. A second install replaces its entries where they are and keeps the order of the other entries. These files hold the path of the harness Python, so Git must not commit them. The installer adds them to `info/exclude` in the shared Git directory. This file applies to every worktree, and Git never commits it. Use `--no-git-exclude` to skip this step. `uninstall` removes the entries of the agents that it removes. The install result and `doctor` list in `not_ignored` each agent file that Git does not ignore. A tracked file stays in this list, because an exclude entry has no effect on it. Run `project-memory uninstall` to remove the integration.
 
 ### Repository settings and worktrees
 
@@ -52,9 +52,21 @@ project-memory doctor
 | Profile | Settings |
 |---|---|
 | `default` | None. The package defaults apply. |
-| `guarded` | `MEMORY_CLASSIFIER=rules-modules`, `MEMORY_RETRIEVAL=hybrid`, `MEMORY_VECTOR_GUARD=on` |
+| `guarded` | `MEMORY_CLASSIFIER=rules-modules`, `MEMORY_RETRIEVAL=hybrid`, `MEMORY_VECTOR_GUARD=on`, `MEMORY_DOMAIN_PROPOSALS=on` |
 
 `--catalog` saves the absolute path of the catalog as `MEMORY_CATALOG`. A relative path on the command line starts at the current folder. A later `install --profile` keeps the saved catalog path and `MEMORY_SOCKET`. Use `--no-catalog` to remove the saved catalog path. Before it writes, the installer checks the catalog. For the `guarded` profile, it also checks that sqlite-vec loads and that the worker answers an embed request. If a check fails, or one worktree has a conflict, the installer changes no file. If a write fails, the installer restores the files that it changed. `uninstall` removes the hook and MCP entries and keeps the settings file. It creates no file in a worktree without the integration. It removes a file that holds nothing after the removal. A new worktree has no integration until you run `install` in it. `doctor` lists the worktrees without one. It also reports a settings file that it cannot read. It runs the same checks as the installer and lists each problem.
+
+### Domain aliases from tasks
+
+The keyword rules label a task with a domain when the prompt contains all words of the domain name or of one of its aliases. A draft catalog has no aliases. With `MEMORY_DOMAIN_PROPOSALS=on`, the prompt hook adds a request when no domain matched. The request lists the domain IDs. It asks the agent to call the MCP tool `propose_aliases` with 1 to 3 phrases from the prompt, if the work belongs to a domain. A proposal changes no retrieval until you accept it.
+
+```sh
+project-memory aliases list
+project-memory aliases accept 3 5
+project-memory aliases reject 4
+```
+
+`accept` adds the alias to the catalog that is in effect. A catalog in the repository changes in the current worktree only, so commit it to share the alias. `doctor` shows the number of pending proposals in `pending_aliases`. The store keeps the lowercase words of each phrase. It skips a phrase of generic words and a phrase that the domain already has. It also skips a phrase that overlaps the name or an alias of another domain. Such a phrase would make the keyword rules label two domains. Set `MEMORY_DOMAIN_PROPOSALS` through the profile, not only in the shell. The MCP server reads the settings file when it starts, and it adds the `propose_aliases` tool only when the setting is on. A new setting changes the Codex MCP entry, so run `install` again after you update the harness. Aliases from commit subjects and class names gave many wrong terms on a real repository, so the harness does not generate them.
 
 ### Claude Code
 
@@ -69,7 +81,7 @@ For Claude Code, the installer writes two files in each worktree:
 - The prompt hook goes into `.claude/settings.local.json`, the personal settings file.
 - The MCP server goes into `.mcp.json`.
 
-The installer keeps the other entries in both files. It owns only the `project_memory` server entry that has its `PROJECT_MEMORY_INSTALL` marker. It refuses to replace a different `project_memory` entry, and `uninstall` keeps that entry. The server entry passes `MEMORY_STATE` to the server, and an empty value selects the default store. Both entries hold the path of the harness Python. Add `.mcp.json` to your global Git ignore file if your repository does not commit it.
+The installer keeps the other entries in both files. It owns only the `project_memory` server entry that has its `PROJECT_MEMORY_INSTALL` marker. It refuses to replace a different `project_memory` entry, and `uninstall` keeps that entry. The server entry passes `MEMORY_STATE` to the server, and an empty value selects the default store. Both entries hold the path of the harness Python. If your team commits `.mcp.json`, keep the `project_memory` entry out of your commits.
 
 Claude Code reloads the hook when the settings file changes. It asks you to approve the `project_memory` server from `.mcp.json` in the next interactive session. The installer does not approve the server for you. The hook takes the task ID from `session_id` and the turn from `prompt_id`. Claude Code sends the shell folder as `cwd`, so the hook selects the store from `CLAUDE_PROJECT_DIR`, the folder where the session started. `doctor` shows the Codex and the Claude Code state of each worktree. An agent counts as installed when a new install would change nothing. The `outcome` command reads token costs only from Codex transcripts. For a Claude Code task, give `--uncached-input-tokens`.
 

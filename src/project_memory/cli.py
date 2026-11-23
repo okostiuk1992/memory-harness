@@ -23,6 +23,7 @@ from .catalog import (
     worker,
 )
 from . import notes
+from .review import review, run_check
 from .install import (
     AGENTS,
     agent_paths,
@@ -222,10 +223,11 @@ def mcp(project):
         scopes: list[str] | None = None,
         kind: str = "fact",
         example: str | None = None,
+        check: list[str] | None = None,
     ) -> str:
-        """Submit a candidate with evidence. For a business rule, use kind=rule and propose one concrete input and expected result."""
+        """Submit a candidate with evidence. For a business rule, use kind=rule and propose one concrete input and expected result. If a test proves the claim, give its command as an argument list in check. The user reads it before it runs."""
         return compact(
-            Store(project).submit(task, text, evidence, scopes, kind, example)
+            Store(project).submit(task, text, evidence, scopes, kind, example, check)
         )
 
     @server.tool(structured_output=False)
@@ -448,6 +450,15 @@ def main():
     p.add_argument("--scope", action="append")
     p.add_argument("--kind", default="fact")
     p.add_argument("--example")
+    p.add_argument(
+        "--check-command",
+        help="A test command that proves the claim. The user reviews it before it runs.",
+    )
+    sub.add_parser(
+        "review",
+        description="Review candidate records one by one. Run their proposed checks, "
+        "accept them with a proof, or reject them.",
+    )
     for op in ("verify", "inspect", "forget", "restore", "pin", "unpin", "scope"):
         p = sub.add_parser(op)
         p.add_argument("memory", type=int)
@@ -586,7 +597,8 @@ def main():
     if a.op == "start":
         result = s.start(a.task, a.prompt, a.mode, a.scope)
     elif a.op == "submit":
-        result = s.submit(a.task, a.text, a.evidence, a.scope, a.kind, a.example)
+        check = shlex.split(a.check_command) if a.check_command else None
+        result = s.submit(a.task, a.text, a.evidence, a.scope, a.kind, a.example, check)
     elif a.op == "recall":
         result = s.recall(a.task, a.query, stuck=a.stuck)
     elif a.op == "list":
@@ -608,12 +620,9 @@ def main():
             parser.error(
                 "Select an eligible record and specify its verification command."
             )
-        checked = subprocess.run(cmd, cwd=s.root)
-        proof = "Exit code " + str(checked.returncode) + " from " + shlex.join(cmd)
-        if checked.returncode:
-            raise SystemExit(checked.returncode)
-        result = s.edit(a.memory, "verify", proof, example=a.example)
-        s.save_check(a.memory, cmd)
+        code, result = run_check(s, a.memory, cmd, a.example)
+        if code:
+            raise SystemExit(code)
     elif a.op == "recheck":
         head = s.head()
         result = []
@@ -633,6 +642,13 @@ def main():
         # A failed recheck reports drift. The operator decides whether to forget or replace the record.
         if not all(r["passed"] for r in result):
             raise SystemExit(1)
+        return
+    elif a.op == "review":
+        counts = review(s, input, print)
+        print(
+            f"Accepted {counts['accepted']}, rejected {counts['rejected']}, "
+            f"skipped {counts['skipped']}. {len(s.candidates())} candidates wait."
+        )
         return
     elif a.op == "catalog-check":
 

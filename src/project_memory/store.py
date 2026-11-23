@@ -73,6 +73,8 @@ CREATE TABLE IF NOT EXISTS checks(memory INTEGER PRIMARY KEY REFERENCES memories
  command TEXT NOT NULL, revision TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS host_turns(task TEXT REFERENCES tasks(id),session TEXT,turn TEXT,transcript TEXT,
  PRIMARY KEY(session,turn));
+CREATE TABLE IF NOT EXISTS proposed_checks(memory INTEGER PRIMARY KEY REFERENCES memories(id),
+ command TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS alias_proposals(id INTEGER PRIMARY KEY, task TEXT REFERENCES tasks(id),
  domain TEXT NOT NULL, alias TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', UNIQUE(domain,alias));
 CREATE INDEX IF NOT EXISTS events_task_seq ON events(task,seq);
@@ -145,6 +147,27 @@ def domain_proposals_setting() -> bool:
     if value not in ("off", "on"):
         raise ValueError("MEMORY_DOMAIN_PROPOSALS must be off or on.")
     return value == "on"
+
+
+# A proposed check is an argument list. The user reads it before it runs.
+CHECK_MAX_PARTS, CHECK_MAX_CHARS = 32, 2000
+
+
+def checked_command(command: object) -> list[str]:
+    """Validate a proposed check command. It runs without a shell."""
+    if (
+        not isinstance(command, list)
+        or not 1 <= len(command) <= CHECK_MAX_PARTS
+        or not all(isinstance(part, str) and part for part in command)
+        # A control character can hide part of the command on the screen of the user.
+        or not all(part.isprintable() for part in command)
+        or sum(len(part) for part in command) > CHECK_MAX_CHARS
+    ):
+        raise ValueError(
+            f"Give the check as 1 to {CHECK_MAX_PARTS} non-empty, printable arguments "
+            f"of at most {CHECK_MAX_CHARS} characters in total."
+        )
+    return list(command)
 
 
 # prompt_query adds these lines to a prompt. The rest is the words of the user.
@@ -654,11 +677,26 @@ class Store:
         return {**row, "status": status}
 
     def inspect(self, memory):
-        return self.one(
-            """SELECT m.*, x.proposed AS proposed_example, x.verified AS example
-            FROM memories m LEFT JOIN examples x ON x.memory=m.id WHERE m.id=?""",
+        record = self.one(
+            """SELECT m.*, x.proposed AS proposed_example, x.verified AS example,
+            c.command AS proposed_check FROM memories m
+            LEFT JOIN examples x ON x.memory=m.id
+            LEFT JOIN proposed_checks c ON c.memory=m.id WHERE m.id=?""",
             (memory,),
         )
+        if record and record["proposed_check"]:
+            record["proposed_check"] = json.loads(record["proposed_check"])
+        return record
+
+    def candidates(self) -> list[dict]:
+        """Return the records that wait for review, oldest first."""
+        ids = [
+            row[0]
+            for row in self.db.execute(
+                "SELECT id FROM memories WHERE status='candidate' ORDER BY id"
+            )
+        ]
+        return [self.inspect(memory) for memory in ids]
 
     def start(self, task, prompt, mode="domain", scopes=None):
         if mode not in MODES or not task or not prompt.strip():
@@ -675,7 +713,17 @@ class Store:
             self.one("SELECT labels FROM tasks WHERE id=?", (task,))["labels"]
         )
 
-    def submit(self, task, text, evidence, scopes=None, kind="fact", example=None):
+    def submit(
+        self,
+        task,
+        text,
+        evidence,
+        scopes=None,
+        kind="fact",
+        example=None,
+        check: list[str] | None = None,
+    ):
+        """Record a candidate. A proposed check is stored, and only the user runs it."""
         if (
             not text.strip()
             or not evidence.strip()
@@ -687,6 +735,7 @@ class Store:
             raise ValueError("Invalid memory kind.")
         if example is not None and (not example.strip() or len(example) > 320):
             raise ValueError("Use a concrete example of at most 320 characters.")
+        command = checked_command(check) if check is not None else None
         labels = json.loads(
             self.one("SELECT labels FROM tasks WHERE id=?", (task,))["labels"]
         )
@@ -708,14 +757,35 @@ class Store:
                         "INSERT INTO examples(memory,proposed) VALUES(?,?)",
                         (cur.lastrowid, example.strip()),
                     )
-            return self.one(
+            row = self.one(
                 "SELECT id,status FROM memories WHERE task=? AND text=?",
                 (task, text.strip()),
             )
+            if command is not None and row["status"] == "candidate":
+                # A retry can add a check that the first call left out. It keeps an
+                # existing check, and the reply shows the check that the store holds.
+                self.db.execute(
+                    "INSERT OR IGNORE INTO proposed_checks(memory,command) VALUES(?,?)",
+                    (row["id"], json.dumps(command)),
+                )
+            if command is not None:
+                stored = self.db.execute(
+                    "SELECT command FROM proposed_checks WHERE memory=?", (row["id"],)
+                ).fetchone()
+                row["proposed_check"] = json.loads(stored[0]) if stored else None
+            return row
 
     def edit(
-        self, memory, operation, proof="", replaces=None, scopes=None, example=None
+        self,
+        memory,
+        operation,
+        proof="",
+        replaces=None,
+        scopes=None,
+        example=None,
+        expect: str | None = None,
     ):
+        """Change a record. With expect, refuse when another process changed its status."""
         indexed = None
         if self.retrieval == "hybrid" and operation in ("verify", "restore"):
             # Embed outside the write transaction. The record can only become active here.
@@ -728,6 +798,8 @@ class Store:
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             row = self.inspect(memory)
+            if expect is not None and (row is None or row["status"] != expect):
+                raise ValueError(f"The record is no longer {expect}.")
             if operation == "verify":
                 if example is not None:
                     if not example.strip() or len(example) > 320:

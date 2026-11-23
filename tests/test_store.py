@@ -9,7 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from project_memory.catalog import classify, rule_labels
+from project_memory.catalog import (
+    catalog_overlaps,
+    checked_catalog,
+    classify,
+    rule_labels,
+)
 from project_memory.cli import context, hook
 from project_memory.install import install_repository
 from project_memory.codex import (
@@ -307,6 +312,89 @@ class MemoryTests(ProjectFixture):
         )
         self.assertEqual(
             rule_labels("Apply the return policy to the order.", nodes)[1], ["returns"]
+        )
+
+    def test_background_domains_label_a_task_only_when_nothing_else_matches(self):
+        nodes = {
+            "users": {"name": "Users", "aliases": ["user"], "background": True},
+            "api": {"name": "API", "aliases": ["endpoint"], "background": True},
+            "quotas": {"name": "Quotas", "aliases": ["quota"]},
+        }
+        self.assertEqual(
+            rule_labels("Add an endpoint for the quota of a user.", nodes)[1],
+            ["quotas"],
+        )
+        # Background domains still label a task that names no other domain.
+        self.assertEqual(
+            rule_labels("Add an endpoint that renames a user.", nodes)[1],
+            ["users", "api"],
+        )
+        with patch.dict(os.environ, {"MEMORY_CLASSIFIER": "rules"}):
+            labels = classify(
+                "Add an endpoint for the quota of a user.", nodes, "domain"
+            )
+        self.assertEqual(labels["scopes"], ["quotas"])
+        # An explicit tag still wins.
+        self.assertEqual(
+            classify("Fix @domain(users) quota names.", nodes, "domain")["scopes"],
+            ["users"],
+        )
+        with self.assertRaises(ValueError):
+            checked_catalog(
+                {
+                    "version": 1,
+                    "domains": [{"id": "u", "name": "U", "background": "yes"}],
+                }
+            )
+
+    def test_background_domains_with_modules_families_and_overlaps(self):
+        nodes = {
+            "clusters": {
+                "id": "clusters",
+                "name": "Clusters",
+                "aliases": ["cluster"],
+                "background": True,
+            },
+            "debts": {
+                "id": "debts",
+                "name": "Debts",
+                "aliases": ["debt", "process_debts"],
+            },
+            "quotas": {
+                "id": "quotas",
+                "name": "Quotas",
+                "aliases": ["quota", "cluster quota"],
+            },
+            "billing": {"id": "billing", "name": "Billing"},
+            "billing_api": {
+                "id": "billing_api",
+                "parent": "billing",
+                "name": "Billing API",
+                "background": True,
+            },
+        }
+        # A module name counts when the rules found only background domains.
+        with patch.dict(os.environ, {"MEMORY_CLASSIFIER": "rules-modules"}):
+            labels = classify("Fix process_debts.py for the cluster.", nodes, "domain")
+        self.assertEqual(
+            (labels["scopes"], labels["scope_source"]), (["debts"], "module_name")
+        )
+        # A background child does not hide its foreground parent.
+        self.assertEqual(
+            rule_labels("Fix the billing API for quotas.", nodes)[1],
+            ["quotas", "billing"],
+        )
+        # A foreground alias that contains a background label is not an overlap.
+        self.assertEqual(catalog_overlaps(nodes), [])
+        nodes["clusters"]["aliases"].append("cluster quota limit")
+        # A background alias that contains a foreground label can never win.
+        self.assertIn(
+            {
+                "domain": "clusters",
+                "alias": "cluster quota limit",
+                "also_labels": "quotas",
+            },
+            catalog_overlaps(nodes),
         )
 
     def test_a_task_that_names_a_child_and_its_parent_gets_both(self):

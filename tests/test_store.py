@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from project_memory.catalog import classify, rule_labels
+from project_memory.catalog import checked_catalog, classify, rule_labels
 from project_memory.cli import context, hook
 from project_memory.install import install_repository
 from project_memory.codex import (
@@ -308,6 +308,39 @@ class MemoryTests(ProjectFixture):
         self.assertEqual(
             rule_labels("Apply the return policy to the order.", nodes)[1], ["returns"]
         )
+
+    def test_background_domains_label_a_task_only_when_nothing_else_matches(self):
+        nodes = {
+            "users": {"name": "Users", "aliases": ["user"], "background": True},
+            "api": {"name": "API", "aliases": ["endpoint"], "background": True},
+            "quotas": {"name": "Quotas", "aliases": ["quota"]},
+        }
+        self.assertEqual(
+            rule_labels("Add an endpoint for the quota of a user.", nodes)[1],
+            ["quotas"],
+        )
+        # Background domains still label a task that names no other domain.
+        self.assertEqual(
+            rule_labels("Add an endpoint that renames a user.", nodes)[1],
+            ["users", "api"],
+        )
+        with patch.dict(os.environ, {"MEMORY_CLASSIFIER": "rules"}):
+            labels = classify(
+                "Add an endpoint for the quota of a user.", nodes, "domain"
+            )
+        self.assertEqual(labels["scopes"], ["quotas"])
+        # An explicit tag still wins.
+        self.assertEqual(
+            classify("Fix @domain(users) quota names.", nodes, "domain")["scopes"],
+            ["users"],
+        )
+        with self.assertRaises(ValueError):
+            checked_catalog(
+                {
+                    "version": 1,
+                    "domains": [{"id": "u", "name": "U", "background": "yes"}],
+                }
+            )
 
     def test_a_task_that_names_a_child_and_its_parent_gets_both(self):
         nodes = self.s.nodes

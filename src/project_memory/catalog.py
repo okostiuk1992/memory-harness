@@ -54,6 +54,7 @@ def valid_domain_node(node: object) -> bool:
         and isinstance(node.get("description", ""), str)
         and isinstance(aliases, list)
         and all(isinstance(a, str) for a in aliases)
+        and isinstance(node.get("background", False), bool)
     )
 
 
@@ -88,7 +89,7 @@ def checked_catalog(data: object) -> dict[str, dict[str, Any]]:
     if not isinstance(domains, list) or not all(valid_domain_node(n) for n in domains):
         raise ValueError(
             "Each domain needs a string id and name. A parent, description, or alias "
-            "must be a string."
+            "must be a string. background must be true or false."
         )
     nodes = {n["id"]: n for n in domains}
     if len(nodes) != len(domains):
@@ -261,6 +262,16 @@ def tagged_scopes(prompt, nodes):
     return scope_ids(nodes, tags) if tags else None
 
 
+def foreground(nodes, labels):
+    """Drop background domains when the task also names another domain.
+
+    A background domain is a data-model noun or a technical layer, such as users or api.
+    Most prompts name one, so it labels a task only when no other domain matches.
+    """
+    kept = [k for k in labels if not nodes.get(k, {}).get("background")]
+    return kept if kept else labels
+
+
 def rule_labels(prompt, nodes):
     words = set(terms(prompt))
     scores = {k: len(words.intersection(terms(v))) for k, v in KINDS.items()}
@@ -287,7 +298,7 @@ def rule_labels(prompt, nodes):
             )
         ):
             labels.append(key)
-    return kind, labels or ["unknown"]
+    return kind, foreground(nodes, labels) or ["unknown"]
 
 
 def module_names(nodes: dict[str, dict[str, Any]]) -> dict[str, str]:
@@ -444,7 +455,7 @@ def classify(
         and scopes == ["unknown"]
     )
     if from_modules:
-        scopes = module_scopes(prompt, nodes) or scopes
+        scopes = foreground(nodes, module_scopes(prompt, nodes)) or scopes
         from_modules = scopes != ["unknown"]
     requested = scope_ids(nodes, explicit if explicit is not None else scopes)
     model_nodes = nodes if mode == "domain" and explicit is None else {}
@@ -472,7 +483,7 @@ def classify(
                     reply = parse_classifier_reply(
                         json.loads(stream.readline(1_000_000))
                     )
-            reply["scopes"] = scope_ids(nodes, reply["scopes"])
+            reply["scopes"] = scope_ids(nodes, foreground(nodes, reply["scopes"]))
             result = dict(reply)
             result["kind_source"] = "model"
             result["scope_source"] = "model" if model_nodes else "rules"

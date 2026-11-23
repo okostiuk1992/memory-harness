@@ -45,7 +45,17 @@ project-memory install --all-worktrees --profile guarded --catalog ~/memory/plat
 project-memory doctor
 ```
 
-`catalog-draft` prints one domain for each Python module that Git tracks. A module in a subpackage gets the subpackage as its parent domain. The draft leaves out tests, migrations, and private modules. Add descriptions and aliases in the words that your tasks use before you install the catalog. The `source` field is a note, and the classifier does not read it.
+`catalog-draft` prints one domain for each Python module that Git tracks. A module in a subpackage gets the subpackage as its parent domain. The draft leaves out tests, migrations, and private modules. Add descriptions and aliases in the words that your tasks use before you install the catalog. The `source` field is a note, and the classifier does not read it. A draft works when each module holds one business area. When a few large modules hold many areas, use the draft only as a list of module names. Write business domains yourself, and keep each module name as an alias of its domain.
+
+Check the catalog after each change:
+
+```sh
+project-memory catalog-check --prompt "Fix the refund rounding."
+```
+
+The report names each ID, name, or alias that also labels another domain. A child alias can contain the words of its parent. The rules then keep the parent only when the prompt names it with other words. A child alias that is part of a parent name takes the prompts of the parent, so the report names it. The report gives the domains of each `--prompt`. It also labels the first prompt of the recent tasks in the store, 50 by default, and lists the prompts that matched no domain. Those prompts show the words that your aliases miss.
+
+A committed `.memory/domains.json` is the best home for a catalog, because the team reviews it and every worktree gets it. If `MEMORY_CATALOG` points to another file while the repository tracks `.memory/domains.json`, `install` and `doctor` report a warning. Run `install --profile PROFILE --no-catalog` to use the tracked file. The install result and `doctor` show the full `project-memory` command in `command`. Use it when the command is not on your `PATH`.
 
 `--profile` writes `settings.json` in the store folder, next to `store.sqlite3`. The hook, the MCP server, and the CLI read this file in every worktree, including worktrees that you add later. A variable in the process environment overrides the file. The MCP server reads the file when it starts, so start a new Codex session after you change the settings. `doctor` shows each setting, its source, and each file value that an environment variable hides.
 

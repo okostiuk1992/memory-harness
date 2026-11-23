@@ -397,8 +397,38 @@ def profile_problems(settings: dict[str, str], root: Path) -> list[str]:
             elif not read_catalog(path):
                 problems.append(f"The catalog {path} has no domains.")
         except ValueError as exc:
-            problems.append(f"The catalog {path} is not valid: {exc}")
+            problems.append(str(exc))
     return problems
+
+
+def catalog_warnings(settings: dict[str, str], root: Path) -> list[str]:
+    """Warn when a catalog setting hides the catalog that the repository tracks."""
+    setting = settings.get("MEMORY_CATALOG")
+    tracked = root / ".memory/domains.json"
+    chosen = root / setting if setting else None
+    # A tracked file that this worktree deleted cannot replace the setting.
+    if chosen is None or not tracked.is_file():
+        return []
+    if chosen.exists() and chosen.samefile(tracked):
+        return []
+    listed = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "--error-unmatch", ".memory/domains.json"],
+        capture_output=True,
+    )
+    if listed.returncode != 0:
+        return []
+    return [
+        f"MEMORY_CATALOG points to {setting}, so the store ignores the tracked "
+        f"catalog {tracked}. Run `install --profile PROFILE --no-catalog` to use it."
+    ]
+
+
+def cli_command() -> str:
+    """Return the command that runs this harness, for the user to type."""
+    script = Path(sys.executable).parent / "project-memory"
+    if script.exists():
+        return str(script)
+    return shlex.join([sys.executable, "-m", "project_memory.cli"])
 
 
 def write_or_restore(writes: list[tuple[Path, str | None]]) -> None:
@@ -491,6 +521,16 @@ def install_repository(
         result["profile"] = profile
         result["settings"] = settings
     write_or_restore(writes)
+    result["command"] = cli_command()
+    if settings is None:
+        try:
+            found = read_settings(folder)
+        except ValueError:
+            found = None
+        settings = found["settings"] if found else {}
+    warnings = catalog_warnings(settings, root)
+    if warnings:
+        result["warnings"] = warnings
     if (folder / SETTINGS_FILE).exists():
         result["settings_file"] = str(folder / SETTINGS_FILE)
     result["worktrees"] = [

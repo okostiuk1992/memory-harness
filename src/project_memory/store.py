@@ -23,6 +23,8 @@ from .catalog import (
     KINDS as KIND_WORDS,
     catalog,
     classify,
+    label_words,
+    overlapping_domain,
     read_catalog,
     embed,
     rule_labels,
@@ -145,6 +147,8 @@ def domain_proposals_setting() -> bool:
     return value == "on"
 
 
+# prompt_query adds these lines to a prompt. The rest is the words of the user.
+PROMPT_SUFFIXES = ("\nMatching verified rule: ", "\nVerified example reference: ")
 # An alias is a short phrase that a task uses for a domain.
 ALIAS_MAX_WORDS, ALIAS_MAX_CHARS, ALIASES_PER_PROPOSAL = 3, 40, 3
 # Words that occur in tasks of every domain. An alias of only these words labels any task.
@@ -524,24 +528,34 @@ class Store:
         return self.root / os.environ.get("MEMORY_CATALOG", ".memory/domains.json")
 
     def alias_conflict(self, domain: str, words: frozenset[str]) -> str | None:
-        """Return why an alias cannot name the domain, or None.
-
-        The keyword rules label every domain whose name or alias words all occur in
-        the prompt. An alias that contains, or is part of, the words of another domain
-        would then label both domains.
-        """
+        """Return why an alias cannot name the domain, or None."""
         if words <= GENERIC_ALIAS_WORDS:
             return "it holds only generic words"
-        for key, node in self.nodes.items():
-            for name in [key, node["name"], *node.get("aliases", [])]:
-                other = frozenset(terms(name))
-                if not other:
-                    continue
-                if key == domain and other == words:
-                    return "the domain already has it"
-                if key != domain and (other <= words or words <= other):
-                    return f"it overlaps domain {key}"
-        return None
+        if words in label_words(self.nodes[domain]):
+            return "the domain already has it"
+        other = overlapping_domain(self.nodes, domain, words)
+        return f"it overlaps domain {other}" if other else None
+
+    def recent_prompts(self, limit: int) -> list[str]:
+        """Return the first prompt of each recent task, newest first."""
+        # Only the hook writes host_turns, and its event ID is the turn. An MCP search
+        # can come first, and its query is the wording of the agent.
+        rows = self.db.execute(
+            """SELECT e.result FROM events e JOIN (
+                SELECT e2.task, min(e2.seq) AS seq FROM events e2
+                JOIN host_turns h ON h.task=e2.task AND h.turn=e2.event GROUP BY e2.task
+            ) f ON e.seq=f.seq ORDER BY e.seq DESC LIMIT ?""",
+            (limit,),
+        )
+        prompts = []
+        for (result,) in rows:
+            query = json.loads(result).get("query")
+            if isinstance(query, str) and query.strip():
+                # The hook can add a matching rule or an example reference to the query.
+                for suffix in PROMPT_SUFFIXES:
+                    query = query.split(suffix)[0]
+                prompts.append(query)
+        return prompts
 
     def propose_aliases(self, task: str, domain: str, aliases: list[str]) -> dict:
         """Record aliases for a catalog domain. They change no retrieval until accepted."""
@@ -799,7 +813,7 @@ class Store:
                 ('"' + " ".join(terms(key)) + '"',),
             )
             if any(key in reference_ids(row[0]) for row in hits):
-                return prompt + "\nVerified example reference: " + key
+                return prompt + PROMPT_SUFFIXES[1] + key
         elif mode == "fixed" and not keys and re.search(r"\brules?\b", prompt, re.I):
             words = terms(document)[:128]
             phrases = set()
@@ -821,7 +835,7 @@ class Store:
                     (" OR ".join(sorted(phrases)),),
                 ).fetchall()
                 if len(matches) == 1:
-                    return prompt + "\nMatching verified rule: " + matches[0][0]
+                    return prompt + PROMPT_SUFFIXES[0] + matches[0][0]
         return prompt
 
     def _learned_words(self) -> dict[int, set[str]]:

@@ -58,12 +58,21 @@ def valid_domain_node(node: object) -> bool:
 
 
 def read_catalog(path: Path) -> dict[str, dict[str, Any]]:
+    """Read and check a catalog. An error names the file."""
     if not path.exists():
         return {}
     if not path.is_file():
         raise ValueError(f"The catalog {path} is not a file.")
-    data = json.loads(path.read_text())
-    version = data.get("version") if isinstance(data, dict) else None
+    try:
+        return checked_catalog(json.loads(path.read_text()))
+    except ValueError as exc:
+        raise ValueError(f"The catalog {path} is not valid: {exc}") from exc
+
+
+def checked_catalog(data: object) -> dict[str, dict[str, Any]]:
+    if not isinstance(data, dict):
+        raise ValueError("A catalog is a JSON object.")
+    version = data.get("version")
     if type(version) is not int or version != 1:
         raise ValueError("Unsupported domain catalog version.")
     domains = data.get("domains")
@@ -150,6 +159,59 @@ def draft_catalog(root: Path) -> dict[str, Any]:
     if skipped:
         draft["skipped_files"] = skipped
     return draft
+
+
+def same_family(nodes: dict[str, dict[str, Any]], a: str, b: str) -> bool:
+    """A domain, its parent, and its children. The keyword rules expect their
+    words to overlap, and keep a parent only when the prompt also names it."""
+    return a == b or nodes[a].get("parent") == b or nodes[b].get("parent") == a
+
+
+def label_words(node: dict[str, Any]) -> list[frozenset[str]]:
+    """The word sets that label the domain. The keyword rules read the name and the
+    aliases. The module classifier also reads the ID."""
+    names = [node["id"], node["name"], *node.get("aliases", [])]
+    return [frozenset(terms(name)) for name in names if terms(name)]
+
+
+def overlapping_domain(
+    nodes: dict[str, dict[str, Any]], domain: str, words: frozenset[str]
+) -> str | None:
+    """Return another domain that a prompt with these words would also label.
+
+    Outside the family, the words must neither contain nor be part of a label of the
+    other domain. In the family, only one overlap is safe: a child label that contains
+    a parent label. The rules then keep the parent only when the prompt names it with
+    other words. A child label inside a parent label would take the prompts that name
+    only the parent.
+    """
+    for key, node in nodes.items():
+        if key == domain:
+            continue
+        parent_of_words = nodes[domain].get("parent") == key
+        child_of_words = node.get("parent") == domain
+        for other in label_words(node):
+            if parent_of_words:
+                clash = words <= other
+            elif child_of_words:
+                clash = other <= words
+            else:
+                clash = other <= words or words <= other
+            if clash:
+                return key
+    return None
+
+
+def catalog_overlaps(nodes: dict[str, dict[str, Any]]) -> list[dict[str, str]]:
+    """Return each name or alias that makes the rules label two unrelated domains."""
+    rows = []
+    for key, node in nodes.items():
+        for alias in [node["name"], *node.get("aliases", [])]:
+            words = frozenset(terms(alias))
+            other = overlapping_domain(nodes, key, words) if words else None
+            if other:
+                rows.append({"domain": key, "alias": alias, "also_labels": other})
+    return rows
 
 
 def description(node):

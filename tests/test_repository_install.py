@@ -1,14 +1,18 @@
 """Repository settings, the install of every worktree, and the draft catalog, through the CLI."""
 
+import asyncio
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 from test_hybrid import HAS_VECTORS, FakeWorker
 
 from project_memory.catalog import read_catalog
@@ -32,7 +36,7 @@ def git(*args: str) -> None:
     )
 
 
-class RepositoryInstallTests(unittest.TestCase):
+class RepositoryFixture(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -66,6 +70,8 @@ class RepositoryInstallTests(unittest.TestCase):
         folder = root / ".codex"
         return {p.name: p.read_text() for p in sorted(folder.glob("*"))}
 
+
+class RepositoryInstallTests(RepositoryFixture):
     def test_install_every_worktree_with_one_settings_file(self):
         run = self.cli(
             self.linked,
@@ -183,6 +189,7 @@ class RepositoryInstallTests(unittest.TestCase):
                 "MEMORY_CLASSIFIER": "rules-modules",
                 "MEMORY_RETRIEVAL": "hybrid",
                 "MEMORY_VECTOR_GUARD": "on",
+                "MEMORY_DOMAIN_PROPOSALS": "on",
             },
         )
         doctor = json.loads(self.cli(self.linked, "doctor", env=env).stdout)
@@ -229,7 +236,14 @@ class RepositoryInstallTests(unittest.TestCase):
         (self.linked / ".mcp.json").write_text(
             json.dumps({"mcpServers": {"docs": {"command": "docs-server"}}})
         )
-        run = self.cli(self.main, "install", "--all-worktrees", "--agent", "claude")
+        run = self.cli(
+            self.main,
+            "install",
+            "--all-worktrees",
+            "--agent",
+            "claude",
+            "--no-git-exclude",
+        )
         self.assertEqual(run.returncode, 0, run.stderr)
         result = json.loads(run.stdout)
         self.assertEqual(
@@ -388,7 +402,7 @@ class RepositoryInstallTests(unittest.TestCase):
 
     def test_doctor_lists_committable_agent_files(self):
         (self.main / ".gitignore").write_text(".codex/\n")
-        self.cli(self.main, "install", "--agent", "all")
+        self.cli(self.main, "install", "--agent", "all", "--no-git-exclude")
         doctor = json.loads(self.cli(self.main, "doctor").stdout)
         self.assertEqual(
             sorted(Path(p).name for p in doctor["worktrees"][0]["not_ignored"]),
@@ -477,6 +491,95 @@ class RepositoryInstallTests(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 1)
         self.assertIn("Unsupported domain catalog version", run.stderr)
+
+    def test_git_exclude_covers_every_worktree(self):
+        exclude = self.main / ".git/info/exclude"
+        original = exclude.read_text()
+        run = self.cli(self.main, "install", "--all-worktrees", "--agent", "all")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertNotIn("not_ignored", json.loads(run.stdout))
+        self.assertTrue(exclude.read_text().startswith(original))
+        self.assertIn(
+            "# BEGIN project-memory\n/.claude/settings.local.json\n/.codex/config.toml\n"
+            "/.codex/hooks.json\n/.mcp.json\n# END project-memory\n",
+            exclude.read_text(),
+        )
+        for root in (self.main, self.linked):
+            status = subprocess.run(
+                ["git", "-C", str(root), "status", "--porcelain"],
+                capture_output=True,
+                text=True,
+                env=self.env,
+            ).stdout
+            self.assertEqual(status, "")
+        before = exclude.read_text()
+        self.cli(self.main, "install", "--all-worktrees", "--agent", "all")
+        self.assertEqual(exclude.read_text(), before)
+
+        self.cli(self.main, "uninstall", "--all-worktrees", "--agent", "claude")
+        self.assertNotIn(".mcp.json", exclude.read_text())
+        self.assertIn("/.codex/hooks.json", exclude.read_text())
+        self.cli(self.main, "uninstall", "--all-worktrees")
+        self.assertEqual(exclude.read_text(), original)
+
+    def status(self, root):
+        return subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            env=self.env,
+        ).stdout
+
+    def test_uninstall_in_one_worktree_keeps_other_exclusions(self):
+        self.cli(self.main, "install", "--all-worktrees", "--agent", "all")
+        self.cli(self.main, "uninstall")
+        self.assertEqual(self.status(self.linked), "")
+        self.cli(self.linked, "uninstall")
+        self.assertNotIn(
+            "project-memory", (self.main / ".git/info/exclude").read_text()
+        )
+
+    def test_exclude_keeps_user_lines_and_the_file(self):
+        exclude = self.main / ".git/info/exclude"
+        exclude.write_text("")
+        self.cli(self.main, "install", "--agent", "claude")
+        text = exclude.read_text().replace(
+            "# END", "/build/*\n!/build/keep\n# note\n# END"
+        )
+        exclude.write_text(text)
+        self.cli(self.main, "install", "--agent", "all")
+        block = exclude.read_text()
+        self.assertLess(block.index("/build/*"), block.index("!/build/keep"))
+        self.assertIn("# note", block)
+        self.cli(self.main, "uninstall")
+        self.assertEqual(
+            exclude.read_text(),
+            "# BEGIN project-memory\n/build/*\n!/build/keep\n# note\n"
+            "# END project-memory\n",
+        )
+
+        exclude.write_text("")
+        self.cli(self.main, "install", "--agent", "codex")
+        self.cli(self.main, "uninstall")
+        self.assertTrue(exclude.exists())
+        self.assertEqual(exclude.read_text(), "")
+
+    def test_uninstall_ignores_user_files_in_other_worktrees(self):
+        (self.linked / ".mcp.json").write_text(
+            json.dumps({"mcpServers": {"docs": {"command": "docs"}}})
+        )
+        self.cli(self.main, "install", "--agent", "claude")
+        self.cli(self.main, "uninstall", "--agent", "claude")
+        self.assertNotIn("/.mcp.json", (self.main / ".git/info/exclude").read_text())
+        self.assertIn("?? .mcp.json", self.status(self.linked))
+
+    def test_no_git_exclude_leaves_the_file(self):
+        exclude = self.main / ".git/info/exclude"
+        original = exclude.read_text()
+        run = self.cli(self.main, "install", "--agent", "claude", "--no-git-exclude")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(exclude.read_text(), original)
+        self.assertIn("not_ignored", json.loads(run.stdout))
 
     def test_claude_conflict_writes_nothing(self):
         (self.linked / ".mcp.json").write_text(
@@ -654,6 +757,215 @@ class RepositoryInstallTests(unittest.TestCase):
         run = self.cli(self.main, "list")
         self.assertEqual(run.returncode, 1)
         self.assertIn("project-memory list:", run.stderr)
+
+
+class AliasProposalTests(RepositoryFixture):
+    """Agents propose aliases when no domain matched, and the user reviews them."""
+
+    def setUp(self):
+        super().setUp()
+        atomic(
+            self.folder / SETTINGS_FILE,
+            settings_text(
+                "guarded",
+                {
+                    "MEMORY_CATALOG": str(self.catalog),
+                    "MEMORY_DOMAIN_PROPOSALS": "on",
+                },
+            ),
+        )
+
+    def prompt(self, session, text):
+        request = {
+            "cwd": str(self.main),
+            "session_id": session,
+            "turn_id": "turn",
+            "prompt": text,
+        }
+        run = self.cli(self.main, "hook", stdin=json.dumps(request))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return json.loads(run.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    def mcp_tools(self, calls):
+        async def exercise():
+            server = StdioServerParameters(
+                command=sys.executable,
+                args=["-m", "project_memory.cli", "--project", str(self.main), "mcp"],
+                env=self.env,
+            )
+            async with (
+                stdio_client(server) as streams,
+                ClientSession(*streams) as client,
+            ):
+                await client.initialize()
+                names = {t.name for t in (await client.list_tools()).tools}
+                results = []
+                for args in calls:
+                    reply = await client.call_tool("propose_aliases", args)
+                    results.append((reply.isError, reply.content[0].text))
+                return names, results
+
+        return asyncio.run(exercise())
+
+    def test_proposal_review_and_effect(self):
+        self.assertIn(
+            "No catalog domain matched", self.prompt("s1", "Fix the tax rounding.")
+        )
+        self.assertIn("billing", self.prompt("s1", "Fix the tax rounding."))
+        self.assertNotIn(
+            "No catalog domain matched", self.prompt("s2", "Fix the billing rounding.")
+        )
+
+        names, results = self.mcp_tools(
+            [
+                {
+                    "task": "s1",
+                    "domain": "billing",
+                    "aliases": ["tax  rounding", "Billing"],
+                },
+                {"task": "s1", "domain": "nope", "aliases": ["tax"]},
+                {"task": "s1", "domain": "billing", "aliases": ["a", "b", "c", "d"]},
+                {"task": "missing", "domain": "billing", "aliases": ["vat"]},
+                {"task": "s1", "domain": "billing", "aliases": ["invoice tax"]},
+            ]
+        )
+        self.assertIn("propose_aliases", names)
+        self.assertEqual(
+            json.loads(results[0][1]),
+            {
+                "domain": "billing",
+                "pending": ["tax rounding"],
+                "skipped": [
+                    {"alias": "billing", "reason": "the domain already has it"}
+                ],
+            },
+        )
+        self.assertEqual([error for error, _ in results[1:4]], [True, True, True])
+
+        pending = json.loads(self.cli(self.main, "aliases", "list").stdout)
+        self.assertEqual([r["alias"] for r in pending], ["tax rounding", "invoice tax"])
+        run = self.cli(self.main, "aliases", "accept", str(pending[0]["id"]))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.cli(self.main, "aliases", "reject", str(pending[1]["id"]))
+        domains = json.loads(self.catalog.read_text())["domains"]
+        self.assertEqual(domains[0]["aliases"], ["tax rounding"])
+        run = self.cli(self.main, "aliases", "accept", str(pending[1]["id"]))
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("pending alias proposal", run.stderr)
+        self.assertEqual(json.loads(self.cli(self.main, "aliases", "list").stdout), [])
+
+        self.assertNotIn(
+            "No catalog domain matched", self.prompt("s3", "Fix the tax rounding.")
+        )
+        doctor = json.loads(self.cli(self.main, "doctor").stdout)
+        self.assertEqual(doctor["pending_aliases"], 0)
+
+    def test_request_follows_each_prompt(self):
+        self.assertIn(
+            "No catalog domain matched", self.prompt("a", "Fix the tax rounding.")
+        )
+        self.assertNotIn(
+            "No catalog domain matched", self.prompt("a", "Fix the billing export.")
+        )
+        self.assertNotIn(
+            "No catalog domain matched", self.prompt("b", "Fix the billing export.")
+        )
+        self.assertIn(
+            "No catalog domain matched", self.prompt("b", "Fix the tax rounding.")
+        )
+
+    def test_aliases_never_label_two_domains(self):
+        self.catalog.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "domains": [
+                        {"id": "billing", "name": "Billing"},
+                        {"id": "returns", "name": "Returns"},
+                    ],
+                }
+            )
+        )
+        self.prompt("s1", "Fix the refund export.")
+        with patch.dict(
+            os.environ,
+            {
+                "MEMORY_STATE": self.env["MEMORY_STATE"],
+                "MEMORY_CATALOG": str(self.catalog),
+            },
+        ):
+            store = Store(self.main)
+            reply = store.propose_aliases(
+                "s1", "returns", ["billing export", "fix", "Refunds"]
+            )
+            self.assertEqual(reply["pending"], ["refunds"])
+            self.assertEqual(
+                [r["reason"] for r in reply["skipped"]],
+                ["it overlaps domain billing", "it holds only generic words"],
+            )
+            again = store.propose_aliases("s1", "returns", ["refunds"])
+            self.assertEqual(again["skipped"][0]["reason"], "it is already pending")
+            store.propose_aliases("s1", "billing", ["refunds"])
+            first, second = store.alias_proposals()
+            store.decide_alias(first["id"], True)
+            with self.assertRaisesRegex(ValueError, "overlaps domain returns"):
+                store.decide_alias(second["id"], True)
+            again = store.propose_aliases("s1", "returns", ["refunds"])
+            self.assertEqual(again["skipped"][0]["reason"], "it is already accepted")
+
+    def test_concurrent_accepts_keep_every_alias(self):
+        self.prompt("s1", "Fix the tax rounding.")
+        env = {
+            "MEMORY_STATE": self.env["MEMORY_STATE"],
+            "MEMORY_CATALOG": str(self.catalog),
+        }
+        with patch.dict(os.environ, env):
+            store = Store(self.main)
+            store.propose_aliases("s1", "billing", ["vat", "tax line", "invoice"])
+            ids = [r["id"] for r in store.alias_proposals()]
+
+            def accept(proposal):
+                Store(self.main).decide_alias(proposal, True)
+
+            threads = [threading.Thread(target=accept, args=(i,)) for i in ids]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        aliases = json.loads(self.catalog.read_text())["domains"][0]["aliases"]
+        self.assertEqual(sorted(aliases), ["invoice", "tax line", "vat"])
+
+    def test_invalid_setting_writes_nothing_and_keeps_the_server(self):
+        env = {**self.env, "MEMORY_DOMAIN_PROPOSALS": "yes"}
+        request = {
+            "cwd": str(self.main),
+            "session_id": "bad",
+            "turn_id": "turn",
+            "prompt": "Fix the tax rounding.",
+        }
+        run = self.cli(self.main, "hook", stdin=json.dumps(request), env=env)
+        self.assertEqual((run.returncode, run.stdout), (0, ""))
+        self.assertIn("MEMORY_DOMAIN_PROPOSALS must be off or on", run.stderr)
+        with patch.dict(os.environ, {"MEMORY_STATE": self.env["MEMORY_STATE"]}):
+            tasks = Store(self.main).one("SELECT count(*) AS n FROM tasks")["n"]
+        self.assertEqual(tasks, 0)
+        saved, self.env = self.env, env
+        try:
+            names, _ = self.mcp_tools([])
+        finally:
+            self.env = saved
+        self.assertEqual(names, {"recall", "submit", "inspect"})
+
+    def test_setting_off_adds_no_request_and_no_tool(self):
+        atomic(
+            self.folder / SETTINGS_FILE,
+            settings_text("default", {"MEMORY_CATALOG": str(self.catalog)}),
+        )
+        self.assertNotIn(
+            "No catalog domain matched", self.prompt("s1", "Fix the tax rounding.")
+        )
+        names, _ = self.mcp_tools([])
+        self.assertNotIn("propose_aliases", names)
 
 
 class ApplySettingsTests(unittest.TestCase):

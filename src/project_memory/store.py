@@ -20,8 +20,10 @@ from .catalog import (
     EMBED_BATCH,
     EMBEDDER_ID,
     EMBEDDING_DIM,
+    KINDS as KIND_WORDS,
     catalog,
     classify,
+    read_catalog,
     embed,
     rule_labels,
     scope_ids,
@@ -69,6 +71,8 @@ CREATE TABLE IF NOT EXISTS checks(memory INTEGER PRIMARY KEY REFERENCES memories
  command TEXT NOT NULL, revision TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS host_turns(task TEXT REFERENCES tasks(id),session TEXT,turn TEXT,transcript TEXT,
  PRIMARY KEY(session,turn));
+CREATE TABLE IF NOT EXISTS alias_proposals(id INTEGER PRIMARY KEY, task TEXT REFERENCES tasks(id),
+ domain TEXT NOT NULL, alias TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', UNIQUE(domain,alias));
 CREATE INDEX IF NOT EXISTS events_task_seq ON events(task,seq);
 CREATE INDEX IF NOT EXISTS events_state ON events(state);
 CREATE TRIGGER IF NOT EXISTS index_new_example AFTER INSERT ON examples WHEN new.verified IS NOT NULL BEGIN
@@ -128,6 +132,28 @@ def learned_wording_setting() -> bool:
     if value not in ("off", "on"):
         raise ValueError("MEMORY_LEARNED_WORDING must be off or on.")
     return value == "on"
+
+
+def domain_proposals_setting() -> bool:
+    """Whether the hook asks the agent to propose aliases when no domain matched.
+
+    A proposal changes no retrieval until the user accepts it. The default is "off".
+    """
+    value = os.getenv("MEMORY_DOMAIN_PROPOSALS", "off")
+    if value not in ("off", "on"):
+        raise ValueError("MEMORY_DOMAIN_PROPOSALS must be off or on.")
+    return value == "on"
+
+
+# An alias is a short phrase that a task uses for a domain.
+ALIAS_MAX_WORDS, ALIAS_MAX_CHARS, ALIASES_PER_PROPOSAL = 3, 40, 3
+# Words that occur in tasks of every domain. An alias of only these words labels any task.
+GENERIC_ALIAS_WORDS = frozenset(
+    terms(" ".join(KIND_WORDS.values()))
+    + """a an and or the for to of in on at by with from into is are be this that it
+    code bug error issue task change update test tests file files function class module
+    project service data value values new old""".split()
+)
 
 
 def wording_words(text: str) -> set[str]:
@@ -262,6 +288,7 @@ PROFILE_SETTINGS = (
     "MEMORY_VECTOR_GUARD",
     "MEMORY_INITIAL_SKIP",
     "MEMORY_LEARNED_WORDING",
+    "MEMORY_DOMAIN_PROPOSALS",
     "MEMORY_SOCKET",
 )
 # Machine paths, not profile values. A new profile keeps them from the current file.
@@ -273,6 +300,7 @@ PROFILES: dict[str, dict[str, str]] = {
         "MEMORY_CLASSIFIER": "rules-modules",
         "MEMORY_RETRIEVAL": "hybrid",
         "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_DOMAIN_PROPOSALS": "on",
     },
 }
 
@@ -491,6 +519,125 @@ class Store:
         if row is None:
             raise ValueError("Record does not exist.")
         return dict(row)
+
+    def catalog_path(self) -> Path:
+        return self.root / os.environ.get("MEMORY_CATALOG", ".memory/domains.json")
+
+    def alias_conflict(self, domain: str, words: frozenset[str]) -> str | None:
+        """Return why an alias cannot name the domain, or None.
+
+        The keyword rules label every domain whose name or alias words all occur in
+        the prompt. An alias that contains, or is part of, the words of another domain
+        would then label both domains.
+        """
+        if words <= GENERIC_ALIAS_WORDS:
+            return "it holds only generic words"
+        for key, node in self.nodes.items():
+            for name in [key, node["name"], *node.get("aliases", [])]:
+                other = frozenset(terms(name))
+                if not other:
+                    continue
+                if key == domain and other == words:
+                    return "the domain already has it"
+                if key != domain and (other <= words or words <= other):
+                    return f"it overlaps domain {key}"
+        return None
+
+    def propose_aliases(self, task: str, domain: str, aliases: list[str]) -> dict:
+        """Record aliases for a catalog domain. They change no retrieval until accepted."""
+        if domain not in self.nodes:
+            raise ValueError("Select a domain ID from the catalog.")
+        if not 1 <= len(aliases) <= ALIASES_PER_PROPOSAL:
+            raise ValueError(f"Propose 1 to {ALIASES_PER_PROPOSAL} aliases.")
+        phrases = []
+        for alias in aliases:
+            # Store the words that the rules compare, so case and punctuation do not
+            # make a second proposal.
+            words = terms(alias)
+            if not 1 <= len(words) <= ALIAS_MAX_WORDS or len(alias) > ALIAS_MAX_CHARS:
+                raise ValueError(
+                    f"Use aliases of 1 to {ALIAS_MAX_WORDS} words and at most "
+                    f"{ALIAS_MAX_CHARS} characters."
+                )
+            phrases.append(" ".join(words))
+        pending, skipped = [], []
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if (
+                self.db.execute("SELECT 1 FROM tasks WHERE id=?", (task,)).fetchone()
+                is None
+            ):
+                raise ValueError("Use the task ID from the prompt hook.")
+            for phrase in dict.fromkeys(phrases):
+                reason = self.alias_conflict(domain, frozenset(phrase.split()))
+                row = self.db.execute(
+                    "SELECT status FROM alias_proposals WHERE domain=? AND alias=?",
+                    (domain, phrase),
+                ).fetchone()
+                if row is not None:
+                    reason = f"it is already {row[0]}"
+                if reason:
+                    skipped.append({"alias": phrase, "reason": reason})
+                    continue
+                self.db.execute(
+                    "INSERT INTO alias_proposals(task,domain,alias) VALUES(?,?,?)",
+                    (task, domain, phrase),
+                )
+                pending.append(phrase)
+        return {"domain": domain, "pending": pending, "skipped": skipped}
+
+    def alias_proposals(self, status: str = "pending") -> list[dict]:
+        return [
+            dict(row)
+            for row in self.db.execute(
+                "SELECT id,task,domain,alias,status FROM alias_proposals WHERE status=? ORDER BY id",
+                (status,),
+            )
+        ]
+
+    def decide_alias(self, proposal: int, accept: bool) -> dict:
+        """Accept a proposal into the catalog file in effect, or reject it.
+
+        The write lock of the store serializes decisions, so two accepts cannot lose
+        an alias. A catalog in the repository changes in this worktree only. Commit it
+        to share the alias. A retry finds the alias in the catalog and writes nothing.
+        """
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.one("SELECT * FROM alias_proposals WHERE id=?", (proposal,))
+            if row is None or row["status"] != "pending":
+                raise ValueError("Select a pending alias proposal.")
+            if accept:
+                path = self.catalog_path()
+                if not path.is_file():
+                    raise ValueError(f"The catalog {path} does not exist.")
+                self.nodes = read_catalog(path)
+                old = path.read_text()
+                data = json.loads(old)
+                node = next(
+                    (d for d in data["domains"] if d["id"] == row["domain"]), None
+                )
+                if node is None:
+                    raise ValueError(f"The catalog has no domain {row['domain']}.")
+                aliases = node.setdefault("aliases", [])
+                if row["alias"] not in aliases:
+                    reason = self.alias_conflict(
+                        row["domain"], frozenset(row["alias"].split())
+                    )
+                    if reason:
+                        raise ValueError(f"Reject this proposal: {reason}.")
+                    aliases.append(row["alias"])
+                    atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+                    try:
+                        self.nodes = read_catalog(path)
+                    except ValueError:
+                        atomic(path, old)
+                        raise
+            status = "accepted" if accept else "rejected"
+            self.db.execute(
+                "UPDATE alias_proposals SET status=? WHERE id=?", (status, proposal)
+            )
+        return {**row, "status": status}
 
     def inspect(self, memory):
         return self.one(

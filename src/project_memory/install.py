@@ -73,7 +73,7 @@ def json_text(doc: dict) -> str | None:
     return json.dumps(doc, indent=2) + "\n" if doc else None
 
 
-def codex_blocks(path: Path, text: str) -> list[tuple[int, int]]:
+def marked_blocks(path: Path, text: str) -> list[tuple[int, int]]:
     """Return the start and stop of each block that install wrote."""
     blocks = []
     start = text.find(BEGIN)
@@ -88,7 +88,7 @@ def codex_blocks(path: Path, text: str) -> list[tuple[int, int]]:
 
 def codex_server_text(path: Path, remove: bool) -> str | None:
     text = path.read_text() if path.exists() else ""
-    blocks = codex_blocks(path, text)
+    blocks = marked_blocks(path, text)
     if remove and not blocks:
         return current_text(path)
     rest = text
@@ -266,12 +266,36 @@ def installed(root: Path, agent: str) -> bool:
         return False
 
 
+def agent_files(agent: str) -> tuple[str, str]:
+    return AGENT_FILES[agent].hook_file, AGENT_FILES[agent].server_file
+
+
+def owns_file(path: Path) -> bool:
+    """Whether the agent file holds an entry that install wrote."""
+    try:
+        if path.suffix == ".toml":
+            return bool(marked_blocks(path, path.read_text()))
+        doc = json_object(path)
+    except (ValueError, OSError):
+        # Keep the file hidden when its owner is unclear.
+        return path.exists()
+    if path.name == ".mcp.json":
+        servers = doc.get("mcpServers")
+        return isinstance(servers, dict) and is_managed_server(
+            servers.get("project_memory")
+        )
+    hooks = doc.get("hooks")
+    groups = hooks.get("UserPromptSubmit") if isinstance(hooks, dict) else None
+    return isinstance(groups, list) and any(
+        is_memory_hook(h)
+        for g in groups
+        if isinstance(g, dict) and isinstance(g.get("hooks"), list)
+        for h in g["hooks"]
+    )
+
+
 def agent_paths(root: Path, agents: tuple[str, ...]) -> list[Path]:
-    return [
-        root / name
-        for agent in agents
-        for name in (AGENT_FILES[agent].hook_file, AGENT_FILES[agent].server_file)
-    ]
+    return [root / name for agent in agents for name in agent_files(agent)]
 
 
 def not_ignored(paths: list[Path]) -> list[str]:
@@ -285,6 +309,42 @@ def not_ignored(paths: list[Path]) -> list[str]:
         if ignored.returncode != 0:
             shown.append(str(path))
     return shown
+
+
+def exclude_file(project: str | Path) -> Path:
+    """Return the exclude file of the repository. Every worktree reads it."""
+    common = git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common) / "info/exclude"
+
+
+def exclude_text(path: Path, add: set[str], drop: set[str]) -> str | None:
+    """Add and remove patterns in the block that install owns.
+
+    The agent files hold the path of this Python, so Git must not show them as
+    changes. Other lines in the block keep their order, because Git reads the rules
+    in order. The exclude file itself stays, even when the block goes away.
+    """
+    text = path.read_text() if path.exists() else ""
+    blocks = marked_blocks(path, text)
+    if not blocks and not add:
+        return current_text(path)
+    inner = [
+        line
+        for begin, stop in blocks
+        for line in text[begin + len(BEGIN) : stop - len(END)].splitlines()
+    ]
+    kept = [line for line in inner if line.strip() not in drop]
+    present = {line.strip() for line in kept}
+    lines = kept + [p for p in sorted(add) if p not in present]
+    rest = text
+    for begin, stop in reversed(blocks):
+        rest = rest[:begin] + rest[stop:]
+    block = BEGIN + "".join(line + "\n" for line in lines) + END if lines else ""
+    if blocks:
+        new = rest[: blocks[0][0]] + block + rest[blocks[0][0] :]
+    else:
+        new = text + ("\n" if text and not text.endswith("\n") else "") + block
+    return new if new or path.exists() else None
 
 
 def worktrees(project: str | Path) -> list[Path]:
@@ -373,12 +433,14 @@ def install_repository(
     catalog_path: str | None = None,
     drop_catalog: bool = False,
     agents: tuple[str, ...] = ("codex",),
+    git_exclude: bool = True,
 ) -> dict[str, object]:
     """Install or remove the integration, and write the repository settings.
 
     Do all checks before the first write, so a refusal changes nothing. If a write
     fails, restore the files already written. Removal keeps the settings file, because
-    it belongs to the store that the worktrees share.
+    it belongs to the store that the worktrees share. With git_exclude, the agent files
+    go into the exclude file of the repository. Removal always takes them out.
     """
     root = Path(git(project, "rev-parse", "--show-toplevel"))
     folder = store_folder(project)
@@ -407,6 +469,21 @@ def install_repository(
         for each in roots
         for path, text in integration(each, remove, agents).items()
     ]
+    if git_exclude or remove:
+        exclude = exclude_file(project)
+        patterns = {"/" + name for agent in agents for name in agent_files(agent)}
+        add, drop = (set(), patterns) if remove else (patterns, set())
+        if remove:
+            # The exclude file is shared. Keep a pattern while another worktree holds
+            # an install entry in that file.
+            done = {each.resolve() for each in roots}
+            others = [w for w in worktrees(project) if w.resolve() not in done]
+            drop = {
+                p for p in patterns if not any(owns_file(w / p[1:]) for w in others)
+            }
+        text = exclude_text(exclude, add, drop)
+        if not unchanged(exclude, text):
+            writes.append((exclude, text))
     result: dict[str, object] = {}
     if profile and settings is not None:
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)

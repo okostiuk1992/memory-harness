@@ -24,7 +24,7 @@ poetry run project-memory download-model .model
 poetry run project-memory worker .model
 ```
 
-Keep the worker running while Codex uses memory. The worker loads the pinned checkpoint into memory. It serves local requests through a private Unix socket. Model inference works offline after download. If the worker is unavailable, the harness uses local rules.
+`download-model` writes the pinned Laya checkpoint to `.model`. It also puts the pinned embedder, `sentence-transformers/all-MiniLM-L6-v2`, in the local Hugging Face cache. The worker needs the embedder for hybrid retrieval, and it does not download files. Keep the worker running while Codex uses memory. The worker loads the pinned checkpoint into memory. It serves local requests through a private Unix socket. Model inference works offline after download. If the worker is unavailable, the harness uses local rules.
 
 Activate `.venv/bin/activate` from this package directory in another terminal. In the target Git repository, run the following commands.
 

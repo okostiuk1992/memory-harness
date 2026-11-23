@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import shlex
 import sqlite3
 import subprocess
@@ -11,11 +12,13 @@ from importlib import resources
 from pathlib import Path
 from typing import TypedDict
 
-from .catalog import MODEL, REV, classify, draft_catalog, worker
+from .catalog import MODEL, REV, catalog_overlaps, classify, draft_catalog, worker
 from . import notes
 from .install import (
     AGENTS,
     agent_paths,
+    catalog_warnings,
+    cli_command,
     install_repository,
     installed,
     not_ignored,
@@ -362,6 +365,15 @@ def main():
     )
     p.add_argument("action", choices=("list", "accept", "reject"))
     p.add_argument("proposals", type=int, nargs="*")
+    p = sub.add_parser(
+        "catalog-check",
+        description="Check the catalog in effect: overlapping aliases, and the domains "
+        "of given prompts and of recent task prompts.",
+    )
+    p.add_argument("--prompt", action="append", default=[], help="A prompt to label.")
+    p.add_argument(
+        "--recent", type=int, default=50, help="The number of recent tasks to label."
+    )
     sub.add_parser(
         "catalog-draft",
         description="Print a draft domain catalog with one domain for each Python module.",
@@ -551,7 +563,17 @@ def main():
             raise SystemExit(1) from exc
         # doctor reports the problem and opens the store without the file.
         applied, settings_error = {}, str(exc)
-    s = Store(a.project)
+    try:
+        s = Store(a.project)
+    except ValueError as exc:
+        # A bad catalog or setting stops the store. Name it instead of a traceback.
+        if a.op == "doctor":
+            print(
+                json.dumps({"store_error": str(exc), "settings_error": settings_error})
+            )
+            return
+        print(f"project-memory {a.op}: cannot open the store: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
     if a.op == "start":
         result = s.start(a.task, a.prompt, a.mode, a.scope)
     elif a.op == "submit":
@@ -603,6 +625,29 @@ def main():
         if not all(r["passed"] for r in result):
             raise SystemExit(1)
         return
+    elif a.op == "catalog-check":
+
+        def labels(text: str) -> list[str]:
+            # A domain tag skips the catalog words, and it can name an old domain.
+            text = re.sub(r"@domain\([^)]*\)", " ", text)
+            scopes = classify(text, s.nodes, "domain")["scopes"]
+            if not isinstance(scopes, list):
+                raise TypeError("The classifier returned no scope list.")
+            return [str(scope) for scope in scopes]
+
+        recent = s.recent_prompts(a.recent)
+        unmatched = [text for text in recent if labels(text) == ["unknown"]]
+        result = {
+            "catalog": str(s.catalog_path()),
+            "domains": len(s.nodes),
+            "overlaps": catalog_overlaps(s.nodes),
+            "prompts": [{"prompt": text, "scopes": labels(text)} for text in a.prompt],
+            "recent": {
+                "tasks": len(recent),
+                "unmatched": len(unmatched),
+                "unmatched_prompts": [text[:200] for text in unmatched[:10]],
+            },
+        }
     elif a.op == "aliases":
         if a.action == "list":
             if a.proposals:
@@ -660,7 +705,9 @@ def main():
                 },
             },
             # The same checks as install: the catalog, sqlite-vec, and the worker.
+            "command": cli_command(),
             "problems": profile_problems(effective, s.root),
+            "warnings": catalog_warnings(effective, s.root),
             "pending_aliases": len(s.alias_proposals()),
             "worktrees": [worktree_state(root) for root in worktrees(a.project)],
         }

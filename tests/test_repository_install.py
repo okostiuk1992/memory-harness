@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from test_hybrid import HAS_VECTORS, FakeWorker
 
-from project_memory.catalog import read_catalog
+from project_memory.catalog import catalog_overlaps, read_catalog
 from project_memory.store import (
     SETTINGS_FILE,
     Store,
@@ -966,6 +967,200 @@ class AliasProposalTests(RepositoryFixture):
         )
         names, _ = self.mcp_tools([])
         self.assertNotIn("propose_aliases", names)
+
+
+class CatalogCheckTests(RepositoryFixture):
+    """catalog-check, the warning about a hidden catalog, and the command path."""
+
+    FAMILY = {
+        "version": 1,
+        "domains": [
+            {"id": "billing", "name": "Billing"},
+            {
+                "id": "refunds",
+                "parent": "billing",
+                "name": "Refunds",
+                "aliases": ["billing refund"],
+            },
+            {"id": "returns", "name": "Returns", "aliases": ["billing export"]},
+        ],
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.catalog.write_text(json.dumps(self.FAMILY))
+        self.cli(
+            self.main, "install", "--profile", "default", "--catalog", str(self.catalog)
+        )
+
+    def test_overlaps_prompts_and_recent_tasks(self):
+        for session, text in (
+            ("a", "Fix the billing rounding."),
+            ("b", "Fix the tax line."),
+        ):
+            request = {
+                "cwd": str(self.main),
+                "session_id": session,
+                "turn_id": "t",
+                "prompt": text,
+            }
+            self.cli(self.main, "hook", stdin=json.dumps(request))
+        run = self.cli(
+            self.main, "catalog-check", "--prompt", "Refund a billing charge."
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual(report["domains"], 3)
+        # A child alias with the parent word is expected. Another domain is not.
+        self.assertEqual(
+            report["overlaps"],
+            [
+                {"domain": "billing", "alias": "Billing", "also_labels": "returns"},
+                {
+                    "domain": "returns",
+                    "alias": "billing export",
+                    "also_labels": "billing",
+                },
+            ],
+        )
+        # The child alias matched, and the prompt names billing in no other words.
+        self.assertEqual(report["prompts"][0]["scopes"], ["refunds"])
+        self.assertEqual(
+            report["recent"],
+            {"tasks": 2, "unmatched": 1, "unmatched_prompts": ["Fix the tax line."]},
+        )
+
+    def test_child_alias_with_the_parent_word_is_accepted(self):
+        request = {
+            "cwd": str(self.main),
+            "session_id": "a",
+            "turn_id": "t",
+            "prompt": "Fix x.",
+        }
+        self.cli(self.main, "hook", stdin=json.dumps(request))
+        env = {
+            "MEMORY_STATE": self.env["MEMORY_STATE"],
+            "MEMORY_CATALOG": str(self.catalog),
+        }
+        with patch.dict(os.environ, env):
+            reply = Store(self.main).propose_aliases(
+                "a", "refunds", ["billing credit note"]
+            )
+        self.assertEqual(reply["pending"], ["billing credit note"])
+
+    def test_family_overlap_only_in_the_safe_direction(self):
+        self.catalog.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "domains": [
+                        {"id": "payments", "name": "Payment processing"},
+                        {
+                            "id": "refunds",
+                            "parent": "payments",
+                            "name": "Refunds",
+                            "aliases": ["payment"],
+                        },
+                        {"id": "store", "name": "Persistence"},
+                        {"id": "cache", "name": "Cache", "aliases": ["store"]},
+                    ],
+                }
+            )
+        )
+        overlaps = catalog_overlaps(read_catalog(self.catalog))
+        self.assertIn(
+            {"domain": "refunds", "alias": "payment", "also_labels": "payments"},
+            overlaps,
+        )
+        self.assertIn(
+            {"domain": "cache", "alias": "store", "also_labels": "store"}, overlaps
+        )
+
+    def test_tags_and_mcp_searches_do_not_confuse_recent_prompts(self):
+        request = {
+            "cwd": str(self.main),
+            "session_id": "a",
+            "turn_id": "t",
+            "prompt": "Fix the @domain(billing) tax line.",
+        }
+        self.cli(self.main, "hook", stdin=json.dumps(request))
+        env = {
+            "MEMORY_STATE": self.env["MEMORY_STATE"],
+            "MEMORY_CATALOG": str(self.catalog),
+        }
+        with patch.dict(os.environ, env):
+            store = Store(self.main)
+            store.start("b", "Authentication tokens expire early")
+            store.recall("b", "billing refund")
+        self.catalog.write_text(
+            json.dumps(CATALOG | {"domains": [{"id": "x", "name": "X"}]})
+        )
+        run = self.cli(self.main, "catalog-check", "--prompt", "see @domain(nope)")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual(report["prompts"][0]["scopes"], ["unknown"])
+        self.assertEqual(report["recent"]["tasks"], 1)
+        self.assertEqual(
+            report["recent"]["unmatched_prompts"],
+            ["Fix the @domain(billing) tax line."],
+        )
+
+    def test_no_warning_for_the_same_file_or_a_deleted_catalog(self):
+        (self.main / ".memory").mkdir()
+        tracked = self.main / ".memory/domains.json"
+        tracked.write_text(json.dumps(CATALOG))
+        git("-C", str(self.main), "add", ".memory/domains.json")
+        git("-C", str(self.main), "commit", "-q", "-m", "Catalog")
+        run = self.cli(
+            self.main, "install", "--profile", "default", "--catalog", str(tracked)
+        )
+        self.assertNotIn("warnings", json.loads(run.stdout))
+        self.cli(
+            self.main, "install", "--profile", "default", "--catalog", str(self.catalog)
+        )
+        tracked.unlink()
+        doctor = json.loads(self.cli(self.main, "doctor").stdout)
+        self.assertEqual(doctor["warnings"], [])
+
+    def test_unreadable_catalog_is_a_message(self):
+        self.catalog.write_text(json.dumps({"version": 1, "domains": [{"id": "x"}]}))
+        run = self.cli(self.main, "catalog-check")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("project-memory catalog-check: cannot open the store", run.stderr)
+        self.assertIn(f"{self.catalog} is not valid: Each domain needs", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+        run = self.cli(self.main, "doctor")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("Each domain needs", json.loads(run.stdout)["store_error"])
+
+    def test_setting_that_hides_the_tracked_catalog_warns(self):
+        (self.main / ".memory").mkdir()
+        (self.main / ".memory/domains.json").write_text(json.dumps(CATALOG))
+        git("-C", str(self.main), "add", ".memory/domains.json")
+        git("-C", str(self.main), "commit", "-q", "-m", "Catalog")
+        run = self.cli(self.main, "install", "--profile", "default")
+        self.assertIn(
+            "ignores the tracked catalog", json.loads(run.stdout)["warnings"][0]
+        )
+        doctor = json.loads(self.cli(self.main, "doctor").stdout)
+        self.assertIn("--no-catalog", doctor["warnings"][0])
+        run = self.cli(self.main, "install", "--profile", "default", "--no-catalog")
+        self.assertNotIn("warnings", json.loads(run.stdout))
+        doctor = json.loads(self.cli(self.main, "doctor").stdout)
+        self.assertEqual((doctor["warnings"], doctor["domains"]), ([], ["billing"]))
+
+    def test_install_and_doctor_name_the_command(self):
+        run = self.cli(self.main, "install")
+        command = json.loads(run.stdout)["command"]
+        self.assertEqual(
+            command, json.loads(self.cli(self.main, "doctor").stdout)["command"]
+        )
+        version = subprocess.run(
+            [*shlex.split(command), "--project", str(self.main), "doctor"],
+            capture_output=True,
+            env=self.env,
+        )
+        self.assertEqual(version.returncode, 0, version.stderr)
 
 
 class ApplySettingsTests(unittest.TestCase):

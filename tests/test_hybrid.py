@@ -9,19 +9,26 @@ import socketserver
 import sqlite3
 import subprocess
 import tempfile
+import sys
 import threading
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from project_memory.catalog import (
+    EMBEDDER,
     EMBEDDER_ID,
+    EMBEDDER_REV,
+    MODEL,
+    REV,
     EMBEDDING_DIM,
     embed,
     module_scopes,
     parse_embedding_reply,
 )
 from project_memory.cli import hook
+from project_memory.cli import main as cli_main
 from project_memory.store import Store, vector_guard_setting, vector_min_similarity
 
 try:
@@ -419,6 +426,39 @@ class HybridStoreTests(Repositories):
         with patch.dict(os.environ, {"MEMORY_VECTOR_GUARD": "yes"}):
             with self.assertRaises(ValueError):
                 vector_guard_setting()
+
+
+class DownloadModelTests(unittest.TestCase):
+    def test_download_model_fetches_the_checkpoint_and_the_embedder(self):
+        calls = []
+        hub = types.ModuleType("huggingface_hub")
+        hub.snapshot_download = lambda repo, **kwargs: calls.append((repo, kwargs))
+        argv = ["project-memory", "download-model", "/tmp/model-dir"]
+        with (
+            patch.dict(sys.modules, {"huggingface_hub": hub}),
+            patch.object(sys, "argv", argv),
+        ):
+            cli_main()
+        self.assertEqual(
+            calls,
+            [
+                (
+                    MODEL,
+                    {
+                        "revision": REV,
+                        "local_dir": "/tmp/model-dir",
+                        "allow_patterns": ["*.json", "*.safetensors"],
+                    },
+                ),
+                (
+                    EMBEDDER,
+                    {
+                        "revision": EMBEDDER_REV,
+                        "allow_patterns": ["*.json", "*.safetensors", "*.txt"],
+                    },
+                ),
+            ],
+        )
 
 
 if __name__ == "__main__":

@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import TypedDict
 
 from .catalog import (
+    EMBEDDER,
+    EMBEDDER_REV,
     MODEL,
     REV,
     catalog_coverage,
@@ -512,6 +514,7 @@ def main():
     if a.op == "worker":
         return worker(a.directory)
     if a.op == "download-model":
+        # The laya extra provides huggingface_hub. A lexical install does not need it.
         from huggingface_hub import snapshot_download
 
         snapshot_download(
@@ -519,6 +522,12 @@ def main():
             revision=REV,
             local_dir=a.directory,
             allow_patterns=["*.json", "*.safetensors"],
+        )
+        # The worker runs offline and loads the embedder from the Hugging Face cache.
+        snapshot_download(
+            EMBEDDER,
+            revision=EMBEDDER_REV,
+            allow_patterns=["*.json", "*.safetensors", "*.txt"],
         )
         return
     if a.op == "hook":

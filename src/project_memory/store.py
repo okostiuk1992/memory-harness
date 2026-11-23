@@ -9,6 +9,7 @@ import re
 import sqlite3
 import stat
 import subprocess
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any, NotRequired, TypedDict
@@ -225,17 +226,112 @@ class RecallResult(TypedDict):
     vector_scores: NotRequired[dict[str, float]]
 
 
+def store_folder(cwd: str | Path = ".", state: str | Path | None = None) -> Path:
+    """Return the store folder of a repository. Linked worktrees share one folder."""
+    common = git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    digest = hashlib.sha256(os.fsencode(Path(common).resolve())).hexdigest()
+    base = Path(
+        state
+        or os.getenv("MEMORY_STATE")
+        or Path.home() / ".local/state/project-memory"
+    )
+    return base / digest
+
+
+def atomic(path: Path, content: str) -> None:
+    """Replace the file in one step. A replaced file keeps its permissions."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
+        f.write(content)
+    if path.exists():
+        os.chmod(f.name, stat.S_IMODE(path.stat().st_mode))
+    os.replace(f.name, path)
+
+
+# The repository settings file is next to the store, so every worktree reads the same
+# values. A process environment variable overrides the value in the file.
+SETTINGS_FILE = "settings.json"
+PROFILE_SETTINGS = (
+    "MEMORY_CATALOG",
+    "MEMORY_CLASSIFIER",
+    "MEMORY_RECALL_TOKEN_BUDGET",
+    "MEMORY_ADAPTIVE_POLICY",
+    "MEMORY_ADAPTIVE_INITIAL",
+    "MEMORY_RETRIEVAL",
+    "MEMORY_VECTOR_MIN_SIMILARITY",
+    "MEMORY_VECTOR_GUARD",
+    "MEMORY_INITIAL_SKIP",
+    "MEMORY_LEARNED_WORDING",
+    "MEMORY_SOCKET",
+)
+# Machine paths, not profile values. A new profile keeps them from the current file.
+MACHINE_SETTINGS = ("MEMORY_CATALOG", "MEMORY_SOCKET")
+PROFILES: dict[str, dict[str, str]] = {
+    "default": {},
+    # The leader of the live comparisons: harness-filenames+minilm-l6-guarded.
+    "guarded": {
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+    },
+}
+
+
+class RepositorySettings(TypedDict):
+    profile: str
+    settings: dict[str, str]
+
+
+def read_settings(folder: Path) -> RepositorySettings | None:
+    path = folder / SETTINGS_FILE
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    if (
+        not isinstance(data, dict)
+        or data.get("version") != 1
+        or not isinstance(data.get("profile"), str)
+        or not isinstance(data.get("settings"), dict)
+    ):
+        raise ValueError(f"{path} is not a version 1 settings file.")
+    settings = data["settings"]
+    for key, value in settings.items():
+        if key not in PROFILE_SETTINGS or not isinstance(value, str):
+            raise ValueError(f"{path} has an unsupported setting: {key}.")
+    return RepositorySettings(profile=data["profile"], settings=settings)
+
+
+def settings_text(profile: str, settings: dict[str, str]) -> str:
+    data = {
+        "version": 1,
+        "profile": profile,
+        "settings": dict(sorted(settings.items())),
+    }
+    return json.dumps(data, indent=2) + "\n"
+
+
+def apply_settings(
+    cwd: str | Path = ".", state: str | Path | None = None
+) -> dict[str, str]:
+    """Put the repository settings into the process environment, and return the values set.
+
+    A value that the caller set in the environment stays. A process reads the file once,
+    so a running MCP server sees a changed file only in a new Codex session.
+    """
+    found = read_settings(store_folder(cwd, state))
+    applied = {}
+    for key, value in (found["settings"] if found else {}).items():
+        if key not in os.environ:
+            os.environ[key] = value
+            applied[key] = value
+    return applied
+
+
 class Store:
     def __init__(self, cwd=".", state=None):
         self.root = Path(git(cwd, "rev-parse", "--show-toplevel"))
-        common = git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
-        digest = hashlib.sha256(os.fsencode(Path(common).resolve())).hexdigest()
-        base = Path(
-            state
-            or os.getenv("MEMORY_STATE")
-            or Path.home() / ".local/state/project-memory"
-        )
-        folder = base / digest
+        folder = store_folder(cwd, state)
+        self.folder = folder
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.db = sqlite3.connect(
             folder / "store.sqlite3", timeout=15, isolation_level="IMMEDIATE"

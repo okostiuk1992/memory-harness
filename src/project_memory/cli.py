@@ -7,30 +7,31 @@ import shlex
 import sqlite3
 import subprocess
 import sys
-import tempfile
-import tomllib
 from importlib import resources
 from pathlib import Path
 from typing import TypedDict
 
-from .catalog import MODEL, REV, worker
+from .catalog import MODEL, REV, draft_catalog, worker
 from . import notes
-from .store import MODES, RecallResult, Store, git
-
-# The MCP process needs the same memory settings as the hook, because follow-up
-# searches and verifications run there.
-FORWARDED = (
-    "MEMORY_STATE",
-    "MEMORY_CATALOG",
-    "MEMORY_RECALL_TOKEN_BUDGET",
-    "MEMORY_ADAPTIVE_POLICY",
-    "MEMORY_ADAPTIVE_INITIAL",
-    "MEMORY_RETRIEVAL",
-    "MEMORY_VECTOR_MIN_SIMILARITY",
-    "MEMORY_VECTOR_GUARD",
-    "MEMORY_INITIAL_SKIP",
-    "MEMORY_LEARNED_WORDING",
-    "MEMORY_SOCKET",
+from .install import (
+    AGENTS,
+    agent_paths,
+    install_repository,
+    installed,
+    not_ignored,
+    profile_problems,
+    worktrees,
+)
+from .store import (
+    MODES,
+    PROFILE_SETTINGS,
+    PROFILES,
+    SETTINGS_FILE,
+    RecallResult,
+    Store,
+    apply_settings,
+    git,
+    read_settings,
 )
 
 RULE_USE = (
@@ -93,7 +94,8 @@ def parse_hook_request(value: object) -> HookRequest:
         raise ValueError("The hook request must be a JSON object.")
     cwd = value.get("cwd")
     session_id = value.get("session_id")
-    turn_id = value.get("turn_id")
+    # Codex sends turn_id. Claude Code sends prompt_id for each prompt.
+    turn_id = value.get("turn_id", value.get("prompt_id"))
     prompt = value.get("prompt")
     transcript_path = value.get("transcript_path")
     if not isinstance(cwd, str) or not cwd.strip():
@@ -115,12 +117,16 @@ def parse_hook_request(value: object) -> HookRequest:
     )
 
 
-def hook(request: object, mode: str = "domain") -> str:
+def hook(request: object, mode: str = "domain", host: str = "codex") -> str:
     if mode == "off":
         return ""
     payload = parse_hook_request(request)
     task = os.getenv("MEMORY_TASK") or payload["session_id"]
-    store = Store(payload["cwd"])
+    # The cwd of Claude Code follows the shell, so it can be in another repository.
+    # CLAUDE_PROJECT_DIR is the folder where the session started, like the MCP server.
+    project = (host == "claude" and os.getenv("CLAUDE_PROJECT_DIR")) or payload["cwd"]
+    apply_settings(project)
+    store = Store(project)
     prompt = payload["prompt"]
     store.start(task, prompt, mode)
     with store.db:
@@ -164,6 +170,7 @@ def mcp(project):
     from mcp.server.fastmcp import FastMCP
 
     server = FastMCP("project-memory")
+    apply_settings(project)
 
     def compact(result):
         return json.dumps(result, ensure_ascii=False, separators=(",", ":"))
@@ -196,13 +203,6 @@ def mcp(project):
         return compact(Store(project).inspect(memory))
 
     server.run(transport="stdio")
-
-
-def atomic(path, content):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
-        f.write(content)
-    os.replace(f.name, path)
 
 
 SKILLS = ("project-notes", "project-commits")
@@ -264,76 +264,62 @@ def skill(action, scope, agent, project, force=False, names=SKILLS):
     return results
 
 
-def install(root, remove=False):
-    folder = root / ".codex"
-    config, hooks = folder / "config.toml", folder / "hooks.json"
-    old_config = config.read_text() if config.exists() else ""
-    doc = json.loads(hooks.read_text()) if hooks.exists() else {}
-    begin, end = "# BEGIN project-memory\n", "# END project-memory\n"
-    base = old_config
-    if begin in base:
-        start = base.index(begin)
-        stop = base.index(end, start) + len(end)
-        base = base[:start] + base[stop:]
-    if not remove and "project_memory" in tomllib.loads(base).get("mcp_servers", {}):
-        raise ValueError("An existing project_memory MCP server uses this name.")
-    runtime = sys.executable
-    cmd = [runtime, "-m", "project_memory.cli"]
-    toml = base
-    if not remove:
-        toml = (
-            base.rstrip("\n")
-            + "\n\n"
-            + begin
-            + "[mcp_servers.project_memory]\ncommand = "
-            + json.dumps(runtime)
-        )
-        toml += (
-            "\nargs = "
-            + json.dumps(["-m", "project_memory.cli", "mcp"])
-            + "\nenv_vars = "
-            + json.dumps(list(FORWARDED))
-            + "\n"
-            + end
-        )
-    entries = doc.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
-    marker = "Recall verified project memory"
-    for group in entries[:]:
-        group["hooks"] = [
-            h
-            for h in group.get("hooks", [])
-            if not (
-                h.get("statusMessage") == marker
-                and "project_memory.cli hook" in h.get("command", "")
-            )
-        ]
-        if not group["hooks"]:
-            entries.remove(group)
-    if not remove:
-        entries.append(
-            {
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": shlex.join(cmd + ["hook"]),
-                        "statusMessage": marker,
-                        "timeout": 15,
-                    }
-                ]
-            }
-        )
-    tomllib.loads(toml)
-    atomic(config, toml)
-    atomic(hooks, json.dumps(doc, indent=2) + "\n")
-    return {"config": str(config), "hooks": str(hooks), "installed": not remove}
+def worktree_state(root: Path) -> dict[str, object]:
+    """Report each agent, and the files of installed agents that Git would commit."""
+    state: dict[str, object] = {"path": str(root)}
+    present = []
+    for agent in AGENTS:
+        state[agent] = installed(root, agent)
+        if state[agent]:
+            present.append(agent)
+    state["not_ignored"] = not_ignored(agent_paths(root, tuple(present)))
+    return state
 
 
 def main():
     parser = argparse.ArgumentParser(prog="project-memory")
     parser.add_argument("--project", default=".")
     sub = parser.add_subparsers(dest="op", required=True)
-    for op in ("install", "uninstall", "mcp", "trace", "doctor", "list", "stats"):
+    for op in ("mcp", "trace", "doctor", "list", "stats"):
         sub.add_parser(op)
+    for op in ("install", "uninstall"):
+        p = sub.add_parser(
+            op,
+            description="Install or remove the prompt hook and MCP server of Codex or Claude Code.",
+        )
+        p.add_argument(
+            "--all-worktrees",
+            action="store_true",
+            help="Use every worktree of the repository. They share one store.",
+        )
+        p.add_argument(
+            "--agent",
+            choices=("all", *AGENTS),
+            # Removal touches only the entries that install owns, so it removes both.
+            default="codex" if op == "install" else "all",
+            help="Use the files of Codex, Claude Code, or both. Install uses codex, "
+            "and uninstall uses all, by default.",
+        )
+        if op == "install":
+            p.add_argument(
+                "--profile",
+                choices=PROFILES,
+                help="Write these settings for every worktree of the repository.",
+            )
+            which = p.add_mutually_exclusive_group()
+            which.add_argument(
+                "--catalog",
+                help="Save this domain catalog path in the settings. Needs --profile.",
+            )
+            which.add_argument(
+                "--no-catalog",
+                action="store_true",
+                help="Remove the saved catalog path from the settings. Needs --profile.",
+            )
+    sub.add_parser(
+        "catalog-draft",
+        description="Print a draft domain catalog with one domain for each Python module.",
+    )
     p = sub.add_parser(
         "recheck",
         description="Run the stored verification command of active records again.",
@@ -346,6 +332,8 @@ def main():
         p.add_argument(
             "--mode", choices=MODES, default=os.getenv("MEMORY_MODE", "domain")
         )
+        if op == "hook":
+            p.add_argument("--host", choices=AGENTS, default="codex")
         if op == "start":
             p.add_argument("task")
             p.add_argument("prompt")
@@ -440,13 +428,14 @@ def main():
         return
     if a.op == "hook":
         try:
-            extra = hook(json.load(sys.stdin), a.mode)
+            extra = hook(json.load(sys.stdin), a.mode, a.host)
         except (
             ValueError,
             OSError,
             KeyError,
             sqlite3.Error,
             subprocess.SubprocessError,
+            RuntimeError,
         ) as exc:
             print(f"Project memory skipped recall: {exc}", file=sys.stderr)
             return
@@ -480,10 +469,43 @@ def main():
         if text:
             print(text)
         return
-    s = Store(a.project)
+    if a.op == "catalog-draft":
+        root = Path(git(a.project, "rev-parse", "--show-toplevel"))
+        print(json.dumps(draft_catalog(root), indent=2, ensure_ascii=False))
+        return
     if a.op in ("install", "uninstall"):
-        result = install(s.root, a.op == "uninstall")
-    elif a.op == "start":
+        # The installer needs no store, so it can repair settings that stop a store from opening.
+        profile = getattr(a, "profile", None)
+        catalog_path = getattr(a, "catalog", None)
+        drop_catalog = getattr(a, "no_catalog", False)
+        if (catalog_path or drop_catalog) and not profile:
+            parser.error("--catalog and --no-catalog need --profile.")
+        try:
+            result = install_repository(
+                a.project,
+                remove=a.op == "uninstall",
+                every_worktree=a.all_worktrees,
+                profile=profile,
+                catalog_path=catalog_path,
+                drop_catalog=drop_catalog,
+                agents=AGENTS if a.agent == "all" else (a.agent,),
+            )
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            print(f"project-memory {a.op}: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+        print(json.dumps(result, ensure_ascii=False))
+        return
+    settings_error = None
+    try:
+        applied = apply_settings(a.project)
+    except ValueError as exc:
+        if a.op != "doctor":
+            print(f"project-memory {a.op}: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+        # doctor reports the problem and opens the store without the file.
+        applied, settings_error = {}, str(exc)
+    s = Store(a.project)
+    if a.op == "start":
         result = s.start(a.task, a.prompt, a.mode, a.scope)
     elif a.op == "submit":
         result = s.submit(a.task, a.text, a.evidence, a.scope, a.kind, a.example)
@@ -557,10 +579,35 @@ def main():
     elif a.op == "doctor":
         from .catalog import classify
 
+        found = None if settings_error else read_settings(s.folder)
+        effective = {k: os.environ[k] for k in PROFILE_SETTINGS if k in os.environ}
+        path = s.folder / SETTINGS_FILE
         result = {
             "root": str(s.root),
             "domains": list(s.nodes),
             "classifier": classify("Fix a regression", s.nodes, "domain"),
+            "settings": {
+                "file": str(path) if path.exists() else None,
+                "profile": found["profile"] if found else None,
+                "error": settings_error,
+                # The value in effect for each setting, and where it comes from.
+                "values": {
+                    key: {
+                        "value": value,
+                        "source": "settings file" if key in applied else "environment",
+                    }
+                    for key, value in effective.items()
+                },
+                # An environment variable that hides a different settings file value.
+                "overridden": {
+                    key: {"environment": os.environ[key], "settings file": value}
+                    for key, value in (found["settings"] if found else {}).items()
+                    if key not in applied and os.environ.get(key) != value
+                },
+            },
+            # The same checks as install: the catalog, sqlite-vec, and the worker.
+            "problems": profile_problems(effective, s.root),
+            "worktrees": [worktree_state(root) for root in worktrees(a.project)],
         }
     else:
         result = s.edit(

@@ -6,6 +6,7 @@ import math
 import os
 import re
 import socket
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, NotRequired, TypedDict, cast
@@ -37,26 +38,118 @@ def terms(text):
 
 
 def catalog(root):
-    path = root / os.environ.get("MEMORY_CATALOG", ".memory/domains.json")
+    """Read the catalog that MEMORY_CATALOG names, relative to the root, or the default file."""
+    return read_catalog(root / os.environ.get("MEMORY_CATALOG", ".memory/domains.json"))
+
+
+def valid_domain_node(node: object) -> bool:
+    """Check the field types that the classifier reads, before it reads them."""
+    if not isinstance(node, dict):
+        return False
+    aliases = node.get("aliases", [])
+    return (
+        isinstance(node.get("id"), str)
+        and isinstance(node.get("name"), str)
+        and isinstance(node.get("parent", ""), str | None)
+        and isinstance(node.get("description", ""), str)
+        and isinstance(aliases, list)
+        and all(isinstance(a, str) for a in aliases)
+    )
+
+
+def read_catalog(path: Path) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
+    if not path.is_file():
+        raise ValueError(f"The catalog {path} is not a file.")
     data = json.loads(path.read_text())
-    if data.get("version") != 1:
+    version = data.get("version") if isinstance(data, dict) else None
+    if type(version) is not int or version != 1:
         raise ValueError("Unsupported domain catalog version.")
-    nodes = {n["id"]: n for n in data["domains"]}
-    if len(nodes) != len(data["domains"]):
+    domains = data.get("domains")
+    if not isinstance(domains, list) or not all(valid_domain_node(n) for n in domains):
+        raise ValueError(
+            "Each domain needs a string id and name. A parent, description, or alias "
+            "must be a string."
+        )
+    nodes = {n["id"]: n for n in domains}
+    if len(nodes) != len(domains):
         raise ValueError("Duplicate domain ID.")
     for key, node in nodes.items():
         parent = node.get("parent")
-        if (
-            not node.get("name")
-            or key in ("project", "unknown")
-            or not re.fullmatch(r"[\w.-]+", key)
-        ):
+        if not node["name"] or not usable_domain_id(key):
             raise ValueError(f"Invalid domain: {key}")
         if parent and (parent not in nodes or nodes[parent].get("parent")):
             raise ValueError(f"Invalid parent for {key}")
     return nodes
+
+
+# A draft catalog leaves out files that hold no project domain.
+DRAFT_SKIPPED_FOLDERS = {"tests", "test", "docs", "alembic", "migrations", "scripts"}
+DRAFT_SKIPPED_FILES = {"__init__", "__main__", "conftest", "setup"}
+
+
+def usable_domain_id(key: str) -> bool:
+    return key not in ("project", "unknown") and bool(re.fullmatch(r"[\w.-]+", key))
+
+
+def domain_name(module: str) -> str:
+    return module.replace("_", " ").replace("-", " ").strip().capitalize()
+
+
+def draft_catalog(root: Path) -> dict[str, Any]:
+    """Propose one domain for each Python module that Git tracks, for the user to edit.
+
+    A module in a subpackage gets the subpackage as its parent domain. The catalog allows
+    one parent level, so a deeper module uses its first subpackage as the parent. The
+    module classifier matches a module name in a prompt to the domain ID. Add a
+    description and aliases in the words that tasks use.
+    """
+    files = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True
+    ).split("\0")
+    domains: dict[str, dict[str, Any]] = {}
+    skipped: list[str] = []
+    for file in sorted(f for f in files if f):
+        parts = Path(file).parts
+        if parts[0] == "src":
+            parts = parts[1:]
+        folders, module = parts[1:-1], Path(parts[-1]).stem
+        if (
+            len(parts) < 2
+            or DRAFT_SKIPPED_FOLDERS.intersection(parts[:-1])
+            or module in DRAFT_SKIPPED_FILES
+            or module.startswith(("_", "test_"))
+        ):
+            continue
+        if not usable_domain_id(module):
+            skipped.append(file)
+            continue
+        parent = folders[0] if folders and usable_domain_id(folders[0]) else None
+        if parent == module:
+            # The module that has the name of its subpackage describes the subpackage.
+            parent = None
+        if parent:
+            if parent not in domains:
+                domains[parent] = {"id": parent, "name": domain_name(parent)}
+            elif "parent" in domains[parent]:
+                # The ID is a child elsewhere, and a child cannot be a parent.
+                skipped.append(file)
+                continue
+        if module in domains:
+            if domains[module].get("parent") != parent:
+                skipped.append(file)
+            continue
+        node: dict[str, Any] = {"id": module, "name": domain_name(module)}
+        if parent:
+            node["parent"] = parent
+        # The classifier reads the name, description, and aliases. "source" is a note.
+        node["source"] = file
+        domains[module] = node
+    draft: dict[str, Any] = {"version": 1, "domains": list(domains.values())}
+    if skipped:
+        draft["skipped_files"] = skipped
+    return draft
 
 
 def description(node):
@@ -301,14 +394,19 @@ def parse_embedding_reply(value: object, count: int) -> list[list[float]]:
     return cast(list[list[float]], vectors)
 
 
-def embed(texts: list[str]) -> list[list[float]] | None:
-    """Ask the worker for one vector per text. Return None when the worker cannot answer."""
+def embed(
+    texts: list[str], socket_path: Path | None = None
+) -> list[list[float]] | None:
+    """Ask the worker for one vector per text. Return None when the worker cannot answer.
+
+    socket_path replaces MEMORY_SOCKET, for a check of settings that are not in effect yet.
+    """
     if not texts or len(texts) > EMBED_BATCH:
         raise ValueError(f"Embed between 1 and {EMBED_BATCH} texts per request.")
     try:
         with socket.socket(socket.AF_UNIX) as client:
             client.settimeout(float(os.environ.get("MEMORY_CLASSIFY_TIMEOUT", "8")))
-            client.connect(str(worker_socket()))
+            client.connect(str(socket_path or worker_socket()))
             request = {"embed": [t[:8000] for t in texts]}
             client.sendall(json.dumps(request).encode() + b"\n")
             with client.makefile("rb") as stream:

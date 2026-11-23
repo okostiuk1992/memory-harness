@@ -33,7 +33,45 @@ project-memory install
 project-memory doctor
 ```
 
-Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. Inspect the resulting changes before sharing machine-specific executable paths. Run `project-memory uninstall` to remove the integration.
+Open a new Codex session. Use `/hooks` to review and trust the project memory hook. Codex also requires project trust for project MCP configuration. The installer merges its entries into the project configuration. A second install replaces its entries where they are and keeps the order of the other entries. The install result and `doctor` list in `not_ignored` each agent file that Git does not ignore, tracked or not. These files hold the path of the harness Python, so keep them out of commits. Run `project-memory uninstall` to remove the integration.
+
+### Repository settings and worktrees
+
+Linked worktrees share one store, but Codex reads `.codex/` in each worktree. Use `--all-worktrees` to install into every worktree of the repository.
+
+```sh
+project-memory catalog-draft > ~/memory/platform-domains.json
+project-memory install --all-worktrees --profile guarded --catalog ~/memory/platform-domains.json
+project-memory doctor
+```
+
+`catalog-draft` prints one domain for each Python module that Git tracks. A module in a subpackage gets the subpackage as its parent domain. The draft leaves out tests, migrations, and private modules. Add descriptions and aliases in the words that your tasks use before you install the catalog. The `source` field is a note, and the classifier does not read it.
+
+`--profile` writes `settings.json` in the store folder, next to `store.sqlite3`. The hook, the MCP server, and the CLI read this file in every worktree, including worktrees that you add later. A variable in the process environment overrides the file. The MCP server reads the file when it starts, so start a new Codex session after you change the settings. `doctor` shows each setting, its source, and each file value that an environment variable hides.
+
+| Profile | Settings |
+|---|---|
+| `default` | None. The package defaults apply. |
+| `guarded` | `MEMORY_CLASSIFIER=rules-modules`, `MEMORY_RETRIEVAL=hybrid`, `MEMORY_VECTOR_GUARD=on` |
+
+`--catalog` saves the absolute path of the catalog as `MEMORY_CATALOG`. A relative path on the command line starts at the current folder. A later `install --profile` keeps the saved catalog path and `MEMORY_SOCKET`. Use `--no-catalog` to remove the saved catalog path. Before it writes, the installer checks the catalog. For the `guarded` profile, it also checks that sqlite-vec loads and that the worker answers an embed request. If a check fails, or one worktree has a conflict, the installer changes no file. If a write fails, the installer restores the files that it changed. `uninstall` removes the hook and MCP entries and keeps the settings file. It creates no file in a worktree without the integration. It removes a file that holds nothing after the removal. A new worktree has no integration until you run `install` in it. `doctor` lists the worktrees without one. It also reports a settings file that it cannot read. It runs the same checks as the installer and lists each problem.
+
+### Claude Code
+
+Use `--agent claude` for Claude Code, or `--agent all` for Claude Code and Codex. The default of `install` is `codex`. The default of `uninstall` is `all`, because removal changes only the entries that the installer owns.
+
+```sh
+project-memory install --all-worktrees --agent all --profile guarded --catalog ~/memory/platform-domains.json
+```
+
+For Claude Code, the installer writes two files in each worktree:
+
+- The prompt hook goes into `.claude/settings.local.json`, the personal settings file.
+- The MCP server goes into `.mcp.json`.
+
+The installer keeps the other entries in both files. It owns only the `project_memory` server entry that has its `PROJECT_MEMORY_INSTALL` marker. It refuses to replace a different `project_memory` entry, and `uninstall` keeps that entry. The server entry passes `MEMORY_STATE` to the server, and an empty value selects the default store. Both entries hold the path of the harness Python. Add `.mcp.json` to your global Git ignore file if your repository does not commit it.
+
+Claude Code reloads the hook when the settings file changes. It asks you to approve the `project_memory` server from `.mcp.json` in the next interactive session. The installer does not approve the server for you. The hook takes the task ID from `session_id` and the turn from `prompt_id`. Claude Code sends the shell folder as `cwd`, so the hook selects the store from `CLAUDE_PROJECT_DIR`, the folder where the session started. `doctor` shows the Codex and the Claude Code state of each worktree. An agent counts as installed when a new install would change nothing. The `outcome` command reads token costs only from Codex transcripts. For a Claude Code task, give `--uncached-input-tokens`.
 
 The prompt hook recalls records automatically. Codex can call the local MCP tools `recall`, `submit`, and `inspect`. A new chat starts a new task by default. Further prompts in the same chat reuse its task ID. A caller can set `MEMORY_TASK` to group prompts explicitly. The headless runner passes the same context directly through the local Codex CLI.
 

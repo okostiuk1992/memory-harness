@@ -575,3 +575,118 @@ class MemoryTests(ProjectFixture):
             json.loads(h.read_text())["hooks"]["UserPromptSubmit"],
             [{"hooks": [existing]}],
         )
+
+
+class ReportTests(ProjectFixture):
+    def cli(self, *args: str, stdin: str | None = None) -> str:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "project_memory.cli",
+                "--project",
+                str(self.root),
+                *args,
+            ],
+            input=stdin,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def prompt(self, session: str, turn: str, prompt: str) -> None:
+        payload = {
+            "session_id": session,
+            "turn_id": turn,
+            "cwd": str(self.root),
+            "prompt": prompt,
+        }
+        self.cli("hook", stdin=json.dumps(payload))
+
+    def test_report_of_an_empty_store(self):
+        report = json.loads(self.cli("report"))
+        self.assertEqual(report["tasks"]["from_hook"], 0)
+        self.assertEqual(report["retrieval"]["hook_lookups"], 0)
+        self.assertIsNone(report["records"]["acceptance_rate"])
+        self.assertEqual(report["outcomes"], {"judged": 0, "passed": 0, "failed": 0})
+        self.assertEqual(
+            report["aliases"], {"pending": 0, "accepted": 0, "rejected": 0}
+        )
+
+    def test_report_counts_hook_use_reviews_and_outcomes(self):
+        delivered = self.record("Refunds need a reason code.", "r")
+        self.record("Warehouse codes have four digits.", "s")
+        rejected = self.s.submit("old", "A guess about refunds.", "Unchecked.", ["r"])[
+            "id"
+        ]
+        self.s.edit(rejected, "forget")
+        retired = self.record("An old refund limit.", "r")
+        self.s.edit(retired, "forget")
+        self.s.submit("old", "A pending refund note.", "Seen in a log.", ["r"])
+
+        self.prompt("sess", "t1", "Fix a refund")
+        self.prompt("sess", "t2", "Fix the refund again")
+        self.prompt("other", "t1", "Tidy the readme")
+        self.s.recall("sess", "refund reason")
+        self.s.recall("sess", "refund code")
+        self.s.recall("other", "readme")
+        self.s.outcome("sess", True, "The refund tests pass.")
+        self.s.propose_aliases("other", "s", ["parcel"])
+
+        report = json.loads(self.cli("report"))
+        self.assertEqual(
+            report["tasks"] | {"by_domain": None},
+            {
+                "total": 4,
+                "from_hook": 2,
+                "prompts": 3,
+                "no_domain": 1,
+                "by_domain": None,
+            },
+        )
+        self.assertEqual(report["tasks"]["by_domain"]["r"], 3)
+        self.assertEqual(
+            report["retrieval"],
+            {
+                "hook_lookups": 3,
+                "hook_lookups_with_records": 2,
+                "agent_searches": 3,
+                "tasks_with_repeat_searches": 1,
+                "active_records_never_delivered": 1,
+            },
+        )
+        self.assertIn(
+            delivered,
+            json.loads(
+                self.s.one("SELECT records FROM events ORDER BY seq")["records"]
+            ),
+        )
+        self.assertEqual(
+            report["records"],
+            {
+                "by_status": {
+                    "candidate": 1,
+                    "active": 2,
+                    "superseded": 0,
+                    "forgotten": 2,
+                },
+                "accepted": 3,
+                "rejected": 1,
+                "acceptance_rate": 0.75,
+                "active_with_check": 0,
+            },
+        )
+        self.assertEqual(report["outcomes"], {"judged": 1, "passed": 1, "failed": 0})
+        self.assertEqual(
+            report["aliases"], {"pending": 1, "accepted": 0, "rejected": 0}
+        )
+
+    def test_report_counts_a_shared_turn_once(self):
+        with patch.dict(os.environ, {"MEMORY_TASK": "bench"}):
+            for session in ("s1", "s2"):
+                self.prompt(session, "t1", "Fix a refund")
+        report = json.loads(self.cli("report"))
+        self.assertEqual(report["tasks"]["prompts"], 2)
+        self.assertEqual(report["retrieval"]["hook_lookups"], 1)
+        self.assertEqual(report["retrieval"]["agent_searches"], 0)

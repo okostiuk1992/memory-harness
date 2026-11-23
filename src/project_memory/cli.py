@@ -23,7 +23,7 @@ from .catalog import (
     worker,
 )
 from . import notes
-from .review import review, run_check
+from .review import reminder, review, run_check
 from .install import (
     AGENTS,
     agent_paths,
@@ -46,6 +46,7 @@ from .store import (
     domain_proposals_setting,
     git,
     read_settings,
+    store_folder,
 )
 
 RULE_USE = (
@@ -342,6 +343,16 @@ def main():
             help="Use every worktree of the repository. They share one store.",
         )
         p.add_argument(
+            "--link-command",
+            action="store_true",
+            help="Add or remove the link ~/.local/bin/project-memory to this command.",
+        )
+        p.add_argument(
+            "--git-hooks",
+            action="store_true",
+            help="Add or remove the post-merge and post-checkout reminder hooks.",
+        )
+        p.add_argument(
             "--agent",
             choices=("all", *AGENTS),
             # Removal touches only the entries that install owns, so it removes both.
@@ -455,6 +466,11 @@ def main():
         help="A test command that proves the claim. The user reviews it before it runs.",
     )
     sub.add_parser(
+        "remind",
+        description="Print one line about the records, aliases, modules, and checks "
+        "that wait for you. The Git reminder hooks run it.",
+    )
+    sub.add_parser(
         "review",
         description="Review candidate records one by one. Run their proposed checks, "
         "accept them with a proof, or reject them.",
@@ -547,6 +563,21 @@ def main():
         if text:
             print(text)
         return
+    if a.op == "remind":
+        # A hook must be fast and must never fail the Git operation.
+        os.environ["MEMORY_RETRIEVAL"] = "lexical"
+        try:
+            if not (store_folder(a.project) / "store.sqlite3").exists():
+                # No store for this repository and state folder. Create nothing.
+                return
+            apply_settings(a.project)
+            line = reminder(Store(a.project))
+        except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as exc:
+            print(f"project-memory: no reminder: {exc}", file=sys.stderr)
+            return
+        if line:
+            print(line)
+        return
     if a.op == "catalog-draft":
         root = Path(git(a.project, "rev-parse", "--show-toplevel"))
         print(json.dumps(draft_catalog(root), indent=2, ensure_ascii=False))
@@ -568,6 +599,8 @@ def main():
                 drop_catalog=drop_catalog,
                 agents=AGENTS if a.agent == "all" else (a.agent,),
                 git_exclude=not getattr(a, "no_git_exclude", False),
+                link_command=a.link_command,
+                git_hooks=a.git_hooks,
             )
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             print(f"project-memory {a.op}: {exc}", file=sys.stderr)

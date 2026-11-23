@@ -68,6 +68,22 @@ A committed `.memory/domains.json` is the best home for a catalog, because the t
 
 `--catalog` saves the absolute path of the catalog as `MEMORY_CATALOG`. A relative path on the command line starts at the current folder. A later `install --profile` keeps the saved catalog path and `MEMORY_SOCKET`. Use `--no-catalog` to remove the saved catalog path. Before it writes, the installer checks the catalog. For the `guarded` profile, it also checks that sqlite-vec loads and that the worker answers an embed request. If a check fails, or one worktree has a conflict, the installer changes no file. If a write fails, the installer restores the files that it changed. `uninstall` removes the hook and MCP entries and keeps the settings file. It creates no file in a worktree without the integration. It removes a file that holds nothing after the removal. A new worktree has no integration until you run `install` in it. `doctor` lists the worktrees without one. It also reports a settings file that it cannot read. It runs the same checks as the installer and lists each problem.
 
+### Command link and reminders
+
+```sh
+project-memory install --link-command --git-hooks
+```
+
+`--link-command` adds the link `~/.local/bin/project-memory` to the command of this installation. Most shells have this folder on the `PATH`. The result reports `on_path`. The installer refuses to replace a file, or a link to another installation. `uninstall --link-command` removes only the link to this installation.
+
+`--git-hooks` adds `post-merge` and `post-checkout` hooks to the shared Git hooks folder, so every worktree gets them. After a pull or a branch change, a hook runs `project-memory remind`. That command prints one line only when something waits for you:
+
+```text
+project-memory: 3 candidates to review (project-memory review); 1 alias proposals (project-memory aliases list)
+```
+
+The line can also name modules without a domain, catalog entries for removed modules, and saved checks that ran 20 or more commits ago. `remind` reads the store and the catalog. It never runs a check, because a check can be slow or need services. It creates no store when the repository has none. A hook never makes the Git command fail. The installer refuses to replace a hook that it did not write. It also refuses when `core.hooksPath` points outside the Git folder of the repository. Such a folder holds team files or hooks of other repositories. `uninstall --git-hooks` removes the hooks.
+
 ### Domain aliases from tasks
 
 The keyword rules label a task with a domain when the prompt contains all words of the domain name or of one of its aliases. A draft catalog has no aliases. With `MEMORY_DOMAIN_PROPOSALS=on`, the prompt hook adds a request when no domain matched. The request lists the domain IDs. It asks the agent to call the MCP tool `propose_aliases` with 1 to 3 phrases from the prompt, if the work belongs to a domain. A proposal changes no retrieval until you accept it.

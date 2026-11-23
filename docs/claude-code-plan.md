@@ -643,6 +643,14 @@ Do these steps in order. Each step keeps the gates of its phase and the stop-and
    - The other variants gave the same results as in item 11 with the changed code.
    - Conclusion: under these assumptions, a fixed rule does what the learned policy learns, without a learning period. So a team does not need to share the policy. The shared records carry the value.
    - The default stays `learned`. The gain of three records depends on the assumption that a missing rule costs more than two extra records. A live comparison of `three` and `learned` must confirm it, with the arms at the same time.
+13. Done. The user approved one live comparison of `learned` and `learned-three` on 2026-11-22. `learned-three` is the `learned` preset with `MEMORY_ADAPTIVE_INITIAL=three`.
+   - `make live-deliveries` first showed that `three` changes the first delivery of 2 of 4 `print` tasks, 1 of 4 `dispatch` tasks, and 1 of 4 `library` tasks. It changes no `transfer` task, so the run left that suite out. In each changed task, `three` adds records after the same first records.
+   - `make compare` ran 4 rounds of each of the three suites: 48 paired trials per arm, in alternate order. The run took 31 minutes. `results/live-summary.json` pools it.
+   - Both arms passed 48 of 48 trials. Uncached input per verified success changed by +7.1% (95% −8.6% to +27.3%), from 22,447 to 24,040.
+   - Gate: not decided. The arm loses no task, but the cost interval includes harm above +10%.
+   - On the 4 tasks with extra records, the uncached input changed by −1.7%. On the 8 tasks with the same deliveries in both arms, it changed by +12.7%. So the noise between runs is larger than the effect of the extra records.
+   - The extra records rescued no task. In the two `handoff` tasks, the required record was not in the first three, and both arms found it with one follow-up search. In the two `print` tasks, the first record was already the required record.
+   - Conclusion: these suites cannot test the assumption of the simulation, because no task misses a rule that the next two records hold. The default stays `learned`, and a team does not need a shared policy.
 
 ## Kickoff prompt
 

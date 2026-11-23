@@ -1,0 +1,427 @@
+"""Install the prompt hook and MCP server of Codex or Claude Code in each worktree.
+
+Each update replaces the entries that install owns where they are, and keeps the
+other entries of the file. A second install with the same Python changes nothing.
+"""
+
+import json
+import shlex
+import sqlite3
+import subprocess
+import sys
+import tomllib
+from collections.abc import Callable
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+
+from .catalog import embed, read_catalog
+from .store import (
+    MACHINE_SETTINGS,
+    PROFILE_SETTINGS,
+    PROFILES,
+    SETTINGS_FILE,
+    atomic,
+    git,
+    read_settings,
+    settings_text,
+    store_folder,
+)
+
+# The MCP process needs the same memory settings as the hook, because follow-up
+# searches and verifications run there.
+FORWARDED = ("MEMORY_STATE", *PROFILE_SETTINGS)
+BEGIN, END = "# BEGIN project-memory\n", "# END project-memory\n"
+HOOK_MARKER = "Recall verified project memory"
+MCP_ARGS = ["-m", "project_memory.cli", "mcp"]
+# Claude Code may start the server without the parent environment. The marker names
+# the .mcp.json entry that install owns. An empty MEMORY_STATE selects the default store.
+CLAUDE_SERVER_ENV = {
+    "MEMORY_STATE": "${MEMORY_STATE:-}",
+    "PROJECT_MEMORY_INSTALL": "managed",
+}
+
+
+def is_memory_hook(entry: object) -> bool:
+    return (
+        isinstance(entry, dict)
+        and entry.get("statusMessage") == HOOK_MARKER
+        and isinstance(entry.get("command"), str)
+        and "project_memory.cli hook" in entry["command"]
+    )
+
+
+def is_managed_server(entry: object) -> bool:
+    env = entry.get("env") if isinstance(entry, dict) else None
+    return isinstance(env, dict) and env.get("PROJECT_MEMORY_INSTALL") == "managed"
+
+
+def json_object(path: Path) -> dict:
+    data = json.loads(path.read_text()) if path.exists() else {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} is not a JSON object.")
+    return data
+
+
+def current_text(path: Path) -> str | None:
+    """Return the file as it is. Removal that finds no owned entry changes nothing."""
+    return path.read_text() if path.exists() else None
+
+
+def json_text(doc: dict) -> str | None:
+    """Return the file text, or None to remove a file that holds nothing."""
+    return json.dumps(doc, indent=2) + "\n" if doc else None
+
+
+def codex_blocks(path: Path, text: str) -> list[tuple[int, int]]:
+    """Return the start and stop of each block that install wrote."""
+    blocks = []
+    start = text.find(BEGIN)
+    while start >= 0:
+        stop = text.find(END, start)
+        if stop < 0:
+            raise ValueError(f"{path} has '{BEGIN.strip()}' without '{END.strip()}'.")
+        blocks.append((start, stop + len(END)))
+        start = text.find(BEGIN, stop)
+    return blocks
+
+
+def codex_server_text(path: Path, remove: bool) -> str | None:
+    text = path.read_text() if path.exists() else ""
+    blocks = codex_blocks(path, text)
+    if remove and not blocks:
+        return current_text(path)
+    rest = text
+    for begin, stop in reversed(blocks):
+        rest = rest[:begin] + rest[stop:]
+    servers = tomllib.loads(rest).get("mcp_servers", {})
+    if not isinstance(servers, dict):
+        raise ValueError(f"{path} has an invalid mcp_servers table.")
+    if not remove and "project_memory" in servers:
+        raise ValueError(f"{path} has another project_memory MCP server.")
+    block = ""
+    if not remove:
+        block = (
+            BEGIN
+            + "[mcp_servers.project_memory]\ncommand = "
+            + json.dumps(sys.executable)
+            + "\nargs = "
+            + json.dumps(MCP_ARGS)
+            + "\nenv_vars = "
+            + json.dumps(list(FORWARDED))
+            + "\n"
+            + END
+        )
+    if blocks:
+        # The first block keeps its place. A second block from a merge goes away.
+        first = blocks[0][0]
+        new = rest[:first] + block + rest[first:]
+    else:
+        new = (text.rstrip("\n") + "\n\n" if text.strip() else "") + block
+    tomllib.loads(new)
+    return new if new.strip() else None
+
+
+def claude_server_text(path: Path, remove: bool) -> str | None:
+    """Install owns only the entry with its marker. Another project_memory entry is a
+    conflict on install and stays on removal."""
+    doc = json_object(path)
+    servers = doc.get("mcpServers", {})
+    if not isinstance(servers, dict):
+        raise ValueError(f"{path} has an invalid mcpServers object.")
+    current = servers.get("project_memory")
+    if remove and not is_managed_server(current):
+        return current_text(path)
+    if current is not None and not is_managed_server(current):
+        raise ValueError(f"{path} has another project_memory MCP server.")
+    if not remove:
+        # An existing key keeps its place in the object.
+        servers["project_memory"] = {
+            "command": sys.executable,
+            "args": MCP_ARGS,
+            "env": dict(CLAUDE_SERVER_ENV),
+        }
+        doc["mcpServers"] = servers
+    else:
+        del servers["project_memory"]
+        if not servers:
+            del doc["mcpServers"]
+    return json_text(doc)
+
+
+@dataclass(frozen=True)
+class Agent:
+    hook_file: str
+    server_file: str
+    server_text: Callable[[Path, bool], str | None]
+    # Claude Code sends the shell folder as cwd. With --host claude, the hook uses
+    # CLAUDE_PROJECT_DIR, the folder where the session started.
+    hook_args: tuple[str, ...] = ()
+
+
+AGENT_FILES = {
+    "codex": Agent(".codex/hooks.json", ".codex/config.toml", codex_server_text),
+    "claude": Agent(
+        ".claude/settings.local.json",
+        ".mcp.json",
+        claude_server_text,
+        ("--host", "claude"),
+    ),
+}
+AGENTS = tuple(AGENT_FILES)
+
+
+def memory_hook(agent: str) -> dict[str, object]:
+    command = [sys.executable, "-m", "project_memory.cli", "hook"]
+    return {
+        "type": "command",
+        "command": shlex.join([*command, *AGENT_FILES[agent].hook_args]),
+        "statusMessage": HOOK_MARKER,
+        "timeout": 15,
+    }
+
+
+def hook_text(path: Path, agent: str, remove: bool) -> str | None:
+    """Replace or remove the memory hook. Codex and Claude Code use the same schema."""
+    doc = json_object(path)
+    hooks = doc.get("hooks", {})
+    groups = hooks.get("UserPromptSubmit", []) if isinstance(hooks, dict) else []
+    owned = isinstance(groups, list) and any(
+        is_memory_hook(h)
+        for g in groups
+        if isinstance(g, dict) and isinstance(g.get("hooks"), list)
+        for h in g["hooks"]
+    )
+    if remove and not owned:
+        return current_text(path)
+    hooks = doc.setdefault("hooks", {})
+    groups = (
+        hooks.setdefault("UserPromptSubmit", []) if isinstance(hooks, dict) else None
+    )
+    if not isinstance(groups, list) or not all(
+        isinstance(g, dict) and isinstance(g.get("hooks", []), list) for g in groups
+    ):
+        raise ValueError(f"{path} has an invalid UserPromptSubmit hook list.")
+    placed = remove
+    for group in groups[:]:
+        if not any(is_memory_hook(h) for h in group.get("hooks", [])):
+            continue
+        # Replace the first memory hook where it is, and drop any copy.
+        kept = []
+        for entry in group["hooks"]:
+            if not is_memory_hook(entry):
+                kept.append(entry)
+            elif not placed:
+                kept.append(memory_hook(agent))
+                placed = True
+        group["hooks"] = kept
+        if not kept:
+            groups.remove(group)
+    if not placed:
+        groups.append({"hooks": [memory_hook(agent)]})
+    if not groups:
+        del hooks["UserPromptSubmit"]
+        if not hooks:
+            del doc["hooks"]
+    return json_text(doc)
+
+
+def unchanged(path: Path, text: str | None) -> bool:
+    if not path.exists():
+        return text is None
+    if text is None:
+        return False
+    old = path.read_text()
+    if old == text or path.suffix != ".json":
+        return old == text
+    try:
+        return json.loads(old) == json.loads(text)
+    except ValueError:
+        return False
+
+
+def integration(
+    root: Path, remove: bool = False, agents: tuple[str, ...] = ("codex",)
+) -> dict[Path, str | None]:
+    """Return the agent files of one worktree that change. None removes a file.
+
+    Raise before any write on a conflict. A file with the same content is not written.
+    """
+    files: dict[Path, str | None] = {}
+    for name in agents:
+        agent = AGENT_FILES[name]
+        server, hooks = root / agent.server_file, root / agent.hook_file
+        files[server] = agent.server_text(server, remove)
+        files[hooks] = hook_text(hooks, name, remove)
+    return {path: text for path, text in files.items() if not unchanged(path, text)}
+
+
+def installed(root: Path, agent: str) -> bool:
+    """Whether install has nothing to change for the agent in this worktree."""
+    try:
+        return not integration(root, agents=(agent,))
+    except (ValueError, OSError):
+        # integration rejects a conflict, an unreadable file, and files that are not
+        # agent configuration.
+        return False
+
+
+def agent_paths(root: Path, agents: tuple[str, ...]) -> list[Path]:
+    return [
+        root / name
+        for agent in agents
+        for name in (AGENT_FILES[agent].hook_file, AGENT_FILES[agent].server_file)
+    ]
+
+
+def not_ignored(paths: list[Path]) -> list[str]:
+    """Return the files that Git does not ignore, tracked or not. They hold a machine path."""
+    shown = []
+    for path in paths:
+        ignored = subprocess.run(
+            ["git", "-C", str(path.parent), "check-ignore", "-q", str(path)],
+            capture_output=True,
+        )
+        if ignored.returncode != 0:
+            shown.append(str(path))
+    return shown
+
+
+def worktrees(project: str | Path) -> list[Path]:
+    """Return the checked-out worktrees of the repository. Skip bare and missing ones."""
+    roots = []
+    for block in git(project, "worktree", "list", "--porcelain").split("\n\n"):
+        lines = block.splitlines()
+        path = next(
+            (n.removeprefix("worktree ") for n in lines if n.startswith("worktree ")),
+            None,
+        )
+        stale = "bare" in lines or any(n.startswith("prunable") for n in lines)
+        if path and not stale and Path(path).is_dir():
+            roots.append(Path(path))
+    return roots
+
+
+def profile_problems(settings: dict[str, str], root: Path) -> list[str]:
+    """Check that the settings can work on this machine. Return one message for each problem."""
+    problems = []
+    if settings.get("MEMORY_RETRIEVAL") == "hybrid":
+        try:
+            # The vectors extra is optional. Only hybrid retrieval needs it.
+            import sqlite_vec
+
+            with closing(sqlite3.connect(":memory:")) as db:
+                if not hasattr(db, "enable_load_extension"):
+                    problems.append(
+                        "This Python cannot load SQLite extensions. Use a build that can, such as Homebrew Python."
+                    )
+                else:
+                    db.enable_load_extension(True)
+                    sqlite_vec.load(db)
+        except ImportError:
+            problems.append("Install the vectors extra to use hybrid retrieval.")
+        except sqlite3.Error as exc:
+            problems.append(f"sqlite-vec does not load: {exc}.")
+        socket = settings.get("MEMORY_SOCKET")
+        if embed(["Check the worker."], Path(socket) if socket else None) is None:
+            problems.append(
+                "The worker does not answer an embed request. Start it with "
+                "`project-memory worker MODEL_DIR`, with the embedder in the local cache."
+            )
+    if "MEMORY_CATALOG" in settings:
+        # The store reads a relative catalog path from the worktree root.
+        path = root / settings["MEMORY_CATALOG"]
+        try:
+            if not path.is_file():
+                problems.append(f"The catalog {path} does not exist.")
+            elif not read_catalog(path):
+                problems.append(f"The catalog {path} has no domains.")
+        except ValueError as exc:
+            problems.append(f"The catalog {path} is not valid: {exc}")
+    return problems
+
+
+def write_or_restore(writes: list[tuple[Path, str | None]]) -> None:
+    """Write or remove each file. If a step fails, restore the files already changed."""
+    done: list[tuple[Path, str | None, bool]] = []
+    try:
+        for path, content in writes:
+            old = path.read_text() if path.exists() else None
+            made = not path.parent.exists()
+            if content is None:
+                path.unlink()
+            else:
+                atomic(path, content)
+            done.append((path, old, made))
+    except OSError:
+        for path, old, made in reversed(done):
+            if old is None:
+                path.unlink(missing_ok=True)
+                if made and not any(path.parent.iterdir()):
+                    path.parent.rmdir()
+            else:
+                atomic(path, old)
+        raise
+
+
+def install_repository(
+    project: str | Path,
+    *,
+    remove: bool = False,
+    every_worktree: bool = False,
+    profile: str | None = None,
+    catalog_path: str | None = None,
+    drop_catalog: bool = False,
+    agents: tuple[str, ...] = ("codex",),
+) -> dict[str, object]:
+    """Install or remove the integration, and write the repository settings.
+
+    Do all checks before the first write, so a refusal changes nothing. If a write
+    fails, restore the files already written. Removal keeps the settings file, because
+    it belongs to the store that the worktrees share.
+    """
+    root = Path(git(project, "rev-parse", "--show-toplevel"))
+    folder = store_folder(project)
+    roots = worktrees(project) if every_worktree else [root]
+    settings = None
+    if profile:
+        settings = dict(PROFILES[profile])
+        try:
+            current = read_settings(folder)
+        except ValueError:
+            # The new profile replaces a file that no store can read.
+            current = None
+        for key in MACHINE_SETTINGS:
+            if current and key in current["settings"]:
+                settings[key] = current["settings"][key]
+        if drop_catalog:
+            settings.pop("MEMORY_CATALOG", None)
+        if catalog_path:
+            # A path on the command line is relative to the current folder.
+            settings["MEMORY_CATALOG"] = str(Path(catalog_path).expanduser().resolve())
+        problems = profile_problems(settings, root)
+        if problems:
+            raise ValueError(" ".join(problems))
+    writes: list[tuple[Path, str | None]] = [
+        (path, text)
+        for each in roots
+        for path, text in integration(each, remove, agents).items()
+    ]
+    result: dict[str, object] = {}
+    if profile and settings is not None:
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        writes.append((folder / SETTINGS_FILE, settings_text(profile, settings)))
+        result["profile"] = profile
+        result["settings"] = settings
+    write_or_restore(writes)
+    if (folder / SETTINGS_FILE).exists():
+        result["settings_file"] = str(folder / SETTINGS_FILE)
+    result["worktrees"] = [
+        {"worktree": str(each), "agents": list(agents), "installed": not remove}
+        for each in roots
+    ]
+    if not remove:
+        shown = not_ignored([p for each in roots for p in agent_paths(each, agents)])
+        if shown:
+            result["not_ignored"] = shown
+    return result

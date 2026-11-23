@@ -13,13 +13,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .cli import (
-    FORWARDED,
     MEMORY_POLICY,
     RULE_USE,
     has_rule,
     memory_data,
     prompt_recall,
 )
+from .install import FORWARDED
 from .store import Store, git, read_small_text
 
 MODEL = "gpt-6.2-sol"

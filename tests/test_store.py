@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from project_memory.catalog import classify, rule_labels
-from project_memory.cli import context, hook, install
+from project_memory.cli import context, hook
+from project_memory.install import install_repository
 from project_memory.codex import (
     host_uncached_tokens,
     trace_uncached_tokens,
@@ -479,9 +480,9 @@ class MemoryTests(ProjectFixture):
             json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [existing]}]}})
         )
         for _ in range(2):
-            install(self.root)
+            install_repository(self.root)
         self.assertEqual(len(json.loads(h.read_text())["hooks"]["UserPromptSubmit"]), 2)
-        install(self.root, True)
+        install_repository(self.root, remove=True)
         self.assertEqual(
             json.loads(h.read_text())["hooks"]["UserPromptSubmit"],
             [{"hooks": [existing]}],

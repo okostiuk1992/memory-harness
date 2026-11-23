@@ -1062,6 +1062,258 @@
       }
     },
     {
+      "baseline": "learned",
+      "candidate": "learned-three",
+      "suites": [
+        "dispatch",
+        "library",
+        "print"
+      ],
+      "sources": [
+        "live-dispatch-three",
+        "live-library-three",
+        "live-print-three"
+      ],
+      "rounds": 12,
+      "tasks": 12,
+      "trials_per_arm": 48,
+      "lookups_per_task": {
+        "baseline": 1.333,
+        "candidate": 1.333
+      },
+      "baseline_stats": {
+        "trials": 48,
+        "tasks": 12,
+        "passed": 48,
+        "pass_rate": 1.0,
+        "uncached_input_per_success": 22446.6,
+        "uncached_input_per_success_ci95": [
+          19842.041666666668,
+          25202.791666666668
+        ],
+        "uncached_input_tokens": {
+          "mean": 22446.6,
+          "ci95": [
+            19862.5,
+            25222.0
+          ]
+        },
+        "input_tokens": {
+          "mean": 127908.0,
+          "ci95": [
+            119519.7,
+            136174.5
+          ]
+        },
+        "output_tokens": {
+          "mean": 374.3,
+          "ci95": [
+            357.7,
+            391.1
+          ]
+        },
+        "repeat_spread": {
+          "dispatch/example": {
+            "repeats": 4,
+            "min": 15116,
+            "max": 22462
+          },
+          "dispatch/handoff": {
+            "repeats": 4,
+            "min": 14742,
+            "max": 44192
+          },
+          "dispatch/identity": {
+            "repeats": 4,
+            "min": 18948,
+            "max": 35988
+          },
+          "dispatch/revision": {
+            "repeats": 4,
+            "min": 13633,
+            "max": 21813
+          },
+          "library/example": {
+            "repeats": 4,
+            "min": 12588,
+            "max": 26894
+          },
+          "library/handoff": {
+            "repeats": 4,
+            "min": 13730,
+            "max": 38252
+          },
+          "library/identity": {
+            "repeats": 4,
+            "min": 14359,
+            "max": 26235
+          },
+          "library/revision": {
+            "repeats": 4,
+            "min": 14174,
+            "max": 40106
+          },
+          "print/approval": {
+            "repeats": 4,
+            "min": 15332,
+            "max": 40440
+          },
+          "print/audit": {
+            "repeats": 4,
+            "min": 14341,
+            "max": 21720
+          },
+          "print/job": {
+            "repeats": 4,
+            "min": 15446,
+            "max": 36552
+          },
+          "print/stock": {
+            "repeats": 4,
+            "min": 15191,
+            "max": 42153
+          }
+        }
+      },
+      "candidate_stats": {
+        "trials": 48,
+        "tasks": 12,
+        "passed": 48,
+        "pass_rate": 1.0,
+        "uncached_input_per_success": 24039.9,
+        "uncached_input_per_success_ci95": [
+          20828.354166666668,
+          28084.354166666668
+        ],
+        "uncached_input_tokens": {
+          "mean": 24039.9,
+          "ci95": [
+            20846.0,
+            28109.0
+          ]
+        },
+        "input_tokens": {
+          "mean": 128879.9,
+          "ci95": [
+            119800.1,
+            138039.3
+          ]
+        },
+        "output_tokens": {
+          "mean": 382.2,
+          "ci95": [
+            363.6,
+            401.4
+          ]
+        },
+        "repeat_spread": {
+          "dispatch/example": {
+            "repeats": 4,
+            "min": 16163,
+            "max": 44240
+          },
+          "dispatch/handoff": {
+            "repeats": 4,
+            "min": 13406,
+            "max": 37825
+          },
+          "dispatch/identity": {
+            "repeats": 4,
+            "min": 15588,
+            "max": 42874
+          },
+          "dispatch/revision": {
+            "repeats": 4,
+            "min": 13591,
+            "max": 31043
+          },
+          "library/example": {
+            "repeats": 4,
+            "min": 14201,
+            "max": 22999
+          },
+          "library/handoff": {
+            "repeats": 4,
+            "min": 15563,
+            "max": 91841
+          },
+          "library/identity": {
+            "repeats": 4,
+            "min": 12523,
+            "max": 23647
+          },
+          "library/revision": {
+            "repeats": 4,
+            "min": 14235,
+            "max": 34275
+          },
+          "print/approval": {
+            "repeats": 4,
+            "min": 14510,
+            "max": 21455
+          },
+          "print/audit": {
+            "repeats": 4,
+            "min": 12838,
+            "max": 31877
+          },
+          "print/job": {
+            "repeats": 4,
+            "min": 21435,
+            "max": 31026
+          },
+          "print/stock": {
+            "repeats": 4,
+            "min": 15265,
+            "max": 30073
+          }
+        }
+      },
+      "difference": {
+        "paired_by_task": true,
+        "uncached_input_tokens": {
+          "difference": 1593.2,
+          "ci95": [
+            -2049.9,
+            5584.9
+          ],
+          "ci_excludes_zero": false
+        },
+        "input_tokens": {
+          "difference": 971.9,
+          "ci95": [
+            -4325.8,
+            6652.8
+          ],
+          "ci_excludes_zero": false
+        },
+        "output_tokens": {
+          "difference": 7.9,
+          "ci95": [
+            -2.2,
+            17.9
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_success": {
+          "relative_change": 0.071,
+          "ci95": [
+            -0.0865,
+            0.2734
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    },
+    {
       "baseline": "off",
       "candidate": "fixed",
       "suites": [
@@ -1205,22 +1457,22 @@
         "uncached_input_tokens": {
           "mean": 31415.4,
           "ci95": [
-            24441.5,
-            38687.1
+            24335.1,
+            38824.9
           ]
         },
         "input_tokens": {
           "mean": 129351.4,
           "ci95": [
-            113353.8,
-            147695.2
+            113227.1,
+            146919.9
           ]
         },
         "output_tokens": {
           "mean": 355.6,
           "ci95": [
             303.0,
-            407.2
+            405.8
           ]
         },
         "repeat_spread": {
@@ -1254,27 +1506,27 @@
         "pass_rate": 1.0,
         "uncached_input_per_success": 20780.2,
         "uncached_input_per_success_ci95": [
-          18269.0,
-          23236.875
+          18304.5,
+          23208.25
         ],
         "uncached_input_tokens": {
           "mean": 20780.2,
           "ci95": [
-            18239.4,
-            23211.4
+            18282.0,
+            23179.2
           ]
         },
         "input_tokens": {
           "mean": 146060.2,
           "ci95": [
-            125506.5,
-            165494.4
+            125514.6,
+            166235.6
           ]
         },
         "output_tokens": {
           "mean": 465.8,
           "ci95": [
-            397.5,
+            398.9,
             530.2
           ]
         },

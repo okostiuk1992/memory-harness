@@ -1224,6 +1224,53 @@ class CatalogCheckTests(RepositoryFixture):
         doctor = json.loads(self.cli(self.main, "doctor").stdout)
         self.assertEqual((doctor["warnings"], doctor["domains"]), ([], ["billing"]))
 
+    def test_doctor_checks_the_command_on_path(self):
+        home = self.base / "home"
+        folder = home / ".local/bin"
+        link = folder / "project-memory"
+        env = {**self.env, "HOME": str(home), "PATH": f"/usr/bin{os.pathsep}/bin"}
+
+        def doctor():
+            return json.loads(self.cli(self.main, "doctor", env=env).stdout)
+
+        # The suggested install keeps the agents of this worktree. setUp installed
+        # Codex, so remove it to leave Claude Code alone.
+        self.cli(self.main, "uninstall", "--agent", "codex", env=env)
+        self.cli(self.main, "install", "--agent", "claude", env=env)
+        state = doctor()
+        self.assertFalse(state["command_on_path"])
+        self.assertIn("install --agent claude --link-command", state["command_hint"])
+
+        run = self.cli(
+            self.main, "install", "--agent", "claude", "--link-command", env=env
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(list((self.main / ".codex").glob("*")), [])
+        self.assertEqual(doctor()["command_hint"], f"Add {folder} to PATH.")
+
+        env["PATH"] = f"~/.local/bin{os.pathsep}/usr/bin"
+        self.assertIn("literal ~", doctor()["command_hint"])
+
+        env["PATH"] = f"{folder}{os.pathsep}/usr/bin{os.pathsep}/bin"
+        state = doctor()
+        self.assertTrue(state["command_on_path"])
+        self.assertNotIn("command_hint", state)
+
+        link.unlink()
+        link.symlink_to(self.base / "moved-venv/bin/project-memory")
+        self.assertIn("is a broken link. Remove it", doctor()["command_hint"])
+
+        link.unlink()
+        other = self.base / "other-venv/bin/project-memory"
+        other.parent.mkdir(parents=True)
+        other.write_text("#!/bin/sh\n")
+        other.chmod(0o755)
+        link.symlink_to(other)
+        env["PATH"] = f"/usr/bin{os.pathsep}/bin"
+        self.assertIn("links to another install", doctor()["command_hint"])
+        env["PATH"] = f"{folder}{os.pathsep}/usr/bin"
+        self.assertIn("a different installation", doctor()["command_hint"])
+
     def test_install_and_doctor_name_the_command(self):
         run = self.cli(self.main, "install")
         command = json.loads(run.stdout)["command"]

@@ -1503,6 +1503,112 @@ class Store:
             if not wanted or r["memory"] in wanted
         ]
 
+    def report(self) -> dict[str, dict[str, object]]:
+        """Summarize how the agents used this store, from the first task to now."""
+        # One read transaction gives all counts from the same snapshot.
+        with self.db:
+            self.db.execute("BEGIN")
+            return self._report()
+
+    def _report(self) -> dict[str, dict[str, object]]:
+        def count(sql: str) -> int:
+            return self.db.execute(sql).fetchone()[0]
+
+        labels = [
+            json.loads(row[0]) for row in self.db.execute("SELECT labels FROM tasks")
+        ]
+        domains: dict[str, int] = {}
+        for label in labels:
+            for scope in label.get("scopes", []):
+                domains[scope] = domains.get(scope, 0) + 1
+
+        # The hook writes host_turns, and its event ID is the turn. The agent writes
+        # the other events through the recall tool of the MCP server.
+        events = self.db.execute(
+            # Two sessions of one MEMORY_TASK can send the same turn ID, and they
+            # share one event. EXISTS counts that event once.
+            """SELECT e.task,e.records,EXISTS(SELECT 1 FROM host_turns h
+            WHERE h.task=e.task AND h.turn=e.event) AS hook FROM events e"""
+        ).fetchall()
+        hook = [row for row in events if row["hook"]]
+        searches = [row for row in events if not row["hook"]]
+        delivered: set[int] = set()
+        for row in events:
+            delivered.update(json.loads(row["records"]))
+        per_task: dict[str, int] = {}
+        for row in searches:
+            per_task[row["task"]] = per_task.get(row["task"], 0) + 1
+
+        statuses = dict(
+            self.db.execute(
+                "SELECT status,count(*) FROM memories GROUP BY status"
+            ).fetchall()
+        )
+        active = {
+            row[0]
+            for row in self.db.execute("SELECT id FROM memories WHERE status='active'")
+        }
+        accepted = count("SELECT count(*) FROM memories WHERE proof IS NOT NULL")
+        rejected = count(
+            "SELECT count(*) FROM memories WHERE status='forgotten' AND previous='candidate'"
+        )
+        verdicts = dict(
+            self.db.execute(
+                "SELECT success,count(*) FROM outcomes GROUP BY success"
+            ).fetchall()
+        )
+        aliases = dict(
+            self.db.execute(
+                "SELECT status,count(*) FROM alias_proposals GROUP BY status"
+            ).fetchall()
+        )
+        return {
+            "tasks": {
+                "total": len(labels),
+                "from_hook": count("SELECT count(DISTINCT task) FROM host_turns"),
+                "prompts": count("SELECT count(*) FROM host_turns"),
+                "no_domain": domains.get("unknown", 0),
+                "by_domain": dict(
+                    sorted(domains.items(), key=lambda item: (-item[1], item[0]))
+                ),
+            },
+            "retrieval": {
+                "hook_lookups": len(hook),
+                "hook_lookups_with_records": sum(
+                    1 for row in hook if json.loads(row["records"])
+                ),
+                "agent_searches": len(searches),
+                "tasks_with_repeat_searches": sum(
+                    1 for n in per_task.values() if n > 1
+                ),
+                "active_records_never_delivered": len(active - delivered),
+            },
+            "records": {
+                "by_status": {
+                    status: statuses.get(status, 0)
+                    for status in ("candidate", "active", "superseded", "forgotten")
+                },
+                "accepted": accepted,
+                "rejected": rejected,
+                "acceptance_rate": round(accepted / (accepted + rejected), 3)
+                if accepted + rejected
+                else None,
+                "active_with_check": count(
+                    """SELECT count(*) FROM checks c JOIN memories m ON m.id=c.memory
+                    WHERE m.status='active'"""
+                ),
+            },
+            "outcomes": {
+                "judged": sum(verdicts.values()),
+                "passed": verdicts.get(1, 0),
+                "failed": verdicts.get(0, 0),
+            },
+            "aliases": {
+                status: aliases.get(status, 0)
+                for status in ("pending", "accepted", "rejected")
+            },
+        }
+
     def utility(self):
         """Count the judged tasks that received each record before their verdict."""
         verdicts = {

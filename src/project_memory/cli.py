@@ -335,6 +335,10 @@ def main():
     sub = parser.add_subparsers(dest="op", required=True)
     for op in ("mcp", "trace", "doctor", "list", "stats"):
         sub.add_parser(op)
+    sub.add_parser(
+        "report",
+        description="Summarize tasks, lookups, reviews, outcomes, and alias proposals of this store.",
+    )
     for op in ("install", "uninstall"):
         p = sub.add_parser(
             op,
@@ -728,6 +732,8 @@ def main():
             result = [s.decide_alias(i, a.action == "accept") for i in a.proposals]
     elif a.op == "stats":
         result = s.utility()
+    elif a.op == "report":
+        result = s.report()
     elif a.op == "outcome":
         from .codex import host_uncached_tokens, trace_uncached_tokens
 

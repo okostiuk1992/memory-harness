@@ -183,6 +183,22 @@ The `check` command stores its command when the check passes. The `recheck` comm
 
 The `stats` command shows the judged tasks that received each record before their verdict. It reports passed, failed, and unjudged tasks for each record. A record with a low pass rate can be out of date or out of scope. These counts show association only. They do not prove that a record caused an outcome.
 
+The `report` command summarizes the use of the store from its first task. Run it during a pilot to monitor use and review quality:
+
+```sh
+project-memory report
+```
+
+| Section | Contents |
+|---|---|
+| `tasks` | Tasks, tasks and prompts from the hook, tasks without a domain, and tasks for each domain. |
+| `retrieval` | Hook lookups, hook lookups that delivered a record, agent searches, tasks with more than one agent search, and active records that no lookup delivered. |
+| `records` | Records for each status, accepted and rejected candidates, the acceptance rate, and active records with a stored check. |
+| `outcomes` | Tasks with a recorded verdict, and the tasks that passed or failed. |
+| `aliases` | Alias proposals for each status. |
+
+An accepted record has a proof. A rejected record is a candidate that you forgot, for example with `r` in `review`. The store keeps no time of each event, so the counts are totals. Save each report and compare it with the previous report. Agents do not record verdicts. Without `outcome`, the `outcomes` section stays at zero.
+
 Use `verify ID 'evidence'` for an explicit user verdict. Add `--replaces OLD_ID` to supersede an older record. Use `scope ID DOMAIN_ID` to correct its scope. The CLI also supports `pin`, `unpin`, `forget`, `restore`, and `trace`. Forgetting removes a record from retrieval and preserves its audit history. Completion of a Codex turn alone earns no reward.
 
 Use `review` to decide on the candidates one by one:

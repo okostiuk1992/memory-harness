@@ -11,7 +11,6 @@
 !tests/
 !tests/**
 !results/
-!results/coding/
-!results/coding/**
+!results/**
 **/__pycache__/
 **/*.py[cod]

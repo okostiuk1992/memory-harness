@@ -67,6 +67,7 @@ make docker-simulate
 Compose writes these reports as your user. Each command replaces its previous report.
 
 The image build downloads dependencies. The container runs each check without network access.
+The image installs the `vectors` extra, because the frozen guarded arm uses hybrid retrieval.
 The retrieval fixtures and simulation use the keyword classifier.
 Run Laya classifier evaluations and live Codex benchmarks from the host environment.
 

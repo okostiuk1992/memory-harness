@@ -21,7 +21,7 @@ make -C ../pebbletrail setup EXTRAS=embeddings
 ../pebbletrail/.venv/bin/pebbletrail worker
 ```
 
-The environment has the `pebbletrail` command and its old name, `project-memory`. The benchmarks and the checks import the package as `project_memory`.
+The environment has the `pebbletrail` command and its short name, `pbt`. The benchmarks and the checks import the package as `project_memory`.
 
 ## Checks and evaluations
 

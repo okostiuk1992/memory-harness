@@ -31,6 +31,29 @@ class ScreenJudgeTests(unittest.TestCase):
         answers = {"q1": {"1": 0.8}, "q2": {"2": 0.2}}
         self.assertEqual(screen_judges.tune(dev, delivered, answers), 0.225)
 
+    def test_the_gate_asks_the_judge_only_about_weak_matches(self):
+        answers = {"q1": {"1": 0.1, "2": 0.1}}
+        shares = {"q1": {"1": 0.2, "2": 0.6}}
+        asked = screen_judges.gated(answers, shares, 0.5)
+        self.assertEqual(asked, {"q1": {"1": 0.1, "2": None}})
+        self.assertEqual(screen_judges.judged(asked, [{"id": "q1"}]), 1)
+        # A record that the gate passes stays, as an abstention does.
+        self.assertEqual(screen_judges.keep({"q1": [1, 2]}, asked, 0.5), {"q1": [2]})
+
+    def test_gate_tuning_prefers_fewer_judge_calls_at_equal_dev_value(self):
+        dev = [{"id": "q1", "expected": [1]}, {"id": "q2", "expected": []}]
+        delivered = {"q1": [1], "q2": [2]}
+        answers = {"q1": {"1": 0.9}, "q2": {"2": 0.1}}
+        # Only the wrong record is a weak match, so a gate above 0.1 and up to 0.8 judges it alone.
+        shares = {"q1": {"1": 0.8}, "q2": {"2": 0.1}}
+        gate, cutoff = screen_judges.tune_gate(dev, delivered, answers, shares)
+        self.assertEqual(gate, 0.15)
+        self.assertEqual(cutoff, 0.125)
+        asked = screen_judges.gated(answers, shares, gate)
+        self.assertEqual(
+            screen_judges.keep(delivered, asked, cutoff), {"q1": [1], "q2": []}
+        )
+
     def test_the_llm_judge_reads_the_answer_probabilities(self):
         reply = {
             "choices": [

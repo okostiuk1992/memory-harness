@@ -41,6 +41,8 @@ import memory_world
 import screen_retrieval
 
 from project_memory import codex
+from project_memory.catalog import terms
+from project_memory.store import informative_words
 
 ROOT = Path(__file__).resolve().parents[1]
 ARM = "harness-filenames+minilm-l6-guarded"
@@ -283,6 +285,73 @@ def keep(
     }
 
 
+def overlaps(
+    fixture: dict, delivered: dict[str, list[int]]
+) -> dict[str, dict[str, float]]:
+    """Return the share of each query's informative words that each delivered record holds."""
+    records = {r["id"]: r for r in fixture["records"]}
+    shares: dict[str, dict[str, float]] = {}
+    for q in fixture["queries"]:
+        asked = informative_words(q["text"])
+        shares[q["id"]] = {
+            str(rid): (
+                len(asked & set(terms(screen_retrieval.record_text(records[rid]))))
+                / len(asked)
+                if asked
+                else 0.0
+            )
+            for rid in delivered[q["id"]]
+        }
+    return shares
+
+
+def gated(
+    answers: dict[str, dict[str, float | None]],
+    shares: dict[str, dict[str, float]],
+    gate: float,
+) -> dict[str, dict[str, float | None]]:
+    """Ask the judge only about a weak match: a record that holds less than `gate` of the words.
+
+    A record that the gate passes keeps its place, as an abstention does.
+    """
+    return {
+        qid: {
+            rid: (score if shares[qid][rid] < gate else None)
+            for rid, score in row.items()
+        }
+        for qid, row in answers.items()
+    }
+
+
+def judged(answers: dict[str, dict[str, float | None]], queries: list[dict]) -> int:
+    """Count the judge calls on these queries. A record that the gate passes needs none."""
+    return sum(
+        score is not None for q in queries for score in answers[q["id"]].values()
+    )
+
+
+def tune_gate(
+    dev: list[dict],
+    delivered: dict[str, list[int]],
+    answers: dict[str, dict[str, float | None]],
+    shares: dict[str, dict[str, float]],
+) -> tuple[float, float]:
+    """Return the dev-best gate and cutoff. Ties go to fewer judge calls, then fewer drops."""
+    best: tuple[tuple[float, int, float], float, float] | None = None
+    for gate in [step / 20 for step in range(21)]:
+        asked = gated(answers, shares, gate)
+        for cutoff in [step / 40 for step in range(41)]:
+            key = (
+                dev_value(dev, keep(delivered, asked, cutoff)),
+                -judged(asked, dev),
+                -cutoff,
+            )
+            if best is None or key > best[0]:
+                best = (key, gate, cutoff)
+    assert best is not None
+    return best[1], best[2]
+
+
 def dev_value(dev: list[dict], delivered: dict[str, list[int]]) -> float:
     """Score dev queries as the tuned screen arms do: complete or abstained, minus extras."""
     value = 0.0
@@ -320,6 +389,21 @@ def main() -> None:
         "--cutoff",
         type=float,
         help="Use this keep cutoff, tuned on the main fixture, instead of tuning on dev.",
+    )
+    parser.add_argument(
+        "--gate",
+        action="store_true",
+        help="Also write a gated verifier that asks the judge only about weak matches.",
+    )
+    parser.add_argument(
+        "--gate-share",
+        type=float,
+        help="Use this gate, tuned on the main fixture, instead of tuning on dev.",
+    )
+    parser.add_argument(
+        "--gate-cutoff",
+        type=float,
+        help="Use this keep cutoff for the gated verifier with --gate-share.",
     )
     parser.add_argument("--seed", type=int, default=memory_world.SEED)
     parser.add_argument("--mode", choices=("verify", "select"), default="verify")
@@ -469,6 +553,53 @@ def main() -> None:
         specs.append(f"{arm}={path}")
         print(
             f"  cutoff {cutoff:.3f}, {len(times)} calls, median {calls:.0f} ms",
+            flush=True,
+        )
+        if not args.gate:
+            continue
+
+        # The gated verifier reuses the cached judgments, so it makes no new judge calls.
+        shares = overlaps(fixture, delivered)
+        if args.gate_share is not None and args.gate_cutoff is not None:
+            gate, gate_cutoff = args.gate_share, args.gate_cutoff
+        elif args.gate_share is None and args.gate_cutoff is None:
+            gate, gate_cutoff = tune_gate(dev, delivered, answers, shares)
+        else:
+            parser.error("Give both --gate-share and --gate-cutoff, or neither.")
+        asked = gated(answers, shares, gate)
+        test = [q for q in fixture["queries"] if q["split"] == "test"]
+        gated_arm = f"{arm}-gate"
+        path = args.output / f"retrieval-{gated_arm}.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "fixture_sha256": fixture["fixture_sha256"],
+                    "configuration": f"{args.arm}, then ask the {name} judge only about a "
+                    f"record that holds less than {gate:.2f} of the informative query "
+                    f"words, and keep it when the judge scores at least {gate_cutoff:.3f}",
+                    "delivered": keep(delivered, asked, gate_cutoff),
+                    # Each judge call of a query adds the median call time to its lookup.
+                    "median_lookup_ms": (base["median_lookup_ms"] or 0)
+                    + statistics.median(
+                        judged(asked, [q]) * calls for q in fixture["queries"]
+                    ),
+                    "metrics": {
+                        "gate": gate,
+                        "cutoff": gate_cutoff,
+                        "judge_calls_dev": judged(asked, dev),
+                        "judge_calls_test": judged(asked, test),
+                        "records_dev": judged(answers, dev),
+                        "records_test": judged(answers, test),
+                        "median_judge_ms": round(calls, 1),
+                    },
+                }
+            )
+            + "\n"
+        )
+        specs.append(f"{gated_arm}={path}")
+        print(
+            f"  gate {gate:.2f}, cutoff {gate_cutoff:.3f}, "
+            f"{judged(asked, test)} of {judged(answers, test)} test records judged",
             flush=True,
         )
     report = screen_retrieval.run(specs, None, [], args.seed)

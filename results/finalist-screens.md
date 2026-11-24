@@ -102,10 +102,45 @@ Question: should the finalist send generated notes when the prompt hook finds no
 
 This screen ran no Codex task. Phase 7 sets the rule: check the deliveries offline, and stop an arm when its context equals the context of an existing arm.
 
-- On VibeMemBench, no domain matched in any lookup of the frozen or learned arms: 84 Phase 9 lookups of `learned-keywords`, 84 Phase 7 lookups of `frozen`, 84 of `frozen-notes`, and 28 of the Hindsight run. Each routing record has the scope `unknown`. The repositories have no domain catalog.
+- On VibeMemBench, no domain matched in any of 280 lookups of the frozen or learned arms. These are the Phase 9 lookups of `learned-keywords`, the Phase 7 lookups of `frozen` and `frozen-notes`, and the Hindsight run. Each routing record has the scope `unknown`. The repositories have no domain catalog.
 - So a notes fallback sends the notes on every case. Its context equals the `harness-notes` context of Phase 9.
 - `harness-notes` already ran 84 live attempts. It verified 60 of 84, against 61 for `learned-keywords` and 58 for `off`. Its cost per fix was +13.5% against `learned-keywords` (95% −6.4% to +39.6%). It failed the Phase 9 gate.
 - The proposal for this screen cited 60 of 84 for notes against 51 for frozen. Those Phase 7 notes used the pull requests that changed the files of the fix. A harness cannot know those files. The notes that a harness can build did not do better than `learned-keywords`.
 - `frozen-notes` sent the frozen recall and then the notes. It verified 56 of 84, and it cost 19.1% more per fix than the notes alone (95% +0.4% to +46.3%).
 
 Result: no change, and no live run. On a repository without a catalog, the fallback equals an arm that failed its gate. A repository with a catalog can test the fallback on its unlabeled tasks only. The current evidence has no such repository.
+
+## 5. A relevance judge for weak matches only
+
+Question: can the LLM relevance judge keep its gain with fewer calls?
+
+The Phase 8 verifier asks a local model about every delivered record. It keeps a record when the model scores it at least 0.9 for the `needs` question. That added 3.0 pts on the seed 2026 test split, at about 400 ms per lookup. The gated verifier asks the judge only about a weak match. A weak match is a record that holds less than a share `g` of the task's informative words. The screen tuned `g` and the keep cutoff together on dev, and kept them fixed for seed 2027.
+
+- Command: `benchmarks/screen_judges.py --questions needs --gate`. For seed 2027, add `--seed 2027 --gate-share 0.3 --gate-cutoff 0.9 --cutoff 0.9`.
+- Judgments: the cached `qwen2.5-7b-instruct` answers of Phase 8, on the deliveries that they judged. The screen made no new model call.
+- Tuned on seed 2026 dev: gate 0.30, cutoff 0.900.
+
+| Fixture | Records judged on test | Test exact, guarded | Test exact, judge all | Test exact, gated | Median lookup, gated |
+|---|---:|---:|---:|---:|---:|
+| Seed 2026 | 156 of 233 | 78.8% | 81.8% | 81.8% | 384 ms |
+| Seed 2027 | 142 of 203 | 79.6% | 81.2% | 81.2% | 402 ms |
+
+The gated verifier delivered the same records as the judge of every record on both seeds and both splits. Against the guarded arm, the gain was +3.0 pts on the seed 2026 test split (95% interval +0.4 to +5.6). On seed 2027, it was 0.0 pts on dev (−3.0 to +3.0) and +1.6 pts on test (−1.6 to +4.7).
+
+Findings:
+
+- The gate saves 30% to 33% of the judge calls with no change in the deliveries.
+- Most lookups still call the judge, so the median lookup stays at 384 to 402 ms.
+- The judge's own gain does not hold on the fresh seed. Phase 8 found the same result.
+
+Result: no change. The gate makes the judge cheaper, but the judge does not give a confirmed gain.
+
+## Summary
+
+| Screen | Change tested | Result |
+|---|---|---|
+| 1 | `gte-small` embedder in the guarded arm | No confirmed gain |
+| 2 | Smaller records, a larger budget, three records on sde-bench | Budget has no effect. Three records: +3 of 61 tasks |
+| 3 | `MEMORY_INITIAL_SKIP=empty` at the same time as `learned` | 100 against 98 of 100 passed, at the same cost |
+| 4 | Notes when no domain matches | Equals `harness-notes`, which failed its gate |
+| 5 | Relevance judge for weak matches only | Same deliveries with 30% fewer calls, but no confirmed gain |

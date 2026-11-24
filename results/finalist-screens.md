@@ -70,3 +70,28 @@ Findings:
 - On conversations, the finalist delivers the decision on 12 of 27 tasks, and BM25 with ten records on 26. On most conversation tasks, the decisive turns are not in the finalist's first records. This screen did not measure where the ranking puts them.
 
 Result: no change to the frozen configuration. A larger budget alone does nothing. Three records give a small gain within the budget. Better conversation recall needs a change to the ranking, not to the budget.
+
+## 3. The first-lookup skip rule, run at the same time
+
+Question: does `MEMORY_INITIAL_SKIP=empty` cost more tokens than `learned`, the frozen rule?
+
+With `learned`, the policy can skip the first lookup when the shipped ranking finds a record. With `empty`, it skips only when the ranking finds nothing. An earlier long run of `empty` passed 100 of 100 tasks and became the default on 2026-11-22. Its cost was 33% higher, but that run was a day later than the `learned` run, and the cache of the model provider changed. This screen ran both rules at the same time to measure the cost.
+
+- Command: `benchmarks/live_longrun.py --tasks 100 --seed 0 --max-input-tokens 15000000`, once for each rule. The two runs started 20 seconds apart and ran in parallel.
+- Settings: the guarded settings, with `MEMORY_INITIAL_SKIP` set to `learned` or `empty`. The worker ran, so the vector fallback could run.
+- Codex: `codex-cli 0.171.0-alpha.13`, the frozen version.
+- Outputs: `runs/screen3-skip-learned` and `runs/screen3-skip-empty`. Both runs used the same 100 prompts.
+- Interval: bootstrap over tasks, 10,000 samples, seed 0.
+
+| Rule | Passed | Uncached input per passed task | Skipped first lookups | Searches after the start | Cached share of input |
+|---|---:|---:|---:|---:|---:|
+| `learned`, frozen | 98 of 100 | 24,276 | 24 | 14 | 81.9% |
+| `empty`, default | 100 of 100 | 24,192 | 15 | 4 | 80.2% |
+
+The uncached input per passed task changed by −0.3% with `empty` (95% interval −10.1% to +10.3%).
+
+- `learned` failed `t0031` after a skip, and `t0095` after a cover lookup.
+- On 9 of the 24 tasks that `learned` skipped, `empty` sent a record.
+- On the 47 tasks with the same first delivery, the uncached input differed by +8.3% between the two runs. That is the noise between two simultaneous runs.
+
+Result: the earlier cost increase came from the provider cache, not from the rule. `empty` passed more tasks at the same cost. The frozen finalist still uses `learned`. A change to the frozen configuration needs a separate decision.

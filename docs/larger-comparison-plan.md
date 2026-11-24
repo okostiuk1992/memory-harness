@@ -22,7 +22,7 @@ So the current limits mix two questions: can the agent solve the task, and can i
 - The VibeMemBench run of 23 November 2026 and the sde-bench pilot used the tag `frozen/guarded-2026-11-21`. Each of their reports names its tag.
 - An offline replay of the `frozen` recall on the 28 Stage A cases gives different records on 5 cases with the new tag. The cases are `cs-si__eodag-1717`, `elastic__curator-1437`, `hdmf-dev__hdmf-839`, `pyccel__pyccel-2019`, and `xgcm__xgcm-558`. The replay with the old rule gives the recorded deliveries of 23 November on these 5 cases.
 - So the earlier `frozen` attempt cannot count as attempt 1 of the current `frozen` arm.
-- The sde-bench `project-memory` arm reads the frozen settings, so it also uses the new tag. Before B1, run the offline screen of `benchmarks/sdebench_retrieval.py` with the new tag. Compare its deliveries with screen 2 of `results/finalist-screens.md`.
+- The sde-bench `project-memory` arm reads the frozen settings, so it also uses the new tag. The offline screen of `benchmarks/sdebench_retrieval.py` ran again with the new tag on 2026-11-24. On all 61 tasks, its deliveries equal those of screen 2 of `results/finalist-screens.md`, with 2,048 bytes and with 8,192 bytes: 58 hits and 39 decisions delivered. So the new tag changes no sde-bench delivery. The output is in `runs/sdebench/screen2-empty`.
 - Two long runs on different days differed by 33% in uncached input, because the cache of the model provider changed. Compare the cost of two arms only between attempts that ran in the same session.
 - Screen 2 of `results/finalist-screens.md` ran the budget question of B3 offline on all 61 sde-bench tasks. A budget of 8,192 bytes sent the same single record as 2,048 bytes.
 

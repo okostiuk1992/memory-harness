@@ -287,7 +287,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
     <div class="callout">
       <p><b>What the pilot shows.</b> Every arm solved every task. Memory reduced the corrections and the tokens: both 2 KB arms used about a third of the uncached input of the arm without memory. On Hindsight's 3 tasks, project memory and Hindsight needed the same number of corrections and almost the same tokens. BM25 needed the fewest corrections but sent about 17 KB per task and used more tokens.</p>
-      <p>Six tasks and one attempt each cannot separate the memory arms. In an offline check of all 61 tasks, one lookup of project memory found the decision document first in 58 of 60 tasks, and BM25 in 60 of 60. Agent seconds leave out ingestion: about 11 seconds per task for project memory and about 75 seconds plus model calls for Hindsight.</p>
+      <p>Six tasks and one attempt each cannot separate the memory arms. In an offline check of all 61 tasks, one lookup of project memory found the decision document first in 58 of 61 tasks, and BM25 in 60 of 61. Agent seconds leave out ingestion: about 11 seconds per task for project memory and about 75 seconds plus model calls for Hindsight.</p>
     </div>
   </section>
 
@@ -359,7 +359,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
 
     <ol class="steps">
       <li><div><h3>Label the task</h3><p>The hook reads the prompt and matches it against the repository's domain catalog: names, aliases and module file names. A background domain such as <code>users</code> labels a task only when no specific domain matches.</p></div></li>
-      <li><div><h3>Recall a small, ranked slice</h3><p>SQLite full-text search ranks active records, with records of the task's domains first. When the words miss, an embedding search can supply one record, and a guard drops matches that share no informative word with the task. A learned policy decides how much to send.</p></div></li>
+      <li><div><h3>Recall a small, ranked slice</h3><p>SQLite full-text search ranks active records, with records of the task's domains first. When the words miss, an embedding search can supply one record, and a guard skips that search when the task shares an informative word with a stored record. A learned policy decides how much to send.</p></div></li>
       <li><div><h3>Let the agent propose</h3><p>During the task, the agent can search again and submit new records through MCP tools: a claim, its evidence, an optional example and an optional check command.</p></div></li>
       <li><div><h3>Verify before reuse</h3><p>A person runs <code>project-memory review</code>. Pressing <code>c</code> runs the agent's proposed check. A passing check or an accepted proof makes the record active. Rejected candidates never reach recall.</p></div></li>
       <li><div><h3>Keep it current</h3><p><code>recheck</code> runs the stored checks again after code changes. A newer record can supersede an older one. Forget is a soft delete that keeps the history.</p></div></li>
@@ -408,7 +408,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <ul class="plain">
       <li><b>Small samples, one attempt per task.</b> 28 public Python tasks from VibeMemBench and a 6-task sde-bench pilot. Codex output varies between identical sessions, so a small gap can change on a repeat.</li>
       <li><b>Our gate and our catalog were not tested.</b> The benchmark loads its pull request history as records that are already active, and its repositories have no domain catalog. Our arm used no domain labels and delivered no vector record. It tested ranked keyword recall and the learned policy.</li>
-      <li><b>Hindsight was not at its newest.</b> Version 1.2.3 used one recall with a 768-token limit. The benchmark did not use its newer coding-agent plugin, reflect or pages. Extraction used <code>gpt-6.2-sol</code> through the OpenAI API, and its cost is not in the solver numbers above.</li>
+      <li><b>Hindsight ran through one recall only.</b> Version 1.2.3, the latest release, used one recall with a 768-token limit. The benchmark did not use its coding-agent plugin, reflect or pages. Extraction used <code>gpt-6.2-sol</code> through the OpenAI API, and its cost is not in the solver numbers above.</li>
       <li><b>Not your repository.</b> These are public projects with four pull requests of history each. A replay of real platform-admin tasks is the result that matters for the team.</li>
       <li><b>Conversational benchmarks do not apply.</b> LongMemEval, LoCoMo, PersonaMem, LifeBench and BEAM test memory of chat histories and time reasoning. Project memory does not read transcripts, so a score there would not measure its job.</li>
     </ul>

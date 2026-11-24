@@ -1,4 +1,6 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -8,10 +10,25 @@ import vibemembench as bench  # noqa: E402
 
 
 class VibeMemBenchTests(unittest.TestCase):
-    def test_the_reused_arms_keep_the_old_initial_skip_rule(self):
-        # Phase 10 pools these arms with Phase 9 attempts, which let the first lookup skip.
+    def test_the_reused_arm_keeps_the_old_initial_skip_rule(self):
+        # Phase 10 pools this arm with Phase 9 attempts, which let the first lookup skip.
         self.assertEqual(bench.POLICY["MEMORY_INITIAL_SKIP"], "learned")
-        self.assertEqual(bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "learned")
+
+    def test_the_frozen_arm_reads_its_initial_skip_rule(self):
+        # The 2026-11-24 freeze records the rule.
+        self.assertEqual(bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "empty")
+
+    def test_a_freeze_without_the_initial_skip_rule_used_the_old_rule(self):
+        # The 2026-11-21 freeze predates the setting.
+        frozen = json.loads(bench.FROZEN.read_text())
+        del frozen["settings"]["MEMORY_INITIAL_SKIP"]
+        with tempfile.TemporaryDirectory() as folder:
+            older = Path(folder) / "frozen-config.json"
+            older.write_text(json.dumps(frozen))
+            with patch.object(bench, "FROZEN", older):
+                self.assertEqual(
+                    bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "learned"
+                )
 
     def test_notes_group_the_history_by_area_newest_first(self):
         records = [

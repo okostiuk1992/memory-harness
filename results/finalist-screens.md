@@ -94,7 +94,7 @@ The uncached input per passed task changed by −0.3% with `empty` (95% interval
 - On 9 of the 24 tasks that `learned` skipped, `empty` sent a record.
 - On the 47 tasks with the same first delivery, the uncached input differed by +8.3% between the two runs. That is the noise between two simultaneous runs.
 
-Result: the earlier cost increase came from the provider cache, not from the rule. `empty` passed more tasks at the same cost. The frozen finalist still uses `learned`. A change to the frozen configuration needs a separate decision.
+Result: the earlier cost increase came from the provider cache, not from the rule. `empty` passed more tasks at the same cost. At the time of this screen, the frozen finalist used `learned`. The last section records the later decision.
 
 ## 4. Notes when no domain matches
 
@@ -144,3 +144,39 @@ Result: no change. The gate makes the judge cheaper, but the judge does not give
 | 3 | `MEMORY_INITIAL_SKIP=empty` at the same time as `learned` | 100 against 98 of 100 passed, at the same cost |
 | 4 | Notes when no domain matches | Equals `harness-notes`, which failed its gate |
 | 5 | Relevance judge for weak matches only | Same deliveries with 30% fewer calls, but no confirmed gain |
+
+## Refreeze: the first-lookup skip rule
+
+Question: should the frozen finalist change `MEMORY_INITIAL_SKIP` from `learned` to `empty`?
+
+Screen 3 was verified again from its two reports. Each number of its table and its interval agrees with the reports. Both runs have the same 100 prompts, fixture, source files, and `codex-cli 0.171.0-alpha.13`. Only `MEMORY_INITIAL_SKIP` differs.
+
+- `t0031` failed because of the skip rule. `learned` skipped the first lookup. `empty` sent record 3, the expected record, for the same prompt.
+- `t0095` did not fail because of the skip rule. Both runs made the same cover lookup. The follow-up search returned one record with `learned` and two with `empty`.
+
+The Phase 4 gate needs no loss of accuracy and a 95% upper bound below +10% for the change in uncached input per verified success. Screen 3 alone did not decide it, so one more pair ran at the same time with `--seed 1`.
+
+- Command: `benchmarks/live_longrun.py --tasks 100 --seed 1 --max-input-tokens 15000000`, once for each rule. The two runs started 20 seconds apart.
+- Outputs: `runs/screen3b-skip-learned` and `runs/screen3b-skip-empty`. Source files, fixture, settings, and Codex version equal those of screen 3.
+- Interval: `benchmarks/stats.py`, bootstrap over tasks, 10,000 samples, seed 0. The pooled comparison gives each seed its own suite name, so its 200 tasks stay distinct.
+
+| Runs | `learned` passed | `empty` passed | `learned` uncached input per passed task | `empty` uncached input per passed task | Change | 95% interval |
+|---|---:|---:|---:|---:|---:|---:|
+| Seed 0 | 98 of 100 | 100 of 100 | 24,276 | 24,192 | −0.3% | −10.1% to +10.3% |
+| Seed 1 | 100 of 100 | 100 of 100 | 20,489 | 22,482 | +9.7% | −1.9% to +21.6% |
+| Pooled | 198 of 200 | 200 of 200 | 22,363 | 23,337 | +4.3% | −3.2% to +12.3% |
+
+- In the seed 1 pair, `learned` skipped 23 first lookups and `empty` 15. `empty` sent a record on 8 of the 23. Searches after the start fell from 10 to 0.
+- On the 45 seed 1 tasks with the same first delivery, the uncached input differed by +11.7% between the two runs. For seed 0, this difference was +8.3% on 47 tasks. The noise between two simultaneous runs is as large as the measured change.
+- Two earlier runs agree on accuracy. `runs/longrun-guarded` passed 99 of 100 with `learned` and failed `t0038` after a skip. `runs/longrun-guarded-noskip` passed 100 of 100 with `empty`. Those two runs did not run at the same time, so they give no cost comparison.
+- `make eval-retrieval` gives 11 of 11 exact deliveries in each mode with both rules, with no missing and no extra record. The result is the same with `MEMORY_CLASSIFIER=rules-modules`.
+- In Stage A, the frozen recall skipped on 4 cases, with 0, 0, 0, and 2 candidates. An offline replay confirms these counts. The case with 2 candidates is `xgcm__xgcm-558`. There, `empty` sends one record of 132 bytes, about pull request 515, which names 3 of the 4 files of the fix. No new attempt ran.
+
+Gate: not decided. `empty` did not lose accuracy in any run, and no interval excludes zero. But the pooled upper bound is +12.3%, which is not below +10%.
+
+Decision: on 2026-11-24 the user ranked accuracy above the cost bound and approved `empty` for the frozen configuration. `empty` passed each of its 300 tasks in three long runs. `learned` failed 3 of 300, and 2 of these failures followed a skip that `empty` does not make.
+
+- `results/frozen-config.json` now records `MEMORY_INITIAL_SKIP=empty`, the date 2026-11-24, and the tag `frozen/guarded-2026-11-24`.
+- The tag `frozen/guarded-2026-11-21` stays. Reports that name it used `learned`.
+- The `frozen`, `frozen-catalog`, and `frozen-notes` arms of VibeMemBench and the sde-bench helper read the frozen settings, so they now use `empty`. Do not pool a new attempt of these arms with attempts that name the earlier tag.
+- The `learned-keywords` arm keeps `learned`, because Phase 10 pools it with the Phase 9 attempts.

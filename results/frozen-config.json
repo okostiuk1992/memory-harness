@@ -1,17 +1,24 @@
 {
   "version": 1,
   "name": "harness-filenames+minilm-l6-guarded",
-  "description": "The configuration that passed the Phase 4 gate. Phase 5 compares it with other memory systems. It is not the default.",
-  "frozen": "2026-11-21",
-  "code_commit": "cb444d995d09546f0d0477c9b51a44ae7e36e27d",
-  "tag": "frozen/guarded-2026-11-21",
+  "description": "The configuration that passed the Phase 4 gate, with the first-lookup skip rule of the 2026-11-24 decision. Phase 5 compares it with other memory systems. It is not the default.",
+  "frozen": "2026-11-24",
+  "code_commit": "6d123d75a05bb1465bb3e72d4a07e54862dc703b",
+  "tag": "frozen/guarded-2026-11-24",
+  "previous": {
+    "frozen": "2026-11-21",
+    "code_commit": "cb444d995d09546f0d0477c9b51a44ae7e36e27d",
+    "tag": "frozen/guarded-2026-11-21",
+    "note": "This freeze left MEMORY_INITIAL_SKIP unset and used learned. Reports that name this tag used that rule. The evidence entries offline, live_against_learned and long_run come from this freeze."
+  },
   "settings": {
     "MEMORY_MODE": "domain",
     "MEMORY_CLASSIFIER": "rules-modules",
     "MEMORY_RETRIEVAL": "hybrid",
     "MEMORY_VECTOR_GUARD": "on",
     "MEMORY_ADAPTIVE_INITIAL": "learned",
-    "MEMORY_ADAPTIVE_POLICY": "ucb"
+    "MEMORY_ADAPTIVE_POLICY": "ucb",
+    "MEMORY_INITIAL_SKIP": "empty"
   },
   "defaults_in_use": {
     "MEMORY_VECTOR_MIN_SIMILARITY": 0.35,
@@ -48,6 +55,33 @@
       "passed": "99/100",
       "uncached_input_per_passed_task": 19058,
       "source": "runs/longrun-guarded/report.json"
+    },
+    "initial_skip_empty_against_learned": {
+      "runs": "Two pairs of simultaneous 100-task long runs, seeds 0 and 1. Only MEMORY_INITIAL_SKIP differs in a pair.",
+      "passed": "198/200 -> 200/200",
+      "uncached_input_per_verified_success": "+4.3% (95% -3.2% to +12.3%)",
+      "by_seed": {
+        "0": {
+          "passed": "98/100 -> 100/100",
+          "uncached_input_per_passed_task": "24276 -> 24192",
+          "change": "-0.3% (95% -10.1% to +10.3%)"
+        },
+        "1": {
+          "passed": "100/100 -> 100/100",
+          "uncached_input_per_passed_task": "20489 -> 22482",
+          "change": "+9.7% (95% -1.9% to +21.6%)"
+        }
+      },
+      "method": "benchmarks/stats.py, 10,000 samples, seed 0, resampling tasks. The pooled comparison gives each seed its own suite name, so its 200 tasks stay distinct.",
+      "phase_4_gate": "Not decided. Accuracy holds, but the upper bound of the cost change is not below +10%.",
+      "decision": "On 2026-11-24 the user ranked accuracy above the cost bound and approved empty for the frozen configuration.",
+      "sources": [
+        "runs/screen3-skip-learned/report.json",
+        "runs/screen3-skip-empty/report.json",
+        "runs/screen3b-skip-learned/report.json",
+        "runs/screen3b-skip-empty/report.json",
+        "results/finalist-screens.md"
+      ]
     }
   }
 }

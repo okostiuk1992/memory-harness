@@ -1,11 +1,11 @@
 # Memory harness
 
-This repository holds the benchmarks, the evaluations, and the recorded results of [pebbletrail](https://github.com/okostiuk1992/pebbletrail). pebbletrail is verified project memory for coding agents. Its code, install steps, and usage are in the pebbletrail repository. [Related work](docs/related-work.md) describes which parts of the published methods the package uses.
+This repository holds the benchmarks, the evaluations, and the recorded results of [MemConstruct](https://github.com/okostiuk1992/mem-construct). MemConstruct is verified project memory for coding agents. Its code, install steps, and usage are in the MemConstruct repository. [Related work](docs/related-work.md) describes which parts of the published methods the package uses.
 
 ## Setup
 
 Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. On macOS, use Homebrew Python, because the sqlite-vec index needs a Python that loads SQLite extensions.
-Put the pebbletrail checkout next to this repository, at `../pebbletrail`. `pyproject.toml` installs it from that folder in develop mode. Edits in that checkout take effect without a reinstall.
+Put the MemConstruct checkout next to this repository, at `../mem-construct`. `pyproject.toml` installs it from that folder in develop mode. Edits in that checkout take effect without a reinstall.
 Run these commands from this directory.
 
 ```sh
@@ -13,19 +13,19 @@ make setup
 make test
 ```
 
-pebbletrail runs only its frozen configuration, `harness-filenames+minilm-l6-guarded`. The worker computes its embeddings. Install the worker in the pebbletrail checkout, and start it there.
+MemConstruct runs only its frozen configuration, `harness-filenames+minilm-l6-guarded`. The worker computes its embeddings. Install the worker in the MemConstruct checkout, and start it there.
 
 ```sh
-make -C ../pebbletrail setup EXTRAS=embeddings
-../pebbletrail/.venv/bin/pebbletrail download-model
-../pebbletrail/.venv/bin/pebbletrail worker
+make -C ../mem-construct setup EXTRAS=embeddings
+../mem-construct/.venv/bin/mem-construct download-model
+../mem-construct/.venv/bin/mem-construct worker
 ```
 
-The environment has the `pebbletrail` command and its short name, `pbt`. The benchmarks and the checks import the package as `pebbletrail`.
+The environment has the `mem-construct` command and its short name, `memc`. The benchmarks and the checks import the package as `mem_construct`.
 
 ## Checks and evaluations
 
-Run `make test` for lint, type checking, and automated tests. Use `make typecheck` to check the types of the pebbletrail package in `../pebbletrail`. Run `make lock` after changes to dependency requirements.
+Run `make test` for lint, type checking, and automated tests. Use `make typecheck` to check the types of the MemConstruct package in `../mem-construct`. Run `make lock` after changes to dependency requirements.
 These checks run the frozen configuration and need no Codex task:
 
 - `make eval-retrieval` checks eight retrieval scenarios of the museum fixture without the worker. It writes `runs/retrieval-local.json`.
@@ -33,7 +33,7 @@ These checks run the frozen configuration and need no Codex task:
 - `make screen-built` screens the frozen configuration on the labeled fixture, `benchmarks/memory_world.py`. Start the worker first.
 
 The fixture has three projects, 133 verified records, and 352 retrieval queries. Each query has a type: reference ID, domain name, alias, paraphrase, module name, two domains, or no memory needed. The arm returns the records that it would deliver, so abstention counts. The export contains dev labels only, and the headline scores use the test split.
-To find the cases that a pebbletrail change affects, run a check before and after the change, and compare the reports.
+To find the cases that a MemConstruct change affects, run a check before and after the change, and compare the reports.
 
 Run the live checks from this directory with the environment active. Use a new output directory for each run. Live checks consume the account's Codex model quota.
 
@@ -55,7 +55,7 @@ Run `make test` for the full test suite.
 ### Run checks in Docker
 
 Use Docker with the Compose plugin to run the same locked Python environment on Linux.
-The image build copies the pebbletrail package from `../pebbletrail`.
+The image build copies the MemConstruct package from `../mem-construct`.
 Run these commands from this directory.
 
 ```sh
@@ -72,7 +72,7 @@ Run live Codex benchmarks from the host environment.
 
 ### Retired benchmarks
 
-pebbletrail no longer has the other memory modes, classifiers, and policies. The benchmarks that compared them were removed. Their recorded results stay in `results/` and in `docs/`. Commit `0c37022` has their code, for example the component screens, the classifier evaluation, the coding suite, the paper runner, and the policy simulation.
+MemConstruct no longer has the other memory modes, classifiers, and policies. The benchmarks that compared them were removed. Their recorded results stay in `results/` and in `docs/`. Commit `0c37022` has their code, for example the component screens, the classifier evaluation, the coding suite, the paper runner, and the policy simulation.
 
 ### External VibeMemBench comparison
 
@@ -80,7 +80,7 @@ The comparison has three arms: `frozen`, `hindsight`, and `off`. The default arm
 
 The [public smoke manifest](benchmarks/vibemembench-smoke.json) pins three Python cases, their base commits, and four earlier pull requests per case.
 The memory arms receive the same merged pull request titles and changed files.
-The `frozen` arm uses the frozen configuration of pebbletrail. Eight labeled retrieval examples per case train UCB on the preceding history.
+The `frozen` arm uses the frozen configuration of MemConstruct. Eight labeled retrieval examples per case train UCB on the preceding history.
 Hindsight extracts facts from the same text and uses the verified merge dates. It searches as of the target issue date.
 The `off` arm sends no memory.
 Run Hindsight on a loopback address.
@@ -99,7 +99,7 @@ Download `test.parquet` from the [pinned dataset revision](https://huggingface.c
 Use an interpreter with PyArrow to prepare the fixtures. The runner uses the project's normal environment.
 
 ```sh
-PYTHONPATH=../pebbletrail/src /path/to/pyarrow/bin/python benchmarks/vibemembench.py prepare /tmp/test.parquet /tmp/vmb/prepared
+PYTHONPATH=../mem-construct/src /path/to/pyarrow/bin/python benchmarks/vibemembench.py prepare /tmp/test.parquet /tmp/vmb/prepared
 ```
 
 Create a clean checkout for each case at its pinned base commit. Name each directory with the case's `instance_id`.
@@ -128,7 +128,7 @@ One trial per task measures the smoke suite only.
 sde-bench has 61 bug-fix tasks. Each task needs one project decision from the Git history or from a past developer conversation. The [agent-memory-benchmark](https://github.com/vectorize-io/agent-memory-benchmark) runner builds each task, runs Codex in Docker, and counts the corrections that the agent needs. See [the plan](docs/sde-bench-plan.md) for the arms and the fairness rules.
 [The larger comparison plan](docs/larger-comparison-plan.md) gives the sample sizes, limits, and order for more precise results on both benchmarks.
 
-The runner uses Python 3.12. Its `project-memory` provider runs `benchmarks/sdebench_store.py` with this project's interpreter. `make setup` installs pebbletrail in that interpreter's environment. The helper loads each task corpus into a separate store with the frozen guarded configuration and runs one recall.
+The runner uses Python 3.12. Its `project-memory` provider runs `benchmarks/sdebench_store.py` with this project's interpreter. `make setup` installs MemConstruct in that interpreter's environment. The helper loads each task corpus into a separate store with the frozen guarded configuration and runs one recall.
 
 Clone the runner with its `datasets` submodule into `runs/sdebench`. Clone `vectorize-io/boltons` beside it and check out commit `979fa9b`. Then link and register the provider:
 
@@ -176,7 +176,7 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 
 ## Recorded results
 
-The frozen configuration ships with pebbletrail, in `src/pebbletrail/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
+The frozen configuration ships with MemConstruct, in `src/mem_construct/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
 
 - The fixed retrieval investigation compares two rounds of paired tasks and traces the earlier increase in uncached input. [Fixed retrieval consistency](results/fixed-consistency.md)
 - The fixed retrieval and Laya comparison measures uncached input, verified rule delivery, and repeat searches over two rounds. [Fixed retrieval and Laya results](results/fixed-laya-cache.md)

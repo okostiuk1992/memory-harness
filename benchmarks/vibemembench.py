@@ -18,14 +18,14 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from environment import environment
-from pebbletrail import codex
-from pebbletrail.store import Store, git
+from mem_construct import codex
+from mem_construct.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
-# The frozen configuration ships with pebbletrail.
+# The frozen configuration ships with MemConstruct.
 FROZEN = Path(codex.__file__).parent / "frozen-config.json"
-# The frozen configuration of pebbletrail, Hindsight, and no memory. Reports of earlier
-# runs also name arms that pebbletrail no longer supports.
+# The frozen configuration of MemConstruct, Hindsight, and no memory. Reports of earlier
+# runs also name arms that MemConstruct no longer supports.
 ARMS = ("hindsight", "frozen", "off")
 DEFAULT_ARMS = ("frozen", "hindsight")
 BUDGET = {

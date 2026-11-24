@@ -3,8 +3,8 @@ services:
     build:
       context: .
       additional_contexts:
-        # The pebbletrail checkout that pyproject.toml installs.
-        pebbletrail: ../pebbletrail
+        # The MemConstruct checkout that pyproject.toml installs.
+        mem-construct: ../mem-construct
     network_mode: none
     user: "${HARNESS_UID:-1000}:${HARNESS_GID:-1000}"
     volumes:

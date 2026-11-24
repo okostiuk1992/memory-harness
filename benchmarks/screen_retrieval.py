@@ -22,8 +22,8 @@ from pathlib import Path
 import memory_world
 from environment import environment
 
-from pebbletrail.catalog import embed, worker_socket
-from pebbletrail.store import Store
+from mem_construct.catalog import embed, worker_socket
+from mem_construct.store import Store
 
 Search = Callable[[dict], list[int]]
 TYPES = ("id", "named", "alias", "paraphrase", "file", "multi", "none", "none_related")
@@ -247,7 +247,7 @@ def built_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], floa
     """Run the built settings through the shipped store, with no scopes from the screen."""
     if embed(["Check the worker."]) is None:
         raise ValueError(
-            "Start the worker with `pebbletrail worker` before the screen."
+            "Start the worker with `MemConstruct worker` before the screen."
         )
     arms = {}
     for name, (description, settings) in BUILT_ARMS.items():

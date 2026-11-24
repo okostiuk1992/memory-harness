@@ -26,7 +26,7 @@ from contextlib import closing
 from pathlib import Path
 
 from environment import environment
-from pebbletrail.store import Store
+from mem_construct.store import Store
 from vibemembench import frozen_policy
 
 # The store refuses a claim over 2,000 characters.

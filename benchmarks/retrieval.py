@@ -11,9 +11,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from pebbletrail import catalog, policy, store
-from pebbletrail.cli import context
-from pebbletrail.store import MODE, Store, git
+from mem_construct import catalog, policy, store
+from mem_construct.cli import context
+from mem_construct.store import MODE, Store, git
 
 
 RULES = [

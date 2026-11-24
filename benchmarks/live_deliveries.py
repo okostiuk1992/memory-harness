@@ -5,8 +5,8 @@ replayed task does what codex.task does before Codex starts: Store.start and the
 recall. It then returns zero usage. Each independent check counts as passed, as in the
 earlier live runs, so the learned first lookup sees the same outcomes. No Codex task runs.
 
-It replays the frozen configuration, the only configuration of pebbletrail. Compare the
-deliveries of two pebbletrail versions to find the cases that a change affects.
+It replays the frozen configuration, the only configuration of MemConstruct. Compare the
+deliveries of two MemConstruct versions to find the cases that a change affects.
 """
 
 import argparse
@@ -21,7 +21,7 @@ import followup
 import heldout
 from environment import environment
 
-from pebbletrail.store import Store
+from mem_construct.store import Store
 
 # print uses heldout. The other suites use followup.
 SUITES = {

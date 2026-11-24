@@ -8,8 +8,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from pebbletrail.codex import MODEL, task, uncached_tokens
-from pebbletrail.store import MODE, Store
+from mem_construct.codex import MODEL, task, uncached_tokens
+from mem_construct.store import MODE, Store
 
 DOMAINS = {
     "version": 1,

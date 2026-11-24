@@ -11,9 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pebbletrail import catalog, cli, codex, policy, store
-from pebbletrail.codex import MODEL, binary, task, uncached_tokens
-from pebbletrail.store import MODE, Store, git
+from mem_construct import catalog, cli, codex, policy, store
+from mem_construct.codex import MODEL, binary, task, uncached_tokens
+from mem_construct.store import MODE, Store, git
 
 RULES = [
     ("billing", "Billing lane tags use a B followed by two digits.", "7 gives B07."),

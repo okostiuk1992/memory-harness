@@ -678,6 +678,27 @@ rich = ["rich (>=13.9.4)"]
 ws = ["websockets (>=15.0.1)"]
 
 [[package]]
+name = "mem-construct"
+version = "0.1.0"
+description = "Verified project memory for coding agents"
+optional = false
+python-versions = ">=3.11"
+groups = ["main"]
+files = []
+develop = true
+
+[package.dependencies]
+mcp = ">=1.12,<2"
+sqlite-vec = ">=0.1.9,<0.2"
+
+[package.extras]
+embeddings = ["torch (>=2.15,<3)", "transformers (>=5.23,<6)"]
+
+[package.source]
+type = "directory"
+url = "../mem-construct"
+
+[[package]]
 name = "mypy"
 version = "2.4.1"
 description = "Optional static typing for Python"
@@ -812,27 +833,6 @@ files = [
 hyperscan = ["hyperscan (>=0.7)"]
 optional = ["typing-extensions (>=4)"]
 re2 = ["google-re2 (>=1.1)"]
-
-[[package]]
-name = "pebbletrail"
-version = "0.1.0"
-description = "Verified project memory for coding agents"
-optional = false
-python-versions = ">=3.11"
-groups = ["main"]
-files = []
-develop = true
-
-[package.dependencies]
-mcp = ">=1.12,<2"
-sqlite-vec = ">=0.1.9,<0.2"
-
-[package.extras]
-embeddings = ["torch (>=2.15,<3)", "transformers (>=5.23,<6)"]
-
-[package.source]
-type = "directory"
-url = "../pebbletrail"
 
 [[package]]
 name = "platformdirs"
@@ -1562,4 +1562,4 @@ python-discovery = ">=1.6.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "b1a892af2d2da110f26c5595108eabf98ebacfe796c2d33aa20b774e2ce1f425"
+content-hash = "b431732beb0978b30a338952ea131aa97f549ac92ba4bb1ced1d9db7c6be5650"

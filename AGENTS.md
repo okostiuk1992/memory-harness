@@ -1,8 +1,8 @@
 # Memory harness
 
-This repository holds the benchmarks, evaluations, and results of [pebbletrail](https://github.com/okostiuk1992/pebbletrail).
-Make product changes in the pebbletrail repository, and follow its `AGENTS.md`.
-`pyproject.toml` installs pebbletrail from `../pebbletrail` in develop mode.
+This repository holds the benchmarks, evaluations, and results of [MemConstruct](https://github.com/okostiuk1992/mem-construct).
+Make product changes in the MemConstruct repository, and follow its `AGENTS.md`.
+`pyproject.toml` installs MemConstruct from `../mem-construct` in develop mode.
 
 Keep project memory scoped to its Git repository. Linked worktrees share the same store.
 Keep a memory out of retrieval until a verifier or the user confirms it.
@@ -10,12 +10,12 @@ Keep a memory out of retrieval until a verifier or the user confirms it.
 ## Development
 
 Check the branch and working tree before editing. Preserve existing work.
-Check the branch and working tree of `../pebbletrail` before a benchmark run. Record its commit with the results.
+Check the branch and working tree of `../mem-construct` before a benchmark run. Record its commit with the results.
 For a substantial change, trace the affected entry points and their callers before choosing where to edit.
 Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
 Use the Python version in `.python-version` and the Poetry version specified in `pyproject.toml`.
 Run `make setup` to install the locked development environment.
-Install and start the worker in `../pebbletrail` for checks that need embeddings.
+Install and start the worker in `../mem-construct` for checks that need embeddings.
 Run `make lock` after changing dependency requirements. Review and include the resulting `poetry.lock` changes.
 After validation, use the read-only `reviewer` role when delegation is authorized.
 Confirm each finding against the source. Rerun affected checks after a fix.
@@ -41,7 +41,7 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 - For changed persistence or state transitions, cover relevant older stores, retries, partial failures, and project isolation.
 - Keep new checks reachable through an existing Make target or a documented evaluation command.
 - For retrieval changes, run `make eval-retrieval` and compare missing and extra records. Use `make docker-eval` for the Linux check.
-- For a pebbletrail change, run `make live-deliveries` and `make screen-built` before and after the change. Compare the delivered records.
+- For a MemConstruct change, run `make live-deliveries` and `make screen-built` before and after the change. Compare the delivered records.
 - For benchmark changes, run the affected evaluation with temporary stores. Use matching fixtures and budgets when comparing versions.
 - Report accuracy, uncached input per verified success, and repeat searches when comparing live runs. Identify simulated results as simulations.
 - For live verification of the Codex integration, run `checks/readiness.py` with a fresh output directory.

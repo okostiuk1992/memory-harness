@@ -3,8 +3,8 @@
 The runner loads this file as `memory_bench/memory/project_memory.py` through a symbolic
 link, and `sdebench-provider.patch` registers it as `project-memory`. It runs in the
 runner's Python. Each call starts `sdebench_store.py` with this project's interpreter,
-because the store needs Python 3.15. `make setup` installs pebbletrail, which holds the
-store, from ../pebbletrail into that interpreter's environment.
+because the store needs Python 3.15. `make setup` installs MemConstruct, which holds the
+store, from ../mem-construct into that interpreter's environment.
 
 The sde-bench coding mode uses it on the `provided` path: the runner ingests each task's
 corpus, retrieves once with the bug report, and adds the records to the prompt.

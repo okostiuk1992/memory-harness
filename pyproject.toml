@@ -6,17 +6,17 @@ build-backend = "poetry.core.masonry.api"
 name = "project-memory-harness"
 version = "0.1.0"
 requires-python = ">=3.11"
-# pebbletrail brings sqlite-vec. The store needs a Python that loads SQLite extensions.
-dependencies = ["mcp>=1.12,<2", "pebbletrail"]
+# MemConstruct brings sqlite-vec. The store needs a Python that loads SQLite extensions.
+dependencies = ["mcp>=1.12,<2", "mem-construct"]
 
 [tool.poetry]
 requires-poetry = ">=2.5.1,<3"
-# The benchmarks and checks are scripts. The product is the pebbletrail package.
+# The benchmarks and checks are scripts. The product is the MemConstruct package.
 package-mode = false
 
 [tool.poetry.dependencies]
-# The sibling pebbletrail checkout. Its edits take effect without a reinstall.
-pebbletrail = { path = "../pebbletrail", develop = true }
+# The sibling MemConstruct checkout. Its edits take effect without a reinstall.
+mem-construct = { path = "../mem-construct", develop = true }
 
 [dependency-groups]
 dev = ["mypy>=2.3,<3", "pre-commit>=4.7,<5", "ruff>=0.17.6,<1"]
@@ -25,10 +25,10 @@ dev = ["mypy>=2.3,<3", "pre-commit>=4.7,<5", "ruff>=0.17.6,<1"]
 select = ["E4", "E7", "E9", "F"]
 
 [tool.mypy]
-# Check the package that the benchmarks run, from the pebbletrail checkout.
+# Check the package that the benchmarks run, from the MemConstruct checkout.
 # The benchmark scripts are not annotated for mypy.
-mypy_path = "../pebbletrail/src"
-packages = ["pebbletrail"]
+mypy_path = "../mem-construct/src"
+packages = ["mem_construct"]
 python_version = "3.11"
 
 [[tool.mypy.overrides]]

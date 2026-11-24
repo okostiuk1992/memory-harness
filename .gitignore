@@ -49,6 +49,7 @@ results/*
 !results/phase10-offline.json
 !results/phase10-summary.json
 !results/selector-bounds.json
+!results/finalist-screens.md
 !results/coding/
 !results/paper/
 results/coding/**

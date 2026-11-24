@@ -4879,11 +4879,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0208,
+      "lookup_ms": 0.0205,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5220,6 +5220,14 @@
           "test": 0.6061,
           "lookup_ms": 0.0208,
           "chars_per_query": 58.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6033,
+          "test": 0.6061,
+          "lookup_ms": 0.0205,
+          "chars_per_query": 58.9
         }
       ],
       "outcomes": {
@@ -5266,11 +5274,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0203,
+      "lookup_ms": 0.0226,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -5606,6 +5614,14 @@
           "dev": 0.1736,
           "test": 0.1732,
           "lookup_ms": 0.0203,
+          "chars_per_query": 110.7
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.1736,
+          "test": 0.1732,
+          "lookup_ms": 0.0226,
           "chars_per_query": 110.7
         }
       ],
@@ -6032,7 +6048,7 @@
         "none": 0.9167,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6563,
+      "lookup_ms": 0.8003,
       "outcomes": {
         "exact": {
           "dev": "1110111111011110101111110111110000000011111101111100001111110101101110101110110000011101011011011101111101101011110000011",
@@ -6040,9 +6056,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -6050,6 +6066,14 @@
           "dev": 0.6529,
           "test": 0.645,
           "lookup_ms": 0.6563,
+          "chars_per_query": 67.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6529,
+          "test": 0.645,
+          "lookup_ms": 0.8003,
           "chars_per_query": 67.9
         }
       ]
@@ -6091,7 +6115,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 1.2124000000000001,
+      "lookup_ms": 1.3701,
       "outcomes": {
         "exact": {
           "dev": "1110111111011110101111110111110000000001111101111100001111110101101110101110110000001101011011011101111101101011110000000",
@@ -6099,9 +6123,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -6109,6 +6133,14 @@
           "dev": 0.6198,
           "test": 0.5974,
           "lookup_ms": 1.2124000000000001,
+          "chars_per_query": 71.7
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6198,
+          "test": 0.5974,
+          "lookup_ms": 1.3701,
           "chars_per_query": 71.7
         }
       ]
@@ -6150,7 +6182,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6567000000000001,
+      "lookup_ms": 0.8006000000000001,
       "outcomes": {
         "exact": {
           "dev": "0000000000000000000000000000001010000000000000000000000000000000000000000000000110000000000000000000000000000000000100000",
@@ -6158,9 +6190,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -6168,6 +6200,14 @@
           "dev": 0.0413,
           "test": 0.0519,
           "lookup_ms": 0.6567000000000001,
+          "chars_per_query": 141.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0413,
+          "test": 0.0519,
+          "lookup_ms": 0.8006000000000001,
           "chars_per_query": 141.4
         }
       ]
@@ -6209,7 +6249,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6565,
+      "lookup_ms": 0.8005,
       "outcomes": {
         "exact": {
           "dev": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -6217,9 +6257,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -6227,6 +6267,14 @@
           "dev": 0.0,
           "test": 0.0,
           "lookup_ms": 0.6565,
+          "chars_per_query": 210.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0,
+          "test": 0.0,
+          "lookup_ms": 0.8005,
           "chars_per_query": 210.8
         }
       ]
@@ -6237,42 +6285,42 @@
       "configuration": "Shipped Store.recall, domain mode, keyword classifier",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.6694,
-        "complete": 0.6944,
+        "exact": 0.686,
+        "complete": 0.713,
         "extra_per_query": 0.198,
-        "records_per_query": 0.893,
-        "context_chars_per_query": 62.5,
+        "records_per_query": 0.909,
+        "context_chars_per_query": 63.6,
         "mrr": 0.7269,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 0.6,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.697,
-        "complete": 0.7198,
+        "exact": 0.7056,
+        "complete": 0.7295,
         "extra_per_query": 0.177,
-        "records_per_query": 0.913,
-        "context_chars_per_query": 64.8,
+        "records_per_query": 0.922,
+        "context_chars_per_query": 65.4,
         "mrr": 0.744,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 0.5556,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4797,
+      "lookup_ms": 0.5422,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -6609,12 +6657,20 @@
           "test": 0.697,
           "lookup_ms": 0.4797,
           "chars_per_query": 64.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.686,
+          "test": 0.7056,
+          "lookup_ms": 0.5422,
+          "chars_per_query": 65.4
         }
       ],
       "outcomes": {
         "exact": {
-          "dev": "1110100110110111100111100111111010000111111101001101101011111101101111101111100100111011011011101111101100011011110100011",
-          "test": "011011001100111111111011101011011110110100111111011111101110101010101100111110100110101111101111010000011110110111101101110111101110011110111010111111111011111011100000011110111100111011111101011100111010110101111111101111101001111"
+          "dev": "1110100110110111100111100111111110000111111101001101101011111101101111101111100110111011011011101111101100011011110100011",
+          "test": "011011001100111111111011101011011110110100111111011111101110101010101100111110100110101111111111110000011110110111101101110111101110011110111010111111111011111011100000011110111100111011111101011100111010110101111111101111101001111"
         }
       }
     },
@@ -6976,7 +7032,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5714,
+      "lookup_ms": 0.6111,
       "outcomes": {
         "exact": {
           "dev": "1110110111111111100111100111110000000011111101101101101111000001101101101111100000011011011011101011100100011010000000011",
@@ -6984,9 +7040,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T12:35:37Z",
-      "commit": "04f7204+dirty",
-      "runs": 7,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 8,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -7042,6 +7098,14 @@
           "dev": 0.5785,
           "test": 0.6364,
           "lookup_ms": 0.5714,
+          "chars_per_query": 67.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5785,
+          "test": 0.6364,
+          "lookup_ms": 0.6111,
           "chars_per_query": 67.3
         }
       ]
@@ -7159,11 +7223,11 @@
       "configuration": "Shipped domain mode with labels from minilm-l6 nearest description, cutoff 0.200, margin 0.02",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7025,
+        "exact": 0.686,
         "complete": 0.7315,
-        "extra_per_query": 0.264,
-        "records_per_query": 0.992,
-        "context_chars_per_query": 69.1,
+        "extra_per_query": 0.281,
+        "records_per_query": 1.008,
+        "context_chars_per_query": 70.2,
         "mrr": 0.7963,
         "id": 1.0,
         "named": 1.0,
@@ -7177,9 +7241,9 @@
       "test": {
         "exact": 0.645,
         "complete": 0.6812,
-        "extra_per_query": 0.312,
-        "records_per_query": 1.013,
-        "context_chars_per_query": 71.6,
+        "extra_per_query": 0.32,
+        "records_per_query": 1.022,
+        "context_chars_per_query": 72.1,
         "mrr": 0.7754,
         "id": 1.0,
         "named": 0.9512,
@@ -7190,17 +7254,17 @@
         "none": 0.9167,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4866,
+      "lookup_ms": 0.523,
       "outcomes": {
         "exact": {
-          "dev": "1110110111111111100111100111110010000111111101101101101111111101101111101111100100111111011011101111101101011011010000011",
+          "dev": "1110000111111111100111100111110010000111111101101101101111111101101111101111100100111111011011101111101101011011010000011",
           "test": "111011101101111111111011101111011110100100010111011111101010101010101100111111101110101111000000000000011010110111111101110111101110111110111010101111111011110000000000011110111100111111111101011100111010110111111111100000000001111"
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T12:35:37Z",
-      "commit": "04f7204+dirty",
-      "runs": 7,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 8,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -7257,6 +7321,14 @@
           "test": 0.645,
           "lookup_ms": 0.4866,
           "chars_per_query": 71.6
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.686,
+          "test": 0.645,
+          "lookup_ms": 0.523,
+          "chars_per_query": 72.1
         }
       ]
     },
@@ -7373,42 +7445,42 @@
       "configuration": "Shipped domain mode with keyword labels, then module names as weak domain evidence",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7355,
-        "complete": 0.7685,
+        "exact": 0.7521,
+        "complete": 0.787,
         "extra_per_query": 0.132,
-        "records_per_query": 0.893,
-        "context_chars_per_query": 62.9,
+        "records_per_query": 0.909,
+        "context_chars_per_query": 64.0,
         "mrr": 0.8009,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7662,
-        "complete": 0.7971,
+        "exact": 0.7749,
+        "complete": 0.8068,
         "extra_per_query": 0.108,
-        "records_per_query": 0.913,
-        "context_chars_per_query": 65.6,
+        "records_per_query": 0.922,
+        "context_chars_per_query": 66.2,
         "mrr": 0.8213,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4794,
+      "lookup_ms": 0.5775,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -7745,12 +7817,20 @@
           "test": 0.7662,
           "lookup_ms": 0.4794,
           "chars_per_query": 65.6
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7521,
+          "test": 0.7749,
+          "lookup_ms": 0.5775,
+          "chars_per_query": 66.2
         }
       ],
       "outcomes": {
         "exact": {
-          "dev": "1110110111111111100111100111111010000111111101101101101111111101101111101111100100111111011011101111111101011011110100011",
-          "test": "111011101101111111111011101111011110110110111111011111101110101110111101111111101110101111101111010000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111010110111111111101111101001111"
+          "dev": "1110110111111111100111100111111110000111111101101101101111111101101111101111100110111111011011101111111101011011110100011",
+          "test": "111011101101111111111011101111011110110110111111011111101110101110111101111111101110101111111111110000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111010110111111111101111101001111"
         }
       }
     },
@@ -8326,7 +8406,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4518,
+      "lookup_ms": 0.501,
       "outcomes": {
         "exact": {
           "dev": "1110100100100100100111100111110000000111111100001101001011111101101111101111100000110011011011101111001100001011110000011",
@@ -8334,9 +8414,9 @@
         }
       },
       "first_seen": "2026-11-21T08:34:35Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 41,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 42,
       "history": [
         {
           "seen": "2026-11-21T08:34:35Z",
@@ -8665,6 +8745,14 @@
           "test": 0.5455,
           "lookup_ms": 0.4518,
           "chars_per_query": 58.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.562,
+          "test": 0.5455,
+          "lookup_ms": 0.501,
+          "chars_per_query": 58.3
         }
       ]
     },
@@ -8674,42 +8762,42 @@
       "configuration": "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7355,
-        "complete": 0.7685,
+        "exact": 0.7521,
+        "complete": 0.787,
         "extra_per_query": 0.248,
-        "records_per_query": 1.008,
-        "context_chars_per_query": 70.3,
+        "records_per_query": 1.025,
+        "context_chars_per_query": 71.4,
         "mrr": 0.8009,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7662,
-        "complete": 0.7971,
+        "exact": 0.7749,
+        "complete": 0.8068,
         "extra_per_query": 0.225,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 72.8,
+        "records_per_query": 1.039,
+        "context_chars_per_query": 73.4,
         "mrr": 0.8213,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5404,
+      "lookup_ms": 0.5763,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -9046,12 +9134,20 @@
           "test": 0.7662,
           "lookup_ms": 0.5404,
           "chars_per_query": 72.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7521,
+          "test": 0.7749,
+          "lookup_ms": 0.5763,
+          "chars_per_query": 73.4
         }
       ],
       "outcomes": {
         "exact": {
-          "dev": "1110110111111111100111100111111010000111111101101101101111111101101111101111100100111111011011101111111101011011110100011",
-          "test": "111011101101111111111011101111011110110110111111011111101110101110111101111111101110101111101111010000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111010110111111111101111101001111"
+          "dev": "1110110111111111100111100111111110000111111101101101101111111101101111101111100110111111011011101111111101011011110100011",
+          "test": "111011101101111111111011101111011110110110111111011111101110101110111101111111101110101111111111110000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111010110111111111101111101001111"
         }
       }
     },
@@ -9415,48 +9511,48 @@
       "configuration": "Shipped domain mode with filename labels. Keep records with gte-small similarity at least 0.000, else gte-small top 1 at least 0.825",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7686,
-        "complete": 0.8056,
+        "exact": 0.7851,
+        "complete": 0.8241,
         "extra_per_query": 0.198,
-        "records_per_query": 0.992,
-        "context_chars_per_query": 69.8,
+        "records_per_query": 1.008,
+        "context_chars_per_query": 70.9,
         "mrr": 0.838,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.8225,
-        "complete": 0.8599,
+        "exact": 0.8312,
+        "complete": 0.8696,
         "extra_per_query": 0.16,
-        "records_per_query": 1.022,
-        "context_chars_per_query": 73.4,
+        "records_per_query": 1.03,
+        "context_chars_per_query": 73.9,
         "mrr": 0.8841,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.3514,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 1.8892000000000002,
+      "lookup_ms": 2.2165,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111101111100111111010000111111101111101101111111101101111101111100100111111011011101111111101111011110100011",
-          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111101111010000011110110111111101110111101110111111111011111111111111111011100000011110111100111111111101011100111111111111111111111111101001111"
+          "dev": "1110111111111111101111100111111110000111111101111101101111111101101111101111100110111111011011101111111101111011110100011",
+          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111111111110000011110110111111101110111101110111111111011111111111111111011100000011110111100111111111101011100111111111111111111111111101001111"
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -9465,6 +9561,14 @@
           "test": 0.8225,
           "lookup_ms": 1.8892000000000002,
           "chars_per_query": 73.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7851,
+          "test": 0.8312,
+          "lookup_ms": 2.2165,
+          "chars_per_query": 73.9
         }
       ]
     },
@@ -9474,48 +9578,48 @@
       "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7686,
-        "complete": 0.8056,
+        "exact": 0.7851,
+        "complete": 0.8241,
         "extra_per_query": 0.198,
-        "records_per_query": 0.992,
-        "context_chars_per_query": 69.8,
+        "records_per_query": 1.008,
+        "context_chars_per_query": 70.9,
         "mrr": 0.838,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.8225,
-        "complete": 0.8599,
+        "exact": 0.8312,
+        "complete": 0.8696,
         "extra_per_query": 0.16,
-        "records_per_query": 1.022,
-        "context_chars_per_query": 73.4,
+        "records_per_query": 1.03,
+        "context_chars_per_query": 73.9,
         "mrr": 0.8841,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.3514,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 1.8892000000000002,
+      "lookup_ms": 2.2165,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111101111100111111010000111111101111101101111111101101111101111100100111111011011101111111101111011110100011",
-          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111101111010000011110110111111101110111101110111111111011111111111111111011100000011110111100111111111101011100111111111111111111111111101001111"
+          "dev": "1110111111111111101111100111111110000111111101111101101111111101101111101111100110111111011011101111111101111011110100011",
+          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111111111110000011110110111111101110111101110111111111011111111111111111011100000011110111100111111111101011100111111111111111111111111101001111"
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -9524,6 +9628,250 @@
           "test": 0.8225,
           "lookup_ms": 1.8892000000000002,
           "chars_per_query": 73.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7851,
+          "test": 0.8312,
+          "lookup_ms": 2.2165,
+          "chars_per_query": 73.9
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-fill",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 3 above 0.825 when empty",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7521,
+        "complete": 0.8981,
+        "extra_per_query": 0.314,
+        "records_per_query": 1.19,
+        "context_chars_per_query": 83.9,
+        "mrr": 0.8704,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.6,
+        "file": 1.0,
+        "multi": 0.6667,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7792,
+        "complete": 0.8889,
+        "extra_per_query": 0.307,
+        "records_per_query": 1.195,
+        "context_chars_per_query": 85.5,
+        "mrr": 0.8929,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.4595,
+        "file": 1.0,
+        "multi": 0.8571,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.2165,
+      "outcomes": {
+        "exact": {
+          "dev": "1110110111111111100111100111111110000111111101101101101111111101101111101111100110111111011011101111111101011011110100011",
+          "test": "111011101101111111111011101111011110110110111111011111101110101110111101111111101110101111111111110000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111011110111111111101111101001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7521,
+          "test": 0.7792,
+          "lookup_ms": 2.2165,
+          "chars_per_query": 85.5
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-guarded",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty and no informative query word occurs in a record",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7851,
+        "complete": 0.8241,
+        "extra_per_query": 0.198,
+        "records_per_query": 1.008,
+        "context_chars_per_query": 70.9,
+        "mrr": 0.838,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2,
+        "file": 1.0,
+        "multi": 0.6667,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8268,
+        "complete": 0.8647,
+        "extra_per_query": 0.156,
+        "records_per_query": 1.022,
+        "context_chars_per_query": 73.2,
+        "mrr": 0.8792,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3243,
+        "file": 1.0,
+        "multi": 0.8571,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.2165,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111101111100111111110000111111101111101101111111101101111101111100110111111011011101111111101111011110100011",
+          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111111111110000011110110111111101110111101110111111111011111111111011111011100000011110111100111111111101011100111111111111111111111111101001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7851,
+          "test": 0.8268,
+          "lookup_ms": 2.2165,
+          "chars_per_query": 73.2
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-scoped",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.800 within the centroid-gte-small domain when empty",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.8099,
+        "complete": 0.8519,
+        "extra_per_query": 0.19,
+        "records_per_query": 1.025,
+        "context_chars_per_query": 72.3,
+        "mrr": 0.8657,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.35,
+        "file": 1.0,
+        "multi": 0.6667,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8312,
+        "complete": 0.8744,
+        "extra_per_query": 0.165,
+        "records_per_query": 1.039,
+        "context_chars_per_query": 74.3,
+        "mrr": 0.8889,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3784,
+        "file": 1.0,
+        "multi": 0.8571,
+        "none": 0.9167,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.3855,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111111111100111111110000111111101111101101111111111101111101111110110111111011011101111111101111011110100011",
+          "test": "111011111111111111111011111111011111110110111111011111111110101110111101111111111111101111111111110000011110111111111101111111101110111111111011111111111111111011100000011100111100111111111101011100111111111111111111111111101001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8099,
+          "test": 0.8312,
+          "lookup_ms": 2.3855,
+          "chars_per_query": 74.3
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-supplement",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty. Add the gte-small top 1 to harness records when its similarity is at least 1.000",
+      "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "dev": {
+        "exact": 0.7851,
+        "complete": 0.8241,
+        "extra_per_query": 0.198,
+        "records_per_query": 1.008,
+        "context_chars_per_query": 70.9,
+        "mrr": 0.838,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2,
+        "file": 1.0,
+        "multi": 0.6667,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.8312,
+        "complete": 0.8696,
+        "extra_per_query": 0.16,
+        "records_per_query": 1.03,
+        "context_chars_per_query": 73.9,
+        "mrr": 0.8841,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3514,
+        "file": 1.0,
+        "multi": 0.8571,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.2165,
+      "outcomes": {
+        "exact": {
+          "dev": "1110111111111111101111100111111110000111111101111101101111111101101111101111100110111111011011101111111101111011110100011",
+          "test": "111011111111111111111111111111011111110110111111011111111110101110111101111111111111101111111111110000011110110111111101110111101110111111111011111111111111111011100000011110111100111111111101011100111111111111111111111111101001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7851,
+          "test": 0.8312,
+          "lookup_ms": 2.2165,
+          "chars_per_query": 73.9
         }
       ]
     },
@@ -9651,48 +9999,48 @@
       "configuration": "Shipped domain mode with filename labels. Keep records with minilm-l6 similarity at least 0.000, else minilm-l6 top 1 at least 0.350",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7769,
-        "complete": 0.8148,
+        "exact": 0.7934,
+        "complete": 0.8333,
         "extra_per_query": 0.182,
-        "records_per_query": 0.983,
-        "context_chars_per_query": 69.4,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 70.5,
         "mrr": 0.8472,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.25,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7922,
-        "complete": 0.8406,
+        "exact": 0.8009,
+        "complete": 0.8502,
         "extra_per_query": 0.173,
-        "records_per_query": 1.017,
-        "context_chars_per_query": 72.9,
+        "records_per_query": 1.026,
+        "context_chars_per_query": 73.5,
         "mrr": 0.8647,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2432,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.5576,
+      "lookup_ms": 1.7842,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111111111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111111111110000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -9701,6 +10049,14 @@
           "test": 0.7922,
           "lookup_ms": 1.5576,
           "chars_per_query": 72.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7934,
+          "test": 0.8009,
+          "lookup_ms": 1.7842,
+          "chars_per_query": 73.5
         }
       ]
     },
@@ -9710,48 +10066,48 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 when empty",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7769,
-        "complete": 0.8148,
+        "exact": 0.7934,
+        "complete": 0.8333,
         "extra_per_query": 0.182,
-        "records_per_query": 0.983,
-        "context_chars_per_query": 69.4,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 70.5,
         "mrr": 0.8472,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.25,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7922,
-        "complete": 0.8406,
+        "exact": 0.8009,
+        "complete": 0.8502,
         "extra_per_query": 0.173,
-        "records_per_query": 1.017,
-        "context_chars_per_query": 72.9,
+        "records_per_query": 1.026,
+        "context_chars_per_query": 73.5,
         "mrr": 0.8647,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2432,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.5576,
+      "lookup_ms": 1.7842,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111111111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111111111110000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -9760,6 +10116,14 @@
           "test": 0.7922,
           "lookup_ms": 1.5576,
           "chars_per_query": 72.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7934,
+          "test": 0.8009,
+          "lookup_ms": 1.7842,
+          "chars_per_query": 73.5
         }
       ]
     },
@@ -9769,48 +10133,48 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 when empty",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7769,
-        "complete": 0.8148,
+        "exact": 0.7934,
+        "complete": 0.8333,
         "extra_per_query": 0.182,
-        "records_per_query": 0.983,
-        "context_chars_per_query": 69.4,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 70.5,
         "mrr": 0.8472,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.25,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7922,
-        "complete": 0.8406,
+        "exact": 0.8009,
+        "complete": 0.8502,
         "extra_per_query": 0.173,
-        "records_per_query": 1.017,
-        "context_chars_per_query": 72.9,
+        "records_per_query": 1.026,
+        "context_chars_per_query": 73.5,
         "mrr": 0.8647,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2432,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.5293999999999999,
+      "lookup_ms": 1.7842,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111111111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111111111110000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T09:07:26Z",
-      "last_seen": "2026-11-21T09:07:26Z",
-      "commit": "edf8448+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T09:07:26Z",
@@ -9819,6 +10183,14 @@
           "test": 0.7922,
           "lookup_ms": 1.5293999999999999,
           "chars_per_query": 72.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7934,
+          "test": 0.8009,
+          "lookup_ms": 1.7842,
+          "chars_per_query": 73.5
         }
       ]
     },
@@ -9828,48 +10200,48 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 when empty and no informative query word occurs in a record",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7769,
-        "complete": 0.8148,
+        "exact": 0.7934,
+        "complete": 0.8333,
         "extra_per_query": 0.182,
-        "records_per_query": 0.983,
-        "context_chars_per_query": 69.4,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 70.5,
         "mrr": 0.8472,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.25,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7879,
-        "complete": 0.8357,
+        "exact": 0.7965,
+        "complete": 0.8454,
         "extra_per_query": 0.169,
-        "records_per_query": 1.009,
-        "context_chars_per_query": 72.3,
+        "records_per_query": 1.017,
+        "context_chars_per_query": 72.8,
         "mrr": 0.8599,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2162,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.3386,
+      "lookup_ms": 1.7842,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111011111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111111111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111111111110000011010110111111101110111101110111111111011111111111011111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T12:35:37Z",
-      "last_seen": "2026-11-21T12:35:37Z",
-      "commit": "04f7204+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T12:35:37Z",
@@ -9878,6 +10250,14 @@
           "test": 0.7879,
           "lookup_ms": 1.3386,
           "chars_per_query": 72.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7934,
+          "test": 0.7965,
+          "lookup_ms": 1.7842,
+          "chars_per_query": 72.8
         }
       ]
     },
@@ -10359,48 +10739,48 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 within the centroid-minilm-l6 domain when empty",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7686,
-        "complete": 0.8056,
+        "exact": 0.7851,
+        "complete": 0.8241,
         "extra_per_query": 0.182,
-        "records_per_query": 0.975,
-        "context_chars_per_query": 68.5,
+        "records_per_query": 0.992,
+        "context_chars_per_query": 69.6,
         "mrr": 0.838,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.8052,
-        "complete": 0.8551,
+        "exact": 0.8139,
+        "complete": 0.8647,
         "extra_per_query": 0.147,
-        "records_per_query": 1.004,
-        "context_chars_per_query": 71.9,
+        "records_per_query": 1.013,
+        "context_chars_per_query": 72.5,
         "mrr": 0.8792,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.3243,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.5052,
+      "lookup_ms": 1.9472,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111110111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111011111111011110111110111111011111101110101110111101111111111110111111101111010000011010111111111101111111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111110111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111011111111011110111110111111011111101110101110111101111111111110111111111111110000011010111111111101111111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T09:35:36Z",
-      "last_seen": "2026-11-21T09:35:36Z",
-      "commit": "0628e8e+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T09:35:36Z",
@@ -10409,6 +10789,14 @@
           "test": 0.8052,
           "lookup_ms": 1.5052,
           "chars_per_query": 71.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7851,
+          "test": 0.8139,
+          "lookup_ms": 1.9472,
+          "chars_per_query": 72.5
         }
       ]
     },
@@ -10477,48 +10865,48 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.350 when empty. Add the minilm-l6 top 1 to harness records when its similarity is at least 1.000",
       "fixture_sha256": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
       "dev": {
-        "exact": 0.7769,
-        "complete": 0.8148,
+        "exact": 0.7934,
+        "complete": 0.8333,
         "extra_per_query": 0.182,
-        "records_per_query": 0.983,
-        "context_chars_per_query": 69.4,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 70.5,
         "mrr": 0.8472,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.25,
         "file": 1.0,
-        "multi": 0.4444,
+        "multi": 0.6667,
         "none": 1.0,
         "none_related": 0.0
       },
       "test": {
-        "exact": 0.7922,
-        "complete": 0.8406,
+        "exact": 0.8009,
+        "complete": 0.8502,
         "extra_per_query": 0.173,
-        "records_per_query": 1.017,
-        "context_chars_per_query": 72.9,
+        "records_per_query": 1.026,
+        "context_chars_per_query": 73.5,
         "mrr": 0.8647,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2432,
         "file": 1.0,
-        "multi": 0.7619,
+        "multi": 0.8571,
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.5991,
+      "lookup_ms": 1.7842,
       "outcomes": {
         "exact": {
-          "dev": "1110111111111111111111100111111010000111111101101101101111111101111111101111100100111111011011101111111101111011110100011",
-          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111101111010000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
+          "dev": "1110111111111111111111100111111110000111111101101101101111111101111111101111100110111111011011101111111101111011110100011",
+          "test": "111111111111111111111111111111011110110110111111011111101110101110111101111111101110111111111111110000011010110111111101110111101110111111111011111111111111111011100000011010111100111111111101011100111110111111111111101111101001101"
         }
       },
       "first_seen": "2026-11-21T09:09:01Z",
-      "last_seen": "2026-11-21T09:09:01Z",
-      "commit": "edf8448+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T09:09:01Z",
@@ -10527,6 +10915,14 @@
           "test": 0.7922,
           "lookup_ms": 1.5991,
           "chars_per_query": 72.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7934,
+          "test": 0.8009,
+          "lookup_ms": 1.7842,
+          "chars_per_query": 73.5
         }
       ]
     },
@@ -10685,11 +11081,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4638,
+      "lookup_ms": 0.5,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -11026,6 +11422,14 @@
           "test": 0.303,
           "lookup_ms": 0.4638,
           "chars_per_query": 101.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.314,
+          "test": 0.303,
+          "lookup_ms": 0.5,
+          "chars_per_query": 101.3
         }
       ],
       "outcomes": {
@@ -11072,11 +11476,11 @@
         "none": 1.0,
         "none_related": 0.0833
       },
-      "lookup_ms": 0.5409,
+      "lookup_ms": 0.6063,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -11412,6 +11816,14 @@
           "dev": 0.2562,
           "test": 0.2338,
           "lookup_ms": 0.5409,
+          "chars_per_query": 98.0
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.2562,
+          "test": 0.2338,
+          "lookup_ms": 0.6063,
           "chars_per_query": 98.0
         }
       ],
@@ -11872,7 +12284,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6901,
+      "lookup_ms": 0.8378000000000001,
       "outcomes": {
         "exact": {
           "dev": "1110111111101110101111100111110000000111111101111101001111111101101111101111100000111111011011001101011101101011110000011",
@@ -11880,9 +12292,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -11890,6 +12302,14 @@
           "dev": 0.6777,
           "test": 0.6537,
           "lookup_ms": 0.6901,
+          "chars_per_query": 67.2
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6777,
+          "test": 0.6537,
+          "lookup_ms": 0.8378000000000001,
           "chars_per_query": 67.2
         }
       ]
@@ -11990,7 +12410,7 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5564,
+      "lookup_ms": 0.614,
       "outcomes": {
         "exact": {
           "dev": "1110111111110010111111100111100000000111111101001101001111111101111111101110100000111111011011001100011101100010110000011",
@@ -11998,9 +12418,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -12008,6 +12428,14 @@
           "dev": 0.6281,
           "test": 0.6364,
           "lookup_ms": 0.5564,
+          "chars_per_query": 66.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6281,
+          "test": 0.6364,
+          "lookup_ms": 0.614,
           "chars_per_query": 66.8
         }
       ]
@@ -12108,11 +12536,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0146,
+      "lookup_ms": 0.0155,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -12449,6 +12877,14 @@
           "test": 0.5152,
           "lookup_ms": 0.0146,
           "chars_per_query": 60.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5537,
+          "test": 0.5152,
+          "lookup_ms": 0.0155,
+          "chars_per_query": 60.3
         }
       ],
       "outcomes": {
@@ -12495,11 +12931,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0147,
+      "lookup_ms": 0.0154,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 41,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 42,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -12828,6 +13264,14 @@
           "test": 0.1429,
           "lookup_ms": 0.0147,
           "chars_per_query": 115.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.1736,
+          "test": 0.1429,
+          "lookup_ms": 0.0154,
+          "chars_per_query": 115.5
         }
       ],
       "outcomes": {
@@ -12874,11 +13318,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0147,
+      "lookup_ms": 0.0152,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -13215,6 +13659,14 @@
           "test": 0.0996,
           "lookup_ms": 0.0147,
           "chars_per_query": 167.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.124,
+          "test": 0.0996,
+          "lookup_ms": 0.0152,
+          "chars_per_query": 167.8
         }
       ],
       "outcomes": {
@@ -13336,7 +13788,7 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5225,
+      "lookup_ms": 0.5814999999999999,
       "outcomes": {
         "exact": {
           "dev": "0110111111110010111110100111100000000111100101000110001101110101011110101110100000111001011011001100111101100010110000011",
@@ -13344,9 +13796,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -13354,6 +13806,14 @@
           "dev": 0.5455,
           "test": 0.5498,
           "lookup_ms": 0.5225,
+          "chars_per_query": 59.7
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5455,
+          "test": 0.5498,
+          "lookup_ms": 0.5814999999999999,
           "chars_per_query": 59.7
         }
       ]
@@ -13395,7 +13855,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 1.1094,
+      "lookup_ms": 1.1229,
       "outcomes": {
         "exact": {
           "dev": "0110111111110010111111100111100000000001100101000110001101110101011110101110100000001001011011001100111101100010110000000",
@@ -13403,9 +13863,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -13413,6 +13873,14 @@
           "dev": 0.5041,
           "test": 0.5541,
           "lookup_ms": 1.1094,
+          "chars_per_query": 71.0
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5041,
+          "test": 0.5541,
+          "lookup_ms": 1.1229,
           "chars_per_query": 71.0
         }
       ]
@@ -13454,7 +13922,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5226000000000001,
+      "lookup_ms": 0.5814999999999999,
       "outcomes": {
         "exact": {
           "dev": "0000000000000000000000000000001110000000000000000000000000000000000000000000000100000000000000000000000000000000000100000",
@@ -13462,9 +13930,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -13472,6 +13940,14 @@
           "dev": 0.0413,
           "test": 0.0606,
           "lookup_ms": 0.5226000000000001,
+          "chars_per_query": 138.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0413,
+          "test": 0.0606,
+          "lookup_ms": 0.5814999999999999,
           "chars_per_query": 138.5
         }
       ]
@@ -13513,7 +13989,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5226000000000001,
+      "lookup_ms": 0.5814999999999999,
       "outcomes": {
         "exact": {
           "dev": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -13521,9 +13997,9 @@
         }
       },
       "first_seen": "2026-11-21T08:52:17Z",
-      "last_seen": "2026-11-21T08:52:17Z",
-      "commit": "848f234+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T08:52:17Z",
@@ -13531,6 +14007,14 @@
           "dev": 0.0,
           "test": 0.0,
           "lookup_ms": 0.5226000000000001,
+          "chars_per_query": 207.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0,
+          "test": 0.0,
+          "lookup_ms": 0.5814999999999999,
           "chars_per_query": 207.4
         }
       ]
@@ -14221,11 +14705,11 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0278,
+      "lookup_ms": 0.0285,
       "first_seen": "2026-11-21T07:39:17Z",
-      "last_seen": "2026-11-22T14:48:15Z",
-      "commit": "b042b44+dirty",
-      "runs": 42,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 43,
       "history": [
         {
           "seen": "2026-11-21T07:39:17Z",
@@ -14562,6 +15046,14 @@
           "test": 0.5931,
           "lookup_ms": 0.0278,
           "chars_per_query": 56.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6198,
+          "test": 0.5931,
+          "lookup_ms": 0.0285,
+          "chars_per_query": 56.5
         }
       ],
       "outcomes": {
@@ -14844,7 +15336,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.027,
+      "lookup_ms": 0.0204,
       "outcomes": {
         "exact": {
           "dev": "11111111000011110100110111111100001111111011000000010111111011100000000001111011111100111100111110111011011000000110111100100000011111101110011110110101101011111000011",
@@ -14852,9 +15344,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -14878,6 +15370,14 @@
           "dev": 0.5988,
           "test": 0.5969,
           "lookup_ms": 0.027,
+          "chars_per_query": 59.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5988,
+          "test": 0.5969,
+          "lookup_ms": 0.0204,
           "chars_per_query": 59.5
         }
       ]
@@ -14919,7 +15419,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.022,
+      "lookup_ms": 0.0222,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000011010000001100000000000000000000000000000000000000000000000011110011000000000000000000000000000000101011",
@@ -14927,9 +15427,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -14953,6 +15453,14 @@
           "dev": 0.0898,
           "test": 0.1414,
           "lookup_ms": 0.022,
+          "chars_per_query": 116.6
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0898,
+          "test": 0.1414,
+          "lookup_ms": 0.0222,
           "chars_per_query": 116.6
         }
       ]
@@ -14994,7 +15502,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0223,
+      "lookup_ms": 0.0214,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000011000000000000000000000000000000000011",
@@ -15002,9 +15510,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15029,6 +15537,250 @@
           "test": 0.0628,
           "lookup_ms": 0.0223,
           "chars_per_query": 167.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0359,
+          "test": 0.0628,
+          "lookup_ms": 0.0214,
+          "chars_per_query": 167.3
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "gte-small-cutoff",
+      "configuration": "gte-small cosine, top 2, cutoff 0.850 tuned on dev",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.2635,
+        "complete": 0.6581,
+        "extra_per_query": 0.497,
+        "records_per_query": 1.192,
+        "context_chars_per_query": 84.5,
+        "mrr": 0.6613,
+        "id": 0.0,
+        "named": 1.0,
+        "alias": 0.9231,
+        "paraphrase": 0.1739,
+        "file": 0.9722,
+        "multi": 0.3571,
+        "none": 1.0,
+        "none_related": 0.3333
+      },
+      "test": {
+        "exact": 0.2827,
+        "complete": 0.6084,
+        "extra_per_query": 0.492,
+        "records_per_query": 1.136,
+        "context_chars_per_query": 81.4,
+        "mrr": 0.6506,
+        "id": 0.1379,
+        "named": 1.0,
+        "alias": 0.875,
+        "paraphrase": 0.1786,
+        "file": 0.9697,
+        "multi": 0.4091,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 0.7234999999999999,
+      "outcomes": {
+        "exact": {
+          "dev": "00000000000000010000100000100101000000000001000000000111000011101001000011100000001001011101000110010000010000000001011000101010111000001000011000010000000000100100011",
+          "test": "01000000100101001100000001000000101001000000000000100001100000000001111000111000000000000100111010010000100000000010111100000111100010111000000010000000000000100001010001001001111000000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.2635,
+          "test": 0.2827,
+          "lookup_ms": 0.7234999999999999,
+          "chars_per_query": 81.4
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "gte-small-top1",
+      "configuration": "gte-small exact cosine, top 1",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.5808,
+        "complete": 0.6258,
+        "extra_per_query": 0.335,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 71.7,
+        "mrr": 0.7161,
+        "id": 0.5455,
+        "named": 0.8529,
+        "alias": 0.7308,
+        "paraphrase": 0.3913,
+        "file": 0.7778,
+        "multi": 0.0,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.5288,
+        "complete": 0.6084,
+        "extra_per_query": 0.372,
+        "records_per_query": 1.0,
+        "context_chars_per_query": 72.1,
+        "mrr": 0.7229,
+        "id": 0.5517,
+        "named": 0.9333,
+        "alias": 0.7083,
+        "paraphrase": 0.3214,
+        "file": 0.9394,
+        "multi": 0.0,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 1.2805,
+      "outcomes": {
+        "exact": {
+          "dev": "00011110000010111011100111111111101110111011001000010111101011100000000000001000011111111111101110111001011111101011111011100000000111101110011111111101011011110000000",
+          "test": "11110111111101111100010101111000101111111011011110100101100000000000000111111001011110011111111010110001110001011000000000000000011110111011110110000110110110100111111111111100000000000000000"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5808,
+          "test": 0.5288,
+          "lookup_ms": 1.2805,
+          "chars_per_query": 72.1
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "gte-small-top2",
+      "configuration": "gte-small exact cosine, top 2",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.0359,
+        "complete": 0.8452,
+        "extra_per_query": 1.132,
+        "records_per_query": 2.0,
+        "context_chars_per_query": 142.6,
+        "mrr": 0.8065,
+        "id": 0.8182,
+        "named": 1.0,
+        "alias": 0.9615,
+        "paraphrase": 0.5652,
+        "file": 0.9722,
+        "multi": 0.4286,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.0524,
+        "complete": 0.8072,
+        "extra_per_query": 1.183,
+        "records_per_query": 2.0,
+        "context_chars_per_query": 141.9,
+        "mrr": 0.8012,
+        "id": 0.7586,
+        "named": 1.0,
+        "alias": 0.9167,
+        "paraphrase": 0.6071,
+        "file": 1.0,
+        "multi": 0.4545,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 0.7234999999999999,
+      "outcomes": {
+        "exact": {
+          "dev": "00000000000000000000000000000000000000000000000000000000000000011001000000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000100000",
+          "test": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111100000000000000000000000000000000000000000000000000000001111000000000000"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0359,
+          "test": 0.0524,
+          "lookup_ms": 0.7234999999999999,
+          "chars_per_query": 141.9
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "gte-small-top3",
+      "configuration": "gte-small exact cosine, top 3",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.0,
+        "complete": 0.8903,
+        "extra_per_query": 2.09,
+        "records_per_query": 3.0,
+        "context_chars_per_query": 212.9,
+        "mrr": 0.8129,
+        "id": 0.8182,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.6522,
+        "file": 0.9722,
+        "multi": 0.7143,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.0,
+        "complete": 0.8795,
+        "extra_per_query": 2.12,
+        "records_per_query": 3.0,
+        "context_chars_per_query": 210.6,
+        "mrr": 0.8133,
+        "id": 0.8276,
+        "named": 1.0,
+        "alias": 0.9583,
+        "paraphrase": 0.7143,
+        "file": 1.0,
+        "multi": 0.7273,
+        "none": 0.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 0.7234999999999999,
+      "outcomes": {
+        "exact": {
+          "dev": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "test": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0,
+          "test": 0.0,
+          "lookup_ms": 0.7234999999999999,
+          "chars_per_query": 210.6
         }
       ]
     },
@@ -15038,18 +15790,18 @@
       "configuration": "Shipped Store.recall, domain mode, keyword classifier",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.7186,
-        "complete": 0.7355,
+        "exact": 0.7365,
+        "complete": 0.7548,
         "extra_per_query": 0.162,
-        "records_per_query": 0.928,
-        "context_chars_per_query": 65.0,
+        "records_per_query": 0.946,
+        "context_chars_per_query": 66.3,
         "mrr": 0.7548,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 0.5833,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15069,17 +15821,17 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4794,
+      "lookup_ms": 0.5449,
       "outcomes": {
         "exact": {
-          "dev": "11111110101111010101011111111100111111011010001001111011101011111111100001111011111110011110111110111011011011001110111101110100011111101110011011101101101011111111011",
+          "dev": "11111110101111010101011111111100111111011010001001111011101011111111110001111011111110011110111110111011011011001110111101111110011111101110011011101101101011111111011",
           "test": "10011001011001101110100101111111011110011011011110101100111010000001111101101011010111111111111011110111011101001111111110000111111111110011111011011111100111010111001111011111111100000001111"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15103,6 +15855,14 @@
           "dev": 0.7186,
           "test": 0.6806,
           "lookup_ms": 0.4794,
+          "chars_per_query": 66.8
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.7365,
+          "test": 0.6806,
+          "lookup_ms": 0.5449,
           "chars_per_query": 66.8
         }
       ]
@@ -15168,6 +15928,65 @@
     },
     {
       "board": "retrieval",
+      "arm": "harness-domain+centroid-gte-small",
+      "configuration": "Shipped domain mode with labels from gte-small nearest description, cutoff 0.800, margin 0.04",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.6587,
+        "complete": 0.7161,
+        "extra_per_query": 0.419,
+        "records_per_query": 1.168,
+        "context_chars_per_query": 80.4,
+        "mrr": 0.7323,
+        "id": 0.9545,
+        "named": 0.9706,
+        "alias": 0.9231,
+        "paraphrase": 0.0,
+        "file": 0.7222,
+        "multi": 0.5,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.5916,
+        "complete": 0.6988,
+        "extra_per_query": 0.492,
+        "records_per_query": 1.209,
+        "context_chars_per_query": 83.9,
+        "mrr": 0.7259,
+        "id": 0.931,
+        "named": 0.9667,
+        "alias": 0.9167,
+        "paraphrase": 0.0,
+        "file": 0.8788,
+        "multi": 0.4091,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 0.6181,
+      "outcomes": {
+        "exact": {
+          "dev": "11111110111111110101110110111100001001011011001011111011101011110010100001111011111110111110110110111000011010001110111101111010011110101110011011101101100011111010011",
+          "test": "11011011011101101110110001110101011010111011011110101100010010000001111111101011011011110101000011110001011101001011100000000111110111111010011111011111010111100011001111001111010100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6587,
+          "test": 0.5916,
+          "lookup_ms": 0.6181,
+          "chars_per_query": 83.9
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
       "arm": "harness-domain+centroid-minilm-l6",
       "configuration": "Shipped domain mode with labels from minilm-l6 nearest description, cutoff 0.175, margin 0.02",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
@@ -15203,7 +16022,7 @@
         "none": 0.9167,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5049,
+      "lookup_ms": 0.6559,
       "outcomes": {
         "exact": {
           "dev": "11111111111111110001110110111101011011111011011000111011101011110000000001111011111110111110111110111011011010001110111101100000011111101110011011111101100011111000011",
@@ -15211,9 +16030,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15229,6 +16048,14 @@
           "dev": 0.6707,
           "test": 0.6492,
           "lookup_ms": 0.5049,
+          "chars_per_query": 71.1
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.6707,
+          "test": 0.6492,
+          "lookup_ms": 0.6559,
           "chars_per_query": 71.1
         }
       ]
@@ -15298,18 +16125,18 @@
       "configuration": "Shipped domain mode with keyword labels, then module names as weak domain evidence",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8084,
-        "complete": 0.8323,
+        "exact": 0.8263,
+        "complete": 0.8516,
         "extra_per_query": 0.072,
-        "records_per_query": 0.928,
-        "context_chars_per_query": 65.9,
+        "records_per_query": 0.946,
+        "context_chars_per_query": 67.1,
         "mrr": 0.8516,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15329,17 +16156,17 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.491,
+      "lookup_ms": 0.5988,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011011111111111011111111100001111011111110111110111110111011011011101110111101110100011111101110011111111101101011111111011",
+          "dev": "11111111111111110101111111111101111111111011011011111111111011111111110001111011111110111110111110111011011011101110111101111110011111101110011111111101101011111111011",
           "test": "11011011011101101110110101111111011110111011011110101101111010000001111111101011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15363,6 +16190,14 @@
           "dev": 0.8084,
           "test": 0.7592,
           "lookup_ms": 0.491,
+          "chars_per_query": 68.0
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8263,
+          "test": 0.7592,
+          "lookup_ms": 0.5988,
           "chars_per_query": 68.0
         }
       ]
@@ -15404,7 +16239,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4377,
+      "lookup_ms": 0.5532,
       "outcomes": {
         "exact": {
           "dev": "11111110000011010100010111111100001111011010000000010011101011100000000001111011111100011100111110111011011000000110111100100000011111101110011010100101101011111000011",
@@ -15412,9 +16247,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15439,6 +16274,14 @@
           "test": 0.5183,
           "lookup_ms": 0.4377,
           "chars_per_query": 58.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5389,
+          "test": 0.5183,
+          "lookup_ms": 0.5532,
+          "chars_per_query": 58.4
         }
       ]
     },
@@ -15448,18 +16291,18 @@
       "configuration": "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8084,
-        "complete": 0.8323,
+        "exact": 0.8263,
+        "complete": 0.8516,
         "extra_per_query": 0.174,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 72.2,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 73.6,
         "mrr": 0.8516,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.0,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15479,17 +16322,17 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5081,
+      "lookup_ms": 0.5757,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011011111111111011111111100001111011111110111110111110111011011011101110111101110100011111101110011111111101101011111111011",
+          "dev": "11111111111111110101111111111101111111111011011011111111111011111111110001111011111110111110111110111011011011101110111101111110011111101110011111111101101011111111011",
           "test": "11011011011101101110110101111111011110111011011110101101111010000001111111101011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15513,6 +16356,14 @@
           "dev": 0.8084,
           "test": 0.7592,
           "lookup_ms": 0.5081,
+          "chars_per_query": 74.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8263,
+          "test": 0.7592,
+          "lookup_ms": 0.5757,
           "chars_per_query": 74.3
         }
       ]
@@ -15755,22 +16606,376 @@
     },
     {
       "board": "retrieval",
+      "arm": "harness-filenames+gte-small-checked",
+      "configuration": "Shipped domain mode with filename labels. Keep records with gte-small similarity at least 0.000, else gte-small top 1 at least 0.825",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8802,
+        "complete": 0.9097,
+        "extra_per_query": 0.12,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.6,
+        "mrr": 0.9097,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3913,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7958,
+        "complete": 0.8434,
+        "extra_per_query": 0.183,
+        "records_per_query": 1.031,
+        "context_chars_per_query": 73.7,
+        "mrr": 0.8614,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.0957,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111111111111111111111111111011011011111111111011111111110001111011111111111111111110111011011111101111111111111110011111101110011111111101111011111111011",
+          "test": "11111111111101111110110101111111111111111011011110101101111010000001111111111011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8802,
+          "test": 0.7958,
+          "lookup_ms": 2.0957,
+          "chars_per_query": 73.7
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-fallback",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8802,
+        "complete": 0.9097,
+        "extra_per_query": 0.12,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.6,
+        "mrr": 0.9097,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3913,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7958,
+        "complete": 0.8434,
+        "extra_per_query": 0.183,
+        "records_per_query": 1.031,
+        "context_chars_per_query": 73.7,
+        "mrr": 0.8614,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.0957,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111111111111111111111111111011011011111111111011111111110001111011111111111111111110111011011111101111111111111110011111101110011111111101111011111111011",
+          "test": "11111111111101111110110101111111111111111011011110101101111010000001111111111011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8802,
+          "test": 0.7958,
+          "lookup_ms": 2.0957,
+          "chars_per_query": 73.7
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-fill",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 2 above 0.825 when empty",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8383,
+        "complete": 0.929,
+        "extra_per_query": 0.18,
+        "records_per_query": 1.126,
+        "context_chars_per_query": 80.2,
+        "mrr": 0.9194,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.5217,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7644,
+        "complete": 0.8614,
+        "extra_per_query": 0.236,
+        "records_per_query": 1.099,
+        "context_chars_per_query": 78.3,
+        "mrr": 0.8705,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3571,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.0957,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111101111111111101111111111011011011111111111011111111110001111011111110111110111110111011011111101110111101111110011111101110011111111101101011111111011",
+          "test": "11011111011101101110110101111111011110111011011110101101111010000001111111101011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8383,
+          "test": 0.7644,
+          "lookup_ms": 2.0957,
+          "chars_per_query": 78.3
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-guarded",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty and no informative query word occurs in a record",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8802,
+        "complete": 0.9097,
+        "extra_per_query": 0.114,
+        "records_per_query": 1.042,
+        "context_chars_per_query": 74.2,
+        "mrr": 0.9097,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3913,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7958,
+        "complete": 0.8434,
+        "extra_per_query": 0.178,
+        "records_per_query": 1.026,
+        "context_chars_per_query": 73.4,
+        "mrr": 0.8614,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.0957,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111111111111111111111111111011011011111111111011111111110001111011111111111111111110111011011111101111111111111110011111101110011111111101111011111111011",
+          "test": "11111111111101111110110101111111111111111011011110101101111010000001111111111011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8802,
+          "test": 0.7958,
+          "lookup_ms": 2.0957,
+          "chars_per_query": 73.4
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-scoped",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 within the centroid-gte-small domain when empty",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8802,
+        "complete": 0.9097,
+        "extra_per_query": 0.102,
+        "records_per_query": 1.03,
+        "context_chars_per_query": 73.3,
+        "mrr": 0.9097,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3913,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.801,
+        "complete": 0.8494,
+        "extra_per_query": 0.157,
+        "records_per_query": 1.01,
+        "context_chars_per_query": 72.2,
+        "mrr": 0.8675,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.2857,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.2587,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111111111111111111111111111011011111111111111011111111110001111011111111111111111110111011011111101111111111111110011111101110011111111101101011111111011",
+          "test": "11111111111101111110110101111111111111111011011110101101111010000001111111111111011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8802,
+          "test": 0.801,
+          "lookup_ms": 2.2587,
+          "chars_per_query": 72.2
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
+      "arm": "harness-filenames+gte-small-supplement",
+      "configuration": "Shipped domain mode with filename labels, then gte-small top 1 above 0.825 when empty. Add the gte-small top 1 to harness records when its similarity is at least 1.000",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.8802,
+        "complete": 0.9097,
+        "extra_per_query": 0.12,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.6,
+        "mrr": 0.9097,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.3913,
+        "file": 1.0,
+        "multi": 1.0,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.7958,
+        "complete": 0.8434,
+        "extra_per_query": 0.183,
+        "records_per_query": 1.031,
+        "context_chars_per_query": 73.7,
+        "mrr": 0.8614,
+        "id": 1.0,
+        "named": 1.0,
+        "alias": 1.0,
+        "paraphrase": 0.25,
+        "file": 1.0,
+        "multi": 0.7727,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 2.0957,
+      "outcomes": {
+        "exact": {
+          "dev": "11111111111111111111111111111111111111111011011011111111111011111111110001111011111111111111111110111011011111101111111111111110011111101110011111111101111011111111011",
+          "test": "11111111111101111110110101111111111111111011011110101101111010000001111111111011011111111111111011110111111101011111111110000111111111111011111111011111110111110111011111011111111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8802,
+          "test": 0.7958,
+          "lookup_ms": 2.0957,
+          "chars_per_query": 73.7
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
       "arm": "harness-filenames+minilm-l6-checked",
       "configuration": "Shipped domain mode with filename labels. Keep records with minilm-l6 similarity at least 0.000, else minilm-l6 top 1 at least 0.275",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.138,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 73.2,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.4,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15790,17 +16995,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.316,
+      "lookup_ms": 2.0739,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111111111101110111101111111111111111011011110111101111010000001101111111011111111111111111011110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15817,6 +17022,14 @@
           "test": 0.801,
           "lookup_ms": 1.316,
           "chars_per_query": 76.4
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.801,
+          "lookup_ms": 2.0739,
+          "chars_per_query": 76.4
         }
       ]
     },
@@ -15826,18 +17039,18 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.275 when empty",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.138,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 73.2,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.4,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15857,17 +17070,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.316,
+      "lookup_ms": 2.0739,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111111111101110111101111111111111111011011110111101111010000001101111111011111111111111111011110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15884,6 +17097,14 @@
           "test": 0.801,
           "lookup_ms": 1.316,
           "chars_per_query": 76.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.801,
+          "lookup_ms": 2.0739,
+          "chars_per_query": 76.3
         }
       ]
     },
@@ -15893,18 +17114,18 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.325 when empty",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.138,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 73.2,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.4,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15924,17 +17145,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.316,
+      "lookup_ms": 2.0739,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111111111101110111101111111111111111011011110111101111010000001101111111011111111111111111011110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -15951,6 +17172,14 @@
           "test": 0.801,
           "lookup_ms": 1.316,
           "chars_per_query": 74.7
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.801,
+          "lookup_ms": 2.0739,
+          "chars_per_query": 74.7
         }
       ]
     },
@@ -15960,18 +17189,18 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.275 when empty and no informative query word occurs in a record",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.132,
-        "records_per_query": 1.024,
-        "context_chars_per_query": 72.8,
+        "records_per_query": 1.042,
+        "context_chars_per_query": 74.0,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -15991,17 +17220,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 2.0187,
+      "lookup_ms": 2.0739,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111111111101110110101111111111111111011011110111101111010000001101111111011111111111111111011110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T12:35:44Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T12:35:44Z",
@@ -16017,6 +17246,14 @@
           "dev": 0.8443,
           "test": 0.7958,
           "lookup_ms": 2.0187,
+          "chars_per_query": 75.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.7958,
+          "lookup_ms": 2.0739,
           "chars_per_query": 75.9
         }
       ]
@@ -16086,18 +17323,18 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.325 within the centroid-minilm-l6 domain when empty",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.126,
-        "records_per_query": 1.018,
-        "context_chars_per_query": 72.2,
+        "records_per_query": 1.036,
+        "context_chars_per_query": 73.5,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -16117,17 +17354,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.473,
+      "lookup_ms": 2.3559,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111011111101110111101111111111111111011011110111101111010000001101111111011011111111111111111110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T12:35:44Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 1,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 2,
       "history": [
         {
           "seen": "2026-11-21T12:35:44Z",
@@ -16135,6 +17372,14 @@
           "dev": 0.8443,
           "test": 0.7958,
           "lookup_ms": 1.473,
+          "chars_per_query": 73.9
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.7958,
+          "lookup_ms": 2.3559,
           "chars_per_query": 73.9
         }
       ]
@@ -16145,18 +17390,18 @@
       "configuration": "Shipped domain mode with filename labels, then minilm-l6 top 1 above 0.275 when empty. Add the minilm-l6 top 1 to harness records when its similarity is at least 1.000",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
       "dev": {
-        "exact": 0.8443,
-        "complete": 0.871,
+        "exact": 0.8623,
+        "complete": 0.8903,
         "extra_per_query": 0.138,
-        "records_per_query": 1.03,
-        "context_chars_per_query": 73.2,
+        "records_per_query": 1.048,
+        "context_chars_per_query": 74.4,
         "mrr": 0.8903,
         "id": 1.0,
         "named": 1.0,
         "alias": 1.0,
         "paraphrase": 0.2609,
         "file": 1.0,
-        "multi": 0.7857,
+        "multi": 1.0,
         "none": 1.0,
         "none_related": 0.0
       },
@@ -16176,17 +17421,17 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 1.316,
+      "lookup_ms": 2.0739,
       "outcomes": {
         "exact": {
-          "dev": "11111111111111110101111111111101111111111011011111111111111011111111100001111011111111111111111110111011011011111110111111110100011111101110011111111101111011111111011",
+          "dev": "11111111111111110101111111111101111111111011011111111111111011111111110001111011111111111111111110111011011011111110111111111110011111101110011111111101111011111111011",
           "test": "11111111111111101110111101111111111111111011011110111101111010000001101111111011111111111111111011110111111111011111111110000110111111111011111111011111110111110111011111011111111100000001101"
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16202,6 +17447,14 @@
           "dev": 0.8443,
           "test": 0.801,
           "lookup_ms": 1.316,
+          "chars_per_query": 76.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.8623,
+          "test": 0.801,
+          "lookup_ms": 2.0739,
           "chars_per_query": 76.3
         }
       ]
@@ -16479,7 +17732,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.6152,
+      "lookup_ms": 0.6775,
       "outcomes": {
         "exact": {
           "dev": "00000000000010010000000101001000000110000010000000000001001000101010000001110000000100010000000000100000000000000000010000111110011000001100010000100001000000010101011",
@@ -16487,9 +17740,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16513,6 +17766,14 @@
           "dev": 0.2216,
           "test": 0.2723,
           "lookup_ms": 0.6152,
+          "chars_per_query": 107.2
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.2216,
+          "test": 0.2723,
+          "lookup_ms": 0.6775,
           "chars_per_query": 107.2
         }
       ]
@@ -16554,7 +17815,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.5536,
+      "lookup_ms": 0.6608,
       "outcomes": {
         "exact": {
           "dev": "10010000000000010100000000100100000010010000000000000010000001100000000001110000100000010000000100000000000000000000100100000000011001001000011010000000000000001101011",
@@ -16562,9 +17823,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16588,6 +17849,14 @@
           "dev": 0.1856,
           "test": 0.2408,
           "lookup_ms": 0.5536,
+          "chars_per_query": 99.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.1856,
+          "test": 0.2408,
+          "lookup_ms": 0.6608,
           "chars_per_query": 99.5
         }
       ]
@@ -16653,6 +17922,65 @@
     },
     {
       "board": "retrieval",
+      "arm": "hybrid-rrf-gte-small",
+      "configuration": "BM25 and gte-small fused by RRF, top 2, vector-only cutoff 0.825",
+      "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
+      "dev": {
+        "exact": 0.1078,
+        "complete": 0.8645,
+        "extra_per_query": 1.012,
+        "records_per_query": 1.898,
+        "context_chars_per_query": 133.4,
+        "mrr": 0.8129,
+        "id": 0.8636,
+        "named": 1.0,
+        "alias": 0.9231,
+        "paraphrase": 0.5217,
+        "file": 0.9722,
+        "multi": 0.7143,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "test": {
+        "exact": 0.1361,
+        "complete": 0.8133,
+        "extra_per_query": 0.995,
+        "records_per_query": 1.817,
+        "context_chars_per_query": 128.6,
+        "mrr": 0.8193,
+        "id": 0.8966,
+        "named": 0.9667,
+        "alias": 0.9167,
+        "paraphrase": 0.4286,
+        "file": 1.0,
+        "multi": 0.5909,
+        "none": 1.0,
+        "none_related": 0.0
+      },
+      "lookup_ms": 0.7554,
+      "outcomes": {
+        "exact": {
+          "dev": "00000000000000001000000000000000000000000000000000000000000000011011000001100000000000000000000000000000000100000000000000001110011000000000000000000000000000000111011",
+          "test": "00000100000000000000000000000000000000000000000000000000001010000001111000000000000000000000000000000000000000000001111100000111100000000000000000000000000000000000000000000011111100000001111"
+        }
+      },
+      "first_seen": "2026-11-24T08:31:19Z",
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.1078,
+          "test": 0.1361,
+          "lookup_ms": 0.7554,
+          "chars_per_query": 128.6
+        }
+      ]
+    },
+    {
+      "board": "retrieval",
       "arm": "hybrid-rrf-minilm-l6",
       "configuration": "BM25 and minilm-l6 fused by RRF, top 2, vector-only cutoff 0.325",
       "fixture_sha256": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a",
@@ -16688,7 +18016,7 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4506,
+      "lookup_ms": 0.7676999999999999,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000011010000001100000000001000000010000000000000000000000000000011010011000000000000000000000000000000111011",
@@ -16696,9 +18024,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16714,6 +18042,14 @@
           "dev": 0.1018,
           "test": 0.1466,
           "lookup_ms": 0.4506,
+          "chars_per_query": 127.0
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.1018,
+          "test": 0.1466,
+          "lookup_ms": 0.7676999999999999,
           "chars_per_query": 127.0
         }
       ]
@@ -16814,7 +18150,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0179,
+      "lookup_ms": 0.0151,
       "outcomes": {
         "exact": {
           "dev": "11111111111110110000101111101101100110100011000000010111111011100000000001111000001110111110001110110011011000000010011000100000011111101100011100110001001000110000011",
@@ -16822,9 +18158,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16848,6 +18184,14 @@
           "dev": 0.503,
           "test": 0.466,
           "lookup_ms": 0.0179,
+          "chars_per_query": 60.1
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.503,
+          "test": 0.466,
+          "lookup_ms": 0.0151,
           "chars_per_query": 60.1
         }
       ]
@@ -16889,7 +18233,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0168,
+      "lookup_ms": 0.0149,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000000011100001100000000000000000000000000000000000000000000000011010011000000000000000000000000000000001011",
@@ -16897,9 +18241,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16923,6 +18267,14 @@
           "dev": 0.0778,
           "test": 0.1204,
           "lookup_ms": 0.0168,
+          "chars_per_query": 119.2
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0778,
+          "test": 0.1204,
+          "lookup_ms": 0.0149,
           "chars_per_query": 119.2
         }
       ]
@@ -16964,7 +18316,7 @@
         "none": 1.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.0152,
+      "lookup_ms": 0.0155,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000011000000000000000000000000000000000011",
@@ -16972,9 +18324,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-22T06:46:58Z",
-      "commit": "69b364a+dirty",
-      "runs": 3,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 4,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -16998,6 +18350,14 @@
           "dev": 0.0359,
           "test": 0.0628,
           "lookup_ms": 0.0152,
+          "chars_per_query": 173.5
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0359,
+          "test": 0.0628,
+          "lookup_ms": 0.0155,
           "chars_per_query": 173.5
         }
       ]
@@ -17106,7 +18466,7 @@
         "none": 0.75,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4193,
+      "lookup_ms": 0.7353999999999999,
       "outcomes": {
         "exact": {
           "dev": "10000001101110110000101111111100000110100011100101110011111011100000000001111000111111111111000010110011011011110110011111100000011101101100011111111001011011110000011",
@@ -17114,9 +18474,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -17132,6 +18492,14 @@
           "dev": 0.5629,
           "test": 0.5812,
           "lookup_ms": 0.4193,
+          "chars_per_query": 64.3
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5629,
+          "test": 0.5812,
+          "lookup_ms": 0.7353999999999999,
           "chars_per_query": 64.3
         }
       ]
@@ -17173,7 +18541,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.9492,
+      "lookup_ms": 1.4421,
       "outcomes": {
         "exact": {
           "dev": "10000001101110110000101111111100000110100011100101110011111011100000000000011000111111111111000010110011011011110110011111100000000101101100011111111001011011110000000",
@@ -17181,9 +18549,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -17199,6 +18567,14 @@
           "dev": 0.5269,
           "test": 0.5445,
           "lookup_ms": 0.9492,
+          "chars_per_query": 71.6
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.5269,
+          "test": 0.5445,
+          "lookup_ms": 1.4421,
           "chars_per_query": 71.6
         }
       ]
@@ -17240,7 +18616,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4195,
+      "lookup_ms": 0.7357,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000010010000000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000101000",
@@ -17248,9 +18624,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -17266,6 +18642,14 @@
           "dev": 0.0359,
           "test": 0.0366,
           "lookup_ms": 0.4195,
+          "chars_per_query": 140.1
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0359,
+          "test": 0.0366,
+          "lookup_ms": 0.7357,
           "chars_per_query": 140.1
         }
       ]
@@ -17307,7 +18691,7 @@
         "none": 0.0,
         "none_related": 0.0
       },
-      "lookup_ms": 0.4194,
+      "lookup_ms": 0.7354999999999999,
       "outcomes": {
         "exact": {
           "dev": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -17315,9 +18699,9 @@
         }
       },
       "first_seen": "2026-11-21T09:15:37Z",
-      "last_seen": "2026-11-21T12:35:44Z",
-      "commit": "04f7204+dirty",
-      "runs": 2,
+      "last_seen": "2026-11-24T08:31:19Z",
+      "commit": "0066100+dirty",
+      "runs": 3,
       "history": [
         {
           "seen": "2026-11-21T09:15:37Z",
@@ -17333,6 +18717,14 @@
           "dev": 0.0,
           "test": 0.0,
           "lookup_ms": 0.4194,
+          "chars_per_query": 206.7
+        },
+        {
+          "seen": "2026-11-24T08:31:19Z",
+          "commit": "0066100+dirty",
+          "dev": 0.0,
+          "test": 0.0,
+          "lookup_ms": 0.7354999999999999,
           "chars_per_query": 206.7
         }
       ]

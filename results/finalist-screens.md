@@ -171,6 +171,7 @@ The Phase 4 gate needs no loss of accuracy and a 95% upper bound below +10% for 
 - Two earlier runs agree on accuracy. `runs/longrun-guarded` passed 99 of 100 with `learned` and failed `t0038` after a skip. `runs/longrun-guarded-noskip` passed 100 of 100 with `empty`. Those two runs did not run at the same time, so they give no cost comparison.
 - `make eval-retrieval` gives 11 of 11 exact deliveries in each mode with both rules, with no missing and no extra record. The result is the same with `MEMORY_CLASSIFIER=rules-modules`.
 - In Stage A, the frozen recall skipped on 4 cases, with 0, 0, 0, and 2 candidates. An offline replay confirms these counts. The case with 2 candidates is `xgcm__xgcm-558`. There, `empty` sends one record of 132 bytes, about pull request 515, which names 3 of the 4 files of the fix. No new attempt ran.
+- A later replay of all 28 Stage A cases found 4 more cases with different records. The policy chooses another depth there. With `empty`, `cs-si__eodag-1717` and `pyccel__pyccel-2019` get 1 record in place of 3. `elastic__curator-1437` and `hdmf-dev__hdmf-839` get 2 records in place of 1. A probable cause is the warm-up lookups, which cannot skip a candidate with `empty`. The other 23 cases get the same records.
 
 Gate: not decided. `empty` did not lose accuracy in any run, and no interval excludes zero. But the pooled upper bound is +12.3%, which is not below +10%.
 

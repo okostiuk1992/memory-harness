@@ -16,6 +16,16 @@ Get intervals narrow enough to show which system, if any, is better on each metr
 Every interval includes zero. In the VibeMemBench run, only one arm solved 6 of the 28 tasks. In each of the 6, the other arm hit a token or time limit, and no test failed.
 So the current limits mix two questions: can the agent solve the task, and can it solve the task inside the budget.
 
+## Changes since the run of 23 November 2026
+
+- The frozen configuration changed on 2026-11-24. It now records `MEMORY_INITIAL_SKIP=empty`, and its tag is `frozen/guarded-2026-11-24`. See `results/finalist-screens.md`.
+- The VibeMemBench run of 23 November 2026 and the sde-bench pilot used the tag `frozen/guarded-2026-11-21`. Each of their reports names its tag.
+- An offline replay of the `frozen` recall on the 28 Stage A cases gives different records on 5 cases with the new tag. The cases are `cs-si__eodag-1717`, `elastic__curator-1437`, `hdmf-dev__hdmf-839`, `pyccel__pyccel-2019`, and `xgcm__xgcm-558`. The replay with the old rule gives the recorded deliveries of 23 November on these 5 cases.
+- So the earlier `frozen` attempt cannot count as attempt 1 of the current `frozen` arm.
+- The sde-bench `project-memory` arm reads the frozen settings, so it also uses the new tag. Before B1, run the offline screen of `benchmarks/sdebench_retrieval.py` with the new tag. Compare its deliveries with screen 2 of `results/finalist-screens.md`.
+- Two long runs on different days differed by 33% in uncached input, because the cache of the model provider changed. Compare the cost of two arms only between attempts that ran in the same session.
+- Screen 2 of `results/finalist-screens.md` ran the budget question of B3 offline on all 61 sde-bench tasks. A budget of 8,192 bytes sent the same single record as 2,048 bytes.
+
 ## Questions and primary metrics
 
 Fix these before the first run. Do not add metrics after you see the results.
@@ -28,6 +38,9 @@ Fix these before the first run. Do not add metrics after you see the results.
 | Do the limits cause the difference? | Verified share with wider limits | The same paired test as the first question. |
 
 Secondary metrics: seconds per fix, memory bytes per lookup, and the share of lookups that delivered the decision.
+
+Decision rule: on 2026-11-24 the user ranked accuracy above cost. If the verified share and the cost per fix point to different arms, the verified share decides.
+Report the cost result with its interval in each case.
 
 ## Sample sizes
 
@@ -54,9 +67,11 @@ Use at least 3 attempts for each task, and add tasks before you add attempts.
 
 - Cases: the 28 Stage A cases.
 - Arms: `frozen` (the guarded profile), `hindsight`, and `off`.
-- Attempts: 1 to 3 for each arm. The run of 23 November 2026 counts as attempt 1 for `frozen` and `hindsight`. Run attempts 2 and 3 for those arms, and attempts 1 to 3 for `off`.
+- Attempts: 1 to 3 for each arm, all new. Run the three arms of one attempt in the same session.
+- The run of 23 November 2026 does not count as an attempt. Its `frozen` arm used the earlier tag, and its date differs from the dates of the new attempts. Report it apart, with its tag and its date.
+- Before the run, check whether a new `hindsight` attempt extracts the history again. If it does, name the API cost first.
 - Limits: 240 seconds and 80,000 uncached input tokens, as before.
-- Codex runs: 28 × (2 + 2 + 3) = 196.
+- Codex runs: 28 × 3 × 3 = 252.
 
 ### A2. Wider limits
 
@@ -78,7 +93,8 @@ Use at least 3 attempts for each task, and add tasks before you add attempts.
 
 - Tasks: all 61. Report the Git-history tasks and the conversation tasks apart.
 - Arms: `vanilla`, `project-memory`, and `bm25`.
-- Attempts: 1 to 3.
+- Attempts: 1 to 3. Run the three arms of one attempt in the same session.
+- The `project-memory` arm reads the frozen settings, so it uses the tag `frozen/guarded-2026-11-24`. The pilot used the earlier tag and does not count as an attempt.
 - Codex runs: 61 × 3 × 3 = 549.
 - Runner limits: 900 seconds for each agent turn and at most 5 corrections, as the runner ships them.
 
@@ -95,18 +111,24 @@ Use at least 3 attempts for each task, and add tasks before you add attempts.
 
 Run a smaller extraction model only as a separately labeled arm. The pilot used `gpt-6.2-sol`.
 
-### B3. Larger memory budget
+### B3. More memory for each lookup
 
-BM25 sent about 17 KB for each task and needed the fewest corrections in the pilot. Test whether a larger budget helps the 2 KB arms:
+BM25 sent about 17 KB for each task and needed the fewest corrections in the pilot. The offline screen of 2026-11-24 changes this step:
 
-- Arms: `project-memory` with an 8,192-byte budget, and `hindsight-http` with a recall limit of about 8 KB.
-- Tasks: all 61. Attempt 1 only.
-- Codex runs: 61 × 2 = 122.
-- Code change: let `sdebench_store.py` take the budget from `MEMORY_RECALL_TOKEN_BUDGET` instead of the frozen value. Write the budget into the run name.
+- A larger budget alone cannot help `project-memory`. With 8,192 bytes, it sent the same single record on all 61 tasks.
+- Up to three records in the first lookup delivered the decision on 42 tasks, against 39 for one record. BM25 delivered it on 59.
+- Most of the difference from BM25 is on the conversation tasks: 12 of 27 against 26 of 27. That needs a change to the ranking. A changed ranking is a new configuration with its own gate, and it is not part of this plan.
+
+Test whether more memory helps the 2 KB arms:
+
+- Arms: `project-memory` with `SDEBENCH_INITIAL=three`, and `hindsight-http` with a recall limit of about 8 KB.
+- Tasks: all 61. Attempt 1 only. Run both arms in the same session as one new attempt of the B1 `project-memory` arm.
+- Codex runs: 61 × 3 = 183.
+- Code change: none. `benchmarks/sdebench_store.py` reads `SDEBENCH_INITIAL` and `SDEBENCH_RECALL_BYTES`. Write the settings into the run name.
 
 ## Order and gates
 
-1. Run A1 and B1. They need no API credit. They use about 745 Codex runs.
+1. Run A1 and B1. B1 needs no API credit. For A1, check the `hindsight` extraction first. They use about 800 Codex runs.
 2. Compute the primary metrics. If an interval still includes zero, decide whether A3 is worth the extra cases.
 3. Run A2.
 4. Run B2 after you approve the API budget for extraction.
@@ -123,12 +145,12 @@ Keep each step reproducible:
 
 | Step | Codex runs | Uncached input, estimate | Time, estimate |
 |---|---|---|---|
-| A1 | 196 | about 12 million tokens | about 4 hours, 3 cases at a time |
+| A1 | 252 | about 15 million tokens | about 5 hours, 3 cases at a time |
 | A2 | 84 | about 7 million tokens | about 3 hours |
 | A3 | 234 | about 14 million tokens | about 5 hours, plus image downloads |
 | B1 | 549 | about 12 million tokens | about 9 hours |
 | B2 | 183 | about 4 million tokens, plus extraction | about 4 hours, plus about 75 seconds of extraction for each task |
-| B3 | 122 | about 3 million tokens | about 2 hours |
+| B3 | 183 | about 4 million tokens | about 3 hours |
 
 The estimates use the means of the recent runs: about 60,000 uncached input tokens for each VibeMemBench run and about 22,000 for each sde-bench run.
 Codex output varies between identical sessions, so treat each estimate as approximate.
@@ -147,7 +169,7 @@ Update the comparison page with the new results. Keep the earlier results on the
 
 ## Decisions
 
-1. Approve the Codex quota for A1 and B1: about 745 runs.
+1. Approve the Codex quota for A1 and B1: about 800 runs.
 2. Approve the downloads for A3: the prepared data of 26 cases and their Docker images. Name the size before the download.
 3. Approve the API budget and the extraction model for B2.
 4. Decide whether B3 runs before or after B2.

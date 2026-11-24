@@ -1,0 +1,20 @@
+diff --git a/src/memory_bench/memory/__init__.py b/src/memory_bench/memory/__init__.py
+index 9723ca9..2c2964c 100644
+--- a/src/memory_bench/memory/__init__.py
++++ b/src/memory_bench/memory/__init__.py
+@@ -13,6 +13,7 @@ from .ogham import OghamMemoryProvider
+ from .supermemory import SupermemoryMemoryProvider
+ from .none import NoMemoryProvider
+ from .hscoding import HsCodingProvider
++from .project_memory import ProjectMemoryProvider
+
+ REGISTRY: dict[str, type[MemoryProvider]] = {
+     "vanilla": NoMemoryProvider,
+@@ -34,6 +35,7 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
+     "ogham": OghamMemoryProvider,
+     "qdrant": HybridSearchMemoryProvider,
+     "supermemory": SupermemoryMemoryProvider,
++    "project-memory": ProjectMemoryProvider,
+ }
+ # legacy aliases (docs/scripts used these); canonical names above
+ REGISTRY["none"] = NoMemoryProvider

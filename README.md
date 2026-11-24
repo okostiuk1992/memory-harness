@@ -493,6 +493,35 @@ The report calculates uncached input per verified success when every attempt in 
 Codex token totals exclude Hindsight's extraction model. The report records its retain usage separately.
 One trial per task measures the smoke suite only.
 
+### External sde-bench comparison
+
+sde-bench has 61 bug-fix tasks. Each task needs one project decision from the Git history or from a past developer conversation. The [agent-memory-benchmark](https://github.com/vectorize-io/agent-memory-benchmark) runner builds each task, runs Codex in Docker, and counts the corrections that the agent needs. See [the plan](docs/sde-bench-plan.md) for the arms and the fairness rules.
+
+The runner uses Python 3.12. Its `project-memory` provider runs `benchmarks/sdebench_store.py` with this project's interpreter. The helper loads each task corpus into a separate store with the frozen guarded configuration and runs one recall.
+
+Clone the runner with its `datasets` submodule into `runs/sdebench`. Clone `vectorize-io/boltons` beside it and check out commit `979fa9b`. Then link and register the provider:
+
+```sh
+cd runs/sdebench/agent-memory-benchmark
+ln -s "$OLDPWD/benchmarks/sdebench_provider.py" src/memory_bench/memory/project_memory.py
+git apply "$OLDPWD/benchmarks/sdebench-provider.patch"
+docker build -t sdebench-base -f sdebench/Dockerfile sdebench
+docker build -t sdebench-agent-codex -f sdebench/Dockerfile.agent-codex sdebench
+```
+
+Run one arm from the runner checkout:
+
+```sh
+SDEBENCH_BOLTONS_HOST=../boltons SDE_AGENT=codex SDE_MODEL=gpt-6.2-sol SDE_CODEX_SUBSCRIPTION=1 \
+GEMINI_API_KEY=placeholder-not-used-in-coding-mode OMB_ANSWER_LLM=gemini \
+uv run amb run --dataset sdebench --split boltons --mode coding --memory project-memory \
+  --output-dir ../pilot --name pilot-project-memory
+```
+
+`SDE_CODEX_SUBSCRIPTION=1` copies `~/.codex/auth.json` into each agent container. A ChatGPT login cannot use `gpt-5.4-mini`, the runner default. `amb run` checks for a Gemini key in every mode, but coding mode does not call Gemini. Set `SDE_TASK_FILTER` to a comma-separated list such as `=boltons-budget,=boltons-budget-history` to run a subset.
+
+For the generic Hindsight arm, use `--memory hindsight-http` with `HINDSIGHT_HTTP_URL`. Set `AMB_RECALL_MAX_TOKENS=300` and `AMB_RECALL_MAX_CHUNK_TOKENS=0` to return about 2,048 bytes. Hindsight extracts each 241-document task corpus with its model. In the pilot, one task used about 1.1 million input tokens and 143,000 output tokens.
+
 ### Repeated runs
 
 Codex usage varies between fresh sessions with identical inputs. In one recorded control, four identical sessions used from 10,457 to 26,591 uncached input tokens. A single run per condition cannot separate a real change from this variation. Run each condition several times, then compare the reports with `benchmarks/stats.py`.

@@ -1,0 +1,427 @@
+<title>Project Memory vs Hindsight</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+/* Layout: an engineering report. One narrow reading column, wide figures, a verification gate as the signature diagram. */
+:root {
+  --paper: #f5f7f8;
+  --sheet: #ffffff;
+  --ink: #132029;
+  --muted: #55636d;
+  --rule: #d9e0e4;
+  --ours: #0b6e63;
+  --ours-soft: #d5ece8;
+  --theirs: #7a6a4f;
+  --theirs-soft: #ece5d8;
+  --gate: #b4471f;
+  --gate-soft: #f6e1d7;
+  --display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f161b; --sheet: #151f26; --ink: #e4ebef; --muted: #9aa9b3; --rule: #2a3741;
+    --ours: #4cc2b1; --ours-soft: #173a36; --theirs: #c9b48e; --theirs-soft: #3a3326;
+    --gate: #f08a5d; --gate-soft: #3d2419; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f161b; --sheet: #151f26; --ink: #e4ebef; --muted: #9aa9b3; --rule: #2a3741;
+  --ours: #4cc2b1; --ours-soft: #173a36; --theirs: #c9b48e; --theirs-soft: #3a3326;
+  --gate: #f08a5d; --gate-soft: #3d2419; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1040px; margin: 0 auto; padding-block: 40px 72px; display: grid; gap: 64px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; max-width: 18ch; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.08rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+section { display: grid; gap: 20px; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+a { color: var(--ours); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ours); outline-offset: 2px; }
+
+/* hero */
+.hero { display: grid; gap: 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.sw-ours { background: var(--ours); }
+.sw-theirs { background: var(--theirs); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.stat { padding: 18px 16px 18px 0; display: grid; gap: 6px; align-content: start; }
+.stat + .stat { padding-left: 16px; border-left: 1px solid var(--rule); }
+.stat .label { font-size: 0.82rem; color: var(--muted); }
+.stat .pair { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.stat .ours { font: 600 1.7rem/1 var(--mono); color: var(--ours); font-variant-numeric: tabular-nums; }
+.stat .theirs { font: 500 1rem/1 var(--mono); color: var(--theirs); font-variant-numeric: tabular-nums; }
+.stat .note { font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+
+/* figures */
+.figure { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 24px; display: grid; gap: 22px; }
+.metric { display: grid; gap: 10px; }
+.metric-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.metric-head .hint { font-size: 0.8rem; color: var(--muted); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 150px; gap: 12px; align-items: center; }
+.row .who { font-size: 0.85rem; font-weight: 500; }
+.row .val { font: 500 0.85rem/1.2 var(--mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
+.row .val b { color: var(--ink); font-weight: 600; }
+.track { position: relative; height: 22px; background: linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 25% 100%; border-right: 1px solid var(--rule); }
+.bar { position: absolute; left: 0; top: 4px; height: 14px; border-radius: 0 2px 2px 0; }
+.bar.ours { background: var(--ours); }
+.bar.theirs { background: var(--theirs); }
+.ci { position: absolute; top: 10px; height: 2px; background: var(--ink); }
+.ci::before, .ci::after { content: ""; position: absolute; top: -5px; width: 2px; height: 12px; background: var(--ink); }
+.ci::before { left: 0; }
+.ci::after { right: 0; }
+.axis { display: grid; grid-template-columns: 96px minmax(0, 1fr) 150px; gap: 12px; }
+.axis .ticks { display: flex; justify-content: space-between; font: 0.7rem/1 var(--mono); color: var(--muted); }
+@media (max-width: 600px) {
+  .row, .axis { grid-template-columns: 64px minmax(0, 1fr); }
+  .row .val { grid-column: 2; text-align: left; }
+  .axis > :last-child { display: none; }
+}
+
+.callout { border-left: 3px solid var(--gate); background: var(--gate-soft); padding: 14px 18px; border-radius: 0 4px 4px 0; max-width: 78ch; }
+.callout p + p { margin-top: 8px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { background: var(--ours-soft); }
+td .tag { font: 500 0.72rem/1 var(--mono); padding: 3px 6px; border-radius: 3px; background: var(--paper); color: var(--muted); white-space: nowrap; }
+
+/* problems */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.cell { border-top: 2px solid var(--ink); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
+.cell p { font-size: 0.95rem; color: var(--muted); }
+
+/* gate diagram */
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.d-box { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.2; }
+.d-ours { fill: var(--ours-soft); stroke: var(--ours); stroke-width: 1.2; }
+.d-gate { fill: var(--gate-soft); stroke: var(--gate); stroke-width: 1.6; }
+.d-t { fill: var(--ink); font: 600 13px var(--body); }
+.d-s { fill: var(--muted); font: 400 11.5px var(--body); }
+.d-g { fill: var(--gate); font: 600 12px var(--mono); }
+.d-line { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d-loop { stroke: var(--gate); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+.d-head { fill: var(--muted); }
+.d-headg { fill: var(--gate); }
+
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); overflow: hidden; }
+.kind { padding: 16px 18px; display: grid; gap: 6px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); align-content: start; }
+.kind:nth-child(3n) { border-right: 0; }
+.kind:nth-last-child(-n+3) { border-bottom: 0; }
+.kind code { font: 600 0.85rem var(--mono); color: var(--ours); }
+.kind p { font-size: 0.9rem; color: var(--muted); }
+.kind q { font-size: 0.88rem; color: var(--ink); quotes: "\201C" "\201D"; }
+@media (max-width: 760px) {
+  .kinds { grid-template-columns: minmax(0, 1fr); }
+  .kind { border-right: 0; }
+  .kind:nth-last-child(-n+3) { border-bottom: 1px solid var(--rule); }
+  .kind:last-child { border-bottom: 0; }
+}
+
+.steps { display: grid; gap: 14px; counter-reset: step; padding: 0; margin: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; counter-increment: step; }
+.steps li::before { content: counter(step); font: 600 0.85rem/36px var(--mono); text-align: center; border: 1px solid var(--rule); border-radius: 50%; width: 36px; height: 36px; color: var(--ours); background: var(--sheet); }
+.steps li div { display: grid; gap: 4px; padding-top: 6px; }
+.steps li p { font-size: 0.95rem; color: var(--muted); }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 72ch; }
+ul.plain li { color: var(--muted); }
+ul.plain li b { color: var(--ink); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
+code { font-family: var(--mono); font-size: 0.9em; }
+@media (prefers-reduced-motion: no-preference) {
+  .bar { transform-origin: left; animation: grow 700ms ease-out both; }
+  @keyframes grow { from { transform: scaleX(0.02); } to { transform: scaleX(1); } }
+}
+</style>
+
+<main>
+  <header class="hero">
+    <span class="eyebrow">Project memory for coding agents · benchmark of 23 Nov 2026</span>
+    <h1>Memory that recalls only what someone checked</h1>
+    <p class="lede">Project memory stores verified knowledge about one repository and gives a coding agent a small, ranked slice of it at the start of each task. Below, it runs against Hindsight on the same 28 coding tasks with the same solver model.</p>
+    <div class="legend" aria-hidden="true">
+      <span class="key"><span class="swatch sw-ours"></span>Project memory, guarded profile</span>
+      <span class="key"><span class="swatch sw-theirs"></span>Hindsight 1.2.3</span>
+    </div>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem">
+        <span class="label">Tasks verified</span>
+        <span class="pair"><span class="ours">19/28</span><span class="theirs">17/28</span></span>
+        <span class="note">Difference +7 points, 95% interval −11 to +25</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="label">Uncached input per verified fix</span>
+        <span class="pair"><span class="ours">62.0k</span><span class="theirs">75.6k</span></span>
+        <span class="note">−25%, 95% interval −51% to +9%</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="label">Seconds per verified fix</span>
+        <span class="pair"><span class="ours">174</span><span class="theirs">216</span></span>
+        <span class="note">End to end, including the memory lookup</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="label">Median lookup</span>
+        <span class="pair"><span class="ours">4 ms</span><span class="theirs">989 ms</span></span>
+        <span class="note">Memory sent: 352 vs 787 bytes on average</span>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="bench">
+    <span class="eyebrow">Benchmark</span>
+    <h2 id="bench">Same tasks, same model, same memory budget</h2>
+    <p>Both systems received the same four merged pull requests before each VibeMemBench task. Each got one lookup and at most 2,048 bytes of memory. Then a fresh Codex turn on <code>gpt-6.2-sol</code> tried to fix the issue, and an independent verifier ran the hidden tests in Docker with no network.</p>
+
+    <div class="figure">
+      <div class="metric">
+        <div class="metric-head"><h3>Verified fixes</h3><span class="hint">Share of 28 tasks. Whiskers show the 95% bootstrap interval.</span></div>
+        <div class="row"><span class="who">Ours</span><div class="track"><span class="bar ours" style="width:67.86%"></span><span class="ci" style="left:50%;width:35.71%"></span></div><span class="val"><b>67.9%</b> · 19/28</span></div>
+        <div class="row"><span class="who">Hindsight</span><div class="track"><span class="bar theirs" style="width:60.71%"></span><span class="ci" style="left:42.86%;width:35.71%"></span></div><span class="val"><b>60.7%</b> · 17/28</span></div>
+        <div class="axis"><span></span><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-head"><h3>Uncached input tokens per verified fix</h3><span class="hint">Lower is better. A timeout reports no tokens, so both are lower bounds.</span></div>
+        <div class="row"><span class="who">Ours</span><div class="track"><span class="bar ours" style="width:51.67%"></span><span class="ci" style="left:37.15%;width:38.22%"></span></div><span class="val"><b>62,003</b></span></div>
+        <div class="row"><span class="who">Hindsight</span><div class="track"><span class="bar theirs" style="width:63.01%"></span><span class="ci" style="left:45.73%;width:47.32%"></span></div><span class="val"><b>75,615</b></span></div>
+        <div class="axis"><span></span><div class="ticks"><span>0</span><span>30k</span><span>60k</span><span>90k</span><span>120k</span></div><span></span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-head"><h3>Seconds per verified fix</h3><span class="hint">Lower is better. End to end, memory lookup included.</span></div>
+        <div class="row"><span class="who">Ours</span><div class="track"><span class="bar ours" style="width:48.44%"></span><span class="ci" style="left:34.33%;width:39.19%"></span></div><span class="val"><b>174</b> s</span></div>
+        <div class="row"><span class="who">Hindsight</span><div class="track"><span class="bar theirs" style="width:59.86%"></span><span class="ci" style="left:41.33%;width:53.19%"></span></div><span class="val"><b>216</b> s</span></div>
+        <div class="axis"><span></span><div class="ticks"><span>0</span><span>90</span><span>180</span><span>270</span><span>360</span></div><span></span></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><b>What the numbers say.</b> Both arms passed the tests in 20 of 28 tasks when we ignore the budget. Every task that only one arm solved was lost to the token limit or the time limit, not to failed tests: four went our way and two went to Hindsight.</p>
+      <p>So the gap is efficiency. Our arm sent less memory, about 350 bytes against 790, and the solver used fewer tokens and less time per fix. With 28 tasks, no interval excludes zero. This run does not show that either system solves more tasks.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>Ours</th><th>Hindsight</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr><td><code>hdmf-dev__hdmf-839</code></td><td>verified · 39.6k</td><td>over budget · 86.3k</td><td>Hindsight's run went past 80k uncached tokens.</td></tr>
+          <tr><td><code>hypothesisworks__hypothesis-2653</code></td><td>verified · 60.5k</td><td>over budget · 87.2k</td><td>Hindsight's run went past 80k uncached tokens.</td></tr>
+          <tr><td><code>ipython__traitlets-670</code></td><td>verified · 25.2k</td><td>over budget · 82.1k</td><td>Hindsight's run went past 80k uncached tokens.</td></tr>
+          <tr><td><code>pybamm-team__pybamm-4267</code></td><td>verified · 44.6k</td><td>timeout</td><td>Hindsight's run reached the 240-second limit.</td></tr>
+          <tr><td><code>fatiando__harmonica-478</code></td><td>over budget · 110.6k</td><td>verified · 73.2k</td><td>Our run went past 80k uncached tokens.</td></tr>
+          <tr><td><code>pyccel__pyccel-2019</code></td><td>timeout</td><td>verified · 52.7k</td><td>Our run reached the 240-second limit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Earlier runs on the same 28 tasks</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Arm</th><th>Verified</th><th>Uncached input per fix</th><th>Seconds per fix</th><th>Run</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Project memory, guarded</td><td class="n">19/28</td><td class="n">62,003</td><td class="n">174</td><td><span class="tag">23 Nov</span></td></tr>
+          <tr><td>Hindsight 1.2.3</td><td class="n">17/28</td><td class="n">75,615</td><td class="n">216</td><td><span class="tag">23 Nov</span></td></tr>
+          <tr><td>Project memory, guarded</td><td class="n">19/28</td><td class="n">67,399</td><td class="n">196</td><td><span class="tag">Stage A</span></td></tr>
+          <tr><td>Generated notes from history</td><td class="n">19/28</td><td class="n">60,607</td><td class="n">184</td><td><span class="tag">Stage A</span></td></tr>
+          <tr><td>No memory</td><td class="n">18/28</td><td class="n">81,375</td><td class="n">199</td><td><span class="tag">Stage A</span></td></tr>
+          <tr><td>Full history in the prompt</td><td class="n">18/28</td><td class="n">86,355</td><td class="n">208</td><td><span class="tag">Stage A</span></td></tr>
+          <tr><td>Guarded with a generated, unreviewed catalog</td><td class="n">16/28</td><td class="n">77,281</td><td class="n">233</td><td><span class="tag">Stage A</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted)">Stage A ran on 21 and 22 November with the same tasks, budget and Codex version. Results on different days can differ because Codex output varies between identical sessions.</p>
+  </section>
+
+  <section aria-labelledby="sde">
+    <span class="eyebrow">Pilot · sde-bench · 24 Nov 2026</span>
+    <h2 id="sde">A second benchmark built around project decisions</h2>
+    <p>sde-bench is Hindsight's own coding benchmark. Each bug has an obvious fix that passes the visible test and fails a hidden test, because the project decided a rule long ago. The decision is in the Git history or in a past developer conversation, among 140 decoy conversations and 100 unrelated commits. A failed grade sends the test output back to the agent, so the main metric is the number of corrections.</p>
+    <p>This pilot used 3 bugs in both forms, one attempt each, with Codex on <code>gpt-6.2-sol</code>. Every memory arm got one lookup with the bug report, added to the prompt. Hindsight ran on 3 tasks only, because its extraction of each 241-document corpus used about 1.1M input and 143k output tokens.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Arm, Hindsight's 3 tasks</th><th>Solved</th><th>Corrections</th><th>Uncached input</th><th>Agent seconds</th><th>Memory per task</th></tr></thead>
+        <tbody>
+          <tr><td>No memory</td><td class="n">3/3</td><td class="n">3</td><td class="n">125,599</td><td class="n">163</td><td class="n">none</td></tr>
+          <tr class="hl"><td>Project memory</td><td class="n">3/3</td><td class="n">1</td><td class="n">41,556</td><td class="n">105</td><td class="n">1.3 KB</td></tr>
+          <tr><td>BM25, the runner's baseline</td><td class="n">3/3</td><td class="n">0</td><td class="n">71,910</td><td class="n">112</td><td class="n">17.7 KB</td></tr>
+          <tr><td>Hindsight 1.2.3, about 2 KB recall</td><td class="n">3/3</td><td class="n">1</td><td class="n">41,074</td><td class="n">249</td><td class="n">2.1 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Arm, all 6 tasks</th><th>Solved</th><th>Corrections</th><th>Uncached input</th><th>Agent seconds</th></tr></thead>
+        <tbody>
+          <tr><td>No memory</td><td class="n">6/6</td><td class="n">5</td><td class="n">225,324</td><td class="n">322</td></tr>
+          <tr class="hl"><td>Project memory</td><td class="n">6/6</td><td class="n">2</td><td class="n">79,732</td><td class="n">275</td></tr>
+          <tr><td>BM25</td><td class="n">6/6</td><td class="n">1</td><td class="n">118,635</td><td class="n">258</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What the pilot shows.</b> Every arm solved every task. Memory reduced the corrections and the tokens: both 2 KB arms used about a third of the uncached input of the arm without memory. On Hindsight's 3 tasks, project memory and Hindsight needed the same number of corrections and almost the same tokens. BM25 needed the fewest corrections but sent about 17 KB per task and used more tokens.</p>
+      <p>Six tasks and one attempt each cannot separate the memory arms. In an offline check of all 61 tasks, one lookup of project memory found the decision document first in 58 of 60 tasks, and BM25 in 60 of 60. Agent seconds leave out ingestion: about 11 seconds per task for project memory and about 75 seconds plus model calls for Hindsight.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="why">
+    <span class="eyebrow">Why this design</span>
+    <h2 id="why">A wrong memory costs more than a missing one</h2>
+    <p>A coding agent acts on what it reads. A stale or invented note sends it down the wrong path with full confidence, and every byte of memory competes with the code it must read. We built for that risk first.</p>
+    <div class="grid2">
+      <div class="cell"><h3>Agents repeat confident mistakes</h3><p>A claim an agent wrote down after one task can be wrong. If it returns on every later task, one mistake spreads. So a record stays out of recall until a check passes or a person accepts it.</p></div>
+      <div class="cell"><h3>Code changes under the memory</h3><p>Each record keeps the Git revision it was checked at, and can keep the command that proved it. <code>recheck</code> runs those commands again and shows which records the code no longer supports.</p></div>
+      <div class="cell"><h3>Context is the budget</h3><p>The agent gets at most 2,048 bytes per lookup, ranked toward the domains of the task. In this run that was about 350 bytes on average. Less to read means fewer tokens and faster fixes.</p></div>
+      <div class="cell"><h3>Memory belongs to one repository</h3><p>Each Git repository has its own store outside the worktree, shared by its linked worktrees. Nothing crosses to another project, and no server or account is needed.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <span class="eyebrow">How it works</span>
+    <h2 id="how">The verification gate</h2>
+    <p>Recall and learning are one loop with a gate in the middle. Agents can propose anything. Only checked records come back.</p>
+    <div class="figure diagram" role="img" aria-label="Flow: a prompt goes through the hook, the domain classifier and ranked recall into the agent's context. The agent submits candidate records. A check or a reviewer moves a candidate through the verification gate to active. Active records feed recall. Recheck, supersede and forget keep them current.">
+      <svg viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-headg"/></marker>
+        </defs>
+        <rect class="d-box" x="20" y="40" width="150" height="70" rx="6"/>
+        <text class="d-t" x="36" y="68">Task prompt</text>
+        <text class="d-s" x="36" y="88">Codex or Claude Code</text>
+        <path class="d-line" d="M170 75 H208" marker-end="url(#ah)"/>
+        <rect class="d-ours" x="210" y="40" width="170" height="70" rx="6"/>
+        <text class="d-t" x="226" y="68">Prompt hook</text>
+        <text class="d-s" x="226" y="88">Labels domains: keywords,</text>
+        <text class="d-s" x="226" y="103">module names, background</text>
+        <path class="d-line" d="M380 75 H418" marker-end="url(#ah)"/>
+        <rect class="d-ours" x="420" y="40" width="190" height="70" rx="6"/>
+        <text class="d-t" x="436" y="68">Ranked recall</text>
+        <text class="d-s" x="436" y="88">Full-text search, guarded</text>
+        <text class="d-s" x="436" y="103">vector fallback, learned policy</text>
+        <path class="d-line" d="M610 75 H648" marker-end="url(#ah)"/>
+        <rect class="d-box" x="650" y="40" width="150" height="70" rx="6"/>
+        <text class="d-t" x="666" y="68">Agent context</text>
+        <text class="d-s" x="666" y="88">At most 2,048 bytes</text>
+        <path class="d-line" d="M800 75 H838" marker-end="url(#ah)"/>
+        <rect class="d-box" x="840" y="40" width="100" height="70" rx="6"/>
+        <text class="d-t" x="856" y="68">Agent</text>
+        <text class="d-s" x="856" y="88">works, searches</text>
+        <path class="d-line" d="M890 110 V230 H802" marker-end="url(#ah)"/>
+        <rect class="d-box" x="650" y="195" width="150" height="70" rx="6"/>
+        <text class="d-t" x="666" y="222">Candidate</text>
+        <text class="d-s" x="666" y="242">Claim, evidence,</text>
+        <text class="d-s" x="666" y="257">proposed check</text>
+        <path class="d-line" d="M650 230 H582" marker-end="url(#ah)"/>
+        <rect class="d-gate" x="400" y="185" width="180" height="90" rx="6"/>
+        <text class="d-g" x="416" y="210">VERIFICATION GATE</text>
+        <text class="d-s" x="416" y="232">A proposed check passes,</text>
+        <text class="d-s" x="416" y="247">or a reviewer accepts it.</text>
+        <text class="d-s" x="416" y="262">Rules need a checked example.</text>
+        <path class="d-line" d="M400 230 H332" marker-end="url(#ah)"/>
+        <rect class="d-ours" x="180" y="195" width="150" height="70" rx="6"/>
+        <text class="d-t" x="196" y="222">Active record</text>
+        <text class="d-s" x="196" y="242">Revision, domains,</text>
+        <text class="d-s" x="196" y="257">stored check</text>
+        <path class="d-line" d="M255 195 V150 H515 V112" marker-end="url(#ah)"/>
+        <text class="d-s" x="300" y="143">only active records are recalled</text>
+        <path class="d-loop" d="M180 230 H60 V300 H250 V267" marker-end="url(#ag)"/>
+        <text class="d-g" x="70" y="292">recheck · supersede · forget</text>
+      </svg>
+    </div>
+
+    <ol class="steps">
+      <li><div><h3>Label the task</h3><p>The hook reads the prompt and matches it against the repository's domain catalog: names, aliases and module file names. A background domain such as <code>users</code> labels a task only when no specific domain matches.</p></div></li>
+      <li><div><h3>Recall a small, ranked slice</h3><p>SQLite full-text search ranks active records, with records of the task's domains first. When the words miss, an embedding search can supply one record, and a guard drops matches that share no informative word with the task. A learned policy decides how much to send.</p></div></li>
+      <li><div><h3>Let the agent propose</h3><p>During the task, the agent can search again and submit new records through MCP tools: a claim, its evidence, an optional example and an optional check command.</p></div></li>
+      <li><div><h3>Verify before reuse</h3><p>A person runs <code>project-memory review</code>. Pressing <code>c</code> runs the agent's proposed check. A passing check or an accepted proof makes the record active. Rejected candidates never reach recall.</p></div></li>
+      <li><div><h3>Keep it current</h3><p><code>recheck</code> runs the stored checks again after code changes. A newer record can supersede an older one. Forget is a soft delete that keeps the history.</p></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="kinds">
+    <span class="eyebrow">Record kinds</span>
+    <h2 id="kinds">Six kinds of project knowledge</h2>
+    <p>Hindsight extracts world facts, experiences and observations from text. Project memory stores claims an agent or a person states on purpose, each with its evidence. The quotes below are illustrative examples.</p>
+    <div class="kinds">
+      <div class="kind"><code>fact</code><p>A true statement about the code or its environment.</p><q>The billing service reads prices from the SKU catalog, not from the order.</q></div>
+      <div class="kind"><code>procedure</code><p>Steps that worked for a task in this repository.</p><q>Regenerate the client with make api-client after a schema change.</q></div>
+      <div class="kind"><code>decision</code><p>A choice the team made, and why.</p><q>Quotas are enforced per cluster user, not per org.</q></div>
+      <div class="kind"><code>fix</code><p>A verified repair of a known defect.</p><q>Retry the auth sync once on a 409; the second call is idempotent.</q></div>
+      <div class="kind"><code>rule</code><p>A business rule. It needs a concrete example that a verifier confirmed.</p><q>18 refund cents settle to 17 cents.</q></div>
+      <div class="kind"><code>pitfall</code><p>A verified failure cause that is easy to miss.</p><q>A fresh checkout leaves the generated helper unchanged; update it too.</q></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="side">
+    <span class="eyebrow">Side by side</span>
+    <h2 id="side">Two answers to the same question</h2>
+    <p>Hindsight is a general agent memory built for conversations and personal assistants. Project memory is narrow on purpose: one repository, coding tasks and checked claims.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Project memory</th><th>Hindsight</th></tr></thead>
+        <tbody>
+          <tr><td>What goes in</td><td>Claims that agents or people submit, with evidence</td><td>Any text; an LLM extracts typed facts and entities</td></tr>
+          <tr><td>What comes back</td><td>Only records a check or a reviewer confirmed</td><td>Extracted facts, consolidated observations, pages</td></tr>
+          <tr><td>LLM calls to store memory</td><td>None</td><td>Yes. In this run: 333k input tokens (222k cached) and 22k output for 28 tasks</td></tr>
+          <tr><td>Retrieval</td><td>Domain-ranked full-text search, guarded vector fallback, learned policy</td><td>Semantic, BM25, graph and time search, fused by rank, then a reranker</td></tr>
+          <tr><td>Keeping memory current</td><td>Stored checks run again with <code>recheck</code>; supersede; forget</td><td>Background consolidation refines observations as new facts arrive</td></tr>
+          <tr><td>Time reasoning</td><td>No. Records carry a Git revision</td><td>Yes. Questions about dates and periods</td></tr>
+          <tr><td>Storage and setup</td><td>Local SQLite per repository; no server; optional local model worker</td><td>PostgreSQL with pgvector, an API server and an LLM provider</td></tr>
+          <tr><td>Scope</td><td>One Git repository and its worktrees</td><td>Memory banks per user, agent or project</td></tr>
+          <tr><td>Agents</td><td>Codex and Claude Code, through a prompt hook and an MCP server</td><td>More than 20 coding agents, plus personal agents and SDKs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <span class="eyebrow">Limits of this comparison</span>
+    <h2 id="limits">What this run does not show</h2>
+    <ul class="plain">
+      <li><b>Small samples, one attempt per task.</b> 28 public Python tasks from VibeMemBench and a 6-task sde-bench pilot. Codex output varies between identical sessions, so a small gap can change on a repeat.</li>
+      <li><b>Our gate and our catalog were not tested.</b> The benchmark loads its pull request history as records that are already active, and its repositories have no domain catalog. Our arm used no domain labels and delivered no vector record. It tested ranked keyword recall and the learned policy.</li>
+      <li><b>Hindsight was not at its newest.</b> Version 1.2.3 used one recall with a 768-token limit. The benchmark did not use its newer coding-agent plugin, reflect or pages. Extraction used <code>gpt-6.2-sol</code> through the OpenAI API, and its cost is not in the solver numbers above.</li>
+      <li><b>Not your repository.</b> These are public projects with four pull requests of history each. A replay of real platform-admin tasks is the result that matters for the team.</li>
+      <li><b>Conversational benchmarks do not apply.</b> LongMemEval, LoCoMo, PersonaMem, LifeBench and BEAM test memory of chat histories and time reasoning. Project memory does not read transcripts, so a score there would not measure its job.</li>
+    </ul>
+    <h3>Next</h3>
+    <ul class="plain">
+      <li><b>sde-bench full pass.</b> All 61 tasks with more attempts, reported by decision source. Hindsight on all tasks needs a cheaper extraction model or a larger budget.</li>
+      <li><b>platform-admin replay.</b> Merged pull requests rebuilt as tasks, memory on and off, with the reviewed catalog and the vector fallback in use.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Runs: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
+    <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
+    <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>
+  </footer>
+</main>

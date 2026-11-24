@@ -23,6 +23,9 @@ So the current limits mix two questions: can the agent solve the task, and can i
 - An offline replay of the `frozen` recall on the 28 Stage A cases gives different records on 5 cases with the new tag. The cases are `cs-si__eodag-1717`, `elastic__curator-1437`, `hdmf-dev__hdmf-839`, `pyccel__pyccel-2019`, and `xgcm__xgcm-558`. The replay with the old rule gives the recorded deliveries of 23 November on these 5 cases.
 - So the earlier `frozen` attempt cannot count as attempt 1 of the current `frozen` arm.
 - The sde-bench `project-memory` arm reads the frozen settings, so it also uses the new tag. The offline screen of `benchmarks/sdebench_retrieval.py` ran again with the new tag on 2026-11-24. On all 61 tasks, its deliveries equal those of screen 2 of `results/finalist-screens.md`, with 2,048 bytes and with 8,192 bytes: 58 hits and 39 decisions delivered. So the new tag changes no sde-bench delivery. The output is in `runs/sdebench/screen2-empty`.
+- Since pebbletrail commit `2e93ebe`, the `guarded` profile also sets `MEMORY_SUBMIT_REMINDER=on`. With this setting, a stop hook asks the agent once per task to submit what a test proved.
+- The comparison arms do not use this hook. Both benchmarks call the store directly, and the solver runs Codex without project hooks or the MCP server. The arms read only the settings of `frozen-config.json`, which does not set `MEMORY_SUBMIT_REMINDER`.
+- So the hook changes no delivery and no solver prompt of these comparisons. It changes only what an agent writes to memory, and Hindsight has no such step here. Measure it in a separate experiment.
 - Two long runs on different days differed by 33% in uncached input, because the cache of the model provider changed. Compare the cost of two arms only between attempts that ran in the same session.
 - Screen 2 of `results/finalist-screens.md` ran the budget question of B3 offline on all 61 sde-bench tasks. A budget of 8,192 bytes sent the same single record as 2,048 bytes.
 
@@ -66,7 +69,7 @@ Use at least 3 attempts for each task, and add tasks before you add attempts.
 ### A1. Repeat with the official limits
 
 - Cases: the 28 Stage A cases.
-- Arms: `frozen` (the guarded profile), `hindsight`, and `off`.
+- Arms: `frozen` (the frozen recall of the guarded profile, without agent hooks or the submit reminder), `hindsight`, and `off`.
 - Attempts: 1 to 3 for each arm, all new. Run the three arms of one attempt in the same session.
 - The run of 23 November 2026 does not count as an attempt. Its `frozen` arm used the earlier tag, and its date differs from the dates of the new attempts. Report it apart, with its tag and its date.
 - Before the run, check whether a new `hindsight` attempt extracts the history again. If it does, name the API cost first.
@@ -137,7 +140,7 @@ Test whether more memory helps the 2 KB arms:
 Keep each step reproducible:
 
 - Use a new output folder for each run.
-- Pin the runner commit, the dataset commit, the Codex version, and the Hindsight version in each report.
+- Pin the runner commit, the pebbletrail commit, the dataset commit, the Codex version, and the Hindsight version in each report.
 - Run the arms of one task in alternating order, as the VibeMemBench runner does.
 - Do not change a setting during a step. If a setting must change, start a new step with a new name.
 

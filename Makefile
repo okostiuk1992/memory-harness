@@ -16,10 +16,12 @@ SCREEN_PYTHON ?= $(PYTHON)
 SCREEN_VENV ?= .venv-screen
 SCREEN_OUTPUT ?= runs/screen
 SCREEN_ARGS ?=
+# The pebbletrail checkout that pyproject.toml installs. The screen environment imports it from here.
+PEBBLETRAIL ?= ../pebbletrail
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: learned-wording catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
+.PHONY: learned-wording catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
 
 setup: venv
 
@@ -33,7 +35,7 @@ lock:
 	$(POETRY) lock
 
 lint:
-	$(POETRY) run ruff check src benchmarks checks tests
+	$(POETRY) run ruff check benchmarks checks tests
 
 pre-commit:
 	$(POETRY) run pre-commit run --all-files
@@ -48,11 +50,6 @@ typecheck:
 	$(POETRY) run mypy
 
 test: lint typecheck test_unit
-
-build: dist
-
-dist:
-	$(POETRY) build
 
 runs:
 	mkdir -p $@
@@ -86,10 +83,10 @@ $(SCREEN_VENV)/bin/python: benchmarks/requirements-screen.txt
 	touch "$@"
 
 screen-indexes: screen-env | runs
-	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/vector_indexes.py "$(SCREEN_OUTPUT)/indexes.json" --records 133 10000 50000
+	PYTHONPATH="$(PEBBLETRAIL)/src" "$(SCREEN_VENV)/bin/python" benchmarks/vector_indexes.py "$(SCREEN_OUTPUT)/indexes.json" --records 133 10000 50000
 
 screen-models: screen-env | runs
-	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
+	PYTHONPATH="$(PEBBLETRAIL)/src" "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
 
 # Pool the paired live comparisons by preset pair for the report.
 .PHONY: live-summary

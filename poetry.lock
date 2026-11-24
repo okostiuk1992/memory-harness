@@ -1876,6 +1876,27 @@ optional = ["typing-extensions (>=4)"]
 re2 = ["google-re2 (>=1.1)"]
 
 [[package]]
+name = "pebbletrail"
+version = "0.1.0"
+description = "Verified project memory for coding agents"
+optional = false
+python-versions = ">=3.11"
+groups = ["main"]
+files = []
+develop = true
+
+[package.dependencies]
+mcp = ">=1.12,<2"
+
+[package.extras]
+laya = ["laya @ git+https://github.com/NandhaKishorM/laya.git@416dd9ed20da2d43fc40e23712e9adceefabf634"]
+vectors = ["sqlite-vec (>=0.1.9,<0.2)"]
+
+[package.source]
+type = "directory"
+url = "../pebbletrail"
+
+[[package]]
 name = "platformdirs"
 version = "4.14.8"
 description = "A small Python package for determining appropriate platform-specific dirs, e.g. a `user data dir`."
@@ -3132,4 +3153,4 @@ vectors = ["sqlite-vec"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "e0b9d3fd3a5b3934ec49744c2a7764c2a5e617c0c9435223f2d411305f8ec258"
+content-hash = "ac074b80b3538ddef6b15a67e264f80b9ab97d4efa7bfbada4be40e36a1c2965"

@@ -4,8 +4,6 @@
 !pyproject.toml
 !poetry.lock
 !poetry.toml
-!src/
-!src/**
 !benchmarks/
 !benchmarks/**
 !checks/

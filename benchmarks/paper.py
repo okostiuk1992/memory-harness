@@ -13,8 +13,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-# A separate environment holds the upstream benchmark dependencies.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+# A separate environment holds the upstream benchmark dependencies. The package
+# comes from the sibling pebbletrail checkout, as in pyproject.toml.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pebbletrail" / "src"))
 from project_memory.codex import MODEL, binary, run
 from project_memory.store import git
 

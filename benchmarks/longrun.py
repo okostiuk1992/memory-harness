@@ -28,6 +28,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import project_memory
 from project_memory.store import Store
 
 DOMAINS = [
@@ -399,10 +400,9 @@ def cached(args, variant, seed, params):
     """Reuse a saved log for the same source, variant, seed, task count, and assumptions."""
     if args.logs is None:
         return simulate(variant, seed, args.tasks, params)
-    sources = [Path(__file__)] + [
-        Path(__file__).resolve().parents[1] / "src/project_memory" / f
-        for f in ("store.py", "catalog.py")
-    ]
+    # The package comes from pebbletrail. Hash the installed sources.
+    package = Path(project_memory.__file__).parent
+    sources = [Path(__file__)] + [package / f for f in ("store.py", "catalog.py")]
     key = hashlib.sha256(
         json.dumps([variant, seed, args.tasks, params]).encode()
         + b"".join(p.read_bytes() for p in sources)

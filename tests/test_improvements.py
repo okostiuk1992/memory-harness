@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 from project_memory.catalog import classify
 from project_memory.policy import choose_adaptive_action
-from test_store import ProjectFixture
+from support import ProjectFixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 import classification  # noqa: E402

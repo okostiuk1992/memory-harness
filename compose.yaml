@@ -1,6 +1,10 @@
 services:
   harness:
-    build: .
+    build:
+      context: .
+      additional_contexts:
+        # The pebbletrail checkout that pyproject.toml installs.
+        pebbletrail: ../pebbletrail
     network_mode: none
     user: "${HARNESS_UID:-1000}:${HARNESS_GID:-1000}"
     volumes:

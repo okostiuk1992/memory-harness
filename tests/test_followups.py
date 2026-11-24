@@ -23,7 +23,7 @@ from project_memory.codex import (
 )
 from project_memory.codex import task as codex_task
 from project_memory.store import Store
-from test_store import ProjectFixture
+from support import ProjectFixture
 
 # Benchmark scripts live outside the installed package.
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1]), *sys.path]):

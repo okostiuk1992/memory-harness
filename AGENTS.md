@@ -1,11 +1,16 @@
 # Memory harness
 
+This repository holds the benchmarks, evaluations, and results of [pebbletrail](https://github.com/okostiuk1992/pebbletrail).
+Make product changes in the pebbletrail repository, and follow its `AGENTS.md`.
+`pyproject.toml` installs pebbletrail from `../pebbletrail` in develop mode.
+
 Keep project memory scoped to its Git repository. Linked worktrees share the same store.
 Keep a memory out of retrieval until a verifier or the user confirms it.
 
 ## Development
 
 Check the branch and working tree before editing. Preserve existing work.
+Check the branch and working tree of `../pebbletrail` before a benchmark run. Record its commit with the results.
 For a substantial change, trace the affected entry points and their callers before choosing where to edit.
 Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
 Use the Python version in `.python-version` and the Poetry version specified in `pyproject.toml`.

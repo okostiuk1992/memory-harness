@@ -496,6 +496,7 @@ One trial per task measures the smoke suite only.
 ### External sde-bench comparison
 
 sde-bench has 61 bug-fix tasks. Each task needs one project decision from the Git history or from a past developer conversation. The [agent-memory-benchmark](https://github.com/vectorize-io/agent-memory-benchmark) runner builds each task, runs Codex in Docker, and counts the corrections that the agent needs. See [the plan](docs/sde-bench-plan.md) for the arms and the fairness rules.
+[The larger comparison plan](docs/larger-comparison-plan.md) gives the sample sizes, limits, and order for more precise results on both benchmarks.
 
 The runner uses Python 3.12. Its `project-memory` provider runs `benchmarks/sdebench_store.py` with this project's interpreter. The helper loads each task corpus into a separate store with the frozen guarded configuration and runs one recall.
 

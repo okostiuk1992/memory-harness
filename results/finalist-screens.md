@@ -95,3 +95,17 @@ The uncached input per passed task changed by −0.3% with `empty` (95% interval
 - On the 47 tasks with the same first delivery, the uncached input differed by +8.3% between the two runs. That is the noise between two simultaneous runs.
 
 Result: the earlier cost increase came from the provider cache, not from the rule. `empty` passed more tasks at the same cost. The frozen finalist still uses `learned`. A change to the frozen configuration needs a separate decision.
+
+## 4. Notes when no domain matches
+
+Question: should the finalist send generated notes when the prompt hook finds no domain?
+
+This screen ran no Codex task. Phase 7 sets the rule: check the deliveries offline, and stop an arm when its context equals the context of an existing arm.
+
+- On VibeMemBench, no domain matched in any lookup of the frozen or learned arms: 84 Phase 9 lookups of `learned-keywords`, 84 Phase 7 lookups of `frozen`, 84 of `frozen-notes`, and 28 of the Hindsight run. Each routing record has the scope `unknown`. The repositories have no domain catalog.
+- So a notes fallback sends the notes on every case. Its context equals the `harness-notes` context of Phase 9.
+- `harness-notes` already ran 84 live attempts. It verified 60 of 84, against 61 for `learned-keywords` and 58 for `off`. Its cost per fix was +13.5% against `learned-keywords` (95% −6.4% to +39.6%). It failed the Phase 9 gate.
+- The proposal for this screen cited 60 of 84 for notes against 51 for frozen. Those Phase 7 notes used the pull requests that changed the files of the fix. A harness cannot know those files. The notes that a harness can build did not do better than `learned-keywords`.
+- `frozen-notes` sent the frozen recall and then the notes. It verified 56 of 84, and it cost 19.1% more per fix than the notes alone (95% +0.4% to +46.3%).
+
+Result: no change, and no live run. On a repository without a catalog, the fallback equals an arm that failed its gate. A repository with a catalog can test the fallback on its unlabeled tasks only. The current evidence has no such repository.

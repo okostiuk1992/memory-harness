@@ -61,7 +61,7 @@ def commit() -> str:
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
         ).strip()
         dirty = subprocess.run(
-            ["git", "-C", str(ROOT), "diff", "--quiet", "--", "src", "benchmarks"]
+            ["git", "-C", str(ROOT), "diff", "--quiet", "--", "benchmarks"]
         ).returncode
     except (OSError, subprocess.CalledProcessError):
         return "unknown"

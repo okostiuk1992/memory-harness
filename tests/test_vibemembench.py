@@ -10,48 +10,9 @@ import vibemembench as bench  # noqa: E402
 
 
 class VibeMemBenchTests(unittest.TestCase):
-    def test_the_reused_arm_keeps_the_old_initial_skip_rule(self):
-        # Phase 10 pools this arm with Phase 9 attempts, which let the first lookup skip.
-        self.assertEqual(bench.POLICY["MEMORY_INITIAL_SKIP"], "learned")
-
     def test_the_frozen_arm_reads_its_initial_skip_rule(self):
         # The 2026-11-24 freeze records the rule.
         self.assertEqual(bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "empty")
-
-    def test_a_freeze_without_the_initial_skip_rule_used_the_old_rule(self):
-        # The 2026-11-21 freeze predates the setting.
-        frozen = json.loads(bench.FROZEN.read_text())
-        del frozen["settings"]["MEMORY_INITIAL_SKIP"]
-        with tempfile.TemporaryDirectory() as folder:
-            older = Path(folder) / "frozen-config.json"
-            older.write_text(json.dumps(frozen))
-            with patch.object(bench, "FROZEN", older):
-                self.assertEqual(
-                    bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "learned"
-                )
-
-    def test_notes_group_the_history_by_area_newest_first(self):
-        records = [
-            {
-                "id": "3",
-                "title": "Old parser fix",
-                "files": ["src/a.py"],
-                "merged_at": "2024-01-01",
-            },
-            {
-                "id": "7",
-                "title": "New parser fix",
-                "files": ["src/b.py", "docs/x.md"],
-                "merged_at": "2024-02-01",
-            },
-        ]
-        self.assertEqual(
-            bench.notes(records),
-            [
-                "docs: New parser fix (PR 7)",
-                "src: New parser fix (PR 7); Old parser fix (PR 3)",
-            ],
-        )
 
     def test_the_frozen_arm_reads_the_frozen_settings(self):
         policy = bench.frozen_policy()
@@ -59,11 +20,9 @@ class VibeMemBenchTests(unittest.TestCase):
         self.assertEqual(policy["MEMORY_VECTOR_GUARD"], "on")
         self.assertEqual(policy["MEMORY_RECALL_TOKEN_BUDGET"], "2048")
         self.assertNotIn("MEMORY_MODE", policy)
-        self.assertEqual(bench.POLICY["MEMORY_RETRIEVAL"], "lexical")
 
     def test_the_hindsight_arm_needs_a_version_and_other_arms_do_not(self):
         import subprocess
-        import tempfile
 
         script = str(Path(bench.__file__))
         with tempfile.TemporaryDirectory() as folder:
@@ -84,26 +43,6 @@ class VibeMemBenchTests(unittest.TestCase):
             )
             self.assertIn("Name the Hindsight version", run.stderr)
             run = subprocess.run(
-                [sys.executable, script, *common, "--arms", "frozen-catalog"],
-                capture_output=True,
-                text=True,
-            )
-            self.assertIn("Name the catalog folder", run.stderr)
-            run = subprocess.run(
-                [
-                    sys.executable,
-                    script,
-                    *common,
-                    "--arms",
-                    "frozen-catalog",
-                    "--catalogs",
-                    folder,
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertIn("No generated catalog for", run.stderr)
-            run = subprocess.run(
                 [
                     sys.executable,
                     script,
@@ -111,12 +50,12 @@ class VibeMemBenchTests(unittest.TestCase):
                     "--arms",
                     "off",
                     "--attempts",
-                    "notes=1-2",
+                    "frozen=1-2",
                 ],
                 capture_output=True,
                 text=True,
             )
-            self.assertIn("Name these arms in --arms too: notes", run.stderr)
+            self.assertIn("Name these arms in --arms too: frozen", run.stderr)
             run = subprocess.run(
                 [
                     sys.executable,
@@ -143,7 +82,6 @@ class VibeMemBenchTests(unittest.TestCase):
 
     def test_learned_recall_records_how_the_target_query_was_routed(self):
         import subprocess
-        import tempfile
 
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder) / "repo"
@@ -156,8 +94,13 @@ class VibeMemBenchTests(unittest.TestCase):
                 "text": "PR 3 fixed the parser in src/parser.py.",
                 "proof": "commit earlier-commit",
             }
+            # No worker, so the result does not depend on this machine.
+            frozen = {
+                **bench.frozen_policy(),
+                "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
+            }
             memory = bench.learned_recall(
-                base, Path(folder) / "state", [record], "Fix the parser again"
+                base, Path(folder) / "state", [record], "Fix the parser again", frozen
             )
             self.assertEqual(memory["routing"]["catalog_domains"], 0)
             self.assertEqual(memory["routing"]["vector_records"], 0)
@@ -169,7 +112,7 @@ class VibeMemBenchTests(unittest.TestCase):
             catalog.write_text(
                 '{"version": 1, "domains": [{"id": "parsing", "name": "parser"}]}'
             )
-            policy = {**bench.POLICY, "MEMORY_CATALOG": str(catalog)}
+            policy = {**frozen, "MEMORY_CATALOG": str(catalog)}
             memory = bench.learned_recall(
                 base, Path(folder) / "state2", [record], "Fix the parser again", policy
             )
@@ -184,7 +127,6 @@ class VibeMemBenchTests(unittest.TestCase):
             self.assertEqual(status.stdout, "")
 
     def test_score_follows_the_upstream_resolve_rule(self):
-        import json
         import tempfile
 
         cases = [
@@ -212,24 +154,24 @@ class VibeMemBenchTests(unittest.TestCase):
     def test_attempt_ranges_order_the_schedule_by_attempt(self):
         import argparse
 
-        self.assertEqual(bench.attempt_range("notes=2-3"), ("notes", 2, 3))
+        self.assertEqual(bench.attempt_range("off=2-3"), ("off", 2, 3))
         self.assertEqual(bench.attempt_range("frozen=1"), ("frozen", 1, 1))
-        for bad in ("notes", "nonsense=1-2", "notes=3-2", "notes=0-1", "notes=a-b"):
+        for bad in ("off", "nonsense=1-2", "off=3-2", "off=0-1", "off=a-b"):
             with self.subTest(bad=bad), self.assertRaises(argparse.ArgumentTypeError):
                 bench.attempt_range(bad)
         plan = bench.schedule(
-            ("frozen-notes", "notes", "frozen"),
-            {"notes": (2, 3), "frozen": (2, 3), "frozen-notes": (1, 3)},
+            ("hindsight", "off", "frozen"),
+            {"off": (2, 3), "frozen": (2, 3), "hindsight": (1, 3)},
         )
         self.assertEqual(
             plan,
             [
-                (1, "frozen-notes"),
-                (2, "frozen-notes"),
-                (2, "notes"),
+                (1, "hindsight"),
+                (2, "hindsight"),
+                (2, "off"),
                 (2, "frozen"),
-                (3, "frozen-notes"),
-                (3, "notes"),
+                (3, "hindsight"),
+                (3, "off"),
                 (3, "frozen"),
             ],
         )

@@ -751,7 +751,8 @@ def validate(catalog: dict) -> str:
         path = Path(folder) / "domains.json"
         path.write_text(json.dumps(catalog))
         try:
-            sys.path.insert(0, str(ROOT / "src"))
+            # The sibling pebbletrail checkout, as in pyproject.toml.
+            sys.path.insert(0, str(ROOT.parent / "pebbletrail" / "src"))
             from project_memory.catalog import catalog as load
 
             os.environ["MEMORY_CATALOG"] = str(path)

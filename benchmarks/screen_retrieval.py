@@ -1,19 +1,14 @@
-"""Screen retrieval components on the labeled memory world without invoking Codex.
+"""Screen the frozen configuration on the labeled memory world without invoking Codex.
 
-Each arm returns the records that it would deliver for each query, so abstention counts.
-Arms may tune thresholds on the dev split. The export contains labels for dev queries
-only. The headline scores use the test split.
-
-Built-in arms need no model. Other arms, such as embedders, vector indexes, rerankers,
-and hybrids, write a prediction file with the exported fixture hash and their delivered
-record IDs. See ``benchmarks/screen_models.py``.
+The arm returns the records that the shipped store delivers for each query, so
+abstention counts. The export contains labels for dev queries only. The headline scores
+use the test split. The arm needs the running worker.
 """
 
 import argparse
 import contextlib
 import hashlib
 import json
-import math
 import os
 import platform
 import sqlite3
@@ -25,10 +20,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 import memory_world
-import screen_qualifier
-from longrun import environment
+from environment import environment
 
-from project_memory.catalog import MODULE_CLASSIFIER, embed, worker_socket
+from project_memory.catalog import embed, worker_socket
 from project_memory.store import Store
 
 Search = Callable[[dict], list[int]]
@@ -182,115 +176,16 @@ def project_records(fixture: dict) -> dict[str, list[dict]]:
     return grouped
 
 
-def lexical(fixture: dict, k: int) -> Search:
-    words = {
-        r["id"]: memory_world.informative(record_text(r)) for r in fixture["records"]
-    }
-    grouped = project_records(fixture)
-
-    def search(query: dict) -> list[int]:
-        wanted = memory_world.informative(query["text"])
-        ranks = sorted(
-            (-len(wanted & words[r["id"]]), r["id"]) for r in grouped[query["project"]]
-        )
-        return [i for s, i in ranks if s < 0][:k]
-
-    return search
-
-
-def fts5(fixture: dict, k: int) -> Search:
-    db = sqlite3.connect(":memory:")
-    db.execute("CREATE VIRTUAL TABLE corpus USING fts5(text, project UNINDEXED)")
-    db.executemany(
-        "INSERT INTO corpus(rowid, text, project) VALUES (?, ?, ?)",
-        [(r["id"], record_text(r), r["project"]) for r in fixture["records"]],
-    )
-
-    def search(query: dict) -> list[int]:
-        words = sorted(memory_world.informative(query["text"]))
-        if not words:
-            return []
-        rows = db.execute(
-            """SELECT rowid FROM corpus WHERE corpus MATCH ? AND project=?
-            ORDER BY bm25(corpus), rowid LIMIT ?""",
-            (" OR ".join(f'"{w}"' for w in words), query["project"], k),
-        )
-        return [row[0] for row in rows]
-
-    return search
-
-
-def tfidf(fixture: dict) -> tuple[Callable[[dict], list[tuple[float, int]]], dict]:
-    """Rank by TF-IDF cosine within the project. Return scored candidates."""
-    grouped = project_records(fixture)
-    vectors, idf = {}, {}
-    for project, recs in grouped.items():
-        docs = {r["id"]: memory_world.informative(record_text(r)) for r in recs}
-        df: dict[str, int] = {}
-        for words in docs.values():
-            for w in words:
-                df[w] = df.get(w, 0) + 1
-        idf[project] = {
-            w: math.log((1 + len(docs)) / (1 + n)) + 1 for w, n in df.items()
-        }
-        for rid, words in docs.items():
-            vec = {w: idf[project][w] for w in words}
-            norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
-            vectors[rid] = {w: v / norm for w, v in vec.items()}
-
-    def ranked(query: dict) -> list[tuple[float, int]]:
-        table = idf[query["project"]]
-        vec = {
-            w: table[w] for w in memory_world.informative(query["text"]) if w in table
-        }
-        norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
-        out = []
-        for r in grouped[query["project"]]:
-            sim = sum(v * vectors[r["id"]].get(w, 0.0) for w, v in vec.items()) / norm
-            if sim > 0:
-                out.append((sim, r["id"]))
-        return sorted(out, key=lambda x: (-x[0], x[1]))
-
-    return ranked, {}
-
-
-def tune_cutoff(
-    ranked: Callable[[dict], list[tuple[float, int]]], dev: list[dict]
-) -> tuple[float, int, float]:
-    """Pick a similarity cutoff and depth on dev queries. Maximize complete minus extras."""
-    best = (-math.inf, 0.0, 1)
-    cache = {q["id"]: ranked(q) for q in dev}
-    for k in (1, 2, 3):
-        for step in range(0, 41):
-            cutoff = step / 40
-            value = 0.0
-            for q in dev:
-                got = {i for s, i in cache[q["id"]][:k] if s >= cutoff}
-                expected = set(q["expected"])
-                value += (expected <= got if expected else not got) - 0.25 * len(
-                    got - expected
-                )
-            if value > best[0]:
-                best = (value, cutoff, k)
-    return best[1], best[2], best[0]
-
-
-def thresholded(ranked, cutoff: float, k: int) -> Search:
-    return lambda q: [i for s, i in ranked(q)[:k] if s >= cutoff]
-
-
 @contextlib.contextmanager
 def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
     """Seed one shipped store per project. Yield the stores and the fixture record IDs.
 
-    The defaults use keywords, no worker, and lexical retrieval. settings overrides them.
+    The stores run the frozen configuration. By default they have no worker, so the
+    vector fallback cannot run. settings overrides the defaults.
     """
     with tempfile.TemporaryDirectory() as folder:
         values = {
-            "MEMORY_CLASSIFIER": "rules",
             "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
-            "MEMORY_RETRIEVAL": "lexical",
-            "MEMORY_VECTOR_GUARD": "off",
             **(settings or {}),
         }
         with environment(values):
@@ -301,7 +196,7 @@ def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
                 (root / ".memory").mkdir()
                 (root / ".memory/domains.json").write_text(json.dumps(cat))
                 store = Store(root, Path(folder) / ("state-" + project))
-                store.start("fixture", "Load fixture records.", "fixed")
+                store.start("fixture", "Load fixture records.")
                 for r in project_records(fixture)[project]:
                     mid = store.submit(
                         "fixture", r["text"], "Fixture owner.", r["scopes"], r["kind"]
@@ -317,13 +212,13 @@ def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
 
 
 @contextlib.contextmanager
-def harness_stores(fixture: dict, mode: str, settings: dict[str, str] | None = None):
+def harness_stores(fixture: dict, settings: dict[str, str] | None = None):
     """Seed one shipped store per project and yield a search function."""
     with seeded_stores(fixture, settings) as (stores, mapping):
 
         def search(query: dict, scopes: list[str] | None = None) -> list[int]:
             store = stores[query["project"]]
-            store.start(query["id"], query["text"], mode, scopes)
+            store.start(query["id"], query["text"], scopes=scopes)
             result = store.recall(query["id"], query["text"], "initial")
             return [mapping[(query["project"], r["id"])] for r in result["records"]]
 
@@ -339,31 +234,11 @@ def timed(fixture: dict, search: Search) -> tuple[dict[str, list[int]], float]:
     return delivered, statistics.median(times) / 1e6
 
 
-def with_scopes(
-    fixture: dict, scopes: dict[str, list[str]]
-) -> tuple[dict[str, list[int]], float]:
-    """Run shipped domain retrieval with domain labels from a qualifier."""
-    with harness_stores(fixture, "domain") as search:
-        return timed(fixture, lambda q: search(q, scopes[q["id"]]))
-
-
+# The name of the frozen configuration. Earlier screens also had other built arms.
 BUILT_ARMS = {
-    "built-harness-domain+keywords-filenames": (
-        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules",
-        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER},
-    ),
-    "built-harness-filenames+minilm-l6-fallback": (
-        "Built: Store.recall in domain mode with MEMORY_CLASSIFIER=rules-modules and "
-        "MEMORY_RETRIEVAL=hybrid, through the running worker",
-        {"MEMORY_CLASSIFIER": MODULE_CLASSIFIER, "MEMORY_RETRIEVAL": "hybrid"},
-    ),
     "built-harness-filenames+minilm-l6-guarded": (
-        "Built: the hybrid arm with MEMORY_VECTOR_GUARD=on, through the running worker",
-        {
-            "MEMORY_CLASSIFIER": MODULE_CLASSIFIER,
-            "MEMORY_RETRIEVAL": "hybrid",
-            "MEMORY_VECTOR_GUARD": "on",
-        },
+        "Built: the frozen configuration, through the running worker",
+        {},
     ),
 }
 
@@ -372,83 +247,17 @@ def built_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], floa
     """Run the built settings through the shipped store, with no scopes from the screen."""
     if embed(["Check the worker."]) is None:
         raise ValueError(
-            "Start the worker with `poetry run project-memory worker .model` before --built."
+            "Start the worker with `pebbletrail worker` before the screen."
         )
     arms = {}
     for name, (description, settings) in BUILT_ARMS.items():
         settings = {**settings, "MEMORY_SOCKET": str(worker_socket())}
-        with harness_stores(fixture, "domain", settings) as search:
+        with harness_stores(fixture, settings) as search:
             arms[name] = (description, *timed(fixture, search))
     return arms
 
 
-def builtin_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], float]]:
-    arms = {
-        "memory-off": (
-            "Memory off. No records are delivered for any query.",
-            *timed(fixture, lambda q: []),
-        )
-    }
-    for k in (1, 2, 3):
-        arms[f"lexical-top{k}"] = (
-            f"Keyword overlap, top {k}",
-            *timed(fixture, lexical(fixture, k)),
-        )
-        arms[f"fts5-bm25-top{k}"] = (
-            f"SQLite FTS5 BM25, top {k}",
-            *timed(fixture, fts5(fixture, k)),
-        )
-    ranked, _ = tfidf(fixture)
-    dev = [q for q in fixture["queries"] if q["split"] == "dev"]
-    cutoff, k, _ = tune_cutoff(ranked, dev)
-    arms["tfidf-cutoff"] = (
-        f"TF-IDF cosine, top {k}, cutoff {cutoff:.3f} tuned on dev",
-        *timed(fixture, thresholded(ranked, cutoff, k)),
-    )
-    for mode in ("fixed", "rules", "domain"):
-        with harness_stores(fixture, mode) as search:
-            arms[f"harness-{mode}"] = (
-                f"Shipped Store.recall, {mode} mode, keyword classifier",
-                *timed(fixture, search),
-            )
-    queries = {q["id"]: q for q in fixture["queries"]}
-    records = {r["id"]: r for r in fixture["records"]}
-    with harness_stores(fixture, "domain") as search:
-
-        def oracle(q: dict) -> list[int]:
-            scopes = sorted(
-                {s for i in queries[q["id"]]["expected"] for s in records[i]["scopes"]}
-            )
-            return search(q, scopes or ["unknown"])
-
-        arms["harness-domain-oracle-scopes"] = (
-            "Shipped domain mode with the true domains supplied. This bounds a perfect qualifier.",
-            *timed(fixture, oracle),
-        )
-    arms["harness-domain+none"] = (
-        "Shipped domain mode without a qualifier. Every query has the unknown domain.",
-        *with_scopes(fixture, {q["id"]: ["unknown"] for q in fixture["queries"]}),
-    )
-    filename_scopes = {
-        q["id"]: screen_qualifier.filename_labels(
-            q["text"], fixture["catalogs"][q["project"]]
-        )["scopes"]
-        for q in fixture["queries"]
-    }
-    arms["harness-domain+keywords-filenames"] = (
-        "Shipped domain mode with keyword labels, then module names as weak domain evidence",
-        *with_scopes(fixture, filename_scopes),
-    )
-    return arms
-
-
-def run(
-    predictions: list[str],
-    export_path: Path | None,
-    qualifiers: list[str] = (),
-    seed: int = memory_world.SEED,
-    built: bool = False,
-) -> dict:
+def run(export_path: Path | None, seed: int = memory_world.SEED) -> dict:
     fixture = memory_world.build(seed)
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
@@ -504,50 +313,8 @@ def run(
             **(extra or {}),
         }
 
-    arms = builtin_arms(fixture)
-    if built:
-        arms |= built_arms(fixture)
-    for name, (description, delivered, latency) in arms.items():
+    for name, (description, delivered, latency) in built_arms(fixture).items():
         add(name, description, delivered, latency)
-    for spec in predictions:
-        name, separator, path = spec.partition("=")
-        if not separator or not name or name in report["scores"]:
-            raise ValueError("Give each prediction file a distinct NAME=PATH.")
-        data = json.loads(Path(path).read_text())
-        if data.get("fixture_sha256") != fixture["fixture_sha256"]:
-            raise ValueError(f"The fixture differs for {name}.")
-        if (
-            not isinstance(data.get("configuration"), str)
-            or not data["configuration"].strip()
-        ):
-            raise ValueError(f"Supply a configuration description for {name}.")
-        add(
-            name,
-            data["configuration"],
-            data["delivered"],
-            data.get("median_lookup_ms"),
-            data.get("metrics"),
-        )
-    for spec in qualifiers:
-        name, separator, path = spec.partition("=")
-        arm = f"harness-domain+{name}"
-        if not separator or not name or arm in report["scores"]:
-            raise ValueError("Give each qualifier label file a distinct NAME=PATH.")
-        data = json.loads(Path(path).read_text())
-        if data.get("fixture_sha256") != fixture["fixture_sha256"]:
-            raise ValueError(f"The fixture differs for {name}.")
-        labels = data["query_labels"]
-        queries = fixture["queries"]
-        screen_qualifier.validate(name, labels, fixture, queries)
-        delivered, latency = with_scopes(
-            fixture, {k: v["scopes"] for k, v in labels.items()}
-        )
-        add(
-            arm,
-            f"Shipped domain mode with labels from {data['configuration']}",
-            delivered,
-            latency,
-        )
     return report
 
 
@@ -558,19 +325,9 @@ if __name__ == "__main__":
         "--export", type=Path, help="Write the predictor input with dev labels only."
     )
     parser.add_argument(
-        "--predictions", metavar="NAME=PATH", action="append", default=[]
-    )
-    parser.add_argument(
         "--track",
         type=Path,
         help="Also write a compact copy without per-query rows, for results/.",
-    )
-    parser.add_argument(
-        "--qualifier",
-        metavar="NAME=PATH",
-        action="append",
-        default=[],
-        help="Run domain retrieval with query labels from a qualifier label file.",
     )
     parser.add_argument(
         "--seed",
@@ -578,17 +335,10 @@ if __name__ == "__main__":
         default=memory_world.SEED,
         help="Fixture seed. Use another seed to confirm a selection on a fresh fixture.",
     )
-    parser.add_argument(
-        "--built",
-        action="store_true",
-        help="Add the built settings as arms. They need the running worker.",
-    )
     args = parser.parse_args()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     try:
-        result = run(
-            args.predictions, args.export, args.qualifier, args.seed, args.built
-        )
+        result = run(args.export, args.seed)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)

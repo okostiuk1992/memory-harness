@@ -121,8 +121,6 @@ class StoreTests(unittest.TestCase):
             stored = self.run_helper("ingest", folder, {"documents": [document]})
             self.assertEqual(stored["records"], 6)
             self.assertEqual(sde.store_policy()["MEMORY_RECALL_TOKEN_BUDGET"], "4096")
-        with patch.dict(os.environ, {"SDEBENCH_INITIAL": "three"}):
-            self.assertEqual(sde.store_policy()["MEMORY_ADAPTIVE_INITIAL"], "three")
         self.assertEqual(sde.store_policy(), sde.frozen_policy())
         self.assertEqual(sde.record_chars(), sde.RECORD_CHARS)
 
@@ -132,7 +130,6 @@ class StoreTests(unittest.TestCase):
             ("SDEBENCH_RECORD_CHARS", "2001"),
             ("SDEBENCH_RECORD_CHARS", "0"),
             ("SDEBENCH_RECALL_BYTES", "many"),
-            ("SDEBENCH_INITIAL", "fixed"),
         ):
             with self.subTest(name=name, value=value):
                 result = subprocess.run(

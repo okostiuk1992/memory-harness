@@ -5,21 +5,11 @@ PYTHON_MINOR := $(basename $(PYTHON_VERSION))
 BREW_PYTHON = $(shell brew --prefix python@$(PYTHON_MINOR) 2>/dev/null)/bin/python$(PYTHON_MINOR)
 PYTHON ?= $(if $(wildcard $(BREW_PYTHON)),$(BREW_PYTHON),$(shell PYENV_VERSION=$(PYTHON_VERSION) pyenv which python 2>/dev/null || command -v python3))
 EXTRAS ?=
-BASELINE ?= fixed
-CANDIDATE ?= learned
-SUITE ?= print
-ROUNDS ?= 2
-COMPARE_OUTPUT ?= runs/comparison
-EXPERIMENT_ROOT ?= runs/experiments
-REPORT ?=
-SCREEN_PYTHON ?= $(PYTHON)
-SCREEN_VENV ?= .venv-screen
 SCREEN_OUTPUT ?= runs/screen
-SCREEN_ARGS ?=
 CONTAINER_RUN = HARNESS_UID=$$(id -u) HARNESS_GID=$$(id -g) docker compose run --build --rm harness
 
 .DEFAULT_GOAL := test
-.PHONY: learned-wording catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test build dist eval-retrieval experiment experiment-report compare screen screen-env screen-indexes screen-models leaderboard final-report docker-test docker-eval docker-simulate
+.PHONY: catalog setup venv lock lint typecheck pre-commit install-hooks test_unit test eval-retrieval leaderboard final-report docker-test docker-eval
 
 setup: venv
 
@@ -33,7 +23,7 @@ lock:
 	$(POETRY) lock
 
 lint:
-	$(POETRY) run ruff check src benchmarks checks tests
+	$(POETRY) run ruff check benchmarks checks tests
 
 pre-commit:
 	$(POETRY) run pre-commit run --all-files
@@ -49,48 +39,14 @@ typecheck:
 
 test: lint typecheck test_unit
 
-build: dist
-
-dist:
-	$(POETRY) build
-
 runs:
 	mkdir -p $@
 
+# Check the frozen configuration on the museum fixture. It runs without the worker.
 eval-retrieval: | runs
-	MEMORY_CLASSIFIER=rules $(POETRY) run python benchmarks/retrieval.py runs/retrieval-local.json
+	$(POETRY) run python benchmarks/retrieval.py runs/retrieval-local.json
 
-experiment: | runs
-	@set -e; tmp=$$(mktemp -d); trap 'rm -f "$$tmp/ranking.json"; rmdir "$$tmp"' EXIT; \
-	$(POETRY) run python benchmarks/rank_eval.py "$$tmp/ranking.json"; \
-	$(POETRY) run python benchmarks/experiment_report.py "$$tmp/ranking.json" --root "$(EXPERIMENT_ROOT)"
-
-experiment-report:
-	$(POETRY) run python benchmarks/experiment_report.py "$(REPORT)" --root "$(EXPERIMENT_ROOT)"
-
-compare:
-	$(POETRY) run python benchmarks/fixed_rounds.py "$(COMPARE_OUTPUT)" --suite "$(SUITE)" --baseline "$(BASELINE)" --candidate "$(CANDIDATE)" --rounds "$(ROUNDS)"
-	$(POETRY) run python benchmarks/experiment_report.py "$(COMPARE_OUTPUT)/comparison.json" --root "$(EXPERIMENT_ROOT)"
-
-# The screens also refresh the tracked copies in results/, which feed the leaderboard and the report.
-screen: | runs
-	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/retrieval-builtin.json" --export "$(SCREEN_OUTPUT)/retrieval-export.json" --track results/screen-retrieval.json
-	$(POETRY) run python benchmarks/screen_qualifier.py "$(SCREEN_OUTPUT)/qualifier-builtin.json" --export "$(SCREEN_OUTPUT)/qualifier-export.json"
-	cp "$(SCREEN_OUTPUT)/qualifier-builtin.json" results/screen-qualifier.json
-
-screen-env: $(SCREEN_VENV)/bin/python
-
-$(SCREEN_VENV)/bin/python: benchmarks/requirements-screen.txt
-	"$(SCREEN_PYTHON)" -m venv "$(SCREEN_VENV)"
-	"$(SCREEN_VENV)/bin/python" -m pip install -r benchmarks/requirements-screen.txt
-	touch "$@"
-
-screen-indexes: screen-env | runs
-	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/vector_indexes.py "$(SCREEN_OUTPUT)/indexes.json" --records 133 10000 50000
-
-screen-models: screen-env | runs
-	PYTHONPATH=src "$(SCREEN_VENV)/bin/python" benchmarks/screen_models.py "$(SCREEN_OUTPUT)/models" $(SCREEN_ARGS)
-
+# The summaries and the report read recorded runs. They run no retired arm.
 # Pool the paired live comparisons by preset pair for the report.
 .PHONY: live-summary
 live-summary:
@@ -124,40 +80,20 @@ phase10-summary:
 	  --pair harness-notes:package-notes-8 --pair skill-notes:package-skill \
 	  --pair off:package-notes-8 --pair off:package-skill --pair learned-keywords:package-notes-8
 
-# Compare the harness notes with the git-notes-memory script offline. Check out the package tag first.
-PACKAGE ?= ../git-notes-memory
-.PHONY: package-notes
-package-notes:
-	$(POETRY) run python benchmarks/package_notes.py results/phase10-offline.json --package $(PACKAGE)
-
 # Bound what a judge of applicability can add to the guarded arm. Runs no model.
 .PHONY: selector-bounds
 selector-bounds:
 	$(POETRY) run python benchmarks/selector_bounds.py results/selector-bounds.json
 
-# Judge the records that the guarded arm delivers. Start the local model server first.
-JUDGE_LLM_URL ?= http://127.0.0.1:18889/v1
-JUDGE_LAYA_MODEL ?= .model
-.PHONY: screen-judges
-screen-judges: | runs
-	$(POETRY) run python benchmarks/screen_judges.py "$(SCREEN_OUTPUT)/judges" \
-	  --llm-url "$(JUDGE_LLM_URL)" --laya-model "$(JUDGE_LAYA_MODEL)"
-
-# Replay the live suites without Codex and compare the first deliveries of each preset.
+# Replay the live suites without Codex and record the first deliveries of the frozen configuration.
 .PHONY: live-deliveries
 live-deliveries: | runs
 	$(POETRY) run python benchmarks/live_deliveries.py runs/live-deliveries-$$(date +%Y%m%d-%H%M%S)
 
-# Check the built settings against the screened arm. Start the worker first.
+# Screen the frozen configuration on the labeled fixture. Start the worker first.
 .PHONY: screen-built
-# Run the learned wording rule in task order on the screen fixture. The guarded arm needs the worker.
-learned-wording: | runs
-	$(POETRY) run python benchmarks/learned_wording.py runs/learned-wording.json $(if $(ARM),--arm $(ARM))
-
 screen-built: | runs
-	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json" --built \
-	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-fallback.json),--predictions "screened-harness-filenames+minilm-l6-fallback=$(f)") \
-	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-harness-filenames+minilm-l6-guarded.json),--predictions "screened-harness-filenames+minilm-l6-guarded=$(f)")
+	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json"
 
 leaderboard:
 	$(POETRY) run python benchmarks/leaderboard.py add --retrieval results/screen-retrieval.json --qualifier results/screen-qualifier.json \
@@ -179,7 +115,4 @@ docker-test: | runs
 	$(CONTAINER_RUN)
 
 docker-eval: | runs
-	$(CONTAINER_RUN) env MEMORY_CLASSIFIER=rules python benchmarks/retrieval.py runs/retrieval.json
-
-docker-simulate: | runs
-	$(CONTAINER_RUN) python benchmarks/longrun.py runs/simulation.json --tasks 80 --seeds 2 --window 20
+	$(CONTAINER_RUN) python benchmarks/retrieval.py runs/retrieval.json

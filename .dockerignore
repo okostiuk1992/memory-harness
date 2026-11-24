@@ -4,8 +4,6 @@
 !pyproject.toml
 !poetry.lock
 !poetry.toml
-!src/
-!src/**
 !benchmarks/
 !benchmarks/**
 !checks/
@@ -13,7 +11,6 @@
 !tests/
 !tests/**
 !results/
-!results/coding/
-!results/coding/**
+!results/**
 **/__pycache__/
 **/*.py[cod]

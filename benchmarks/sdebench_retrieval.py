@@ -6,8 +6,7 @@ Run this script from the agent-memory-benchmark checkout with the runner's Pytho
         --arm frozen=2000:2048 --arm small=1000:2048 --provider bm25
 
 Each `--arm NAME=CHARS:BYTES` runs the project-memory provider with records of at most
-CHARS characters and a recall budget of BYTES. Add `:three` to send up to three records
-on the first lookup instead of the learned depth. `--provider` adds another runner provider
+CHARS characters and a recall budget of BYTES. `--provider` adds another runner provider
 with its own settings. The script writes the rows to OUTPUT.json and a summary beside it.
 
 A lookup hits when it delivers a record of the decision document. A record can come from
@@ -85,21 +84,12 @@ def coverage(decision: set[str], text: str) -> float:
     return len(decision & words(text)) / len(decision) if decision else 0.0
 
 
-def parse_arm(raw: str) -> tuple[str, int, int, str]:
+def parse_arm(raw: str) -> tuple[str, int, int]:
     name, _, sizes = raw.partition("=")
-    chars, _, rest = sizes.partition(":")
-    budget, _, initial = rest.partition(":")
-    initial = initial or "learned"
-    if (
-        not name
-        or not chars.isdigit()
-        or not budget.isdigit()
-        or initial not in ("learned", "three")
-    ):
-        raise argparse.ArgumentTypeError(
-            "Write an arm as NAME=CHARS:BYTES or NAME=CHARS:BYTES:three."
-        )
-    return name, int(chars), int(budget), initial
+    chars, _, budget = sizes.partition(":")
+    if not name or not chars.isdigit() or not budget.isdigit():
+        raise argparse.ArgumentTypeError("Write an arm as NAME=CHARS:BYTES.")
+    return name, int(chars), int(budget)
 
 
 def main() -> None:
@@ -108,10 +98,7 @@ def main() -> None:
     parser.add_argument("--arm", type=parse_arm, action="append", default=[])
     parser.add_argument("--provider", action="append", default=[])
     args = parser.parse_args()
-    arms = [
-        (name, "project-memory", chars, (budget, initial))
-        for name, chars, budget, initial in args.arm
-    ]
+    arms = [(name, "project-memory", chars, budget) for name, chars, budget in args.arm]
     arms += [(name, name, None, None) for name in args.provider]
     if not arms:
         parser.error("Name at least one --arm or --provider.")
@@ -123,7 +110,7 @@ def main() -> None:
         by_unit.setdefault(document.user_id, []).append(document)
 
     # The budget applies at recall only, so arms with the same record size share a store.
-    groups: dict[tuple[str, int | None], list[tuple[str, tuple[int, str] | None]]] = {}
+    groups: dict[tuple[str, int | None], list[tuple[str, int | None]]] = {}
     for name, provider_name, chars, recall in arms:
         groups.setdefault((provider_name, chars), []).append((name, recall))
 
@@ -153,8 +140,7 @@ def main() -> None:
             ingest_s = time.time() - start
             for name, recall in members:
                 if recall is not None:
-                    os.environ["SDEBENCH_RECALL_BYTES"] = str(recall[0])
-                    os.environ["SDEBENCH_INITIAL"] = recall[1]
+                    os.environ["SDEBENCH_RECALL_BYTES"] = str(recall)
                 start = time.time()
                 found, _ = provider.retrieve(query.query, k=10, user_id=query.user_id)
                 recall_s = time.time() - start
@@ -185,7 +171,6 @@ def main() -> None:
                 )
         os.environ.pop("SDEBENCH_RECORD_CHARS", None)
         os.environ.pop("SDEBENCH_RECALL_BYTES", None)
-        os.environ.pop("SDEBENCH_INITIAL", None)
         args.output.write_text(json.dumps(rows, indent=1))
 
     summary = {}

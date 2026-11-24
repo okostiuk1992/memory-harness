@@ -14,7 +14,6 @@ Two settings exist for screens. Each default keeps the frozen behavior.
 
 - `SDEBENCH_RECORD_CHARS`: the largest record, from 1 to 2,000 characters. Default 2,000.
 - `SDEBENCH_RECALL_BYTES`: the recall budget in bytes. Default: the frozen 2,048 bytes.
-- `SDEBENCH_INITIAL`: the first lookup, `learned` or `three`. Default: the frozen `learned`.
 """
 
 import argparse
@@ -26,7 +25,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from longrun import environment
+from environment import environment
 from project_memory.store import Store
 from vibemembench import frozen_policy
 
@@ -95,17 +94,7 @@ def store_policy() -> dict[str, str]:
     budget = positive_setting(
         "SDEBENCH_RECALL_BYTES", int(policy["MEMORY_RECALL_TOKEN_BUDGET"])
     )
-    initial = (
-        os.environ.get("SDEBENCH_INITIAL", "").strip()
-        or policy["MEMORY_ADAPTIVE_INITIAL"]
-    )
-    if initial not in ("learned", "three"):
-        raise ValueError("SDEBENCH_INITIAL must be learned or three.")
-    return {
-        **policy,
-        "MEMORY_RECALL_TOKEN_BUDGET": str(budget),
-        "MEMORY_ADAPTIVE_INITIAL": initial,
-    }
+    return {**policy, "MEMORY_RECALL_TOKEN_BUDGET": str(budget)}
 
 
 def task_paths(folder: Path) -> tuple[Path, Path]:
@@ -124,7 +113,7 @@ def ingest(folder: Path, documents: list[dict]) -> dict[str, int]:
     with environment(store_policy()):
         store = Store(repo, state)
         with closing(store.db):
-            store.start(CORPUS_TASK, "sde-bench task corpus", "domain")
+            store.start(CORPUS_TASK, "sde-bench task corpus")
             for document in documents:
                 evidence = EVIDENCE.format(id=document["id"])
                 for text in parts(document["content"], limit):
@@ -143,7 +132,7 @@ def recall(folder: Path, query: str) -> dict[str, object]:
     with environment(store_policy()):
         store = Store(repo, state)
         with closing(store.db):
-            store.start(TARGET_TASK, query, "domain")
+            store.start(TARGET_TASK, query)
             result = store.recall(TARGET_TASK, query, "initial")
             # The evidence names the corpus document. The report uses it to check whether
             # the lookup found the decision. The agent does not see it.

@@ -305,6 +305,8 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 
 ## Recorded results
 
+The frozen configuration ships with pebbletrail, in `src/project_memory/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
+
 - The fixed retrieval investigation compares two rounds of paired tasks and traces the earlier increase in uncached input. [Fixed retrieval consistency](results/fixed-consistency.md)
 - The fixed retrieval and Laya comparison measures uncached input, verified rule delivery, and repeat searches over two rounds. [Fixed retrieval and Laya results](results/fixed-laya-cache.md)
 - The four-mode comparison measures verified rule reuse, coding accuracy, and uncached input. [Four-mode benchmark](results/all-modes.md)

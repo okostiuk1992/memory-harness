@@ -23,7 +23,8 @@ from project_memory import codex, notes as project_notes
 from project_memory.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
-FROZEN = Path(__file__).resolve().parents[1] / "results/frozen-config.json"
+# The frozen configuration ships with pebbletrail.
+FROZEN = Path(project_notes.__file__).parent / "frozen-config.json"
 ARMS = (
     "learned-keywords",
     "hindsight",

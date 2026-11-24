@@ -42,7 +42,6 @@ results/*
 !results/leaderboard.json
 !results/decisions.json
 !results/live-summary.json
-!results/frozen-config.json
 !results/stage-a-summary.json
 !results/phase7-summary.json
 !results/phase9-summary.json

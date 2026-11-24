@@ -42,7 +42,8 @@ ARMS = (
 PACKAGE_ARMS = ("package-notes-8", "package-skill")
 PACKAGE_LIMIT = 8
 # The skill-notes arm offers this skill in the solver home and sends no memory.
-NOTES_SKILL = Path(__file__).resolve().parents[1] / "skills/project-notes"
+# It is the skill that pebbletrail installs. Phase 9 used an equal copy.
+NOTES_SKILL = Path(project_notes.__file__).parent / "skills/project-notes"
 # The frozen-catalog arm reads <catalogs>/<case>/domains.json. build_catalog.py generates
 # each catalog from the base checkout, and no person reviews it.
 CATALOG_FILE = "domains.json"

@@ -22,8 +22,8 @@ from pathlib import Path
 import memory_world
 from environment import environment
 
-from project_memory.catalog import embed, worker_socket
-from project_memory.store import Store
+from pebbletrail.catalog import embed, worker_socket
+from pebbletrail.store import Store
 
 Search = Callable[[dict], list[int]]
 TYPES = ("id", "named", "alias", "paraphrase", "file", "multi", "none", "none_related")

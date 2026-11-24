@@ -9,9 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from project_memory import catalog, cli, codex, policy, store
-from project_memory.codex import MODEL, binary, task
-from project_memory.store import MODE, Store, git
+from pebbletrail import catalog, cli, codex, policy, store
+from pebbletrail.codex import MODEL, binary, task
+from pebbletrail.store import MODE, Store, git
 
 RULES = [
     (

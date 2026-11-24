@@ -18,8 +18,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from environment import environment
-from project_memory import codex
-from project_memory.store import Store, git
+from pebbletrail import codex
+from pebbletrail.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
 # The frozen configuration ships with pebbletrail.

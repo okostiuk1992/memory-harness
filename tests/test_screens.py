@@ -15,9 +15,9 @@ import live_summary  # noqa: E402
 import memory_world  # noqa: E402
 import screen_retrieval  # noqa: E402
 
-from project_memory import codex  # noqa: E402
-from project_memory.catalog import catalog  # noqa: E402
-from project_memory.store import informative_words  # noqa: E402
+from pebbletrail import codex  # noqa: E402
+from pebbletrail.catalog import catalog  # noqa: E402
+from pebbletrail.store import informative_words  # noqa: E402
 
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 

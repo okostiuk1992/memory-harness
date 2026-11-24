@@ -21,7 +21,7 @@ make -C ../pebbletrail setup EXTRAS=embeddings
 ../pebbletrail/.venv/bin/pebbletrail worker
 ```
 
-The environment has the `pebbletrail` command and its short name, `pbt`. The benchmarks and the checks import the package as `project_memory`.
+The environment has the `pebbletrail` command and its short name, `pbt`. The benchmarks and the checks import the package as `pebbletrail`.
 
 ## Checks and evaluations
 
@@ -176,7 +176,7 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 
 ## Recorded results
 
-The frozen configuration ships with pebbletrail, in `src/project_memory/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
+The frozen configuration ships with pebbletrail, in `src/pebbletrail/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
 
 - The fixed retrieval investigation compares two rounds of paired tasks and traces the earlier increase in uncached input. [Fixed retrieval consistency](results/fixed-consistency.md)
 - The fixed retrieval and Laya comparison measures uncached input, verified rule delivery, and repeat searches over two rounds. [Fixed retrieval and Laya results](results/fixed-laya-cache.md)

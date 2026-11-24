@@ -14,8 +14,8 @@ import json
 import random
 import re
 
-from project_memory.catalog import terms
-from project_memory.store import INSTRUCTION_WORDS, STOP_WORDS
+from pebbletrail.catalog import terms
+from pebbletrail.store import INSTRUCTION_WORDS, STOP_WORDS
 
 VERSION = 1
 SEED = 2026

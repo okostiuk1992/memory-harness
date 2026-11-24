@@ -753,7 +753,7 @@ def validate(catalog: dict) -> str:
         try:
             # The sibling pebbletrail checkout, as in pyproject.toml.
             sys.path.insert(0, str(ROOT.parent / "pebbletrail" / "src"))
-            from project_memory.catalog import catalog as load
+            from pebbletrail.catalog import catalog as load
 
             os.environ["MEMORY_CATALOG"] = str(path)
             load(Path(folder))

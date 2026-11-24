@@ -21,7 +21,7 @@ import followup
 import heldout
 from environment import environment
 
-from project_memory.store import Store
+from pebbletrail.store import Store
 
 # print uses heldout. The other suites use followup.
 SUITES = {

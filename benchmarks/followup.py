@@ -13,7 +13,7 @@ from pathlib import Path
 
 from project_memory import catalog, cli, codex, policy, store
 from project_memory.codex import MODEL, binary, task, uncached_tokens
-from project_memory.store import Store, git
+from project_memory.store import MODE, Store, git
 
 RULES = [
     ("billing", "Billing lane tags use a B followed by two digits.", "7 gives B07."),
@@ -226,7 +226,7 @@ LIBRARY_CASES = [
 ]
 
 
-def evaluate(root, mode, suite, *, run_task=task):
+def evaluate(root, suite, *, run_task=task):
     if suite == "library":
         rules, cases = LIBRARY_RULES, LIBRARY_CASES
         replacement = (
@@ -266,7 +266,7 @@ def evaluate(root, mode, suite, *, run_task=task):
         "Initial adapter",
     )
     db = Store(repo)
-    db.start("contracts", "Fixture owner supplied the contracts.", "fixed")
+    db.start("contracts", "Fixture owner supplied the contracts.")
 
     def verified(scope, text, example, replaces=None):
         record = db.submit(
@@ -283,7 +283,7 @@ def evaluate(root, mode, suite, *, run_task=task):
 
     ids = [verified(*rule) for rule in rules]
     report = {
-        "mode": mode,
+        "mode": MODE,
         "suite": suite,
         "model": MODEL,
         "codex": subprocess.check_output([binary(), "--version"], text=True).strip(),
@@ -307,7 +307,7 @@ def evaluate(root, mode, suite, *, run_task=task):
         if ticket:
             (cwd / "contract.txt").write_text(ticket + "\n")
         trace = root / (key + ".jsonl")
-        result = run_task(cwd, prompt, key, mode, trace)
+        result = run_task(cwd, prompt, key, trace=trace)
         oracle = f"import runpy\nf=runpy.run_path('adapter.py')[{name!r}]\nfor n in (*range(211),791,10005):\n expected={expression}\n value=f(n)\n assert type(value) is type(expected) and value==expected"
         passed = (
             subprocess.run(
@@ -352,10 +352,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument(
-        "--mode", choices=("fixed", "rules", "laya", "domain"), required=True
-    )
-    parser.add_argument(
         "--suite", choices=("dispatch", "library", "transfer"), default="library"
     )
     args = parser.parse_args()
-    evaluate(args.output.resolve(), args.mode, args.suite)
+    evaluate(args.output.resolve(), args.suite)

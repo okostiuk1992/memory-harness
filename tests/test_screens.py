@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -8,15 +7,12 @@ import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import experiment_report  # noqa: E402
 import final_report  # noqa: E402
 import followup  # noqa: E402
 import leaderboard  # noqa: E402
 import live_deliveries  # noqa: E402
 import live_summary  # noqa: E402
 import memory_world  # noqa: E402
-import screen_models  # noqa: E402
-import screen_qualifier  # noqa: E402
 import screen_retrieval  # noqa: E402
 
 from project_memory import codex  # noqa: E402
@@ -87,16 +83,10 @@ class ScreenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.world = memory_world.build()
-        cls.retrieval = screen_retrieval.run([], None)
-        cls.qualifier = screen_qualifier.run([], None)
 
     def test_exports_hold_dev_labels_only(self):
         rows = screen_retrieval.export(self.world)["queries"]
         self.assertTrue(all(("expected" in q) == (q["split"] == "dev") for q in rows))
-        prompts = screen_qualifier.export(self.world)["prompts"]
-        self.assertTrue(
-            all(("expected_kind" in p) == (p["split"] == "dev") for p in prompts)
-        )
 
     def test_scoring_rejects_invalid_deliveries(self):
         delivered = {q["id"]: [] for q in self.world["queries"]}
@@ -112,197 +102,6 @@ class ScreenTests(unittest.TestCase):
                 )
         with self.assertRaises(ValueError):
             screen_retrieval.score(self.world, {})
-
-    def test_builtin_arms_and_qualifier_ceiling(self):
-        scores = self.retrieval["scores"]
-        for arm in (
-            "fts5-bm25-top1",
-            "harness-domain",
-            "harness-domain-oracle-scopes",
-            "tfidf-cutoff",
-        ):
-            self.assertIn(arm, scores)
-        self.assertGreaterEqual(
-            scores["harness-domain-oracle-scopes"]["test_exact"],
-            scores["harness-domain"]["test_exact"],
-        )
-        # Lexical arms cannot match a paraphrase that shares no informative word.
-        self.assertEqual(scores["fts5-bm25-top1"]["test_paraphrase_complete"], 0.0)
-
-    def test_without_tool_arms_and_outcome_strings_match_the_scores(self):
-        scores, detail = self.retrieval["scores"], self.retrieval["detail"]
-        off = detail[leaderboard.MEMORY_OFF]["test"]
-        self.assertEqual(off["all"]["records_per_query"], 0)
-        # With memory off, only the queries that need no memory are exact.
-        empty = sum(off[t]["queries"] for t in ("none", "none_related") if t in off)
-        self.assertAlmostEqual(
-            off["all"]["exact"], round(empty / off["all"]["queries"], 4)
-        )
-        self.assertLess(
-            scores["harness-domain+none"]["test_exact"],
-            scores["harness-domain"]["test_exact"],
-        )
-        for arm, outcome in self.retrieval["outcomes"].items():
-            for split in ("dev", "test"):
-                bits = outcome["exact"][split]
-                self.assertEqual(len(bits), detail[arm][split]["all"]["queries"])
-                self.assertAlmostEqual(
-                    bits.count("1") / len(bits),
-                    detail[arm][split]["all"]["exact"],
-                    places=4,
-                )
-        for arm, outcome in self.qualifier["outcomes"].items():
-            bits = outcome["both"]["test"]
-            self.assertAlmostEqual(
-                bits.count("1") / len(bits),
-                self.qualifier["scores"][arm]["test_both"],
-                places=4,
-            )
-        tracked = screen_retrieval.compact(self.retrieval)
-        self.assertNotIn("cases", tracked)
-        self.assertEqual(tracked["outcomes"], self.retrieval["outcomes"])
-
-    def test_qualifier_labels_feed_retrieval(self):
-        labels = self.qualifier["labels"]["keywords-filenames"]
-        self.assertEqual(labels.keys(), {p["id"] for p in self.world["prompts"]})
-        self.assertGreater(
-            self.qualifier["scores"]["keywords-filenames"]["test_file_scope_accuracy"],
-            self.qualifier["scores"]["keywords"]["test_file_scope_accuracy"],
-        )
-        catalog_data = self.world["catalogs"]["commerce"]
-        self.assertEqual(
-            screen_qualifier.filename_labels("Check `x()` in `rma.py`.", catalog_data)[
-                "scopes"
-            ],
-            ["returns"],
-        )
-        self.assertEqual(
-            screen_qualifier.filename_labels("Check `x()` in `misc.py`.", catalog_data)[
-                "scopes"
-            ],
-            ["unknown"],
-        )
-
-    def test_invalid_qualifier_labels_are_rejected(self):
-        prompts = self.world["prompts"]
-        good = {p["id"]: {"kind": "fix", "scopes": ["unknown"]} for p in prompts}
-        screen_qualifier.validate("ok", good, self.world, prompts)
-        first = prompts[0]["id"]
-        for value in (
-            {"kind": "chore", "scopes": ["unknown"]},
-            {"kind": None, "scopes": []},
-            {"kind": None, "scopes": ["unknown", "billing"]},
-            {"kind": None, "scopes": ["nowhere"]},
-        ):
-            with self.assertRaises(ValueError):
-                screen_qualifier.validate(
-                    "bad", {**good, first: value}, self.world, prompts
-                )
-
-    def test_reports_publish_as_experiments(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for report in (self.retrieval, self.qualifier):
-                source = Path(folder) / (report["suite"] + ".json")
-                source.write_text(json.dumps(report))
-                page = experiment_report.publish(source, Path(folder) / "site")
-                self.assertTrue(page.exists())
-
-
-class ModelRunnerTests(unittest.TestCase):
-    def test_hash_embedder_runs_every_arm_and_scores_predictions(self):
-        with tempfile.TemporaryDirectory() as folder:
-            out = Path(folder) / "models"
-            run = subprocess.run(
-                [
-                    sys.executable,
-                    str(Path(screen_models.__file__)),
-                    str(out),
-                    "--embedders",
-                    "hash",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(run.returncode, 0, run.stderr)
-            retrieval = json.loads((out / "retrieval-screen.json").read_text())[
-                "scores"
-            ]
-            for arm in (
-                "hash-top1",
-                "hash-cutoff",
-                "hybrid-rrf-hash",
-                "harness-filenames+hash-checked",
-                "harness-filenames+hash-fill",
-                "harness-filenames+hash-supplement",
-                "harness-filenames+hash-scoped",
-                "harness-filenames+hash-guarded",
-                "harness-domain+centroid-hash",
-            ):
-                self.assertIn(arm, retrieval)
-            self.assertIn(
-                "centroid-hash",
-                json.loads((out / "qualifier-screen.json").read_text())["scores"],
-            )
-            self.assertEqual((out / "indexes-hash.json").exists(), HAS_NUMPY)
-
-            # A prediction from the default seed must not score against another seed.
-            mixed = subprocess.run(
-                [
-                    sys.executable,
-                    str(Path(screen_retrieval.__file__)),
-                    str(Path(folder) / "mixed.json"),
-                    "--seed",
-                    "2027",
-                    "--predictions",
-                    f"hash-top1={out / 'retrieval-hash-top1.json'}",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(mixed.returncode, 2)
-            self.assertIn("The fixture differs for hash-top1.", mixed.stderr)
-
-            # A label file for the scoped arms must come from the same fixture.
-            labels = subprocess.run(
-                [
-                    sys.executable,
-                    str(Path(screen_models.__file__)),
-                    str(Path(folder) / "other"),
-                    "--embedders",
-                    "hash",
-                    "--seed",
-                    "2027",
-                    "--labels",
-                    f"centroid={out / 'labels-centroid-hash.json'}",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(labels.returncode, 2)
-            self.assertIn("The fixture differs for centroid.", labels.stderr)
-
-    def test_seed_option_builds_a_fresh_fixture(self):
-        fresh = memory_world.build(2027)["fixture_sha256"]
-        self.assertNotEqual(fresh, memory_world.build()["fixture_sha256"])
-        with tempfile.TemporaryDirectory() as folder:
-            out = Path(folder) / "models"
-            run = subprocess.run(
-                [
-                    sys.executable,
-                    str(Path(screen_models.__file__)),
-                    str(out),
-                    "--embedders",
-                    "hash",
-                    "--seed",
-                    "2027",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(run.returncode, 0, run.stderr)
-            for name in ("retrieval-screen.json", "qualifier-screen.json"):
-                report = json.loads((out / name).read_text())
-                self.assertEqual(report["protocol"]["fixture_sha256"], fresh)
 
 
 class FinalReportTests(unittest.TestCase):
@@ -747,34 +546,26 @@ class LiveDeliveryTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as folder,
             unittest.mock.patch.object(codex, "run", no_codex),
+            # No worker, so the deliveries do not depend on this machine.
+            unittest.mock.patch.dict(
+                "os.environ", {"MEMORY_SOCKET": str(Path(folder) / "absent.sock")}
+            ),
         ):
-            root = Path(folder)
-            learned = live_deliveries.deliveries(root, "print", "learned")
-            modules = live_deliveries.deliveries(
-                root, "print", "harness-domain+keywords-filenames"
-            )
-            off = live_deliveries.deliveries(root, "print", "off")
-        self.assertEqual(len(learned), 4)
-        self.assertEqual(
-            [c["delivered"] for c in learned], [c["delivered"] for c in modules]
-        )
-        self.assertTrue(all(c["delivered"] == [] for c in off))
-        self.assertTrue(any(c["delivered"] for c in learned))
+            frozen = live_deliveries.deliveries(Path(folder), "print")
+        self.assertEqual(len(frozen), 4)
+        self.assertTrue(any(c["delivered"] for c in frozen))
 
     def test_module_names_find_the_rule_that_the_transfer_suite_hides(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            learned = live_deliveries.deliveries(root, "transfer", "learned")
-            modules = live_deliveries.deliveries(
-                root, "transfer", "harness-domain+keywords-filenames"
-            )
-        by_case = {c["case"]: c for c in modules}
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            unittest.mock.patch.dict(
+                "os.environ", {"MEMORY_SOCKET": str(Path(folder) / "absent.sock")}
+            ),
+        ):
+            frozen = live_deliveries.deliveries(Path(folder), "transfer")
+        by_case = {c["case"]: c for c in frozen}
         self.assertEqual(by_case["module"]["delivered"], [1])
         self.assertEqual(by_case["module"]["scope_source"], "module_name")
-        self.assertNotEqual(learned[0]["delivered"], [1])
-        # The paraphrase and abstention cases share no informative word with a rule.
-        for case in learned[1:]:
-            self.assertEqual(case["delivered"], [], case["case"])
 
     def test_transfer_oracles_need_the_rule(self):
         reference = {
@@ -989,39 +780,6 @@ class FakeLaya:
                     "choice": (named or keys[-1:])[0] if name == "sub" else keys[0]
                 }
         return {"answers": answers}
-
-
-class LayaArmTests(unittest.TestCase):
-    def test_neutral_labels_map_back_to_task_classes_and_domains(self):
-        world = memory_world.build()
-        fake = FakeLaya()
-        with tempfile.TemporaryDirectory() as folder:
-            with unittest.mock.patch.dict(sys.modules, {"laya": fake}):
-                neutral = screen_models.laya_direct_qualifier(
-                    world, Path(folder), "cpu", True
-                )
-                named = screen_models.laya_direct_qualifier(
-                    world, Path(folder), "cpu", False
-                )
-        kinds = [q["kind"]["criteria"] for q in fake.questions if "kind" in q]
-        self.assertEqual(list(kinds[0]), list("ABCDEF"))
-        self.assertEqual(list(kinds[-1]), list(screen_models.KIND_TEXT))
-        for result in (neutral, named):
-            screen_qualifier.validate(
-                "laya", result["prompt_labels"], world, world["prompts"]
-            )
-            screen_qualifier.validate(
-                "laya", result["query_labels"], world, world["queries"]
-            )
-            self.assertEqual(
-                {v["kind"] for v in result["prompt_labels"].values()}, {"fix"}
-            )
-        prompt = next(
-            p
-            for p in world["prompts"]
-            if p["text"] == "Fix the batch size for Billing."
-        )
-        self.assertEqual(neutral["prompt_labels"][prompt["id"]]["scopes"], ["billing"])
 
 
 if __name__ == "__main__":

@@ -15,10 +15,9 @@ COPY .python-version pyproject.toml poetry.toml poetry.lock ./
 # The path dependency ../pebbletrail resolves to /pebbletrail. compose.yaml names the context.
 COPY --from=pebbletrail pyproject.toml /pebbletrail/
 COPY --from=pebbletrail src/ /pebbletrail/src/
-# The frozen guarded arm uses hybrid retrieval, so its tests need the vectors extra.
 RUN test "$(python -c 'from platform import python_version; print(python_version())')" = "$(cat .python-version)" \
     && poetry check --lock \
-    && poetry sync --with dev --extras vectors \
+    && poetry sync --with dev \
     && mkdir runs \
     && chown 1000:1000 runs
 

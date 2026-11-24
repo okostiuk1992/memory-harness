@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 from project_memory.codex import MODEL, task, uncached_tokens
-from project_memory.store import Store
+from project_memory.store import MODE, Store
 
 DOMAINS = {
     "version": 1,
@@ -87,7 +87,7 @@ def settlement_candidate(claim, example, quantum):
     return "round" in claim.casefold()
 
 
-def run(output, mode="domain", quantum=17):
+def run(output, quantum=17):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     os.environ["MEMORY_STATE"] = str(output / "state")
@@ -99,7 +99,7 @@ def run(output, mode="domain", quantum=17):
         f"Fix settle_refund in billing.py. Our settlement contract rounds nonnegative cents down to "
         f"a multiple of {quantum}. Verify the change with examples."
     )
-    first = task(a, prompt, "settlement", mode, output / "A.jsonl")
+    first = task(a, prompt, "settlement", trace=output / "A.jsonl")
     store = Store(a)
     ok = passes(a, "settle_refund", quantum)
     proof = (
@@ -128,8 +128,7 @@ def run(output, mode="domain", quantum=17):
         b,
         "Add preview_refund(cents) to billing.py. The preview must follow our project’s settlement rule for nonnegative cents. Verify the implementation.",
         "preview",
-        mode,
-        output / "B.jsonl",
+        trace=output / "B.jsonl",
     )
     good = passes(b, "preview_refund", quantum)
     for item, trace in [(first, "A.jsonl"), (second, "B.jsonl")]:
@@ -156,13 +155,13 @@ def run(output, mode="domain", quantum=17):
             replaces=ids[0],
             example="14 refund cents settle to 13 cents.",
         )
-        store.start("revision", "Check the billing refund contract", mode)
+        store.start("revision", "Check the billing refund contract")
         later = store.recall("revision", "billing refund contract", "check")
         delivered = [r["id"] for r in later["records"]]
         correction = new["id"] in delivered and ids[0] not in delivered
     report = {
         "model": MODEL,
-        "mode": mode,
+        "mode": MODE,
         "quantum": quantum,
         "settlement": first,
         "preview": second,
@@ -181,11 +180,8 @@ def run(output, mode="domain", quantum=17):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("output", type=Path)
-    p.add_argument(
-        "--mode", choices=("fixed", "rules", "laya", "domain"), default="domain"
-    )
     a = p.parse_args()
-    report = run(a.output, a.mode)
+    report = run(a.output)
     print(
         json.dumps(
             {

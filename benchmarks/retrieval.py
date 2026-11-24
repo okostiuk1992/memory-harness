@@ -1,14 +1,19 @@
-"""Check retrieval on museum contracts without invoking Codex or training the policy."""
+"""Check retrieval on museum contracts without invoking Codex or training the policy.
+
+The check runs the frozen configuration without the worker, so the vector fallback never
+runs and the result does not depend on the embedder.
+"""
 
 import argparse
 import hashlib
 import json
+import os
 import tempfile
 from pathlib import Path
 
 from project_memory import catalog, policy, store
 from project_memory.cli import context
-from project_memory.store import Store, git
+from project_memory.store import MODE, Store, git
 
 
 RULES = [
@@ -77,8 +82,8 @@ CASES = [
 ]
 
 
-def evaluate(folder, mode):
-    root = folder / mode
+def evaluate(folder):
+    root = folder / MODE
     root.mkdir()
     git(root, "init", "-q")
     (root / ".memory").mkdir()
@@ -88,7 +93,7 @@ def evaluate(folder, mode):
     )
     db = Store(root, folder / "state")
     try:
-        db.start("owner", "Publish museum contracts.", "fixed")
+        db.start("owner", "Publish museum contracts.")
         for index, (scope, claim, example) in enumerate(RULES, 1):
             mid = db.submit("owner", claim, "Museum contract.", [scope], "rule")["id"]
             assert mid == index
@@ -101,7 +106,7 @@ def evaluate(folder, mode):
             )
         rows = []
         for name, queries, expected in CASES:
-            labels = db.start(name, queries[0], mode)
+            labels = db.start(name, queries[0])
             events = [db.recall(name, query, str(i)) for i, query in enumerate(queries)]
             ids = [r["id"] for r in events[-1]["records"]]
             rows.append(
@@ -127,10 +132,8 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        runs = {
-            mode: evaluate(Path(folder), mode)
-            for mode in ("fixed", "rules", "laya", "domain")
-        }
+        os.environ["MEMORY_SOCKET"] = str(Path(folder) / "no-worker.sock")
+        runs = {MODE: evaluate(Path(folder))}
     report = {
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "source_sha256": {

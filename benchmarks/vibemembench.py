@@ -17,51 +17,17 @@ from threading import Lock
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-import package_notes
-from longrun import environment
-from project_memory import codex, notes as project_notes
+from environment import environment
+from project_memory import codex
 from project_memory.store import Store, git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
 # The frozen configuration ships with pebbletrail.
-FROZEN = Path(project_notes.__file__).parent / "frozen-config.json"
-ARMS = (
-    "learned-keywords",
-    "hindsight",
-    "frozen",
-    "frozen-catalog",
-    "frozen-notes",
-    "off",
-    "full-history",
-    "notes",
-    "harness-notes",
-    "skill-notes",
-    "package-notes-8",
-    "package-skill",
-)
-# Phase 10: the git-notes-memory package. Both arms need --package, a clean checkout.
-PACKAGE_ARMS = ("package-notes-8", "package-skill")
-PACKAGE_LIMIT = 8
-# The skill-notes arm offers this skill in the solver home and sends no memory.
-# It is the skill that pebbletrail installs. Phase 9 used an equal copy.
-NOTES_SKILL = Path(project_notes.__file__).parent / "skills/project-notes"
-# The frozen-catalog arm reads <catalogs>/<case>/domains.json. build_catalog.py generates
-# each catalog from the base checkout, and no person reviews it.
-CATALOG_FILE = "domains.json"
-DEFAULT_ARMS = ("learned-keywords", "hindsight")
-# The full-history arm sends every record. This cap stands for the model input limit.
-FULL_HISTORY_BYTES = 200_000
-POLICY = {
-    "MEMORY_CLASSIFIER": "rules",
-    "MEMORY_ADAPTIVE_INITIAL": "learned",
-    "MEMORY_ADAPTIVE_POLICY": "ucb",
-    "MEMORY_RECALL_TOKEN_BUDGET": "2048",
-    "MEMORY_RETRIEVAL": "lexical",
-    "MEMORY_VECTOR_GUARD": "off",
-    # The Phase 9 attempts used the old rule. Phase 10 reuses them, so keep it here.
-    # The frozen arms read their rule from the frozen configuration instead.
-    "MEMORY_INITIAL_SKIP": "learned",
-}
+FROZEN = Path(codex.__file__).parent / "frozen-config.json"
+# The frozen configuration of pebbletrail, Hindsight, and no memory. Reports of earlier
+# runs also name arms that pebbletrail no longer supports.
+ARMS = ("hindsight", "frozen", "off")
+DEFAULT_ARMS = ("frozen", "hindsight")
 BUDGET = {
     "memory_utf8_bytes": 2048,
     "target_lookups": 1,
@@ -192,27 +158,14 @@ def solver_prompt(problem: str, context: str) -> str:
 
 
 def frozen_policy() -> dict[str, str]:
-    """Return the settings of the frozen configuration and the shared recall budget."""
-    settings = read_json(FROZEN)["settings"]
+    """Return the settings of the frozen configuration and its recall budget."""
+    frozen = read_json(FROZEN)
     return {
-        **{k: v for k, v in settings.items() if k != "MEMORY_MODE"},
-        "MEMORY_RECALL_TOKEN_BUDGET": POLICY["MEMORY_RECALL_TOKEN_BUDGET"],
-        # The 2026-11-21 freeze predates the setting, so it used the old rule. Later
-        # freezes record the rule.
-        "MEMORY_INITIAL_SKIP": settings.get("MEMORY_INITIAL_SKIP", "learned"),
+        **{k: v for k, v in frozen["settings"].items() if k != "MEMORY_MODE"},
+        "MEMORY_RECALL_TOKEN_BUDGET": str(
+            frozen["defaults_in_use"]["MEMORY_RECALL_TOKEN_BUDGET"]
+        ),
     }
-
-
-def notes(records: list[dict]) -> list[str]:
-    """Write a notes file from the history: one line per area, newest work first."""
-    by_area: dict[str, list[str]] = {}
-    for record in sorted(records, key=lambda r: r["merged_at"], reverse=True):
-        areas = sorted({f.split("/")[0] for f in record["files"]}) or ["project"]
-        for area in areas:
-            by_area.setdefault(area, []).append(
-                f"{record['title']} (PR {record['id']})"
-            )
-    return [f"{area}: " + "; ".join(items) for area, items in sorted(by_area.items())]
 
 
 def routing(db: sqlite3.Connection) -> dict:
@@ -238,7 +191,7 @@ def learned_recall(
     state: Path,
     records: list[dict],
     query: str,
-    policy: dict[str, str] = POLICY,
+    policy: dict[str, str],
 ) -> dict:
     start = time.monotonic()
     with POLICY_LOCK, environment(policy):
@@ -247,7 +200,7 @@ def learned_recall(
         ids = {}
         for record in records:
             task = f"history-{record['id']}"
-            store.start(task, record["title"], "domain")
+            store.start(task, record["title"])
             memory = store.submit(task, record["text"], record["proof"])
             store.edit(memory["id"], "verify", record["proof"])
             ids[record["id"]] = memory["id"]
@@ -259,7 +212,7 @@ def learned_recall(
             ]
             for index, example in enumerate(example_queries):
                 task = f"warmup-{record['id']}-{index}"
-                store.start(task, example, "domain")
+                store.start(task, example)
                 found = store.recall(task, example, "initial")
                 success = any(
                     item["id"] == ids[record["id"]] for item in found["records"]
@@ -267,7 +220,7 @@ def learned_recall(
                 store.outcome(task, success, record["proof"])
                 warmups += 1
         prep_time = time.monotonic() - start
-        store.start("target", query, "domain")
+        store.start("target", query)
         start = time.monotonic()
         result = store.recall("target", query, "initial")
         elapsed = time.monotonic() - start
@@ -517,44 +470,24 @@ def run(args: argparse.Namespace) -> None:
     unknown = sorted(set(ranges) - set(arms))
     if unknown:
         raise ValueError(f"Name these arms in --arms too: {', '.join(unknown)}.")
-    uses_frozen = bool({"frozen", "frozen-catalog", "frozen-notes"} & set(arms))
-    frozen = frozen_policy() if uses_frozen else None
+    frozen = frozen_policy() if "frozen" in arms else None
     manifest = read_json(args.manifest)
-    if "frozen-catalog" in arms:
-        if args.catalogs is None:
-            raise ValueError("Name the catalog folder for the frozen-catalog arm.")
-        missing = [
-            pin["instance_id"]
-            for pin in manifest["cases"]
-            if not (args.catalogs / pin["instance_id"] / CATALOG_FILE).is_file()
-        ]
-        if missing:
-            raise ValueError(f"No generated catalog for {', '.join(missing)}.")
-    package = None
-    if set(PACKAGE_ARMS) & set(arms):
-        if args.package is None:
-            raise ValueError("Name the git-notes-memory checkout for the package arms.")
-        package = package_notes.checkout(args.package)
     args.output.mkdir(parents=True)
-    package_skill = (
-        package_notes.install_skill(args.package, args.output / "package-home")
-        if "package-skill" in arms
-        else None
-    )
     verifier_dir = args.output / "verifier"
     stage_verifier(args.upstream, verifier_dir)
     report = {
         "arms": list(arms),
         "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
         "frozen": read_json(FROZEN) if frozen else None,
-        "catalogs": str(args.catalogs) if "frozen-catalog" in arms else None,
-        "package": package,
+        # Earlier runs could name generated catalogs and a notes package.
+        "catalogs": None,
+        "package": None,
         "id": uuid.uuid4().hex[:10],
         "dataset": manifest,
         "budget": BUDGET,
         "model": codex.MODEL,
         "hindsight": args.hindsight_version,
-        "policy": POLICY,
+        "policy": frozen,
         "upstream_revision": UPSTREAM_REVISION,
         "parallel_cases": args.jobs,
         # Runs before this field used the user's CODEX_HOME and global instructions.
@@ -619,66 +552,12 @@ def run(args: argparse.Namespace) -> None:
             try:
                 row["status"] = "memory-error"
                 cap = BUDGET["memory_utf8_bytes"]
-                if arm == "learned-keywords":
-                    memory = learned_recall(base, cell / "store", history, query)
-                elif arm == "frozen":
+                if arm == "frozen":
                     memory = learned_recall(
                         base, cell / "store", history, query, frozen
                     )
-                elif arm == "frozen-catalog":
-                    path = (args.catalogs / name / CATALOG_FILE).resolve()
-                    # An absolute path keeps the catalog out of the base and the solver copy.
-                    policy = {**frozen, "MEMORY_CATALOG": str(path)}
-                    memory = learned_recall(
-                        base, cell / "store", history, query, policy
-                    )
-                    memory["catalog_sha256"] = hashlib.sha256(
-                        path.read_bytes()
-                    ).hexdigest()
-                elif arm == "frozen-notes":
-                    # The verified recall comes first. The notes fill the rest of the budget.
-                    memory = learned_recall(
-                        base, cell / "store", history, query, frozen
-                    )
-                    memory["recalled_records"] = len(memory["records"])
-                    memory["records"] = memory["records"] + notes(history)
                 elif arm == "off":
                     memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
-                elif arm == "full-history":
-                    memory = {
-                        "records": [r["text"] for r in history],
-                        "prepare_seconds": 0,
-                        "recall_seconds": 0,
-                    }
-                    cap = FULL_HISTORY_BYTES
-                elif arm == "harness-notes":
-                    # The harness builds the notes from the git history of the base.
-                    start = time.monotonic()
-                    picked = project_notes.select(project_notes.history(base), query)
-                    memory = {
-                        "records": project_notes.lines(picked),
-                        "commits": [c.ref for c in picked],
-                        "prepare_seconds": 0,
-                        "recall_seconds": round(time.monotonic() - start, 3),
-                    }
-                elif arm == "package-notes-8":
-                    # The harness runs the notes script of the package with 8 commits.
-                    start = time.monotonic()
-                    memory = {
-                        **package_notes.package_records(
-                            args.package, base, query, PACKAGE_LIMIT
-                        ),
-                        "prepare_seconds": 0,
-                        "recall_seconds": round(time.monotonic() - start, 3),
-                    }
-                elif arm in ("skill-notes", "package-skill"):
-                    memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
-                elif arm == "notes":
-                    memory = {
-                        "records": notes(history),
-                        "prepare_seconds": 0,
-                        "recall_seconds": 0,
-                    }
                 else:
                     bank = f"vmb-{report['id']}-{index}"
                     timestamp = datetime.fromisoformat(spec["created_at"] + "+00:00")
@@ -693,11 +572,7 @@ def run(args: argparse.Namespace) -> None:
                 )
                 (cell / "context.txt").write_text(context)
                 row["status"] = "solver-error"
-                skills = {
-                    "skill-notes": (NOTES_SKILL,),
-                    "package-skill": (package_skill,),
-                }.get(arm, ())
-                row.update(solve(base, cell, query, context, BUDGET, skills))
+                row.update(solve(base, cell, query, context, BUDGET))
                 patch = (cell / "prediction.diff").read_text()
                 if not patch.strip():
                     row["status"] = "empty-patch"
@@ -774,16 +649,6 @@ def main() -> None:
         default=[],
         metavar="ARM=FIRST-LAST",
         help="The attempt numbers of an arm. Each arm runs attempt 1 by default.",
-    )
-    compare.add_argument(
-        "--catalogs",
-        type=lambda value: Path(value).resolve(),
-        help="Generated catalogs, one folder per case, for the frozen-catalog arm.",
-    )
-    compare.add_argument(
-        "--package",
-        type=lambda value: Path(value).resolve(),
-        help="A clean git-notes-memory checkout, for the package arms.",
     )
     args = parser.parse_args()
     if args.command == "prepare":

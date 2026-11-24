@@ -11,7 +11,7 @@ from pathlib import Path
 
 from project_memory import catalog, cli, codex, policy, store
 from project_memory.codex import MODEL, binary, task
-from project_memory.store import Store, git
+from project_memory.store import MODE, Store, git
 
 RULES = [
     (
@@ -155,7 +155,7 @@ PRINT_CHECKS = {
 }
 
 
-def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
+def evaluate(root, suite="print", *, run_task=task):
     rules, cases, checks, module = (
         (PRINT_RULES, PRINT_CASES, PRINT_CHECKS, "press.py")
         if suite == "print"
@@ -191,7 +191,7 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
         "Seed fixture",
     )
     db = Store(repo)
-    db.start("contracts", "Load the supplied project contracts.", "fixed")
+    db.start("contracts", "Load the supplied project contracts.")
     ids = []
     for scope, claim, example in rules:
         record = db.submit(
@@ -199,22 +199,20 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
             claim,
             "Fixture owner contract.",
             [scope],
-            "decision" if legacy else "rule",
+            "rule",
         )
-        args = {} if legacy else {"example": example}
         db.edit(
             record["id"],
             "verify",
             "Fixture owner confirmed the contract and its boundary case.",
-            **args,
+            example=example,
         )
         ids.append(record["id"])
     rows = []
     manifest = {
         "model": MODEL,
         "suite": suite,
-        "mode": mode,
-        "legacy": legacy,
+        "mode": MODE,
         "codex": subprocess.check_output([binary(), "--version"], text=True).strip(),
         "source_sha256": {
             m.__name__: hashlib.sha256(
@@ -230,7 +228,7 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
         path = root / key
         git(repo, "worktree", "add", "--detach", str(path), "HEAD")
         trace = root / (key + ".jsonl")
-        r = run_task(path, prompt, key, mode, trace)
+        r = run_task(path, prompt, key, trace=trace)
         call, expected = checks[key]
         # Evaluate the independent oracle in a fresh Python process.
         check = f"import runpy\nglobals().update(runpy.run_path({module!r}))\nfor n in range(211):\n value={call}\n expected=({expected})\n assert type(value) is type(expected) and value==expected\n if isinstance(value,tuple): assert all(type(a) is type(b) for a,b in zip(value,expected))"
@@ -245,8 +243,7 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
         )
         usage = r["usage"]
         cost = usage["input_tokens"] - usage["cached_input_tokens"]
-        args = {} if legacy else {"uncached_tokens": cost}
-        db.outcome(key, passed, "Independent verifier evaluated 211 inputs.", **args)
+        db.outcome(key, passed, "Independent verifier evaluated 211 inputs.", cost)
         events = [
             json.loads(x[0])
             for x in db.db.execute(
@@ -259,12 +256,8 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
                 "passed": passed,
                 "expected_ids": [ids[i] for i in indices],
                 "initial_ids": r["recalled"],
-                "initial_context_bytes": len(cli.context(events[0]).encode())
-                if mode != "off"
-                else 0,
-                "initial_context_chars": len(cli.context(events[0]))
-                if mode != "off"
-                else 0,
+                "initial_context_bytes": len(cli.context(events[0]).encode()),
+                "initial_context_chars": len(cli.context(events[0])),
                 "recall_calls_after_start": len(events) - 1,
                 "labels": r["labels"],
                 "usage": usage,
@@ -274,20 +267,12 @@ def evaluate(root, mode, legacy=False, suite="print", *, run_task=task):
             }
         )
         (root / "report.json").write_text(json.dumps(manifest, indent=2))
-        print(mode, key, passed, cost, flush=True)
+        print(MODE, key, passed, cost, flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--suite", choices=("print", "dispatch"), default="print")
-    parser.add_argument(
-        "--mode", choices=("fixed", "rules", "laya", "domain"), required=True
-    )
-    parser.add_argument(
-        "--legacy",
-        action="store_true",
-        help="Run with an installed version that predates verified examples and token metering.",
-    )
     a = parser.parse_args()
-    evaluate(a.output.resolve(), a.mode, a.legacy, a.suite)
+    evaluate(a.output.resolve(), a.suite)

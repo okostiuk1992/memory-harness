@@ -15,7 +15,7 @@ For a substantial change, trace the affected entry points and their callers befo
 Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
 Use the Python version in `.python-version` and the Poetry version specified in `pyproject.toml`.
 Run `make setup` to install the locked development environment.
-Run `make setup EXTRAS=laya` for checks that use the Laya classifier.
+Install and start the worker in `../pebbletrail` for checks that need embeddings.
 Run `make lock` after changing dependency requirements. Review and include the resulting `poetry.lock` changes.
 After validation, use the read-only `reviewer` role when delegation is authorized.
 Confirm each finding against the source. Rerun affected checks after a fix.
@@ -41,10 +41,10 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 - For changed persistence or state transitions, cover relevant older stores, retries, partial failures, and project isolation.
 - Keep new checks reachable through an existing Make target or a documented evaluation command.
 - For retrieval changes, run `make eval-retrieval` and compare missing and extra records. Use `make docker-eval` for the Linux check.
-- For classifier changes, check model output, keyword output, and fallback separately. Use the held-out suite in the README for Laya comparisons.
+- For a pebbletrail change, run `make live-deliveries` and `make screen-built` before and after the change. Compare the delivered records.
 - For benchmark changes, run the affected evaluation with temporary stores. Use matching fixtures and budgets when comparing versions.
-- Report accuracy, uncached input per verified success, and repeat searches when comparing live retrieval policies. Identify simulated results as simulations.
-- For live verification of the Codex integration, run `checks/readiness.py` with the affected mode and a fresh output directory.
+- Report accuracy, uncached input per verified success, and repeat searches when comparing live runs. Identify simulated results as simulations.
+- For live verification of the Codex integration, run `checks/readiness.py` with a fresh output directory.
 - Diagnose failures and rerun the original check after a fix. Report baseline failures and checks that could not run.
 
 ## Writing

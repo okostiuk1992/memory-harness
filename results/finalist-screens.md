@@ -27,3 +27,46 @@ On the seed 2026 test split, `gte-small` won 9 queries and lost 2. On the seed 2
 The current `minilm-l6` guarded arm scores 79.7% on the seed 2026 test split, against 78.8% in the earlier ledger entry. The parent-domain fix of 2026-11-22 explains the change.
 
 Result: no change. The project selects on dev and confirms on a fresh seed. `gte-small` loses on the seed 2026 dev split and gains nothing on the seed 2027 test split. Only one of the four splits shows a gain with an interval above zero.
+
+## 2. More records per lookup on sde-bench
+
+Question: does the finalist find more project decisions when it sends more or smaller records?
+
+On sde-bench, the finalist sent one record per task. One conversation part fills most of the 2,048-byte budget. This screen changed the record size, the budget, and the depth of the first lookup. It ran offline on all 61 tasks, with one lookup that uses the bug report and no agent.
+
+- Command: `benchmarks/sdebench_retrieval.py`, from the runner checkout. The README section "External sde-bench comparison" shows it.
+- Settings: `SDEBENCH_RECORD_CHARS`, `SDEBENCH_RECALL_BYTES`, and `SDEBENCH_INITIAL` in `benchmarks/sdebench_store.py`. Each default keeps the frozen behavior.
+- Worker: none, as in the sde-bench plan. `MEMORY_SOCKET` named an absent socket.
+- Hit: the lookup delivers a record of the decision document.
+- Decision delivered: the delivered text holds at least 0.8 of the informative words of the task's `policy`, relative to the whole decision document.
+
+| Arm | Record size | Budget | First lookup | Records per task | Bytes per task | Hit | Decision delivered |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Frozen | 2,000 | 2,048 | learned | 1.00 | 1,134 | 58 | 39 |
+| Larger budget | 2,000 | 8,192 | learned | 1.00 | 1,134 | 58 | 39 |
+| Smaller records | 1,000 | 2,048 | learned | 1.00 | 751 | 59 | 34 |
+| Smaller records, larger budget | 1,000 | 8,192 | learned | 1.00 | 751 | 59 | 34 |
+| Smallest records | 500 | 2,048 | learned | 1.00 | 392 | 60 | 17 |
+| Three records | 2,000 | 2,048 | three | 1.77 | 1,729 | 58 | 42 |
+| Three records, larger budget | 2,000 | 8,192 | three | 1.77 | 1,729 | 58 | 42 |
+| BM25, the runner's baseline | | | top 10 | 10.00 | 19,625 | 60 | 59 |
+
+Decision delivered, by source:
+
+| Arm | History, 28 | Conversation, 27 | Amended conversation, 6 |
+|---|---:|---:|---:|
+| Frozen | 25 | 12 | 2 |
+| Smaller records, 1,000 | 26 | 7 | 1 |
+| Three records | 25 | 12 | 5 |
+| BM25 | 27 | 26 | 6 |
+
+Paired against the frozen arm, three records delivered the decision on 3 more tasks and on none fewer (95% interval 0 to +7 tasks). Records of 500 characters delivered it on 22 fewer tasks (−30 to −14).
+
+Findings:
+
+- The budget does not limit the finalist. With the learned first lookup, every arm sent exactly one record, also with 8,192 bytes.
+- Smaller records find the decision document more often, but they cut the decision apart. The delivered text holds less of it.
+- Three records gain only on amended conversations, where a later conversation changes the decision.
+- On conversations, the finalist delivers the decision on 12 of 27 tasks, and BM25 with ten records on 26. On most conversation tasks, the decisive turns are not in the finalist's first records. This screen did not measure where the ranking puts them.
+
+Result: no change to the frozen configuration. A larger budget alone does nothing. Three records give a small gain within the budget. Better conversation recall needs a change to the ranking, not to the budget.

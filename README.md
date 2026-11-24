@@ -521,6 +521,13 @@ uv run amb run --dataset sdebench --split boltons --mode coding --memory project
 
 `SDE_CODEX_SUBSCRIPTION=1` copies `~/.codex/auth.json` into each agent container. A ChatGPT login cannot use `gpt-5.4-mini`, the runner default. `amb run` checks for a Gemini key in every mode, but coding mode does not call Gemini. Set `SDE_TASK_FILTER` to a comma-separated list such as `=boltons-budget,=boltons-budget-history` to run a subset.
 
+To screen retrieval without an agent, run `benchmarks/sdebench_retrieval.py` from the runner checkout. Each `--arm NAME=CHARS:BYTES` sets the record size and the recall budget, and `:three` sends up to three records on the first lookup.
+
+```sh
+uv run python ../../../benchmarks/sdebench_retrieval.py ../screen/retrieval.json \
+  --arm frozen=2000:2048 --arm three=2000:2048:three --provider bm25
+```
+
 For the generic Hindsight arm, use `--memory hindsight-http` with `HINDSIGHT_HTTP_URL`. Set `AMB_RECALL_MAX_TOKENS=300` and `AMB_RECALL_MAX_CHUNK_TOKENS=0` to return about 2,048 bytes. Hindsight extracts each 241-document task corpus with its model. In the pilot, one task used about 1.1 million input tokens and 143,000 output tokens.
 
 ### Repeated runs

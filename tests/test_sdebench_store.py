@@ -110,6 +110,48 @@ class StoreTests(unittest.TestCase):
         found = self.run_helper("recall", folder, {"query": "old note about tariffs"})
         self.assertNotIn("a", found["sources"])
 
+    def test_screen_settings_change_the_record_size_and_the_budget(self):
+        folder = self.base / "task-1"
+        turns = "\n".join(f"Developer: rate rule {i} " + "x" * 300 for i in range(6))
+        document = {"id": "task-1:chat0", "content": turns}
+        with patch.dict(
+            os.environ,
+            {"SDEBENCH_RECORD_CHARS": "400", "SDEBENCH_RECALL_BYTES": "4096"},
+        ):
+            stored = self.run_helper("ingest", folder, {"documents": [document]})
+            self.assertEqual(stored["records"], 6)
+            self.assertEqual(sde.store_policy()["MEMORY_RECALL_TOKEN_BUDGET"], "4096")
+        with patch.dict(os.environ, {"SDEBENCH_INITIAL": "three"}):
+            self.assertEqual(sde.store_policy()["MEMORY_ADAPTIVE_INITIAL"], "three")
+        self.assertEqual(sde.store_policy(), sde.frozen_policy())
+        self.assertEqual(sde.record_chars(), sde.RECORD_CHARS)
+
+    def test_invalid_screen_settings_fail_before_any_store(self):
+        folder = self.base / "task-1"
+        for name, value in (
+            ("SDEBENCH_RECORD_CHARS", "2001"),
+            ("SDEBENCH_RECORD_CHARS", "0"),
+            ("SDEBENCH_RECALL_BYTES", "many"),
+            ("SDEBENCH_INITIAL", "fixed"),
+        ):
+            with self.subTest(name=name, value=value):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(BENCHMARKS / "sdebench_store.py"),
+                        "ingest",
+                        str(folder),
+                    ],
+                    input=json.dumps({"documents": []}),
+                    capture_output=True,
+                    text=True,
+                    cwd=BENCHMARKS,
+                    env={**os.environ, name: value},
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(name, result.stderr)
+                self.assertFalse(folder.exists())
+
     def test_invalid_requests_fail_without_a_store(self):
         folder = self.base / "task-1"
         result = subprocess.run(

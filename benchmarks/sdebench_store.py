@@ -9,10 +9,17 @@ this project and exchanges JSON on standard input and output.
 
 FOLDER holds one task: an empty Git repository in `repo` and the store in `state`.
 The store uses the frozen guarded configuration, like the frozen VibeMemBench arm.
+
+Two settings exist for screens. Each default keeps the frozen behavior.
+
+- `SDEBENCH_RECORD_CHARS`: the largest record, from 1 to 2,000 characters. Default 2,000.
+- `SDEBENCH_RECALL_BYTES`: the recall budget in bytes. Default: the frozen 2,048 bytes.
+- `SDEBENCH_INITIAL`: the first lookup, `learned` or `three`. Default: the frozen `learned`.
 """
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -65,6 +72,42 @@ def parts(text: str, limit: int = RECORD_CHARS) -> list[str]:
     return chunks
 
 
+def positive_setting(name: str, default: int, highest: int | None = None) -> int:
+    """Read a positive integer setting from the environment."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    if not raw.isdigit() or int(raw) < 1:
+        raise ValueError(f"{name} must be a positive integer.")
+    value = int(raw)
+    if highest is not None and value > highest:
+        raise ValueError(f"{name} must be at most {highest}.")
+    return value
+
+
+def record_chars() -> int:
+    return positive_setting("SDEBENCH_RECORD_CHARS", RECORD_CHARS, RECORD_CHARS)
+
+
+def store_policy() -> dict[str, str]:
+    """Return the frozen settings with the screen's recall budget, when one is set."""
+    policy = frozen_policy()
+    budget = positive_setting(
+        "SDEBENCH_RECALL_BYTES", int(policy["MEMORY_RECALL_TOKEN_BUDGET"])
+    )
+    initial = (
+        os.environ.get("SDEBENCH_INITIAL", "").strip()
+        or policy["MEMORY_ADAPTIVE_INITIAL"]
+    )
+    if initial not in ("learned", "three"):
+        raise ValueError("SDEBENCH_INITIAL must be learned or three.")
+    return {
+        **policy,
+        "MEMORY_RECALL_TOKEN_BUDGET": str(budget),
+        "MEMORY_ADAPTIVE_INITIAL": initial,
+    }
+
+
 def task_paths(folder: Path) -> tuple[Path, Path]:
     return folder / "repo", folder / "state"
 
@@ -77,13 +120,14 @@ def ingest(folder: Path, documents: list[dict]) -> dict[str, int]:
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
 
     records = 0
-    with environment(frozen_policy()):
+    limit = record_chars()
+    with environment(store_policy()):
         store = Store(repo, state)
         with closing(store.db):
             store.start(CORPUS_TASK, "sde-bench task corpus", "domain")
             for document in documents:
                 evidence = EVIDENCE.format(id=document["id"])
-                for text in parts(document["content"]):
+                for text in parts(document["content"], limit):
                     memory = store.submit(CORPUS_TASK, text, evidence, kind=KIND)
                     store.edit(memory["id"], "verify", evidence)
                     records += 1
@@ -96,7 +140,7 @@ def recall(folder: Path, query: str) -> dict[str, object]:
     if not repo.is_dir():
         raise ValueError(f"No store for this task: {folder}")
 
-    with environment(frozen_policy()):
+    with environment(store_policy()):
         store = Store(repo, state)
         with closing(store.db):
             store.start(TARGET_TASK, query, "domain")
@@ -123,6 +167,11 @@ def main() -> None:
     parser.add_argument("command", choices=("ingest", "recall"))
     parser.add_argument("folder", type=Path)
     args = parser.parse_args()
+    try:
+        record_chars()
+        store_policy()
+    except ValueError as exc:
+        parser.error(str(exc))
     request = json.load(sys.stdin)
     if args.command == "ingest":
         documents = request.get("documents")

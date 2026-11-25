@@ -233,5 +233,9 @@ Before T1 and T2:
 
 ### Code change
 
-Add the `--solver-seconds` and `--uncached-limit` options to `benchmarks/vibemembench.py`. Write both values into the report, and keep the current values as the defaults.
-Add the scoring against the official limits to the summary. Keep the fields and the order of the earlier reports.
+Done on 2026-11-25.
+
+- `benchmarks/vibemembench.py run` takes `--solver-seconds` and `--uncached-limit`. The defaults stay 240 seconds and 80,000 tokens. The report records both values in `budget`.
+- Each new `comparison.json` adds `summary_at_official_limits` after `summary`. It is `null` when the run used lower limits than the official ones.
+- `benchmarks/stage_a_summary.py` scores each pooled run at the official limits by default. With the same two options, it pools at wider limits for the A2 question. It refuses a run with lower limits than the requested ones.
+- The four recorded pooled summaries do not change.

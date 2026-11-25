@@ -12,12 +12,16 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from memory_harness.live.domain.vibemembench import (
+    BUDGET,
+    TIMEOUT_ERROR,
     UPSTREAM_REVISION,
     attempt_folder,
     attempt_label,
     collect_context,
+    limited_row,
     outcomes,
     schedule,
+    within_run_limits,
 )
 from memory_harness.live.infrastructure.checkouts import (
     docker_image_id,
@@ -73,6 +77,17 @@ def check_settings(settings: ComparisonSettings, endpoint: str) -> None:
         raise ValueError(f"Name these arms in --arms too: {', '.join(unknown)}.")
 
 
+def official_outcomes(
+    results: list[dict[str, Any]], budget: dict[str, Any]
+) -> dict[str, dict[str, Any]] | None:
+    """Score the results at the official limits. A run with lower limits cannot show them."""
+    seconds = BUDGET["solver_seconds"]
+    tokens = BUDGET["solver_uncached_input_tokens"]
+    if not within_run_limits(budget, seconds, tokens):
+        return None
+    return outcomes([limited_row(row, seconds, tokens) for row in results])
+
+
 def run_vibemembench_comparison(
     settings: ComparisonSettings, progress: Callable[[str], None]
 ) -> None:
@@ -114,6 +129,9 @@ def run_vibemembench_comparison(
 
     def write_report() -> None:
         report["summary"] = outcomes(report["results"])
+        report["summary_at_official_limits"] = official_outcomes(
+            report["results"], settings.budget
+        )
         replace_json(settings.output / "comparison.json", report)
 
     def add_row(row: dict[str, Any]) -> None:
@@ -171,7 +189,7 @@ def run_vibemembench_comparison(
             except subprocess.TimeoutExpired:
                 row.update(
                     status="solver-timeout",
-                    error="Codex reached the solver time limit.",
+                    error=TIMEOUT_ERROR,
                 )
             except ARM_FAILURES as exc:
                 row["error"] = str(exc)

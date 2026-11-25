@@ -13,7 +13,11 @@ import statistics
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, TypedDict
 
-from memory_harness.live.domain.vibemembench import BUDGET
+from memory_harness.live.domain.vibemembench import (
+    BUDGET,
+    limited_row,
+    within_run_limits,
+)
 from memory_harness.reporting.domain.bootstrap import (
     Trial,
     difference,
@@ -44,6 +48,8 @@ class StageARun(TypedDict):
 
     # The run folder, as the summary shows it.
     source: str
+    # The solver limits of the run. A pooled summary can score it at these or lower.
+    budget: dict[str, Any]
     gold: dict[str, dict[str, Any]]
     results: list[dict[str, Any]]
 
@@ -61,7 +67,9 @@ def resolved(verdict: Mapping[str, Any]) -> bool:
     )
 
 
-def outcome(row: Mapping[str, Any]) -> dict[str, Any]:
+def outcome(
+    row: Mapping[str, Any], solver_seconds: int = BUDGET["solver_seconds"]
+) -> dict[str, Any]:
     """Rescore one arm result. Keep the recorded status when no verdict exists."""
     verdict = row.get("verdict")
     status = row["status"]
@@ -85,7 +93,7 @@ def outcome(row: Mapping[str, Any]) -> dict[str, Any]:
         # A timed-out solver ran for the whole limit.
         "seconds": row.get("seconds")
         if "usage" in row
-        else (BUDGET["solver_seconds"] if status == "solver-timeout" else None),
+        else (solver_seconds if status == "solver-timeout" else None),
         "memory_utf8_bytes": row.get("memory_utf8_bytes"),
         # The target lookup only. Preparation runs once for a project's history.
         "lookup_seconds": (row.get("memory") or {}).get("recall_seconds"),
@@ -98,12 +106,25 @@ def attempt_folder(arm: str, attempt: int) -> str:
 
 
 def collect(
-    runs: Sequence[StageARun], stored_routing: StoredRouting
+    runs: Sequence[StageARun],
+    stored_routing: StoredRouting,
+    solver_seconds: int = BUDGET["solver_seconds"],
+    uncached_limit: int = BUDGET["solver_uncached_input_tokens"],
 ) -> tuple[Attempts, dict[str, dict[str, Any]]]:
-    """Return the attempts by (case, arm) and the gold result of each case."""
+    """Return the attempts by (case, arm) at the given limits, and the gold result of each case.
+
+    A run with wider limits is scored again at these limits. A run with lower limits cannot
+    show them, so it stops the summary.
+    """
     results: Attempts = {}
     gold: dict[str, dict[str, Any]] = {}
     for run in runs:
+        if not within_run_limits(run["budget"], solver_seconds, uncached_limit):
+            raise ValueError(
+                f"{run['source']} used lower solver limits than {solver_seconds} seconds "
+                f"and {uncached_limit} uncached input tokens."
+            )
+
         for name, check in run["gold"].items():
             ok = check.get("status") != "verifier-timeout" and resolved(check)
             previous = gold.get(name)
@@ -119,7 +140,9 @@ def collect(
         for row in run["results"]:
             if row["status"] == "gold-blocked":
                 continue
-            result = outcome(row)
+            result = outcome(
+                limited_row(row, solver_seconds, uncached_limit), solver_seconds
+            )
             attempts = results.setdefault((row["case"], row["arm"]), [])
             if any(r["attempt"] == result["attempt"] for r in attempts):
                 raise ValueError(
@@ -315,6 +338,7 @@ def summarize_attempts(
     arms: Sequence[str] | None,
     all_attempts: bool,
     pairs: Sequence[tuple[str, str]] | None,
+    budget: Mapping[str, Any] = BUDGET,
 ) -> dict[str, Any]:
     """Return the summary of the collected attempts, with seeded intervals."""
     rng = random.Random(seed)
@@ -340,7 +364,7 @@ def summarize_attempts(
         "sources": sorted(sources),
         "rule": RULE,
         "attempts": "all" if all_attempts else "first",
-        "budget": BUDGET,
+        "budget": dict(budget),
         "samples": SAMPLES,
         "seed": seed,
         "arms": present,

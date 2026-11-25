@@ -15,8 +15,16 @@ STORE_GLOB = "store/*/store.sqlite3"
 def read_stage_a_run(path: Path) -> StageARun:
     """Read one comparison.json. Its run folder is the source of each row."""
     data = read_json_object(path)
+    budget = data.get("budget")
+    if not isinstance(budget, dict) or not isinstance(
+        budget.get("solver_seconds"), int
+    ):
+        raise ValueError(f"{path} has no solver time limit in its budget.")
+    if not isinstance(budget.get("solver_uncached_input_tokens"), int | None):
+        raise ValueError(f"{path} has an invalid uncached input limit in its budget.")
     return {
         "source": display_path(path.parent),
+        "budget": budget,
         "gold": data["gold"],
         "results": data["results"],
     }

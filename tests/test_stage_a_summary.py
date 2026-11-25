@@ -1,13 +1,19 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from memory_harness.live.domain.vibemembench import BUDGET
+from memory_harness.live.domain.vibemembench import BUDGET, solver_budget
 from memory_harness.reporting.application.stage_a_summary import (
     summarize_stage_a_runs,
 )
 from memory_harness.reporting.domain.stage_a_pooling import outcome, resolved
+from memory_harness.shared.paths import REPOSITORY_ROOT
+
+SCRIPT = REPOSITORY_ROOT / "benchmarks" / "stage_a_summary.py"
+WIDE = solver_budget(600, 200_000)
 
 
 def verdict(passed_match: bool, exit_code: int = 0, error: str = "") -> dict:
@@ -27,11 +33,31 @@ def row(case: str, arm: str, status: str, tokens: int | None = 50, **extra) -> d
     return out
 
 
-def write(folder: Path, name: str, gold: dict, results: list[dict]) -> Path:
+def write(
+    folder: Path, name: str, gold: dict, results: list[dict], budget: dict = BUDGET
+) -> Path:
     path = folder / name / "comparison.json"
     path.parent.mkdir(parents=True)
-    path.write_text(json.dumps({"gold": gold, "results": results}))
+    path.write_text(json.dumps({"budget": budget, "gold": gold, "results": results}))
     return path
+
+
+def wide_run(folder: Path) -> Path:
+    """Write a run with the wider limits. Case a is slow, b is costly, and c is cheap."""
+    return write(
+        folder,
+        "vibemembench-wide",
+        {name: verdict(True) | {"status": "verified"} for name in "abc"},
+        [
+            row("a", "off", "verified", verdict=verdict(True), seconds=300.0),
+            row("b", "off", "verified", tokens=90_000, verdict=verdict(True)),
+            row("c", "off", "verified", verdict=verdict(True)),
+            row("a", "notes", "solver-timeout", tokens=None),
+            row("b", "notes", "verified", verdict=verdict(True)),
+            row("c", "notes", "verified", verdict=verdict(True)),
+        ],
+        WIDE,
+    )
 
 
 class StageASummaryTests(unittest.TestCase):
@@ -56,6 +82,71 @@ class StageASummaryTests(unittest.TestCase):
         timeout = outcome(row("a", "off", "solver-timeout", tokens=None))
         self.assertFalse(timeout["completed"])
         self.assertEqual(timeout["seconds"], BUDGET["solver_seconds"])
+
+    def test_a_wide_run_is_scored_again_at_the_official_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = summarize_stage_a_runs([wide_run(Path(folder))])
+            self.assertEqual(summary["budget"], BUDGET)
+            off = summary["cases"]
+            # A turn of 300 seconds would have stopped at 240 seconds, with no usage.
+            self.assertEqual(off["a"]["off"]["status"], "solver-timeout")
+            self.assertEqual(off["a"]["off"]["seconds"], BUDGET["solver_seconds"])
+            self.assertIsNone(off["a"]["off"]["uncached_input_tokens"])
+            # The token limit is checked after the turn, so the verdict stays.
+            self.assertEqual(off["b"]["off"]["status"], "budget-exceeded")
+            self.assertTrue(off["b"]["off"]["passed_any_cost"])
+            self.assertEqual(off["c"]["off"]["status"], "verified")
+            # A timeout at the wide limit stays a timeout.
+            self.assertEqual(off["a"]["notes"]["status"], "solver-timeout")
+            self.assertEqual(summary["summary"]["off"]["verified"], 1)
+
+    def test_a_wide_run_keeps_its_results_at_its_own_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = summarize_stage_a_runs(
+                [wide_run(Path(folder))], solver_seconds=600, uncached_limit=200_000
+            )
+            self.assertEqual(summary["budget"], WIDE)
+            self.assertEqual(summary["summary"]["off"]["verified"], 3)
+            timeout = summary["cases"]["a"]["notes"]
+            self.assertEqual(timeout["seconds"], 600)
+
+    def test_a_run_cannot_be_scored_above_its_own_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            official = write(
+                Path(folder),
+                "vibemembench-official",
+                {"a": verdict(True) | {"status": "verified"}},
+                [row("a", "off", "verified", verdict=verdict(True))],
+            )
+            with self.assertRaisesRegex(ValueError, "lower solver limits"):
+                summarize_stage_a_runs([official], solver_seconds=600)
+
+    def test_a_comparison_without_a_solver_limit_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = write(Path(folder), "vibemembench-old", {}, [], budget={})
+            with self.assertRaisesRegex(ValueError, "no solver time limit"):
+                summarize_stage_a_runs([path])
+
+    def test_the_command_line_pools_at_the_requested_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wide_run(Path(folder))
+            output = Path(folder) / "summary.json"
+            common = [sys.executable, str(SCRIPT), str(output), "--runs", folder]
+            common += ["--glob", "vibemembench-wide", "--arms", "off", "notes"]
+            run = subprocess.run(
+                [*common, "--solver-seconds", "600", "--uncached-limit", "200000"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            summary = json.loads(output.read_text())
+            self.assertEqual(summary["budget"]["solver_seconds"], 600)
+            self.assertEqual(summary["summary"]["off"]["verified"], 3)
+            run = subprocess.run(
+                [*common, "--solver-seconds", "0"], capture_output=True, text=True
+            )
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("Use a whole number of 1 or more", run.stderr)
 
     def test_a_later_run_supplies_the_arms_of_a_gold_blocked_case(self):
         with tempfile.TemporaryDirectory() as folder:

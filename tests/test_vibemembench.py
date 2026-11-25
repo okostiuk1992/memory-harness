@@ -9,10 +9,12 @@ from memory_harness.live.domain.vibemembench import (
     BUDGET,
     collect_context,
     history_records,
+    limited_row,
     outcomes,
     schedule,
     solver_budget,
 )
+from memory_harness.live.application.vibemembench_comparison import official_outcomes
 from memory_harness.live.infrastructure import hindsight
 from memory_harness.live.infrastructure.frozen_config import frozen_policy
 from memory_harness.live.infrastructure.learned_recall import learned_recall
@@ -161,6 +163,42 @@ class VibeMemBenchTests(unittest.TestCase):
         budget = comparison_settings(args).budget
         self.assertEqual(budget["solver_seconds"], 600)
         self.assertEqual(budget["solver_uncached_input_tokens"], 200_000)
+
+    def test_a_wide_run_summary_also_scores_the_official_limits(self):
+        finished = {
+            "arm": "off",
+            "status": "verified",
+            "seconds": 100.0,
+            "usage": {"input_tokens": 1},
+            "uncached_input_tokens": 50_000,
+            "budget_exceeded": False,
+            "patch_sha256": "x",
+            "verdict": {"status": "verified"},
+            "memory_utf8_bytes": 0,
+        }
+        slow = {**finished, "seconds": 300.0}
+        costly = {**finished, "uncached_input_tokens": 90_000}
+        timeout = limited_row(slow, 240, 80_000)
+        self.assertEqual(timeout["status"], "solver-timeout")
+        for field in ("seconds", "usage", "uncached_input_tokens", "verdict"):
+            self.assertNotIn(field, timeout)
+        self.assertEqual(timeout["memory_utf8_bytes"], 0)
+        over = limited_row(costly, 240, 80_000)
+        self.assertEqual(
+            (over["status"], over["budget_exceeded"]), ("budget-exceeded", True)
+        )
+        self.assertEqual(over["verdict"], {"status": "verified"})
+        self.assertEqual(limited_row(finished, 240, 80_000), finished)
+
+        rows = [finished, slow, costly]
+        official = official_outcomes(rows, solver_budget(600, 200_000))
+        assert official is not None
+        self.assertEqual(official["off"]["verified"], 1)
+        self.assertEqual(official["off"]["passed_tests_ignoring_budget"], 2)
+        self.assertEqual(outcomes(rows)["off"]["verified"], 3)
+        # A run at the official limits gets the same summary twice.
+        self.assertEqual(official_outcomes([finished], BUDGET), outcomes([finished]))
+        self.assertIsNone(official_outcomes(rows, solver_budget(120, 80_000)))
 
     def test_learned_recall_records_how_the_target_query_was_routed(self):
         import subprocess

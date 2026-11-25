@@ -1,5 +1,6 @@
 """The arms, the budget, and the scoring rules of a VibeMemBench comparison."""
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
@@ -17,6 +18,16 @@ BUDGET: dict[str, Any] = {
     "solver_uncached_input_tokens": 80_000,
     "reasoning_effort": "medium",
 }
+# The fields that a finished solver turn adds to a result, and that a timeout lacks.
+SOLVER_FIELDS = (
+    "seconds",
+    "usage",
+    "uncached_input_tokens",
+    "budget_exceeded",
+    "patch_sha256",
+    "verdict",
+)
+TIMEOUT_ERROR = "Codex reached the solver time limit."
 UPSTREAM_REVISION = "faf754671f5b850e1b4d1ff870db37a6a2480df6"
 # The container exit codes that mean the verifier itself failed.
 VERIFIER_FAILURES = (125, 126, 127)
@@ -142,6 +153,41 @@ def solver_budget(solver_seconds: int, uncached_limit: int) -> dict[str, Any]:
         "solver_seconds": solver_seconds,
         "solver_uncached_input_tokens": uncached_limit,
     }
+
+
+def within_run_limits(
+    budget: Mapping[str, Any], solver_seconds: int, uncached_limit: int
+) -> bool:
+    """Tell whether a run can show these limits. It shows its own limits and lower ones.
+
+    A budget without a token limit, as in the first runs, allows any token limit.
+    """
+    run_tokens = budget.get("solver_uncached_input_tokens")
+    return solver_seconds <= budget["solver_seconds"] and (
+        run_tokens is None or uncached_limit <= run_tokens
+    )
+
+
+def limited_row(
+    row: Mapping[str, Any], solver_seconds: int, uncached_limit: int
+) -> dict[str, Any]:
+    """Return one result as a run with these lower limits would record it.
+
+    The solver stops a turn at the time limit, so a longer turn becomes a timeout without
+    usage, patch, or verdict. The runner checks the token limit after the turn, so a
+    turn over that limit keeps its verdict and gets the budget-exceeded status.
+    """
+    seconds = row.get("seconds")
+    if seconds is not None and seconds > solver_seconds:
+        kept = {key: value for key, value in row.items() if key not in SOLVER_FIELDS}
+        return {**kept, "status": "solver-timeout", "error": TIMEOUT_ERROR}
+
+    tokens = row.get("uncached_input_tokens")
+    if tokens is None:
+        return dict(row)
+    exceeded = tokens > uncached_limit
+    status = "budget-exceeded" if exceeded else row["status"]
+    return {**row, "budget_exceeded": exceeded, "status": status}
 
 
 def parse_attempt_range(value: str) -> tuple[str, int, int]:

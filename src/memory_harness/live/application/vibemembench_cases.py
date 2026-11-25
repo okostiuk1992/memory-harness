@@ -8,6 +8,7 @@ from memory_harness.live.infrastructure.dataset import (
     fetch_pull,
     read_cached_pull,
     read_specs,
+    require_pyarrow,
 )
 from memory_harness.shared.files import file_sha256, read_json, replace_json
 
@@ -16,6 +17,9 @@ def prepare_vibemembench_cases(
     parquet: Path, destination: Path, cached_pulls: Path | None, manifest_path: Path
 ) -> None:
     """Write one file per pinned case with its dataset row and its history records."""
+    # The original command imported PyArrow first, so a missing PyArrow fails before
+    # the parquet checksum reads the whole file.
+    require_pyarrow()
     manifest = read_json(manifest_path)
     if file_sha256(parquet) != manifest["parquet_sha256"]:
         raise ValueError("The parquet checksum differs from the pinned dataset.")

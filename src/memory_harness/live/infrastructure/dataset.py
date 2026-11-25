@@ -9,6 +9,12 @@ from memory_harness.shared.files import read_json
 GITHUB_API = "https://api.github.com/repos"
 
 
+def require_pyarrow() -> None:
+    """Fail at once with ModuleNotFoundError when this Python has no PyArrow."""
+    # PyArrow is needed only to unpack the public dataset.
+    import pyarrow.parquet  # noqa: F401
+
+
 def read_specs(parquet: Path, instance_ids: list[str]) -> list[dict[str, Any]]:
     """Return the dataset rows of the named cases."""
     # PyArrow is needed only to unpack the public dataset.

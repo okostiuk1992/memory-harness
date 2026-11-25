@@ -12,12 +12,10 @@ DEFAULT_SUITE = "print"
 REPOSITORY_FOLDER = "repo"
 LEGACY_SOURCE = "def legacy_count(units):\n    return units\n"
 INITIAL_COMMIT = "Seed fixture"
-CONTRACT_TASK = "contracts"
 CONTRACT_PROMPT = "Load the supplied project contracts."
 CONTRACT_EVIDENCE = "Fixture owner contract."
 CONTRACT_VERDICT = "Fixture owner confirmed the contract and its boundary case."
 ORACLE_PROOF = "Independent verifier evaluated 211 inputs."
-RULE_KIND = "rule"
 
 
 class HeldoutCase(NamedTuple):

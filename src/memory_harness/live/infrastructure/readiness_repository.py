@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-FIXTURE_AUTHOR = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid")
+from memory_harness.live.infrastructure.fixture_store import FIXTURE_AUTHOR
 
 
 def run_git(path: Path, *args: str) -> None:

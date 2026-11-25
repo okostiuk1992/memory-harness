@@ -15,9 +15,9 @@ from memory_harness.live.application.vibemembench_targets import (
     select_vibemembench_targets,
 )
 from memory_harness.live.interface.console import print_progress
+from memory_harness.live.infrastructure.dataset import SMOKE_MANIFEST
 from memory_harness.shared.paths import REPOSITORY_ROOT
 
-SMOKE = REPOSITORY_ROOT / "benchmarks" / "vibemembench-smoke.json"
 DEFAULT_COUNT = 30
 DEFAULT_SEED = 2026
 
@@ -34,7 +34,7 @@ def main() -> None:
     written = select_vibemembench_targets(
         args.parquet,
         args.manifest,
-        SMOKE,
+        SMOKE_MANIFEST,
         args.work,
         args.count,
         args.seed,

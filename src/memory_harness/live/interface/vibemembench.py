@@ -16,9 +16,8 @@ from memory_harness.live.domain.vibemembench import (
     parse_attempt_range,
 )
 from memory_harness.live.interface.console import print_progress
-from memory_harness.shared.paths import REPOSITORY_ROOT
+from memory_harness.live.infrastructure.dataset import SMOKE_MANIFEST
 
-MANIFEST = REPOSITORY_ROOT / "benchmarks" / "vibemembench-smoke.json"
 DEFAULT_HINDSIGHT_URL = "http://127.0.0.1:8888"
 
 
@@ -52,7 +51,7 @@ def main() -> None:
     unpack.add_argument("parquet", type=Path)
     unpack.add_argument("destination", type=Path)
     unpack.add_argument("--cached-pulls", type=Path)
-    unpack.add_argument("--manifest", type=Path, default=MANIFEST)
+    unpack.add_argument("--manifest", type=Path, default=SMOKE_MANIFEST)
 
     compare = commands.add_parser("run")
     compare.add_argument("output", type=lambda value: Path(value).resolve())
@@ -61,7 +60,7 @@ def main() -> None:
     compare.add_argument("--upstream", type=Path, required=True)
     compare.add_argument("--hindsight-url", default=DEFAULT_HINDSIGHT_URL)
     compare.add_argument("--hindsight-version")
-    compare.add_argument("--manifest", type=Path, default=MANIFEST)
+    compare.add_argument("--manifest", type=Path, default=SMOKE_MANIFEST)
     compare.add_argument("--arms", nargs="+", choices=ARMS, default=list(DEFAULT_ARMS))
     compare.add_argument("--jobs", type=int, default=1)
     compare.add_argument(

@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from memory_harness.live.domain import heldout_suites
+from memory_harness.live.domain.followup_suites import CONTRACT_TASK
 from memory_harness.live.domain.heldout_suites import (
     CONTRACT_EVIDENCE,
     CONTRACT_PROMPT,
-    CONTRACT_TASK,
     CONTRACT_VERDICT,
+    DEFAULT_SUITE,
     INITIAL_COMMIT,
     LEGACY_SOURCE,
     ORACLE_PROOF,
@@ -41,7 +42,7 @@ from memory_harness.shared.files import file_sha256, module_sha256
 
 def run_heldout_suite(
     root: Path,
-    suite: str = "print",
+    suite: str = DEFAULT_SUITE,
     *,
     progress: Callable[[str], None],
     run_task: RunTask = task,

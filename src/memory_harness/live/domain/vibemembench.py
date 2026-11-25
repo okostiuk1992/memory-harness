@@ -3,6 +3,8 @@
 from datetime import datetime
 from typing import Any
 
+from memory_harness.live.domain.vibemembench_selection import pull_request_url
+
 # The frozen configuration of MemConstruct, Hindsight, and no memory. Reports of earlier
 # runs also name arms that MemConstruct no longer supports.
 ARMS = ("hindsight", "frozen", "off")
@@ -26,14 +28,14 @@ def history_records(
 ) -> list[dict[str, Any]]:
     target = datetime.fromisoformat(spec["created_at"] + "+00:00")
     repo = spec["repo"]
-    target_number = int(pin["instance_id"].rsplit("-", 1)[1])
+    target_pull = target_number(pin["instance_id"])
 
     records = []
     if set(history) != {str(number) for number in pin["history_prs"]}:
         raise ValueError("The history does not match the pinned pull requests.")
     for number in pin["history_prs"]:
         pr = history[str(number)]
-        url = f"https://github.com/{repo}/pull/{number}"
+        url = pull_request_url(repo, number)
         merged = pr.get("merged_at")
         commit = pr.get("merge_commit_sha")
 
@@ -41,7 +43,7 @@ def history_records(
             not merged
             or not commit
             or pr.get("html_url") != url
-            or number >= target_number
+            or number >= target_pull
             or datetime.fromisoformat(merged) >= target
         ):
             raise ValueError(f"The pull request is outside the verified history. {url}")

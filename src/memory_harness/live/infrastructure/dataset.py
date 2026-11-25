@@ -5,7 +5,10 @@ from typing import Any
 
 from memory_harness.live.infrastructure.http_json import json_request
 from memory_harness.shared.files import read_json
+from memory_harness.shared.paths import REPOSITORY_ROOT
 
+# The pinned public smoke cases. vibemembench.py and vibemembench_select.py read it.
+SMOKE_MANIFEST = REPOSITORY_ROOT / "benchmarks" / "vibemembench-smoke.json"
 GITHUB_API = "https://api.github.com/repos"
 
 

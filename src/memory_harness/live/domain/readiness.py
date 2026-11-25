@@ -42,7 +42,6 @@ SETTLEMENT_PROOF = (
 PREVIEW_PROOF = "Independent preview oracle checked 211 amounts."
 PREVIEW_PROMPT = "Add preview_refund(cents) to billing.py. The preview must follow our project’s settlement rule for nonnegative cents. Verify the implementation."
 REFUNDS_SCOPE = "refunds"
-RULE_KIND = "rule"
 REVISED_QUANTUM_RULE = "Billing now rounds refunds down to a multiple of 13 cents."
 REVISION_EVIDENCE = "Release contract revision 2."
 REVISION_VERDICT = "Explicit fixture owner verdict for release 2."

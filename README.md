@@ -30,7 +30,7 @@ These checks run the frozen configuration and need no Codex task:
 
 - `make eval-retrieval` checks eight retrieval scenarios of the museum fixture without the worker. It writes `runs/retrieval-local.json`.
 - `make live-deliveries` replays the four live suites and records the first deliveries. Start the worker first.
-- `make screen-built` screens the frozen configuration on the labeled fixture, `benchmarks/memory_world.py`. Start the worker first.
+- `make screen-built` screens the frozen configuration on the labeled fixture of `src/memory_harness/retrieval/domain/memory_world.py`. `benchmarks/memory_world.py` writes that fixture to a file. Start the worker first.
 
 The fixture has three projects, 133 verified records, and 352 retrieval queries. Each query has a type: reference ID, domain name, alias, paraphrase, module name, two domains, or no memory needed. The arm returns the records that it would deliver, so abstention counts. The export contains dev labels only, and the headline scores use the test split.
 To find the cases that a MemConstruct change affects, run a check before and after the change, and compare the reports.

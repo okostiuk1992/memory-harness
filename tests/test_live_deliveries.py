@@ -1,17 +1,17 @@
-import sys
 import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import followup  # noqa: E402
-import live_deliveries  # noqa: E402
+from mem_construct import codex
+from mem_construct.memory.application.store import informative_words
 
-from mem_construct import codex  # noqa: E402
-from mem_construct.memory.application.store import (  # noqa: E402
-    informative_words,
-)
+from memory_harness.live.domain.followup_suites import TRANSFER_CASES
+from memory_harness.retrieval.application import live_deliveries
+
+
+def ignore_progress(line: str) -> None:
+    """The tests do not show the progress lines of a replay."""
 
 
 class NeedMemoryGuardTests(unittest.TestCase):
@@ -44,7 +44,7 @@ class LiveDeliveryTests(unittest.TestCase):
                 "os.environ", {"MEMORY_SOCKET": str(Path(folder) / "absent.sock")}
             ),
         ):
-            frozen = live_deliveries.deliveries(Path(folder), "print")
+            frozen = live_deliveries.deliveries(Path(folder), "print", ignore_progress)
         self.assertEqual(len(frozen), 4)
         self.assertTrue(any(c["delivered"] for c in frozen))
 
@@ -55,7 +55,9 @@ class LiveDeliveryTests(unittest.TestCase):
                 "os.environ", {"MEMORY_SOCKET": str(Path(folder) / "absent.sock")}
             ),
         ):
-            frozen = live_deliveries.deliveries(Path(folder), "transfer")
+            frozen = live_deliveries.deliveries(
+                Path(folder), "transfer", ignore_progress
+            )
         by_case = {c["case"]: c for c in frozen}
         self.assertEqual(by_case["module"]["delivered"], [1])
         self.assertEqual(by_case["module"]["scope_source"], "module_name")
@@ -67,7 +69,7 @@ class LiveDeliveryTests(unittest.TestCase):
             "payback": "lambda amount: max(amount - 35, 0)",
             "parcel_tally": "lambda parcels: parcels",
         }
-        for _, _, _, name, expression, _ in followup.TRANSFER_CASES:
+        for _, _, _, name, expression, _ in TRANSFER_CASES:
             f = eval(reference[name])
             for n in (*range(211), 791, 10005):
                 self.assertEqual(f(n), eval(expression, {"n": n}), name)

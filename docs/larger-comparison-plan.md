@@ -210,11 +210,16 @@ T2 runs `vanilla`, `project-memory`, and `bm25` on all 61 tasks with attempts 1 
 
 ### Hindsight version
 
-- T1 uses Hindsight 1.3.0 in `runs/external/hindsight-1.3.0`, with the same local Qwen2.5-7B-Instruct model and pgvector on PostgreSQL 17.
-- The run of 23 November 2026 used Hindsight 1.2.3. Report that run apart, with its version, its tag, and its date.
+- T1 uses Hindsight 1.3.0 in `runs/external/hindsight-1.3.0`, with pgvector on PostgreSQL 17.
+- On 2026-11-25 the user chose `gpt-6.2-sol` through the OpenAI API as the extraction model of T1. It is also the solver model, and the sde-bench pilot used it for Hindsight.
+- MemConstruct uses no language model for its memory. A 7B extraction model can make Hindsight weaker than it is, so the stronger model gives a fairer comparison.
+- The run of 23 November 2026 used Hindsight 1.2.3 with a local Qwen2.5-7B-Instruct model. It is a different arm. Report it apart, with its version, its model, its tag, and its date.
+- The extraction uses about 1.0 million input tokens and 67,000 output tokens: 84 retains at the recorded mean of 11,887 input and 798 output tokens. The report records them apart from the Codex tokens.
+- Give the API key only to the Hindsight process. Start the harness without `OPENAI_API_KEY`, so that Codex uses the ChatGPT sign-in as in the earlier runs.
 - On 2026-11-25, Hindsight 1.3.0 started on an empty database and applied its migrations. It still serves the `memories` and `memories/recall` routes that the harness calls.
 - That check did not run retain or recall, because the llama.cpp build was missing. Run one retain and one recall before T1.
-- The `hindsight` arm retains the history in each attempt. The local model does the extraction, so it uses no API credit. It adds extraction time to each attempt.
+- The `hindsight` arm retains the history in each attempt, so each attempt pays for its extraction.
+- Run the 28 cases in the five Phase 7 batches of `runs/vmb/batches`. Run `bashtage__arch-752` and `mpmath__mpmath-881` alone, because their gold checks fail under parallel load.
 
 ### Set up the fixtures again
 

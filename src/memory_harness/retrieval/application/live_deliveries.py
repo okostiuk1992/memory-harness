@@ -8,10 +8,11 @@ the earlier live runs, so the learned first lookup sees the same outcomes.
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from memory_harness.live.application.followup_suite import run_followup_suite
 from memory_harness.live.application.heldout_suite import run_heldout_suite
+from memory_harness.live.infrastructure.codex_tasks import RunTask
 from memory_harness.retrieval.domain.deliveries import (
     PRESET,
     DeliveredCase,
@@ -23,8 +24,24 @@ from memory_harness.retrieval.infrastructure.delivery_replay import (
 )
 from memory_harness.shared.files import write_json
 
+
+class SuiteRun(Protocol):
+    """Run one live suite: the shared signature of the follow-up and held-out suites."""
+
+    def __call__(
+        self,
+        root: Path,
+        suite: str,
+        *,
+        progress: Callable[[str], None],
+        run_task: RunTask = ...,
+        codex_version: Callable[[], str] = ...,
+        check_oracle: Callable[[Path, str], bool] = ...,
+    ) -> None: ...
+
+
 # print uses the held-out suite. The other suites use the follow-up suite.
-SUITES: dict[str, Callable[..., None]] = {
+SUITES: dict[str, SuiteRun] = {
     "print": run_heldout_suite,
     "dispatch": run_followup_suite,
     "library": run_followup_suite,

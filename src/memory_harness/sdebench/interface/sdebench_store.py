@@ -20,7 +20,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, TypeGuard
+from typing import TypeGuard
 
 from memory_harness.sdebench.application.task_corpus import (
     CorpusDocument,
@@ -32,7 +32,7 @@ from memory_harness.sdebench.application.task_corpus import (
 from memory_harness.sdebench.infrastructure.settings import record_chars, store_policy
 
 
-def is_document_list(documents: Any) -> TypeGuard[list[CorpusDocument]]:
+def is_document_list(documents: object) -> TypeGuard[list[CorpusDocument]]:
     return isinstance(documents, list) and all(
         isinstance(d, dict)
         and isinstance(d.get("id"), str)

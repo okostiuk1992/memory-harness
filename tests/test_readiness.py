@@ -1,11 +1,6 @@
-import sys
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 
-# The checks folder lives outside the installed package.
-with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1]), *sys.path]):
-    from checks.readiness import settlement_candidate
+from memory_harness.live.domain.readiness import settlement_candidate
 
 
 class ReadinessTests(unittest.TestCase):

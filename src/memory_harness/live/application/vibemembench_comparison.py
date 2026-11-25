@@ -1,0 +1,249 @@
+"""Compare memory systems with local Codex on the pinned public VibeMemBench cases."""
+
+import subprocess
+import uuid
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from threading import Lock
+from typing import Any
+from urllib.parse import urlsplit
+
+from memory_harness.live.domain.vibemembench import (
+    BUDGET,
+    UPSTREAM_REVISION,
+    attempt_folder,
+    attempt_label,
+    collect_context,
+    outcomes,
+    schedule,
+)
+from memory_harness.live.infrastructure.checkouts import (
+    docker_image_id,
+    is_clean_checkout,
+)
+from memory_harness.live.infrastructure.codex_tasks import MODEL
+from memory_harness.live.infrastructure.frozen_config import (
+    frozen_policy,
+    read_frozen_config,
+)
+from memory_harness.live.infrastructure.hindsight import hindsight_recall
+from memory_harness.live.infrastructure.json_files import read_json, write_json
+from memory_harness.live.infrastructure.learned_recall import learned_recall
+from memory_harness.live.infrastructure.solver import solve
+from memory_harness.live.infrastructure.verifier import score, stage_verifier
+
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Each failure of an arm that keeps the run going. The row records its message.
+ARM_FAILURES = (
+    OSError,
+    ValueError,
+    KeyError,
+    RuntimeError,
+    subprocess.SubprocessError,
+)
+
+
+@dataclass(frozen=True)
+class ComparisonSettings:
+    output: Path
+    prepared: Path
+    bases: Path
+    upstream: Path
+    hindsight_url: str
+    hindsight_version: str | None
+    manifest: Path
+    arms: tuple[str, ...]
+    jobs: int
+    attempts: dict[str, tuple[int, int]]
+
+
+def check_settings(settings: ComparisonSettings, endpoint: str) -> None:
+    if "hindsight" in settings.arms:
+        url = urlsplit(endpoint)
+        if url.scheme != "http" or url.hostname not in LOOPBACK_HOSTS:
+            raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
+        if not settings.hindsight_version:
+            raise ValueError("Name the Hindsight version for the hindsight arm.")
+
+    unknown = sorted(set(settings.attempts) - set(settings.arms))
+    if unknown:
+        raise ValueError(f"Name these arms in --arms too: {', '.join(unknown)}.")
+
+
+def run_vibemembench_comparison(
+    settings: ComparisonSettings, progress: Callable[[str], None]
+) -> None:
+    """Run every case with every arm and keep output/comparison.json current."""
+    arms = settings.arms
+    endpoint = settings.hindsight_url.rstrip("/")
+    ranges = settings.attempts
+    check_settings(settings, endpoint)
+
+    frozen = frozen_policy() if "frozen" in arms else None
+    manifest = read_json(settings.manifest)
+
+    settings.output.mkdir(parents=True)
+    verifier_dir = settings.output / "verifier"
+    stage_verifier(settings.upstream, verifier_dir)
+
+    report: dict[str, Any] = {
+        "arms": list(arms),
+        "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
+        "frozen": read_frozen_config() if frozen else None,
+        # Earlier runs could name generated catalogs and a notes package.
+        "catalogs": None,
+        "package": None,
+        "id": uuid.uuid4().hex[:10],
+        "dataset": manifest,
+        "budget": BUDGET,
+        "model": MODEL,
+        "hindsight": settings.hindsight_version,
+        "policy": frozen,
+        "upstream_revision": UPSTREAM_REVISION,
+        "parallel_cases": settings.jobs,
+        # Runs before this field used the user's CODEX_HOME and global instructions.
+        "solver_home": "isolated",
+        "gold": {},
+        "results": [],
+    }
+
+    report_lock = Lock()
+
+    def write_report() -> None:
+        report["summary"] = outcomes(report["results"])
+        write_json(settings.output / "comparison.json", report)
+
+    def add_row(row: dict[str, Any]) -> None:
+        with report_lock:
+            report["results"].append(row)
+            write_report()
+
+    def run_case(index: int, pin: dict[str, Any]) -> None:
+        name = pin["instance_id"]
+        data = read_json(settings.prepared / f"{name}.json")
+        spec, history = data["spec"], data["history"]
+        base = settings.bases / name
+
+        if spec["instance_id"] != name or spec["base_commit"] != pin["base_commit"]:
+            raise ValueError(f"The prepared data differs from the manifest. {name}")
+        if not is_clean_checkout(base, pin["base_commit"]):
+            raise ValueError(
+                f"The base checkout does not match the pinned clean commit. {name}"
+            )
+
+        image = docker_image_id(spec["image_name"])
+        spec = {**spec, "image_name": image}
+
+        folder = settings.output / name
+        folder.mkdir()
+        gold = score(
+            verifier_dir / "eval.py", spec, spec["patch"], folder / "gold", gold=True
+        )
+
+        with report_lock:
+            report["gold"][name] = {**gold, "image": image, "history": history}
+            write_report()
+        progress(f"{name} gold: {gold['status']}")
+
+        order = arms[:: 1 if index % 2 == 0 else -1]
+        for attempt, arm in schedule(order, ranges):
+            cell = folder / attempt_folder(arm, attempt)
+            cell.mkdir()
+            row = {
+                "case": name,
+                "arm": arm,
+                "attempt": attempt,
+                "status": "gold-blocked",
+            }
+
+            if gold["status"] != "verified":
+                add_row(row)
+                continue
+            query = spec["problem_statement"]
+            if not query.strip():
+                raise ValueError(f"The prepared case has no problem statement. {name}")
+
+            try:
+                run_arm(row, arm, cell, base, spec, history, query, index)
+            except subprocess.TimeoutExpired:
+                row.update(
+                    status="solver-timeout",
+                    error="Codex reached the solver time limit.",
+                )
+            except ARM_FAILURES as exc:
+                row["error"] = str(exc)
+
+            add_row(row)
+            progress(f"{name} {attempt_label(arm, attempt)}: {row['status']}")
+
+    def run_arm(
+        row: dict[str, Any],
+        arm: str,
+        cell: Path,
+        base: Path,
+        spec: dict[str, Any],
+        history: list[dict[str, Any]],
+        query: str,
+        index: int,
+    ) -> None:
+        """Recall with one arm, solve, and grade. Update the row as each step starts."""
+        row["status"] = "memory-error"
+        cap = BUDGET["memory_utf8_bytes"]
+
+        if arm == "frozen":
+            assert frozen is not None
+            memory = learned_recall(base, cell / "store", history, query, frozen)
+        elif arm == "off":
+            memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
+        else:
+            bank = f"vmb-{report['id']}-{index}"
+            timestamp = datetime.fromisoformat(spec["created_at"] + "+00:00")
+            memory = hindsight_recall(
+                endpoint, bank, history, query, timestamp.isoformat()
+            )
+
+        context = collect_context(memory["records"], cap)
+        row.update(
+            memory=memory,
+            memory_utf8_bytes=len(context.encode()),
+            target_lookups=1,
+        )
+        (cell / "context.txt").write_text(context)
+
+        row["status"] = "solver-error"
+        row.update(solve(base, cell, query, context, BUDGET))
+        patch = (cell / "prediction.diff").read_text()
+        if not patch.strip():
+            row["status"] = "empty-patch"
+        else:
+            row["status"] = "verifier-error"
+            verdict = score(
+                verifier_dir / "eval.py",
+                spec,
+                patch,
+                cell / "grade",
+                gold=False,
+            )
+            row.update(verdict=verdict, status=verdict["status"])
+
+        if row["budget_exceeded"]:
+            row["status"] = "budget-exceeded"
+
+    with ThreadPoolExecutor(max_workers=settings.jobs) as pool:
+        jobs = [
+            pool.submit(run_case, index, pin)
+            for index, pin in enumerate(manifest["cases"])
+        ]
+        for job in jobs:
+            job.result()
+
+    case_order = {
+        pin["instance_id"]: index for index, pin in enumerate(manifest["cases"])
+    }
+    report["results"].sort(
+        key=lambda row: (case_order[row["case"]], row["arm"], row.get("attempt", 1))
+    )
+    write_report()

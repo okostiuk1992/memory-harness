@@ -96,10 +96,10 @@ Set `HINDSIGHT_API_LLM_MODEL=qwen2.5-7b-instruct` and `HINDSIGHT_API_LLM_API_KEY
 Start Hindsight with `hindsight-api --host 127.0.0.1 --port 8888`. Hindsight downloads its default local embedding and reranking models.
 
 Download `test.parquet` from the [pinned dataset revision](https://huggingface.co/datasets/Tongyi-ConvAI/VibeMemBench/tree/11164976b4f920cdb0d0cd570ca572e49acea1e8).
-Use an interpreter with PyArrow to prepare the fixtures. The runner uses the project's normal environment.
+Use an interpreter with PyArrow to prepare the fixtures. Put `src` and the MemConstruct source on its path. The runner uses the project's normal environment.
 
 ```sh
-PYTHONPATH=../mem-construct/src /path/to/pyarrow/bin/python benchmarks/vibemembench.py prepare /tmp/test.parquet /tmp/vmb/prepared
+PYTHONPATH=src:../mem-construct/src /path/to/pyarrow/bin/python benchmarks/vibemembench.py prepare /tmp/test.parquet /tmp/vmb/prepared
 ```
 
 Create a clean checkout for each case at its pinned base commit. Name each directory with the case's `instance_id`.

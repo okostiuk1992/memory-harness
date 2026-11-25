@@ -5,17 +5,29 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import vibemembench as bench  # noqa: E402
+from memory_harness.live.domain.vibemembench import (
+    collect_context,
+    history_records,
+    outcomes,
+    schedule,
+)
+from memory_harness.live.infrastructure import hindsight
+from memory_harness.live.infrastructure.frozen_config import frozen_policy
+from memory_harness.live.infrastructure.learned_recall import learned_recall
+from memory_harness.live.infrastructure.verifier import score
+from memory_harness.live.interface.vibemembench import attempt_range
+from memory_harness.shared.paths import REPOSITORY_ROOT
+
+SCRIPT = REPOSITORY_ROOT / "benchmarks" / "vibemembench.py"
 
 
 class VibeMemBenchTests(unittest.TestCase):
     def test_the_frozen_arm_reads_its_initial_skip_rule(self):
         # The 2026-11-24 freeze records the rule.
-        self.assertEqual(bench.frozen_policy()["MEMORY_INITIAL_SKIP"], "empty")
+        self.assertEqual(frozen_policy()["MEMORY_INITIAL_SKIP"], "empty")
 
     def test_the_frozen_arm_reads_the_frozen_settings(self):
-        policy = bench.frozen_policy()
+        policy = frozen_policy()
         self.assertEqual(policy["MEMORY_RETRIEVAL"], "hybrid")
         self.assertEqual(policy["MEMORY_VECTOR_GUARD"], "on")
         self.assertEqual(policy["MEMORY_RECALL_TOKEN_BUDGET"], "2048")
@@ -24,7 +36,7 @@ class VibeMemBenchTests(unittest.TestCase):
     def test_the_hindsight_arm_needs_a_version_and_other_arms_do_not(self):
         import subprocess
 
-        script = str(Path(bench.__file__))
+        script = str(SCRIPT)
         with tempfile.TemporaryDirectory() as folder:
             common = [
                 "run",
@@ -96,10 +108,10 @@ class VibeMemBenchTests(unittest.TestCase):
             }
             # No worker, so the result does not depend on this machine.
             frozen = {
-                **bench.frozen_policy(),
+                **frozen_policy(),
                 "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
             }
-            memory = bench.learned_recall(
+            memory = learned_recall(
                 base, Path(folder) / "state", [record], "Fix the parser again", frozen
             )
             self.assertEqual(memory["routing"]["catalog_domains"], 0)
@@ -113,7 +125,7 @@ class VibeMemBenchTests(unittest.TestCase):
                 '{"version": 1, "domains": [{"id": "parsing", "name": "parser"}]}'
             )
             policy = {**frozen, "MEMORY_CATALOG": str(catalog)}
-            memory = bench.learned_recall(
+            memory = learned_recall(
                 base, Path(folder) / "state2", [record], "Fix the parser again", policy
             )
             self.assertEqual(memory["routing"]["catalog_domains"], 1)
@@ -145,7 +157,7 @@ class VibeMemBenchTests(unittest.TestCase):
                         "import pathlib\n"
                         f"pathlib.Path('verdict.json').write_text({report!r})\n"
                     )
-                    verdict = bench.score(
+                    verdict = score(
                         verifier, {}, "patch", Path(folder) / f"grade{index}", False
                     )
                     self.assertEqual(verdict["status"], expected)
@@ -154,12 +166,12 @@ class VibeMemBenchTests(unittest.TestCase):
     def test_attempt_ranges_order_the_schedule_by_attempt(self):
         import argparse
 
-        self.assertEqual(bench.attempt_range("off=2-3"), ("off", 2, 3))
-        self.assertEqual(bench.attempt_range("frozen=1"), ("frozen", 1, 1))
+        self.assertEqual(attempt_range("off=2-3"), ("off", 2, 3))
+        self.assertEqual(attempt_range("frozen=1"), ("frozen", 1, 1))
         for bad in ("off", "nonsense=1-2", "off=3-2", "off=0-1", "off=a-b"):
             with self.subTest(bad=bad), self.assertRaises(argparse.ArgumentTypeError):
-                bench.attempt_range(bad)
-        plan = bench.schedule(
+                attempt_range(bad)
+        plan = schedule(
             ("hindsight", "off", "frozen"),
             {"off": (2, 3), "frozen": (2, 3), "hindsight": (1, 3)},
         )
@@ -175,11 +187,11 @@ class VibeMemBenchTests(unittest.TestCase):
                 (3, "frozen"),
             ],
         )
-        self.assertEqual(bench.schedule(("off",), {}), [(1, "off")])
+        self.assertEqual(schedule(("off",), {}), [(1, "off")])
 
     def test_context_uses_whole_records_and_counts_utf8_and_separators(self):
-        self.assertEqual(bench.collect_context(["ä", "two", "x"], 8), "- ä\n- x")
-        self.assertEqual(bench.collect_context(["ä"], 3), "")
+        self.assertEqual(collect_context(["ä", "two", "x"], 8), "- ä\n- x")
+        self.assertEqual(collect_context(["ä"], 3), "")
 
     def test_history_requires_a_pinned_pull_request_merged_before_the_target(self):
         pin = {"instance_id": "example__sample-5", "history_prs": [3]}
@@ -192,24 +204,24 @@ class VibeMemBenchTests(unittest.TestCase):
             "files": ["src/parser.py"],
         }
         history = {"3": prior}
-        records = bench.history_records(pin, spec, history)
+        records = history_records(pin, spec, history)
         self.assertIn("earlier-commit", records[0]["proof"])
         self.assertIn("src/parser.py", records[0]["text"])
         self.assertEqual(records[0]["merged_at"], prior["merged_at"])
         for date in ("2024-01-05T12:00:00Z", None):
             with self.subTest(date=date), self.assertRaises(ValueError):
-                bench.history_records(pin, spec, {"3": {**prior, "merged_at": date}})
+                history_records(pin, spec, {"3": {**prior, "merged_at": date}})
 
     def test_hindsight_retains_the_shared_text_before_one_target_recall(self):
         with patch.object(
-            bench,
+            hindsight,
             "json_request",
             side_effect=[
                 {"success": True, "items_count": 1},
                 {"results": [{"text": "Fact."}]},
             ],
         ) as request:
-            result = bench.hindsight_recall(
+            result = hindsight.hindsight_recall(
                 "http://localhost:8888",
                 "probe",
                 [{"id": "3", "text": "Fact.", "merged_at": "2024-01-01T00:00:00Z"}],
@@ -251,7 +263,7 @@ class VibeMemBenchTests(unittest.TestCase):
             },
             {"arm": "learned-keywords", "status": "memory-error"},
         ]
-        summary = bench.outcomes(results)
+        summary = outcomes(results)
         self.assertEqual(summary["hindsight"]["uncached_input_per_verified"], 40)
         self.assertEqual(summary["hindsight"]["completed_solvers"], 2)
         self.assertIsNone(summary["learned-keywords"]["uncached_input_per_verified"])
@@ -265,14 +277,14 @@ class VibeMemBenchTests(unittest.TestCase):
         }
         failed = {**over, "verdict": {"status": "failed-tests"}}
         blocked = {"arm": "off", "status": "gold-blocked"}
-        off = bench.outcomes([over, failed, blocked])["off"]
+        off = outcomes([over, failed, blocked])["off"]
         self.assertEqual((off["attempts"], off["gold_blocked"]), (2, 1))
         self.assertEqual(off["verified"], 0)
         self.assertEqual(off["passed_tests_ignoring_budget"], 1)
         self.assertIsNone(off["uncached_input_per_verified"])
         self.assertEqual(off["uncached_input_per_passed_tests_ignoring_budget"], 180)
         results.append({"arm": "hindsight", "status": "solver-timeout"})
-        partial = bench.outcomes(results)["hindsight"]
+        partial = outcomes(results)["hindsight"]
         self.assertEqual(partial["attempts"], 3)
         self.assertEqual(partial["uncached_input_tokens"], 40)
         self.assertIsNone(partial["uncached_input_per_verified"])

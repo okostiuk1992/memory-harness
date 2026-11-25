@@ -6,11 +6,10 @@ from typing import Any
 from memory_harness.live.domain.vibemembench import history_records
 from memory_harness.live.infrastructure.dataset import (
     fetch_pull,
-    file_sha256,
     read_cached_pull,
     read_specs,
 )
-from memory_harness.live.infrastructure.json_files import read_json, write_json
+from memory_harness.shared.files import file_sha256, read_json, replace_json
 
 
 def prepare_vibemembench_cases(
@@ -41,4 +40,4 @@ def prepare_vibemembench_cases(
             history[str(number)] = pr
 
         records = history_records(pin, spec, history)
-        write_json(destination / f"{name}.json", {"spec": spec, "history": records})
+        replace_json(destination / f"{name}.json", {"spec": spec, "history": records})

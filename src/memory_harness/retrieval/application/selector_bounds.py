@@ -8,8 +8,8 @@ from memory_harness.retrieval.infrastructure.result_files import (
     screen_report,
     top3_deliveries,
     top3_path,
-    write_json,
 )
+from memory_harness.shared.files import write_json
 from memory_harness.shared.paths import REPOSITORY_ROOT
 
 DEFAULT_MODELS = REPOSITORY_ROOT / "runs/screen/models"

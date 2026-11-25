@@ -18,7 +18,7 @@ from memory_harness.retrieval.domain.deliveries import (
     cases_with_records,
 )
 from memory_harness.retrieval.infrastructure.delivery_replay import replay
-from memory_harness.retrieval.infrastructure.result_files import write_json
+from memory_harness.shared.files import write_json
 from memory_harness.shared.environment import environment
 
 # print uses the held-out suite. The other suites use the follow-up suite.

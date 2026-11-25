@@ -1,20 +1,9 @@
-"""Read and write the JSON files of the retrieval evaluations."""
+"""Read the model screen files that the selector bounds use."""
 
-import json
 from pathlib import Path
 from typing import Any
 
-
-def read_json_object(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text())
-    if not isinstance(value, dict):
-        raise ValueError(f"{path} does not hold a JSON object.")
-    return value
-
-
-def write_json(path: Path, value: object) -> None:
-    """Write the value with an indent of 2 and a final newline."""
-    path.write_text(json.dumps(value, indent=2) + "\n")
+from memory_harness.shared.files import read_json_object
 
 
 def screen_report(models: Path) -> dict[str, Any]:

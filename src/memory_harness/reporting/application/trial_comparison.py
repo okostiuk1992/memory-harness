@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from memory_harness.reporting.domain.bootstrap import compare_groups
-from memory_harness.reporting.infrastructure.result_files import write_report
+from memory_harness.shared.files import write_json
 from memory_harness.reporting.infrastructure.trial_rows import load_rows
 
 DEFAULT_SAMPLES = 10000
@@ -35,5 +35,6 @@ def write_trial_comparison(
 ) -> dict[str, Any]:
     """Compare the groups and write the comparison to output."""
     report = compare_trial_groups(groups, baseline, samples, seed)
-    write_report(output, report, create_parents=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    write_json(output, report)
     return report

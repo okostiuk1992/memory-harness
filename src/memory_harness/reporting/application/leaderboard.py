@@ -16,7 +16,7 @@ from memory_harness.reporting.infrastructure.ledger_file import (
     load_ledger,
     save_ledger,
 )
-from memory_harness.reporting.infrastructure.result_files import read_json_object
+from memory_harness.shared.files import read_json_object
 from memory_harness.reporting.infrastructure.run_provenance import (
     harness_commit,
     utc_stamp,

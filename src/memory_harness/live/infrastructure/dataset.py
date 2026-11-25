@@ -1,17 +1,12 @@
 """Read the public VibeMemBench dataset and the pull requests of a case history."""
 
-import hashlib
 from pathlib import Path
 from typing import Any
 
 from memory_harness.live.infrastructure.http_json import json_request
-from memory_harness.live.infrastructure.json_files import read_json
+from memory_harness.shared.files import read_json
 
 GITHUB_API = "https://api.github.com/repos"
-
-
-def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def read_specs(parquet: Path, instance_ids: list[str]) -> list[dict[str, Any]]:

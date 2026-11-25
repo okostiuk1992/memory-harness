@@ -1,14 +1,10 @@
 """Seed fixture repositories and MemConstruct stores, and check the results of a task."""
 
-import hashlib
-import inspect
 import json
 import os
 import subprocess
 import sys
-from collections.abc import Sequence
 from pathlib import Path
-from types import ModuleType
 from typing import Any, cast
 
 from mem_construct import cli, codex
@@ -18,6 +14,8 @@ from mem_construct.memory.application import store
 from mem_construct.memory.application.store import RecallResult, Store
 from mem_construct.memory.domain import policy
 from mem_construct.workspace.infrastructure.project import git
+
+from memory_harness.shared.files import modules_sha256
 
 # The MemConstruct modules whose hashes identify the version in a live report.
 MEMORY_SOURCE_MODULES = (catalog, cli, codex, hooks, policy, store)
@@ -60,18 +58,9 @@ def oracle_passes(cwd: Path, source: str) -> bool:
     )
 
 
-def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def module_sha256(module: ModuleType) -> str:
-    return file_sha256(Path(inspect.getfile(module)))
-
-
-def source_sha256(
-    modules: Sequence[ModuleType] = MEMORY_SOURCE_MODULES,
-) -> dict[str, str]:
-    return {m.__name__: module_sha256(m) for m in modules}
+def source_sha256() -> dict[str, str]:
+    """Return the hashes of the MemConstruct modules that identify a live report."""
+    return modules_sha256(MEMORY_SOURCE_MODULES)
 
 
 def context_text(event: dict[str, Any]) -> str:

@@ -9,7 +9,7 @@ from memory_harness.reporting.domain.stage_a_pooling import (
     collect,
     summarize_attempts,
 )
-from memory_harness.reporting.infrastructure.result_files import write_report
+from memory_harness.shared.files import write_json
 from memory_harness.reporting.infrastructure.stage_a_runs import (
     read_stage_a_run,
     stored_routing,
@@ -51,5 +51,5 @@ def write_stage_a_summary(
     summary = summarize_stage_a_runs(
         paths, arms=arms, all_attempts=all_attempts, pairs=pairs
     )
-    write_report(output, summary)
+    write_json(output, summary)
     return summary

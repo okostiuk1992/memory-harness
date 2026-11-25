@@ -39,10 +39,10 @@ from memory_harness.live.infrastructure.codex_tasks import (
 )
 from memory_harness.live.infrastructure.fixture_store import (
     FixtureStore,
-    file_sha256,
     oracle_passes,
     use_memory_state,
 )
+from memory_harness.shared.files import file_sha256
 from memory_harness.live.infrastructure.readiness_repository import (
     add_readiness_worktree,
     create_readiness_repository,

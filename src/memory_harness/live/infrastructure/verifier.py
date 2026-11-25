@@ -9,7 +9,7 @@ from typing import Any
 from mem_construct.workspace.infrastructure.project import git
 
 from memory_harness.live.domain.vibemembench import UPSTREAM_REVISION, verdict_status
-from memory_harness.live.infrastructure.json_files import read_json, write_json
+from memory_harness.shared.files import read_json, replace_json
 
 VERIFIER_SECONDS = 240
 HOST_NETWORK = '"--network", "host",'
@@ -39,7 +39,7 @@ def score(
 ) -> dict[str, Any]:
     folder.mkdir()
     payload = folder / "input.json"
-    write_json(payload, [{**spec, "patch": patch}])
+    replace_json(payload, [{**spec, "patch": patch}])
     flags = ["--golden-eval"] if gold else []
 
     try:

@@ -30,7 +30,7 @@ from memory_harness.live.infrastructure.frozen_config import (
     read_frozen_config,
 )
 from memory_harness.live.infrastructure.hindsight import hindsight_recall
-from memory_harness.live.infrastructure.json_files import read_json, write_json
+from memory_harness.shared.files import read_json, replace_json
 from memory_harness.live.infrastructure.learned_recall import learned_recall
 from memory_harness.live.infrastructure.solver import solve
 from memory_harness.live.infrastructure.verifier import score, stage_verifier
@@ -114,7 +114,7 @@ def run_vibemembench_comparison(
 
     def write_report() -> None:
         report["summary"] = outcomes(report["results"])
-        write_json(settings.output / "comparison.json", report)
+        replace_json(settings.output / "comparison.json", report)
 
     def add_row(row: dict[str, Any]) -> None:
         with report_lock:

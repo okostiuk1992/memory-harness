@@ -8,7 +8,6 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from memory_harness.live.infrastructure.fixture_store import file_sha256, source_sha256
 from memory_harness.retrieval.domain import museum_fixture
 from memory_harness.retrieval.domain.museum_fixture import (
     CASES,
@@ -28,7 +27,7 @@ from memory_harness.retrieval.infrastructure.museum_store import (
     MuseumStore,
     context_bytes,
 )
-from memory_harness.retrieval.infrastructure.result_files import write_json
+from memory_harness.shared.files import file_sha256, modules_sha256, write_json
 from memory_harness.shared.environment import environment
 
 # A socket path where no worker listens, so the vector fallback cannot run.
@@ -72,7 +71,7 @@ def run_museum_retrieval_check(output: Path) -> dict[str, int]:
 
     report = {
         "fixture_sha256": file_sha256(Path(museum_fixture.__file__)),
-        "source_sha256": source_sha256(SOURCE_MODULES),
+        "source_sha256": modules_sha256(SOURCE_MODULES),
         "runs": runs,
     }
     output.parent.mkdir(parents=True, exist_ok=True)

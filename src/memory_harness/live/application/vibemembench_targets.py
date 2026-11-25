@@ -16,7 +16,7 @@ from memory_harness.live.domain.vibemembench_selection import (
     selection_note,
 )
 from memory_harness.live.infrastructure.dataset import read_rows
-from memory_harness.live.infrastructure.json_files import read_json
+from memory_harness.shared.files import read_json
 from memory_harness.live.infrastructure.github_history import (
     candidates,
     check_out,

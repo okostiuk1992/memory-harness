@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from memory_harness.retrieval.infrastructure.result_files import write_json
+from memory_harness.shared.files import write_json
 from memory_harness.retrieval.infrastructure.world_words import build_world
 
 

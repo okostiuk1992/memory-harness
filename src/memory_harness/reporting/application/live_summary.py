@@ -16,7 +16,7 @@ from memory_harness.reporting.infrastructure.live_runs import (
     report_cases,
     round_folders,
 )
-from memory_harness.reporting.infrastructure.result_files import write_report
+from memory_harness.shared.files import write_json
 from memory_harness.reporting.infrastructure.trial_rows import load_rows
 
 REPORT_FILE = "report.json"
@@ -55,5 +55,5 @@ def summarize_live_runs(runs: Path) -> dict[str, Any]:
 
 def write_live_summary(output: Path, runs: Path) -> dict[str, Any]:
     summary = summarize_live_runs(runs)
-    write_report(output, summary)
+    write_json(output, summary)
     return summary

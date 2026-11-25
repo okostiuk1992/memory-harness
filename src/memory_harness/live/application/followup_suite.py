@@ -36,12 +36,11 @@ from memory_harness.live.infrastructure.fixture_store import (
     FixtureStore,
     add_worktree,
     create_fixture_repository,
-    file_sha256,
-    module_sha256,
     oracle_passes,
     source_sha256,
     use_memory_state,
 )
+from memory_harness.shared.files import file_sha256, module_sha256
 
 
 def run_followup_suite(

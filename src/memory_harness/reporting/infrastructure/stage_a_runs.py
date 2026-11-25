@@ -6,7 +6,7 @@ from typing import Any
 
 from memory_harness.live.infrastructure.store_routing import routing
 from memory_harness.reporting.domain.stage_a_pooling import StageARun
-from memory_harness.reporting.infrastructure.result_files import read_json_object
+from memory_harness.shared.files import read_json_object
 from memory_harness.shared.paths import display_path
 
 STORE_GLOB = "store/*/store.sqlite3"

@@ -119,6 +119,7 @@ poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 \
 
 Each arm gets one target lookup, up to 2,048 UTF-8 bytes of memory, and one fresh Sol 6.2 turn.
 The turn has a 240-second timeout. The runner checks the 80,000 uncached input token limit after the turn.
+Use `--solver-seconds` and `--uncached-limit` to change these limits. The report records both values in its `budget` field.
 Codex leaves test files unchanged so the verifier can apply its independent tests.
 The verifier runs with Docker networking disabled. It scores the published reference patch before either solver attempt.
 Read `comparison.json` for per-case test results, memory latency, and uncached input per verified success.

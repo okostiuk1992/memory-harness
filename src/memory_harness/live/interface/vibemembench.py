@@ -12,8 +12,10 @@ from memory_harness.live.application.vibemembench_comparison import (
 )
 from memory_harness.live.domain.vibemembench import (
     ARMS,
+    BUDGET,
     DEFAULT_ARMS,
     parse_attempt_range,
+    solver_budget,
 )
 from memory_harness.live.interface.console import print_progress
 from memory_harness.live.infrastructure.dataset import SMOKE_MANIFEST
@@ -29,6 +31,15 @@ def attempt_range(value: str) -> tuple[str, int, int]:
         raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
+def positive_limit(value: str) -> int:
+    """Parse a solver limit of 1 or more."""
+    if not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError(
+            f"Use a whole number of 1 or more, not {value!r}."
+        )
+    return int(value)
+
+
 def comparison_settings(args: argparse.Namespace) -> ComparisonSettings:
     return ComparisonSettings(
         output=args.output,
@@ -41,6 +52,7 @@ def comparison_settings(args: argparse.Namespace) -> ComparisonSettings:
         arms=tuple(args.arms),
         jobs=args.jobs,
         attempts={arm: (low, high) for arm, low, high in args.attempts},
+        budget=solver_budget(args.solver_seconds, args.uncached_limit),
     )
 
 
@@ -70,6 +82,18 @@ def main() -> None:
         default=[],
         metavar="ARM=FIRST-LAST",
         help="The attempt numbers of an arm. Each arm runs attempt 1 by default.",
+    )
+    compare.add_argument(
+        "--solver-seconds",
+        type=positive_limit,
+        default=BUDGET["solver_seconds"],
+        help="The time limit of one Codex turn. The report records it.",
+    )
+    compare.add_argument(
+        "--uncached-limit",
+        type=positive_limit,
+        default=BUDGET["solver_uncached_input_tokens"],
+        help="The uncached input token limit of one Codex turn. The report records it.",
     )
 
     args = parser.parse_args()

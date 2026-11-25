@@ -12,7 +12,6 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from memory_harness.live.domain.vibemembench import (
-    BUDGET,
     UPSTREAM_REVISION,
     attempt_folder,
     attempt_label,
@@ -58,6 +57,7 @@ class ComparisonSettings:
     arms: tuple[str, ...]
     jobs: int
     attempts: dict[str, tuple[int, int]]
+    budget: dict[str, Any]
 
 
 def check_settings(settings: ComparisonSettings, endpoint: str) -> None:
@@ -98,7 +98,7 @@ def run_vibemembench_comparison(
         "package": None,
         "id": uuid.uuid4().hex[:10],
         "dataset": manifest,
-        "budget": BUDGET,
+        "budget": settings.budget,
         "model": MODEL,
         "hindsight": settings.hindsight_version,
         "policy": frozen,
@@ -191,7 +191,7 @@ def run_vibemembench_comparison(
     ) -> None:
         """Recall with one arm, solve, and grade. Update the row as each step starts."""
         row["status"] = "memory-error"
-        cap = BUDGET["memory_utf8_bytes"]
+        cap = settings.budget["memory_utf8_bytes"]
 
         if arm == "frozen":
             assert frozen is not None
@@ -214,7 +214,7 @@ def run_vibemembench_comparison(
         (cell / "context.txt").write_text(context)
 
         row["status"] = "solver-error"
-        row.update(solve(base, cell, query, context, BUDGET))
+        row.update(solve(base, cell, query, context, settings.budget))
         patch = (cell / "prediction.diff").read_text()
         if not patch.strip():
             row["status"] = "empty-patch"

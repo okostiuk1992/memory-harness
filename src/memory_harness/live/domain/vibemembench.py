@@ -133,6 +133,17 @@ def outcomes(results: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return summary
 
 
+def solver_budget(solver_seconds: int, uncached_limit: int) -> dict[str, Any]:
+    """Return the comparison budget with the solver time and uncached input limits."""
+    if solver_seconds < 1 or uncached_limit < 1:
+        raise ValueError("Use solver limits of 1 or more.")
+    return {
+        **BUDGET,
+        "solver_seconds": solver_seconds,
+        "solver_uncached_input_tokens": uncached_limit,
+    }
+
+
 def parse_attempt_range(value: str) -> tuple[str, int, int]:
     """Parse ARM=FIRST-LAST, the attempt numbers that one arm runs."""
     arm, _, span = value.partition("=")

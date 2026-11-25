@@ -6,16 +6,21 @@ from pathlib import Path
 from unittest.mock import patch
 
 from memory_harness.live.domain.vibemembench import (
+    BUDGET,
     collect_context,
     history_records,
     outcomes,
     schedule,
+    solver_budget,
 )
 from memory_harness.live.infrastructure import hindsight
 from memory_harness.live.infrastructure.frozen_config import frozen_policy
 from memory_harness.live.infrastructure.learned_recall import learned_recall
 from memory_harness.live.infrastructure.verifier import score
-from memory_harness.live.interface.vibemembench import attempt_range
+from memory_harness.live.interface.vibemembench import (
+    attempt_range,
+    comparison_settings,
+)
 from memory_harness.shared.paths import REPOSITORY_ROOT
 
 SCRIPT = REPOSITORY_ROOT / "benchmarks" / "vibemembench.py"
@@ -91,6 +96,71 @@ class VibeMemBenchTests(unittest.TestCase):
             )
             self.assertEqual(run.returncode, 2)
             self.assertIn("invalid choice", run.stderr)
+
+    def test_the_solver_limits_reject_a_value_below_one_at_the_command_line(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as folder:
+            common = ["run", str(Path(folder) / "out"), "--arms", "off"]
+            common += ["--prepared", folder, "--bases", folder, "--upstream", folder]
+            for option, value in (
+                ("--solver-seconds", "0"),
+                ("--uncached-limit", "-5"),
+                ("--uncached-limit", "80k"),
+            ):
+                run = subprocess.run(
+                    [sys.executable, str(SCRIPT), *common, option, value],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(run.returncode, 2, (option, value))
+                self.assertIn("Use a whole number of 1 or more", run.stderr)
+            self.assertFalse((Path(folder) / "out").exists())
+
+    def test_the_solver_limits_change_only_the_two_budget_fields(self):
+        wide = solver_budget(600, 200_000)
+        self.assertEqual(wide["solver_seconds"], 600)
+        self.assertEqual(wide["solver_uncached_input_tokens"], 200_000)
+        self.assertEqual(
+            {
+                k: v
+                for k, v in wide.items()
+                if k not in ("solver_seconds", "solver_uncached_input_tokens")
+            },
+            {
+                k: v
+                for k, v in BUDGET.items()
+                if k not in ("solver_seconds", "solver_uncached_input_tokens")
+            },
+        )
+        self.assertEqual(list(wide), list(BUDGET))
+        self.assertEqual(solver_budget(240, 80_000), BUDGET)
+        self.assertEqual(BUDGET["solver_seconds"], 240)
+        with self.assertRaises(ValueError):
+            solver_budget(0, 80_000)
+
+    def test_the_default_command_line_keeps_the_official_budget(self):
+        import argparse
+
+        args = argparse.Namespace(
+            output=Path("out"),
+            prepared=Path("p"),
+            bases=Path("b"),
+            upstream=Path("u"),
+            hindsight_url="http://127.0.0.1:8888",
+            hindsight_version=None,
+            manifest=Path("m"),
+            arms=["off"],
+            jobs=1,
+            attempts=[],
+            solver_seconds=BUDGET["solver_seconds"],
+            uncached_limit=BUDGET["solver_uncached_input_tokens"],
+        )
+        self.assertEqual(comparison_settings(args).budget, BUDGET)
+        args.solver_seconds, args.uncached_limit = 600, 200_000
+        budget = comparison_settings(args).budget
+        self.assertEqual(budget["solver_seconds"], 600)
+        self.assertEqual(budget["solver_uncached_input_tokens"], 200_000)
 
     def test_learned_recall_records_how_the_target_query_was_routed(self):
         import subprocess

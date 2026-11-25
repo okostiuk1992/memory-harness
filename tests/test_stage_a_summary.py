@@ -1,11 +1,13 @@
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import stage_a_summary as pool  # noqa: E402
+from memory_harness.live.domain.vibemembench import BUDGET
+from memory_harness.reporting.application.stage_a_summary import (
+    summarize_stage_a_runs,
+)
+from memory_harness.reporting.domain.stage_a_pooling import outcome, resolved
 
 
 def verdict(passed_match: bool, exit_code: int = 0, error: str = "") -> dict:
@@ -34,26 +36,26 @@ def write(folder: Path, name: str, gold: dict, results: list[dict]) -> Path:
 
 class StageASummaryTests(unittest.TestCase):
     def test_the_upstream_rule_ignores_the_container_exit_code(self):
-        self.assertTrue(pool.resolved(verdict(True, exit_code=1)))
-        self.assertFalse(pool.resolved(verdict(False)))
-        self.assertFalse(pool.resolved(verdict(True, exit_code=125)))
-        self.assertFalse(pool.resolved(verdict(True, error="boom")))
+        self.assertTrue(resolved(verdict(True, exit_code=1)))
+        self.assertFalse(resolved(verdict(False)))
+        self.assertFalse(resolved(verdict(True, exit_code=125)))
+        self.assertFalse(resolved(verdict(True, error="boom")))
 
     def test_rescoring_keeps_the_budget_rule_and_the_test_verdict(self):
         old = row(
             "a", "off", "failed-tests", verdict={**verdict(True, 1), "status": "x"}
         )
-        self.assertEqual(pool.outcome(old)["status"], "verified")
+        self.assertEqual(outcome(old)["status"], "verified")
         over = row(
             "a", "off", "budget-exceeded", budget_exceeded=True, verdict=verdict(True)
         )
-        result = pool.outcome(over)
+        result = outcome(over)
         self.assertEqual(result["status"], "budget-exceeded")
         self.assertFalse(result["passed"])
         self.assertTrue(result["passed_any_cost"])
-        timeout = pool.outcome(row("a", "off", "solver-timeout", tokens=None))
+        timeout = outcome(row("a", "off", "solver-timeout", tokens=None))
         self.assertFalse(timeout["completed"])
-        self.assertEqual(timeout["seconds"], pool.BUDGET["solver_seconds"])
+        self.assertEqual(timeout["seconds"], BUDGET["solver_seconds"])
 
     def test_a_later_run_supplies_the_arms_of_a_gold_blocked_case(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -80,7 +82,7 @@ class StageASummaryTests(unittest.TestCase):
                     row("a", "notes", "verified", verdict=verdict(True)),
                 ],
             )
-            summary = pool.summarize([first, later])
+            summary = summarize_stage_a_runs([first, later])
             self.assertEqual(summary["common_cases"], ["a", "b"])
             self.assertEqual(summary["excluded"], {})
             notes = summary["summary"]["notes"]
@@ -90,7 +92,7 @@ class StageASummaryTests(unittest.TestCase):
             # The timeout counts the full solver limit: (10 + 240) seconds for one fix.
             self.assertEqual(
                 notes["end_to_end_seconds_per_verified"],
-                10 + pool.BUDGET["solver_seconds"],
+                10 + BUDGET["solver_seconds"],
             )
             (pair,) = summary["pairs"]
             self.assertEqual((pair["baseline"], pair["candidate"]), ("off", "notes"))
@@ -107,7 +109,7 @@ class StageASummaryTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 ValueError, "Two runs report off attempt 1 on a"
             ):
-                pool.summarize([first, later, duplicate])
+                summarize_stage_a_runs([first, later, duplicate])
 
     def test_repeats_pool_by_case_and_the_default_keeps_attempt_one(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -135,11 +137,11 @@ class StageASummaryTests(unittest.TestCase):
                     row("a", "frozen", "verified", attempt=3, verdict=verdict(True)),
                 ],
             )
-            first_only = pool.summarize([first, repeats])
+            first_only = summarize_stage_a_runs([first, repeats])
             self.assertEqual(first_only["summary"]["notes"]["attempts"], 1)
             self.assertEqual(first_only["summary"]["frozen"]["verified"], 0)
 
-            pooled = pool.summarize(
+            pooled = summarize_stage_a_runs(
                 [first, repeats],
                 arms=["notes", "frozen"],
                 all_attempts=True,

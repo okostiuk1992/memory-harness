@@ -1,15 +1,16 @@
 import json
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import leaderboard  # noqa: E402
+from memory_harness.reporting.domain import leaderboard
+from memory_harness.shared.paths import REPOSITORY_ROOT
+
+# The merge time of every test run. The ranking tests do not depend on it.
+STAMP = "2026-11-25T00:00:00Z"
 
 
 class LeaderboardTests(unittest.TestCase):
     def entries(self, fixture="f1"):
-        root = Path(leaderboard.__file__).resolve().parents[1] / "results"
+        root = REPOSITORY_ROOT / "results"
         report = json.loads((root / "screen-retrieval.json").read_text())
         report["protocol"]["fixture_sha256"] = fixture
         qualifiers = json.loads((root / "screen-qualifier.json").read_text())
@@ -20,8 +21,8 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_only_changed_results_count_as_new_runs(self):
         ledger = {"entries": []}
-        first = leaderboard.merge(ledger, self.entries(), "abc")
-        self.assertEqual(leaderboard.merge(ledger, self.entries(), "def"), 0)
+        first = leaderboard.merge(ledger, self.entries(), "abc", STAMP)
+        self.assertEqual(leaderboard.merge(ledger, self.entries(), "def", STAMP), 0)
         self.assertEqual(len(ledger["entries"]), first)
         # An unchanged report is not a new attempt.
         self.assertTrue(
@@ -29,19 +30,19 @@ class LeaderboardTests(unittest.TestCase):
         )
         changed = self.entries()
         changed[0]["dev"]["exact"] += 0.01
-        leaderboard.merge(ledger, changed, "def")
+        leaderboard.merge(ledger, changed, "def", STAMP)
         bumped = [(e["arm"], e["commit"]) for e in ledger["entries"] if e["runs"] == 2]
         self.assertEqual(bumped, [(changed[0]["arm"], "def")])
 
     def test_history_keeps_one_line_per_changed_run(self):
         ledger = {"entries": []}
-        leaderboard.merge(ledger, self.entries(), "abc")
-        leaderboard.merge(ledger, self.entries(), "abc")
+        leaderboard.merge(ledger, self.entries(), "abc", STAMP)
+        leaderboard.merge(ledger, self.entries(), "abc", STAMP)
         entry = ledger["entries"][0]
         self.assertEqual(len(entry["history"]), 1)
         changed = self.entries()
         changed[0]["dev"]["exact"] += 0.01
-        leaderboard.merge(ledger, changed, "def")
+        leaderboard.merge(ledger, changed, "def", STAMP)
         history = entry["history"]
         self.assertEqual([h["commit"] for h in history], ["abc", "def"])
         self.assertAlmostEqual(history[1]["dev"] - history[0]["dev"], 0.01)
@@ -49,7 +50,7 @@ class LeaderboardTests(unittest.TestCase):
         old = self.entries()[1]
         old.update(first_seen="t0", last_seen="t0", commit="old", runs=1)
         ledger = {"entries": [old]}
-        leaderboard.merge(ledger, self.entries()[1:2], "new")
+        leaderboard.merge(ledger, self.entries()[1:2], "new", STAMP)
         self.assertEqual(old["history"][0]["commit"], "old")
 
     def test_paired_difference_counts_gained_and_lost_queries(self):
@@ -82,7 +83,7 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_compare_needs_the_same_fixture_and_outcomes(self):
         ledger = {"entries": []}
-        leaderboard.merge(ledger, self.entries("f1") + self.entries("f2"), "abc")
+        leaderboard.merge(ledger, self.entries("f1") + self.entries("f2"), "abc", STAMP)
         off = leaderboard.find(ledger, "retrieval", leaderboard.MEMORY_OFF, "f1")
         shipped = leaderboard.find(ledger, "retrieval", leaderboard.BASELINE, "f1")
         other = leaderboard.find(ledger, "retrieval", leaderboard.BASELINE, "f2")
@@ -92,12 +93,12 @@ class LeaderboardTests(unittest.TestCase):
         self.assertIsNone(leaderboard.compare({**off, "outcomes": {}}, shipped))
 
     def test_index_and_policy_screens_record_every_arm(self):
-        root = Path(leaderboard.__file__).resolve().parents[1] / "results"
+        root = REPOSITORY_ROOT / "results"
         indexes = json.loads((root / "screen-indexes.json").read_text())
         policy = json.loads((root / "policy-simulation.json").read_text())
         ledger = {"entries": []}
-        leaderboard.merge(ledger, leaderboard.index_entries(indexes), "abc")
-        leaderboard.merge(ledger, leaderboard.policy_entries(policy), "abc")
+        leaderboard.merge(ledger, leaderboard.index_entries(indexes), "abc", STAMP)
+        leaderboard.merge(ledger, leaderboard.policy_entries(policy), "abc", STAMP)
         backends = set(next(iter(indexes["sizes"].values())))
         self.assertEqual(
             {r["arm"] for r in leaderboard.ranked(ledger, "index")}, backends
@@ -109,7 +110,7 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_ranking_applies_guardrails_and_keeps_the_ceiling_last(self):
         ledger = {"entries": []}
-        leaderboard.merge(ledger, self.entries(), "abc")
+        leaderboard.merge(ledger, self.entries(), "abc", STAMP)
         rows = leaderboard.ranked(ledger, "retrieval")
         self.assertEqual(rows[-1]["arm"], leaderboard.CEILING)
         states = [bool(r["failed"]) for r in rows[:-1]]
@@ -125,28 +126,28 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_a_second_fixture_confirms_without_joining_the_ranking(self):
         ledger = {"entries": []}
-        leaderboard.merge(ledger, self.entries("f1"), "abc")
-        leaderboard.merge(ledger, self.entries("f2"), "abc")
+        leaderboard.merge(ledger, self.entries("f1"), "abc", STAMP)
+        leaderboard.merge(ledger, self.entries("f2"), "abc", STAMP)
         rows = leaderboard.ranked(ledger, "retrieval")
         self.assertEqual(len(rows), len({r["arm"] for r in rows}))
         self.assertTrue(all(r["confirmation"] is not None for r in rows))
 
         # A tuned arm names other thresholds on the second fixture. It still confirms.
         retuned_ledger = {"entries": []}
-        leaderboard.merge(retuned_ledger, self.entries("f1"), "abc")
+        leaderboard.merge(retuned_ledger, self.entries("f1"), "abc", STAMP)
         retuned = self.entries("f3")
         for entry in retuned:
             if entry["arm"] == "tfidf-cutoff":
                 entry["configuration"] += " (retuned)"
                 entry["test"]["exact"] = 0.123
-        leaderboard.merge(retuned_ledger, retuned, "abc")
+        leaderboard.merge(retuned_ledger, retuned, "abc", STAMP)
         rows = {r["arm"]: r for r in leaderboard.ranked(retuned_ledger, "retrieval")}
         self.assertEqual(rows["tfidf-cutoff"]["confirmation"], 0.123)
         qrows = leaderboard.ranked(ledger, "qualifier")
         self.assertEqual(qrows[0]["arm"], "keywords-filenames")
 
     def test_live_entries_come_from_paired_comparisons(self):
-        root = Path(leaderboard.__file__).resolve().parents[1] / "runs"
+        root = REPOSITORY_ROOT / "runs"
         paths = [
             p
             for p in sorted(root.glob("*/comparison.json"))
@@ -162,6 +163,7 @@ class LeaderboardTests(unittest.TestCase):
                     json.loads(path.read_text()), path.parent.name
                 ),
                 "abc",
+                STAMP,
             )
         rows = leaderboard.ranked(ledger, "live")
         # The board ranks each suite on its own. Within a suite, pass rates fall.

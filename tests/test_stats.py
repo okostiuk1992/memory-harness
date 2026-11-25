@@ -1,11 +1,12 @@
 import json
-import sys
 import unittest
 from pathlib import Path
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import stats  # noqa: E402
+from memory_harness.reporting.application.trial_comparison import (
+    compare_trial_groups,
+)
+from memory_harness.reporting.infrastructure.trial_rows import load_rows
+from memory_harness.shared.paths import REPOSITORY_ROOT
 
 
 class BootstrapTests(unittest.TestCase):
@@ -29,20 +30,20 @@ class BootstrapTests(unittest.TestCase):
                 )
                 for s, tasks in names.items()
             ]
-            report = stats.compare({"a": paths, "b": paths}, "a", samples=200)
+            report = compare_trial_groups({"a": paths, "b": paths}, "a", samples=200)
             self.assertEqual(report["groups"]["a"]["tasks"], 12)
             self.assertTrue(report["differences"]["b"]["paired_by_task"])
             unnamed = Path(folder) / "unnamed.json"
             unnamed.write_text(json.dumps({"cases": [self.row("handoff", True, 1)]}))
             with self.assertRaises(ValueError):
-                stats.load_rows(unnamed)
+                load_rows(unnamed)
 
     def test_coding_tasks_take_the_stream_from_the_manifest(self):
-        root = Path(__file__).resolve().parents[1] / "results/coding"
+        root = REPOSITORY_ROOT / "results/coding"
         rows = [
             t
             for stream in ("payments", "returns")
-            for t in stats.load_rows(root / stream / "fixed/tasks.json")
+            for t in load_rows(root / stream / "fixed/tasks.json")
         ]
         self.assertEqual(len({t["task"] for t in rows}), 14)
 
@@ -70,7 +71,7 @@ class BootstrapTests(unittest.TestCase):
                 "cheaper": [self.write(folder, "b.json", cheaper)],
                 "noisy": [self.write(folder, "c.json", noisy)],
             }
-            report = stats.compare(groups, "base", samples=2000)
+            report = compare_trial_groups(groups, "base", samples=2000)
         cheaper = report["differences"]["cheaper"]
         self.assertTrue(cheaper["paired_by_task"])
         self.assertEqual(cheaper["uncached_input_tokens"]["difference"], -50.0)
@@ -95,7 +96,7 @@ class BootstrapTests(unittest.TestCase):
                 "cheaper": [self.write(folder, "b.json", cheaper)],
                 "failing": [self.write(folder, "c.json", failing)],
             }
-            report = stats.compare(groups, "base", samples=2000)
+            report = compare_trial_groups(groups, "base", samples=2000)
         cheaper = report["differences"]["cheaper"]["uncached_input_per_success"]
         self.assertEqual(cheaper["relative_change"], -0.5)
         self.assertTrue(cheaper["ci_excludes_zero"])
@@ -108,7 +109,7 @@ class BootstrapTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = self.write(folder, "bad.json", [{"task": "a", "passed": True}])
             with self.assertRaises(ValueError):
-                stats.load_rows(path)
+                load_rows(path)
 
 
 if __name__ == "__main__":

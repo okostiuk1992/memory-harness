@@ -28,7 +28,8 @@ select = ["E4", "E7", "E9", "F"]
 # Check the evaluation package and the MemConstruct package that it runs.
 mypy_path = "../mem-construct/src"
 files = ["src/memory_harness", "../mem-construct/src/mem_construct"]
-python_version = "3.11"
+# The leaderboard bootstrap calls random.binomialvariate, which Python 3.12 added.
+python_version = "3.12"
 # Annotate every function, so mypy and the IDE check each call against its signature.
 disallow_untyped_defs = true
 check_untyped_defs = true

@@ -17,8 +17,54 @@ Use the Python version in `.python-version` and the Poetry version specified in 
 Run `make setup` to install the locked development environment.
 Install and start the worker in `../mem-construct` for checks that need embeddings.
 Run `make lock` after changing dependency requirements. Review and include the resulting `poetry.lock` changes.
+Keep each change single-purpose. Do not mix a behavior change and a refactor in one commit.
 After validation, use the read-only `reviewer` role when delegation is authorized.
 Confirm each finding against the source. Rerun affected checks after a fix.
+
+## Architecture
+
+Put evaluation code in the `src/memory_harness` package. Enforce each checkable rule in `tests/test_architecture.py`.
+Keep `benchmarks/*.py` and `checks/readiness.py` as thin entry scripts. The Make targets, the docs, and recorded commands run them by path.
+
+Bounded contexts in `src/memory_harness`:
+
+- `retrieval`: offline retrieval evaluations, fixture worlds, delivery replays, and selector bounds.
+- `live`: live agent comparisons that run Codex, the VibeMemBench cases, and the readiness check.
+- `sdebench`: the SDE-bench provider, store, and retrieval integration.
+- `catalog`: domain catalog drafts for target repositories.
+- `reporting`: statistics, summaries, the leaderboard, and the final report.
+- `shared`: the run environment record and file helpers without an evaluation rule.
+
+Layers in each context:
+
+- `<context>/domain`: case definitions, scoring, metrics, and statistics. Use only the standard library and other domain modules.
+- `<context>/application`: one evaluation, summary, or report run. It orders the steps and owns the output it writes.
+- `<context>/infrastructure`: adapters to MemConstruct, Codex, Git, the embedding worker, and result files.
+- `<context>/interface`: argument parsing, Markdown and HTML rendering, and console output.
+
+Create a layer folder only when it holds a module. A `__init__.py` file holds only a docstring.
+
+Dependency rules:
+
+- Domain code imports only domain code of any context.
+- Application code does not import interface code.
+- Infrastructure code does not import application or interface code.
+- An entry script parses no data and holds no evaluation rule. It calls one application or interface function.
+- Import `mem_construct` only in infrastructure modules. Map its records to harness types at that boundary.
+- Domain and application code do not read the process environment. Read settings in infrastructure, and pass the values inward.
+- A dependency across contexts follows the same layer direction. Prefer a change in one context.
+
+Evaluations and results:
+
+- Treat MemConstruct and Codex as external systems. Keep their payload shapes out of the domain.
+- Treat each file in `results/` as a recorded contract. Keep its JSON fields, units, and order unless the change states the new format.
+- Validate a result, a fixture, a trace, or a third-party file in the code that reads it. Trust the typed values after that boundary.
+- Do not edit a recorded result to make a check pass. Fix the producer, or record a new run.
+- Give each run one application function that names its goal, for example `summarize_live_runs`. Do not add generic `*Service`, `*Manager`, or `*Helper` classes.
+- Keep rendering separate from computation. A renderer receives computed values and does no statistics.
+- Pass seeds, budgets, and fixture paths as explicit arguments. Record them with the results.
+- Do not add a fallback that hides a failed run. Report the failure, and keep partial output marked as partial.
+- When you change a context, a layer, or a dependency rule, update this section and `tests/test_architecture.py` in the same change.
 
 ## Coding
 
@@ -27,12 +73,20 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 - Keep verification and persistence rules in `Store`. Keep CLI, hook, and MCP input validation at their existing boundaries.
 - Use one authoritative source for each stored fact. Preserve compatibility with existing SQLite stores, tool payloads, and benchmark reports.
 - Keep SQLite transactions short. Run classifier, model, and external command calls outside write transactions. Make retryable writes idempotent.
-- Add type annotations to new interfaces. Validate external data before narrowing its type.
+- Annotate the parameters and the return type of each function in `src/memory_harness`. Include the package in the mypy check.
+- Validate external data before narrowing its type. Use a `TypedDict` or a dataclass for a structured value that crosses a module boundary.
+- Write small functions with one purpose. Split a function when it has more than one reason to change, not only because it is long.
+- Use early returns for exclusive cases. Keep the main path at the lowest indentation level.
+- Prefer clear local duplication to a generic abstraction. Extract a helper when two callers apply the same rule.
+- Name a limit, a threshold, or a repeated literal as a module constant. Keep one definition for each constant.
+- Put the unit in the name of a measured value, for example `latency_ms` or `uncached_tokens`.
 - Keep imports at module scope. Explain a local import when it avoids a cycle or defers an optional dependency.
 - Separate the logical phases of a long function with one blank line, as PEP 8 recommends. Phases include input checks, reads, computation, writes, and the result.
 - Use blank lines sparingly. Do not split a short function or tightly coupled lines. Do not put a blank line after a line that ends with a colon.
 - Use a loop when a comprehension hides branching.
-- Name a complex predicate when its name explains a project rule. Keep simple checks inline.
+- Name a predicate when a guard combines more than two conditions or when its name explains a project rule.
+  Keep simple checks inline. Preserve short-circuit evaluation and type narrowing.
+- Remove code and names in the change that makes them unused.
 
 ## Validation
 

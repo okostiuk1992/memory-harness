@@ -89,6 +89,7 @@ See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/
 New runs use Hindsight 1.3.0, pgvector on PostgreSQL 17, and Qwen2.5-7B-Instruct Q4_K_M.
 The run of 23 November 2026 used Hindsight 1.2.3.
 Run the [Qwen model](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) with [llama.cpp b12590](https://github.com/ggml-org/llama.cpp/releases/tag/b12590).
+Unpack the llama.cpp build in `runs/external/llama`. Its release digest is `sha256:c0961e9c1ee87fb17357825a8f4a0a294ce7334093e1295917f71f17977d5ad6` for `macos-arm64`.
 Bind the model to loopback and set its alias to `qwen2.5-7b-instruct`.
 Install `hindsight-api==1.3.0` in a separate Python 3.13 environment, for example `runs/external/hindsight-1.3.0`.
 Do not put the environment or the fixtures in `/tmp`, because macOS removes old files there.
@@ -139,8 +140,12 @@ cd runs/sdebench/agent-memory-benchmark
 ln -s "$OLDPWD/benchmarks/sdebench_provider.py" src/memory_bench/memory/project_memory.py
 git apply "$OLDPWD/benchmarks/sdebench-provider.patch"
 docker build -t sdebench-base -f sdebench/Dockerfile sdebench
-docker build -t sdebench-agent-codex -f sdebench/Dockerfile.agent-codex sdebench
+sed 's#npm i -g @openai/codex$#npm i -g @openai/codex@0.171.0-alpha.13.2#' sdebench/Dockerfile.agent-codex \
+  | docker build -t sdebench-agent-codex -f - sdebench
 ```
+
+The shipped agent image installs the latest Codex. The command above pins the Codex version of the VibeMemBench solver.
+The sde-bench runs before 2026-11-25 did not record their Codex version.
 
 Run one arm from the runner checkout:
 

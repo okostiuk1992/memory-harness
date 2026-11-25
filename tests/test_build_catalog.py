@@ -5,10 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import build_catalog  # noqa: E402
+from memory_harness.catalog.application.catalog_draft import propose_catalog
+from memory_harness.catalog.infrastructure.catalog_check import check_with_store
+from memory_harness.shared.paths import REPOSITORY_ROOT
 
-SCRIPT = Path(build_catalog.__file__)
+SCRIPT = REPOSITORY_ROOT / "benchmarks" / "build_catalog.py"
 FILES = {
     "src/app/api/invoices/[id]/route.ts": "export async function GET() {}",
     "src/app/api/purchase-orders/route.ts": "export async function POST() {}",
@@ -77,7 +78,7 @@ class BuildCatalogTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         cls.repo = make_repo(Path(cls.folder.name) / "shop", FILES, COMMITS)
-        cls.result = build_catalog.build(cls.repo)
+        cls.result = propose_catalog(cls.repo)
         cls.domains = {d["id"]: d for d in cls.result["catalog"]["domains"]}
 
     @classmethod
@@ -103,7 +104,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertIn("issues invoices", self.domains["billing"]["description"])
 
     def test_catalog_loads_and_modules_point_at_domains(self):
-        self.assertIn("accepts", build_catalog.validate(self.result["catalog"]))
+        self.assertIn("accepts", check_with_store(self.result["catalog"]))
         modules = self.result["modules"]
         self.assertEqual(modules["src/features/billing/payments/"], "payment")
         self.assertTrue(set(modules.values()) <= set(self.domains))
@@ -146,7 +147,7 @@ class PolyglotTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         repo = make_repo(Path(cls.folder.name) / "poly", POLYGLOT, POLYGLOT_COMMITS)
-        cls.result = build_catalog.build(repo)
+        cls.result = propose_catalog(repo)
         cls.domains = {d["id"]: d for d in cls.result["catalog"]["domains"]}
 
     @classmethod
@@ -175,7 +176,7 @@ class PolyglotTests(unittest.TestCase):
         self.assertEqual(
             reasons.get("shop"), "a project root folder or the repository name"
         )
-        self.assertIn("accepts", build_catalog.validate(self.result["catalog"]))
+        self.assertIn("accepts", check_with_store(self.result["catalog"]))
 
 
 if __name__ == "__main__":

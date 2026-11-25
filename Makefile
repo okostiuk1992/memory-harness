@@ -106,7 +106,7 @@ leaderboard:
 # Propose a domain catalog for a repository. The script only reads REPO.
 catalog:
 	@test -n "$(REPO)" || (echo "Set REPO=/path/to/repository." && exit 2)
-	python3 benchmarks/build_catalog.py "$(REPO)" --out "runs/catalog/$$(basename "$(REPO)")"
+	$(POETRY) run python benchmarks/build_catalog.py "$(REPO)" --out "runs/catalog/$$(basename "$(REPO)")"
 
 final-report: leaderboard live-summary stage-a-summary phase7-summary phase9-summary phase10-summary | runs
 	$(POETRY) run python benchmarks/final_report.py runs/report/index.html

@@ -7,7 +7,7 @@ abstention counts. The arm needs the running worker.
 from pathlib import Path
 from typing import Any
 
-from memory_harness.retrieval.domain import memory_world
+from memory_harness.retrieval.domain import memory_world, screen_scoring
 from memory_harness.retrieval.domain.screen_scoring import (
     MAX_DELIVERED,
     add_arm,
@@ -15,8 +15,9 @@ from memory_harness.retrieval.domain.screen_scoring import (
     export,
     new_report,
 )
+from memory_harness.retrieval.infrastructure import screen_stores
 from memory_harness.retrieval.infrastructure.host import host_facts
-from memory_harness.shared.files import file_sha256, write_json
+from memory_harness.shared.files import files_sha256, write_json
 from memory_harness.retrieval.infrastructure.screen_stores import (
     harness_stores,
     timed,
@@ -33,6 +34,13 @@ BUILT_ARMS: dict[str, tuple[str, dict[str, str]]] = {
     ),
 }
 NO_WORKER = "Start the worker with `MemConstruct worker` before the screen."
+# protocol.source_sha256 hashes these files, joined in this order: the screen run, its
+# scoring, and its store seeding. A change to any of them changes the hash.
+SCREEN_SOURCES = (
+    Path(__file__),
+    Path(screen_scoring.__file__),
+    Path(screen_stores.__file__),
+)
 
 
 def built_arms(
@@ -62,7 +70,7 @@ def run_retrieval_screen(
     protocol = {
         "world_version": memory_world.VERSION,
         "max_delivered": MAX_DELIVERED,
-        "source_sha256": file_sha256(Path(__file__)),
+        "source_sha256": files_sha256(SCREEN_SOURCES),
         **host_facts(),
     }
     report = new_report(fixture, protocol)

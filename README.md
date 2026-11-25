@@ -86,10 +86,12 @@ The `off` arm sends no memory.
 Run Hindsight on a loopback address.
 See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/installation).
 
-The local run used Hindsight 1.2.3, pgvector on PostgreSQL 17, and Qwen2.5-7B-Instruct Q4_K_M.
+New runs use Hindsight 1.3.0, pgvector on PostgreSQL 17, and Qwen2.5-7B-Instruct Q4_K_M.
+The run of 23 November 2026 used Hindsight 1.2.3.
 Run the [Qwen model](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) with [llama.cpp b12590](https://github.com/ggml-org/llama.cpp/releases/tag/b12590).
 Bind the model to loopback and set its alias to `qwen2.5-7b-instruct`.
-Install `hindsight-api==1.2.3` in a separate Python 3.13 environment.
+Install `hindsight-api==1.3.0` in a separate Python 3.13 environment, for example `runs/external/hindsight-1.3.0`.
+Do not put the environment or the fixtures in `/tmp`, because macOS removes old files there.
 Set `HINDSIGHT_API_DATABASE_URL` to the pgvector database URL.
 Set `HINDSIGHT_API_LLM_PROVIDER=openai` and point `HINDSIGHT_API_LLM_BASE_URL` at the local model's `/v1` endpoint.
 Set `HINDSIGHT_API_LLM_MODEL=qwen2.5-7b-instruct` and `HINDSIGHT_API_LLM_API_KEY=local`.
@@ -111,7 +113,7 @@ poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 \
   --prepared /tmp/vmb/prepared --bases /tmp/vmb/bases \
   --upstream /tmp/DAMO-ConvAI/VibeMemBench \
   --hindsight-url http://127.0.0.1:8888 \
-  --hindsight-version '1.2.3, local Qwen2.5-7B-Instruct'
+  --hindsight-version '1.3.0, local Qwen2.5-7B-Instruct'
 ```
 
 Each arm gets one target lookup, up to 2,048 UTF-8 bytes of memory, and one fresh Sol 6.2 turn.

@@ -176,3 +176,62 @@ Update the comparison page with the new results. Keep the earlier results on the
 2. Approve the downloads for A3: the prepared data of 26 cases and their Docker images. Name the size before the download.
 3. Approve the API budget and the extraction model for B2.
 4. Decide whether B3 runs before or after B2.
+
+## Trimmed run
+
+On 2026-11-25 the user approved a trimmed version of this plan. It keeps the four questions and the wider limits of A2 and the larger first lookup of B3.
+It uses about 679 Codex runs instead of about 1,485.
+
+### What the trimmed run keeps
+
+| Step | Contents | Codex runs | Uncached input, estimate | Time, estimate |
+|---|---|---|---|---|
+| T1. VibeMemBench | A1 and A2 in one run: 28 cases, `frozen`, `hindsight`, and `off`, attempts 1 to 3, wider limits | 252 | about 21 million tokens | about 9 hours |
+| T2. sde-bench | B1 with 2 attempts, plus `project-memory` with `SDEBENCH_INITIAL=three` in the session of attempt 1 | 427 | about 9 million tokens | about 7 hours |
+
+T1 runs each attempt with 600 seconds and 200,000 uncached input tokens. The report then scores each run against the official limits too.
+
+- The solver stops a turn at the time limit, and the prompt does not name a limit. A run that finishes in 240 seconds under the wider limit gives the same result under the official limit.
+- The runner checks the token limit after the turn. Each result records `seconds` and `uncached_input_tokens`.
+- So a run passes the official limits when the verifier accepts it, its `seconds` is at most 240, and its `uncached_input_tokens` is at most 80,000.
+- This gives the A2 question 3 attempts instead of 1. A failed run now uses more time and tokens, so T1 costs about the same as A1 and A2 together.
+
+T2 runs `vanilla`, `project-memory`, and `bm25` on all 61 tasks with attempts 1 and 2.
+
+- The plan asks for at least 3 attempts. The trimmed run starts with 2, and the report states this departure.
+- Run attempt 3 only when an interval of a primary metric still includes zero after attempt 2.
+- `project-memory` with `SDEBENCH_INITIAL=three` runs once, in the same session as attempt 1. Write the setting into the run name.
+
+### What the trimmed run leaves out
+
+- A3, the 26 more cases. Add it first if the T1 intervals stay wide, because more cases give more information than more attempts.
+- B2, Hindsight on sde-bench. Without it, sde-bench compares project memory only with no memory and with BM25. VibeMemBench still compares it with Hindsight.
+- The `hindsight-http` arm of B3 with about 8 KB of recall. It needs the ingestion of B2.
+
+### Hindsight version
+
+- T1 uses Hindsight 1.3.0 in `runs/external/hindsight-1.3.0`, with the same local Qwen2.5-7B-Instruct model and pgvector on PostgreSQL 17.
+- The run of 23 November 2026 used Hindsight 1.2.3. Report that run apart, with its version, its tag, and its date.
+- On 2026-11-25, Hindsight 1.3.0 started on an empty database and applied its migrations. It still serves the `memories` and `memories/recall` routes that the harness calls.
+- That check did not run retain or recall, because the llama.cpp build was missing. Run one retain and one recall before T1.
+- The `hindsight` arm retains the history in each attempt. The local model does the extraction, so it uses no API credit. It adds extraction time to each attempt.
+
+### Set up the fixtures again
+
+On 2026-11-25 the fixtures of the earlier VibeMemBench runs were missing. They were in a folder in `/private/tmp`, and macOS removed files there that no process used for some days.
+The missing items are the prepared cases, the base checkouts, the upstream evaluator, the llama.cpp build, and the Docker images of the cases. The sde-bench images `sdebench-base` and `sdebench-agent-codex` were also missing.
+
+Before T1 and T2:
+
+1. Put the new fixtures in `runs/vmb`, not in `/tmp`.
+2. Ask the user to approve the downloads. Name the source and the size of each item first.
+3. Prepare the 28 Stage A cases, check out each base commit, and pull each case image.
+4. Check out the upstream evaluator at the pinned revision.
+5. Install llama.cpp b12590 and start the Qwen model on loopback.
+6. Build the two sde-bench images again.
+7. Check that each gold patch passes before the first Codex run.
+
+### Code change
+
+Add the `--solver-seconds` and `--uncached-limit` options to `benchmarks/vibemembench.py`. Write both values into the report, and keep the current values as the defaults.
+Add the scoring against the official limits to the summary. Keep the fields and the order of the earlier reports.

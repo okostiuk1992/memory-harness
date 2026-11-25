@@ -23,7 +23,7 @@ lock:
 	$(POETRY) lock
 
 lint:
-	$(POETRY) run ruff check benchmarks checks tests
+	$(POETRY) run ruff check benchmarks checks src tests
 
 pre-commit:
 	$(POETRY) run pre-commit run --all-files

@@ -8,6 +8,8 @@
 !benchmarks/**
 !checks/
 !checks/**
+!src/
+!src/**
 !tests/
 !tests/**
 !results/

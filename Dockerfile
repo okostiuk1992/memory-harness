@@ -17,9 +17,12 @@ COPY --from=mem-construct pyproject.toml /mem-construct/
 COPY --from=mem-construct src/ /mem-construct/src/
 RUN test "$(python -c 'from platform import python_version; print(python_version())')" = "$(cat .python-version)" \
     && poetry check --lock \
-    && poetry sync --with dev \
+    && poetry sync --with dev --no-root \
     && mkdir runs \
     && chown 1000:1000 runs
+
+COPY src/ src/
+RUN poetry install --only-root
 
 COPY Makefile ./
 COPY benchmarks/ benchmarks/

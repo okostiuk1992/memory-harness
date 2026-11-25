@@ -11,8 +11,8 @@ dependencies = ["mcp>=1.12,<2", "mem-construct"]
 
 [tool.poetry]
 requires-poetry = ">=2.5.1,<3"
-# The benchmarks and checks are scripts. The product is the MemConstruct package.
-package-mode = false
+# The evaluation code. The benchmarks and checks folders hold thin entry scripts.
+packages = [{ include = "memory_harness", from = "src" }]
 
 [tool.poetry.dependencies]
 # The sibling MemConstruct checkout. Its edits take effect without a reinstall.
@@ -25,13 +25,16 @@ dev = ["mypy>=2.3,<3", "pre-commit>=4.7,<5", "ruff>=0.17.6,<1"]
 select = ["E4", "E7", "E9", "F"]
 
 [tool.mypy]
-# Check the package that the benchmarks run, from the MemConstruct checkout.
-# The benchmark scripts are not annotated for mypy.
+# Check the evaluation package and the MemConstruct package that it runs.
 mypy_path = "../mem-construct/src"
-packages = ["mem_construct"]
+files = ["src/memory_harness", "../mem-construct/src/mem_construct"]
 python_version = "3.11"
+# Annotate every function, so mypy and the IDE check each call against its signature.
+disallow_untyped_defs = true
+check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["huggingface_hub", "sqlite_vec", "torch", "transformers"]
+# pyarrow is optional. Only the VibeMemBench dataset commands import it.
+module = ["huggingface_hub", "pyarrow", "pyarrow.*", "sqlite_vec", "torch", "transformers"]
 ignore_missing_imports = true
 follow_imports = "skip"

@@ -14,13 +14,23 @@ def utc_stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def harness_commit() -> str:
-    """Return the short commit of the harness, with "+dirty" for changed evaluation code."""
+def head_commit() -> str:
+    """Return the short commit of the harness, or "unknown" when Git cannot tell."""
     try:
-        head = subprocess.check_output(
+        return subprocess.check_output(
             ["git", "-C", str(REPOSITORY_ROOT), "rev-parse", "--short", "HEAD"],
             text=True,
         ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return UNKNOWN_COMMIT
+
+
+def harness_commit() -> str:
+    """Return the short commit of the harness, with "+dirty" for changed evaluation code."""
+    head = head_commit()
+    if head == UNKNOWN_COMMIT:
+        return UNKNOWN_COMMIT
+    try:
         dirty = subprocess.run(
             [
                 "git",

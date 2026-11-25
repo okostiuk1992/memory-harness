@@ -1,25 +1,38 @@
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import final_report  # noqa: E402
-import leaderboard  # noqa: E402
-import live_summary  # noqa: E402
+from memory_harness.reporting.application.final_report import collect_report_inputs
+from memory_harness.reporting.application.live_summary import summarize_live_runs
+from memory_harness.reporting.domain import leaderboard, report_picks
+from memory_harness.reporting.infrastructure.report_files import (
+    read_coding_tasks,
+    read_run_reports,
+)
+from memory_harness.reporting.interface import (
+    external_sections,
+    leaderboard_sections,
+    live_sections,
+    report_html,
+    report_labels,
+    screen_sections,
+    tool_sections,
+)
+from memory_harness.reporting.interface.final_report_page import render
+from memory_harness.shared.paths import REPOSITORY_ROOT
+
+STAMP = "2026-01-01T00:00:00Z"
 
 
 class FinalReportTests(unittest.TestCase):
     def render(self, runs):
-        import argparse
         import html.parser
 
-        root = Path(final_report.__file__).resolve().parents[1]
-        args = argparse.Namespace(
-            results=root / "results", models=runs / "models", runs=runs
+        inputs = collect_report_inputs(
+            REPOSITORY_ROOT / "results", runs / "models", runs
         )
-        page = final_report.render(args)
+        page = render(inputs)
         html.parser.HTMLParser().feed(page)
         return page
 
@@ -59,10 +72,10 @@ class FinalReportTests(unittest.TestCase):
         self.assertIn("<details><summary>Table view", page)
 
     def test_tool_section_compares_with_and_without_each_tool(self):
-        root = Path(final_report.__file__).resolve().parents[1] / "results"
+        root = REPOSITORY_ROOT / "results"
         ledger = json.loads((root / "leaderboard.json").read_text())
         policy = json.loads((root / "policy-simulation.json").read_text())
-        steps = {s["step"]: s for s in final_report.tool_steps(ledger, policy)}
+        steps = {s["step"]: s for s in tool_sections.tool_steps(ledger, policy)}
         memory = steps["Memory"]
         self.assertEqual(
             (memory["without"], memory["with"]), ("Memory off", "Shipped domain mode")
@@ -71,7 +84,7 @@ class FinalReportTests(unittest.TestCase):
         # The tracked ledger gains vector arms once the model screen runs.
         embedder = steps["Embedder instead of lexical search"]
         has_vectors = any(
-            final_report.retrieval_family(e["arm"]) == "Vector"
+            report_picks.retrieval_family(e["arm"]) == "Vector"
             for e in ledger["entries"]
             if e["board"] == "retrieval"
         )
@@ -89,13 +102,13 @@ class FinalReportTests(unittest.TestCase):
         self.assertIn("Row minus column", page)
 
     def test_offline_finalists_are_picked_on_dev_and_shown_with_test_values(self):
-        root = Path(final_report.__file__).resolve().parents[1] / "results"
+        root = REPOSITORY_ROOT / "results"
         report = json.loads((root / "screen-retrieval.json").read_text())
-        page = final_report.retrieval_finalists(report)
+        page = screen_sections.retrieval_finalists(report)
         for family in ("Shipped baseline", "Lexical", "Ceiling"):
             self.assertIn(family, page)
         lexical = [
-            a for a in report["scores"] if final_report.retrieval_family(a) == "Lexical"
+            a for a in report["scores"] if report_picks.retrieval_family(a) == "Lexical"
         ]
         pick = max(
             sorted(lexical),
@@ -104,10 +117,10 @@ class FinalReportTests(unittest.TestCase):
                 -report["detail"][a]["dev"]["all"]["extra_per_query"],
             ),
         )
-        self.assertIn(final_report.label(pick), page)
-        self.assertIn(final_report.pct(report["scores"][pick]["test_exact"]), page)
+        self.assertIn(report_labels.label(pick), page)
+        self.assertIn(report_html.pct(report["scores"][pick]["test_exact"]), page)
         qualifiers = json.loads((root / "screen-qualifier.json").read_text())
-        table = final_report.qualifier_finalists(qualifiers, report)
+        table = screen_sections.qualifier_finalists(qualifiers, report)
         self.assertIn("Retrieval exact with these labels", table)
         # The arm without a qualifier is the first column; the others show changes against it.
         first = table.index("<th>", table.index("<th>Measure</th>") + 1)
@@ -115,12 +128,14 @@ class FinalReportTests(unittest.TestCase):
         self.assertIn("pts)</span>", table)
 
     def test_decisions_file_supplies_picks_and_the_ledger_supplies_values(self):
-        root = Path(final_report.__file__).resolve().parents[1] / "results"
+        root = REPOSITORY_ROOT / "results"
         report = json.loads((root / "screen-retrieval.json").read_text())
         ledger = {"entries": []}
         for fixture in ("main", "fresh"):
             report["protocol"]["fixture_sha256"] = fixture
-            leaderboard.merge(ledger, leaderboard.retrieval_entries(report), "abc")
+            leaderboard.merge(
+                ledger, leaderboard.retrieval_entries(report), "abc", STAMP
+            )
         arm = "harness-domain+keywords-filenames"
         chosen = {
             "status": "proposed",
@@ -143,20 +158,20 @@ class FinalReportTests(unittest.TestCase):
         }
         indexes = json.loads((root / "screen-indexes.json").read_text())
         policy = json.loads((root / "policy-simulation.json").read_text())
-        page = final_report.decisions(ledger, indexes, policy, chosen)
+        page = leaderboard_sections.decisions(ledger, indexes, policy, chosen)
         detail = report["detail"][arm]
-        self.assertIn(final_report.pct(detail["dev"]["all"]["exact"]), page)
+        self.assertIn(report_html.pct(detail["dev"]["all"]["exact"]), page)
         # The second fixture fills the seed-2027 column with its test value.
         self.assertGreaterEqual(
-            page.count(final_report.pct(detail["test"]["all"]["exact"])), 2
+            page.count(report_html.pct(detail["test"]["all"]["exact"])), 2
         )
         self.assertIn('class="badge pending">No cutoff', page)
         self.assertIn("Proposed", page)
         self.assertNotIn("Shares a transaction with the store", page)
 
     def test_impact_compares_each_configuration_with_memory_off(self):
-        root = Path(final_report.__file__).resolve().parents[1] / "results"
-        configs = dict(final_report.impact_numbers(root))
+        root = REPOSITORY_ROOT / "results"
+        configs = dict(report_picks.impact_numbers(read_coding_tasks(root)))
         off, fixed = configs["Memory off"], configs["Fixed retrieval"]
         self.assertEqual((off["passed"], fixed["passed"]), (8, 14))
         self.assertAlmostEqual(off["uncached_pass"], 390080 / 8)
@@ -197,8 +212,8 @@ class FinalReportTests(unittest.TestCase):
                 for a in ("mine", "theirs")
             ]
             partial = [{"case": "c1", "arm": "mine", "usage": usage, "memory": {}}]
-            page = final_report.external_section(
-                [write("complete", full), write("aborted", partial)]
+            page = external_sections.external_section(
+                read_run_reports([write("complete", full), write("aborted", partial)])
             )
         self.assertIn("<h3>complete</h3>", page)
         self.assertNotIn("<h3>aborted</h3>", page)
@@ -224,14 +239,14 @@ class FinalReportTests(unittest.TestCase):
                 }
             },
         ]
-        values = dict(final_report.usage_rows(rows, 1))
+        values = dict(live_sections.usage_rows(rows, 1))
         self.assertEqual(values["Uncached input per correct result"], "110")
         self.assertEqual(values["Total input per correct result"], "150")
         self.assertEqual(values["Output tokens per correct result"], "16")
-        timed = dict(final_report.time_rows([30.0, 20.0], [1.5, 0.5], 2))
+        timed = dict(live_sections.time_rows([30.0, 20.0], [1.5, 0.5], 2))
         self.assertEqual(timed["Codex seconds per correct result"], "25.0")
         self.assertEqual(timed["End-to-end seconds per correct result"], "26.0")
-        missing = dict(final_report.time_rows([30.0, None], [0, 0], 2))
+        missing = dict(live_sections.time_rows([30.0, None], [0, 0], 2))
         self.assertIn("not recorded", missing["Codex seconds per correct result"])
 
     def test_offline_rows_join_live_outcomes_by_exact_name(self):
@@ -259,12 +274,12 @@ class FinalReportTests(unittest.TestCase):
         self.assertEqual(outcomes["harness-domain"]["seconds_per_correct"], 35.0)
         self.assertIsNone(outcomes["learned"]["seconds_per_correct"])
         self.assertEqual(
-            final_report.live_cells(outcomes, "harness-domain"), ("20,000", "35.0")
+            screen_sections.live_cells(outcomes, "harness-domain"), ("20,000", "35.0")
         )
         self.assertIn(
-            "not run live", final_report.live_cells(outcomes, "harness-fixed")[0]
+            "not run live", screen_sections.live_cells(outcomes, "harness-fixed")[0]
         )
-        self.assertEqual(final_report.chars_per_exact(64.8, 0.697), "93")
+        self.assertEqual(screen_sections.chars_per_exact(64.8, 0.697), "93")
 
     def test_new_ledger_fields_do_not_count_as_new_runs(self):
         old = {"board": "live", "live": {"passed": 4}, "runs": 1}
@@ -279,16 +294,16 @@ class FinalReportTests(unittest.TestCase):
 
     def test_live_tables_use_recorded_characters_when_present(self):
         rows = [{"initial_context_chars": 700}, {"initial_context_chars": 584}]
-        self.assertEqual(final_report.total(rows, "initial_context_chars"), "1,284")
+        self.assertEqual(live_sections.total(rows, "initial_context_chars"), "1,284")
         self.assertIn(
-            "not recorded", final_report.total(rows + [{}], "initial_context_chars")
+            "not recorded", live_sections.total(rows + [{}], "initial_context_chars")
         )
 
     def test_model_screen_results_replace_the_built_in_tables(self):
         with tempfile.TemporaryDirectory() as folder:
             models = Path(folder) / "models"
             models.mkdir()
-            root = Path(final_report.__file__).resolve().parents[1] / "results"
+            root = REPOSITORY_ROOT / "results"
             retrieval = json.loads((root / "screen-retrieval.json").read_text())
             retrieval["scores"]["bge-small-top1"] = {
                 **retrieval["scores"]["harness-domain"],
@@ -343,13 +358,13 @@ class LiveSummaryTests(unittest.TestCase):
                         runs / name / f"r{n}-fixed-transfer",
                         {"before": (False, 30000), "after": (True, 20000)},
                     )
-            summary = live_summary.summarize(runs)
+            summary = summarize_live_runs(runs)
         (c,) = summary["comparisons"]
         self.assertEqual((c["rounds"], c["trials_per_arm"], c["tasks"]), (4, 16, 4))
         self.assertEqual(c["lookups_per_task"], {"baseline": 2.0, "candidate": 1.0})
         self.assertLess(c["difference"]["uncached_input_per_success"]["ci95"][1], 0)
-        self.assertEqual(final_report.live_gate(c)[0], "ok")
-        page = final_report.live_summary_section(summary)
+        self.assertEqual(live_sections.live_gate(c)[0], "ok")
+        page = live_sections.live_summary_section(summary)
         self.assertIn("Module names vs Shipped domain mode (n=16)", page)
         self.assertIn("data-tip=", page)
         self.assertIn("Table view", page)
@@ -361,7 +376,7 @@ class LiveSummaryTests(unittest.TestCase):
             "uncached_input_per_verified": {"ci95": [0.004, 0.46]},
         }
         self.assertEqual(
-            final_report.phase7_gate(pair),
+            external_sections.phase7_gate(pair),
             (
                 "pending",
                 "Fails: fewer verified fixes than the notes alone, "
@@ -370,17 +385,17 @@ class LiveSummaryTests(unittest.TestCase):
         )
         pair["pass_rate"]["difference"] = 0.0
         pair["uncached_input_per_verified"]["ci95"] = [-0.2, 0.08]
-        self.assertEqual(final_report.phase7_gate(pair)[0], "ok")
+        self.assertEqual(external_sections.phase7_gate(pair)[0], "ok")
         pair["uncached_input_per_verified"]["ci95"] = [-0.2, 0.15]
-        self.assertEqual(final_report.phase7_gate(pair)[0], "part")
+        self.assertEqual(external_sections.phase7_gate(pair)[0], "part")
         pair["uncached_input_per_verified"] = None
-        self.assertEqual(final_report.phase7_gate(pair)[0], "part")
-        self.assertIn("make phase7-summary", final_report.phase7_section(None))
-        self.assertIn("make phase9-summary", final_report.phase9_section(None))
-        self.assertIn("make phase10-summary", final_report.phase10_section(None))
+        self.assertEqual(external_sections.phase7_gate(pair)[0], "part")
+        self.assertIn("make phase7-summary", external_sections.phase7_section(None))
+        self.assertIn("make phase9-summary", external_sections.phase9_section(None))
+        self.assertIn("make phase10-summary", external_sections.phase10_section(None))
         pair["pass_rate"]["difference"] = -0.01
         self.assertEqual(
-            final_report.phase7_gate(pair, "the keyword rules with UCB")[1],
+            external_sections.phase7_gate(pair, "the keyword rules with UCB")[1],
             "Fails: fewer verified fixes than the keyword rules with UCB",
         )
 
@@ -391,15 +406,15 @@ class LiveSummaryTests(unittest.TestCase):
             "difference": {"uncached_input_per_success": {"ci95": [-0.3, -0.1]}},
         }
         self.assertEqual(
-            final_report.live_gate(c), ("pending", "Fails: fewer tasks passed")
+            live_sections.live_gate(c), ("pending", "Fails: fewer tasks passed")
         )
         c["candidate_stats"]["passed"] = 8
         c["difference"]["uncached_input_per_success"]["ci95"] = [-0.3, 0.2]
-        self.assertEqual(final_report.live_gate(c)[0], "part")
+        self.assertEqual(live_sections.live_gate(c)[0], "part")
         # An interval entirely above zero shows harm.
         c["difference"]["uncached_input_per_success"]["ci95"] = [0.05, 0.3]
         self.assertEqual(
-            final_report.live_gate(c),
+            live_sections.live_gate(c),
             ("pending", "Fails: the interval shows an increase"),
         )
 

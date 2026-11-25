@@ -1,9 +1,6 @@
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
-import selector_bounds  # noqa: E402
+from memory_harness.retrieval.domain import selector_bounds
 
 
 def case(query: str, kind: str, delivered: list[int], expected: list[int]) -> dict:

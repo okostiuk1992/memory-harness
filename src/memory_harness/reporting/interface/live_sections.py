@@ -1,8 +1,15 @@
 """Render the live sections: the impact of memory, the pooled live summary, and each paired run."""
 
-from typing import Any
-
 from memory_harness.reporting.domain.report_inputs import RunReport
+from memory_harness.reporting.domain.report_measures import (
+    field_total,
+    follow_up_searches,
+    memory_seconds,
+    per_success,
+    records_at_start,
+    seconds_per_success,
+    usage_totals,
+)
 from memory_harness.reporting.interface.report_charts import forest, ratio_chart
 from memory_harness.reporting.interface.report_html import (
     NOT_RECORDED,
@@ -14,30 +21,25 @@ from memory_harness.reporting.interface.report_html import (
 
 
 def total(rows: list[dict], key: str) -> str:
-    """Sum a per-task field. A run that lacks the field for any task did not record it."""
-    values: list[Any] = [r.get(key) for r in rows]
-    if not values or any(v is None for v in values):
-        return NOT_RECORDED
-    return f"{sum(values):,}"
+    """Show the sum of a per-task field. A run that lacks the field did not record it."""
+    value = field_total(rows, key)
+    return NOT_RECORDED if value is None else f"{value:,}"
 
 
 def usage_rows(rows: list[dict], passed: int) -> list[tuple[str, str]]:
     """Token totals, and tokens per correct result. Failed attempts count toward the cost."""
-    inp = sum(r["usage"]["input_tokens"] for r in rows)
-    unc = sum(
-        r["usage"]["input_tokens"] - r["usage"]["cached_input_tokens"] for r in rows
-    )
-    out = sum(r["usage"].get("output_tokens", 0) for r in rows)
+    usage = usage_totals(rows)
 
     def per(value: int) -> str:
-        return f"{value / passed:,.0f}" if passed else "—"
+        share = per_success(value, passed)
+        return "—" if share is None else f"{share:,.0f}"
 
     return [
-        ("Total Codex input tokens, including cached input", f"{inp:,}"),
-        ("Uncached Codex input tokens", f"{unc:,}"),
-        ("Total input per correct result", per(inp)),
-        ("Uncached input per correct result", per(unc)),
-        ("Output tokens per correct result", per(out)),
+        ("Total Codex input tokens, including cached input", f"{usage.input_tokens:,}"),
+        ("Uncached Codex input tokens", f"{usage.uncached_input_tokens:,}"),
+        ("Total input per correct result", per(usage.input_tokens)),
+        ("Uncached input per correct result", per(usage.uncached_input_tokens)),
+        ("Output tokens per correct result", per(usage.output_tokens)),
     ]
 
 
@@ -45,26 +47,23 @@ def time_rows(
     agent: list[float | None], memory: list[float | None], passed: int
 ) -> list[tuple[str, str]]:
     """Seconds per correct result. End-to-end time adds memory work before the agent starts."""
-    if not agent or any(a is None for a in agent):
+    seconds = seconds_per_success(agent, memory, passed)
+    if not seconds.agent_recorded:
         return [
             ("Codex seconds per correct result", NOT_RECORDED),
             ("End-to-end seconds per correct result", NOT_RECORDED),
         ]
-    if not passed:
+    if seconds.codex is None:
         return [
             ("Codex seconds per correct result", "—"),
             ("End-to-end seconds per correct result", "—"),
         ]
 
-    codex = sum(a for a in agent if a is not None)
     end_to_end = (
-        NOT_RECORDED
-        if any(m is None for m in memory)
-        else f"{(codex + sum(m for m in memory if m is not None)) / passed:,.1f}"
+        NOT_RECORDED if seconds.end_to_end is None else f"{seconds.end_to_end:,.1f}"
     )
-
     return [
-        ("Codex seconds per correct result", f"{codex / passed:,.1f}"),
+        ("Codex seconds per correct result", f"{seconds.codex:,.1f}"),
         ("End-to-end seconds per correct result", end_to_end),
     ]
 
@@ -412,7 +411,7 @@ def live_section(runs: list[RunReport]) -> str:
             values = [
                 (
                     "Memory records returned at task start",
-                    f"{sum(len(c['initial']) for c in cases):,}",
+                    f"{records_at_start(cases):,}",
                 ),
                 (
                     "Initial memory text, in characters",
@@ -420,7 +419,7 @@ def live_section(runs: list[RunReport]) -> str:
                 ),
                 (
                     "Follow-up memory searches",
-                    f"{sum(call['tool'] == 'recall' for c in cases for call in c['calls']):,}",
+                    f"{follow_up_searches(cases):,}",
                 ),
                 (
                     "Searches after every required rule arrived",
@@ -433,10 +432,7 @@ def live_section(runs: list[RunReport]) -> str:
                 *usage_rows(cases, s["passed"]),
                 *time_rows(
                     [c.get("seconds") for c in cases],
-                    [
-                        None if c.get("memory_ms") is None else c["memory_ms"] / 1000
-                        for c in cases
-                    ],
+                    memory_seconds(cases),
                     s["passed"],
                 ),
                 ("Tasks passed", f"{s['passed']}/{s['trials']}"),

@@ -7,6 +7,7 @@ from memory_harness.reporting.domain.report_boards import (
     ReportBoards,
     Versus,
 )
+from memory_harness.reporting.domain.report_measures import no_memory_empty_rate
 from memory_harness.reporting.interface.report_charts import scatter
 from memory_harness.reporting.interface.report_html import (
     NOT_RECORDED,
@@ -76,7 +77,7 @@ def leaderboard_section(boards: ReportBoards | None) -> str:
         else:
             state = '<span class="badge ok">Eligible</span>'
 
-        empty = [dev[k] for k in ("none", "none_related") if dev.get(k) is not None]
+        empty = no_memory_empty_rate(dev)
         cells = [
             "" if r["ceiling"] else str(n),
             f'<td class="l">{esc(label(r["arm"]))}</td>',
@@ -87,7 +88,7 @@ def leaderboard_section(boards: ReportBoards | None) -> str:
             pct(dev["complete"]),
             num(dev["extra_per_query"], 2),
             pct(dev.get("paraphrase")),
-            pct(sum(empty) / len(empty)) if empty else "—",
+            "—" if empty is None else pct(empty),
             num(dev.get("records_per_query"), 2),
             num(dev.get("context_chars_per_query"), 0),
             chars_per_exact(dev.get("context_chars_per_query"), dev["exact"]),

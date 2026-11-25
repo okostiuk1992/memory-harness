@@ -2,6 +2,7 @@
 
 from memory_harness.reporting.domain.leaderboard import MEMORY_OFF
 from memory_harness.reporting.domain.report_boards import ReportBoards
+from memory_harness.reporting.domain.report_measures import no_memory_abstention
 from memory_harness.reporting.domain.report_picks import (
     RETRIEVAL_FAMILIES,
     dev_pick,
@@ -63,14 +64,8 @@ def retrieval_finalists(report: dict, live: dict[str, dict] | None = None) -> st
     ]
 
     def no_memory(arm: str) -> str:
-        test = detail[arm]["test"]
-        parts = [
-            (test[t]["queries"], test[t]["none_abstained"])
-            for t in ("none", "none_related")
-            if t in test
-        ]
-        count = sum(n for n, _ in parts)
-        return pct(sum(n * v for n, v in parts) / count) if count else "—"
+        share = no_memory_abstention(detail[arm]["test"])
+        return "—" if share is None else pct(share)
 
     off = scores.get(MEMORY_OFF)
 

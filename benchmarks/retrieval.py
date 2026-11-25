@@ -11,9 +11,12 @@ import os
 import tempfile
 from pathlib import Path
 
-from mem_construct import catalog, policy, store
-from mem_construct.cli import context
-from mem_construct.store import MODE, Store, git
+from mem_construct.classification.domain import catalog
+from mem_construct.memory.application import store
+from mem_construct.memory.domain import policy
+from mem_construct.agents.interface.hooks import context
+from mem_construct.memory.application.store import MODE, Store
+from mem_construct.workspace.infrastructure.project import git
 
 
 RULES = [
@@ -87,10 +90,12 @@ def evaluate(folder):
     root.mkdir()
     git(root, "init", "-q")
     (root / ".memory").mkdir()
+
     nodes = [{"id": s, "name": s.title()} for s in sorted({s for s, _, _ in RULES})]
     (root / ".memory/domains.json").write_text(
         json.dumps({"version": 1, "domains": nodes})
     )
+
     db = Store(root, folder / "state")
     try:
         db.start("owner", "Publish museum contracts.")
@@ -104,6 +109,7 @@ def evaluate(folder):
                 replaces=SUPERSEDED.get(index),
                 example=example,
             )
+
         rows = []
         for name, queries, expected in CASES:
             labels = db.start(name, queries[0])

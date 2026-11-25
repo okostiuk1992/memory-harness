@@ -9,9 +9,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mem_construct import catalog, cli, codex, policy, store
+from mem_construct import cli, codex
+from mem_construct.agents.interface import hooks
+from mem_construct.classification.domain import catalog
+from mem_construct.memory.application import store
+from mem_construct.memory.domain import policy
 from mem_construct.codex import MODEL, binary, task
-from mem_construct.store import MODE, Store, git
+from mem_construct.memory.application.store import MODE, Store
+from mem_construct.workspace.infrastructure.project import git
 
 RULES = [
     (
@@ -161,6 +166,7 @@ def evaluate(root, suite="print", *, run_task=task):
         if suite == "print"
         else (RULES, CASES, DISPATCH_CHECKS, "capacity.py")
     )
+
     root.mkdir(parents=True, exist_ok=False)
     repo = root / "repo"
     os.environ["MEMORY_STATE"] = str(root / "state")
@@ -190,6 +196,7 @@ def evaluate(root, suite="print", *, run_task=task):
         "-qm",
         "Seed fixture",
     )
+
     db = Store(repo)
     db.start("contracts", "Load the supplied project contracts.")
     ids = []
@@ -208,6 +215,7 @@ def evaluate(root, suite="print", *, run_task=task):
             example=example,
         )
         ids.append(record["id"])
+
     rows = []
     manifest = {
         "model": MODEL,
@@ -218,18 +226,20 @@ def evaluate(root, suite="print", *, run_task=task):
             m.__name__: hashlib.sha256(
                 Path(inspect.getfile(m)).read_bytes()
             ).hexdigest()
-            for m in (catalog, cli, codex, policy, store)
+            for m in (catalog, cli, codex, hooks, policy, store)
         },
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "active_rules": len(ids),
         "cases": rows,
     }
+
     for key, prompt, indices in cases:
         path = root / key
         git(repo, "worktree", "add", "--detach", str(path), "HEAD")
         trace = root / (key + ".jsonl")
         r = run_task(path, prompt, key, trace=trace)
         call, expected = checks[key]
+
         # Evaluate the independent oracle in a fresh Python process.
         check = f"import runpy\nglobals().update(runpy.run_path({module!r}))\nfor n in range(211):\n value={call}\n expected=({expected})\n assert type(value) is type(expected) and value==expected\n if isinstance(value,tuple): assert all(type(a) is type(b) for a,b in zip(value,expected))"
         passed = (
@@ -241,6 +251,7 @@ def evaluate(root, suite="print", *, run_task=task):
             ).returncode
             == 0
         )
+
         usage = r["usage"]
         cost = usage["input_tokens"] - usage["cached_input_tokens"]
         db.outcome(key, passed, "Independent verifier evaluated 211 inputs.", cost)
@@ -250,14 +261,15 @@ def evaluate(root, suite="print", *, run_task=task):
                 "SELECT result FROM events WHERE task=? ORDER BY seq", (key,)
             )
         ]
+
         rows.append(
             {
                 "task": key,
                 "passed": passed,
                 "expected_ids": [ids[i] for i in indices],
                 "initial_ids": r["recalled"],
-                "initial_context_bytes": len(cli.context(events[0]).encode()),
-                "initial_context_chars": len(cli.context(events[0])),
+                "initial_context_bytes": len(hooks.context(events[0]).encode()),
+                "initial_context_chars": len(hooks.context(events[0])),
                 "recall_calls_after_start": len(events) - 1,
                 "labels": r["labels"],
                 "usage": usage,

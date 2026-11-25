@@ -80,6 +80,7 @@ def pull(repo: str, number: int, cache: Path) -> dict | None:
     path = cache / f"{repo.replace('/', '__')}-{number}.json"
     if path.exists():
         return json.loads(path.read_text())
+
     try:
         (pr,) = gh(f"repos/{repo}/pulls/{number}")
     except subprocess.CalledProcessError as exc:
@@ -87,8 +88,10 @@ def pull(repo: str, number: int, cache: Path) -> dict | None:
         if "HTTP 404" in exc.stderr:
             return None
         raise
+
     if not pr.get("merged_at") or not pr.get("merge_commit_sha"):
         return None
+
     pages = gh(f"repos/{repo}/pulls/{number}/files?per_page=100")
     value = {
         key: pr[key]
@@ -106,6 +109,7 @@ def main() -> None:
     parser.add_argument("--work", type=Path, default=ROOT / "runs/vmb")
     parser.add_argument("--count", type=int, default=30)
     parser.add_argument("--seed", type=int, default=2026)
+
     args = parser.parse_args()
     # PyArrow is needed only to read the public dataset.
     import pyarrow.parquet
@@ -114,6 +118,7 @@ def main() -> None:
     smoke = json.loads(SMOKE.read_text())
     cache = args.work / "pulls"
     cache.mkdir(parents=True, exist_ok=True)
+
     cases = []
     for spec in select(rows, args.seed):
         if len(cases) == args.count:
@@ -129,6 +134,7 @@ def main() -> None:
                 f"https://github.com/{repo}.git",
                 str(clone),
             )
+
         base = args.work / "bases" / name
         if not base.exists():
             # A standalone clone, not a worktree. The runner copies the base for each
@@ -142,6 +148,7 @@ def main() -> None:
                 str(base),
             )
             git("-C", str(base), "checkout", "-q", "--detach", spec["base_commit"])
+
         target = int(name.rsplit("-", 1)[1])
         created = datetime.fromisoformat(spec["created_at"] + "+00:00")
         history, renamed = [], False
@@ -158,6 +165,7 @@ def main() -> None:
                 history.append(number)
             if len(history) == HISTORY:
                 break
+
         if renamed:
             print(
                 f"SKIP {name}: GitHub reports the repository under another name",
@@ -167,6 +175,7 @@ def main() -> None:
         if len(history) < HISTORY:
             print(f"SKIP {name}: only {len(history)} merged pull requests", flush=True)
             continue
+
         cases.append(
             {
                 "instance_id": name,
@@ -175,6 +184,7 @@ def main() -> None:
             }
         )
         print(f"{name}: history {sorted(history)}", flush=True)
+
     manifest = {
         key: smoke[key] for key in ("dataset", "revision", "split", "parquet_sha256")
     }

@@ -18,12 +18,14 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from environment import environment
+import mem_construct
 from mem_construct import codex
-from mem_construct.store import Store, git
+from mem_construct.memory.application.store import Store
+from mem_construct.workspace.infrastructure.project import git
 
 MANIFEST = Path(__file__).with_name("vibemembench-smoke.json")
 # The frozen configuration ships with MemConstruct.
-FROZEN = Path(codex.__file__).parent / "frozen-config.json"
+FROZEN = Path(mem_construct.__file__).parent / "frozen-config.json"
 # The frozen configuration of MemConstruct, Hindsight, and no memory. Reports of earlier
 # runs also name arms that MemConstruct no longer supports.
 ARMS = ("hindsight", "frozen", "off")
@@ -61,6 +63,7 @@ def history_records(pin: dict, spec: dict, history: dict) -> list[dict]:
     target = datetime.fromisoformat(spec["created_at"] + "+00:00")
     repo = spec["repo"]
     target_number = int(pin["instance_id"].rsplit("-", 1)[1])
+
     records = []
     if set(history) != {str(number) for number in pin["history_prs"]}:
         raise ValueError("The history does not match the pinned pull requests.")
@@ -69,6 +72,7 @@ def history_records(pin: dict, spec: dict, history: dict) -> list[dict]:
         url = f"https://github.com/{repo}/pull/{number}"
         merged = pr.get("merged_at")
         commit = pr.get("merge_commit_sha")
+
         if (
             not merged
             or not commit
@@ -77,6 +81,7 @@ def history_records(pin: dict, spec: dict, history: dict) -> list[dict]:
             or datetime.fromisoformat(merged) >= target
         ):
             raise ValueError(f"The pull request is outside the verified history. {url}")
+
         title = " ".join(pr["title"].split())
         files = pr["files"][:8]
         text = f"Merged PR {number}: {title}. Changed files: {', '.join(files)}."
@@ -105,6 +110,7 @@ def prepare(
     manifest = read_json(manifest_path)
     if hashlib.sha256(parquet.read_bytes()).hexdigest() != manifest["parquet_sha256"]:
         raise ValueError("The parquet checksum differs from the pinned dataset.")
+
     pins = {pin["instance_id"]: pin for pin in manifest["cases"]}
     table = pyarrow.parquet.read_table(
         parquet, filters=[("instance_id", "in", list(pins))]
@@ -112,6 +118,7 @@ def prepare(
     specs = {row["instance_id"]: row for row in table.to_pylist()}
     if specs.keys() != pins.keys():
         raise ValueError("The dataset is missing a pinned case.")
+
     destination.mkdir(parents=True, exist_ok=True)
     for name, pin in pins.items():
         spec = specs[name]
@@ -131,6 +138,7 @@ def prepare(
                     cached_pulls / f"{repo.replace('/', '__')}-{number}.json"
                 )
             history[str(number)] = pr
+
         records = history_records(pin, spec, history)
         write_json(destination / f"{name}.json", {"spec": spec, "history": records})
 
@@ -194,6 +202,7 @@ def learned_recall(
     policy: dict[str, str],
 ) -> dict:
     start = time.monotonic()
+
     with POLICY_LOCK, environment(policy):
         store = Store(base, state)
     with POLICY_LOCK, environment(policy), closing(store.db):
@@ -204,6 +213,7 @@ def learned_recall(
             memory = store.submit(task, record["text"], record["proof"])
             store.edit(memory["id"], "verify", record["proof"])
             ids[record["id"]] = memory["id"]
+
         warmups = 0
         for record in records:
             example_queries = [
@@ -219,12 +229,14 @@ def learned_recall(
                 )
                 store.outcome(task, success, record["proof"])
                 warmups += 1
+
         prep_time = time.monotonic() - start
         store.start("target", query)
         start = time.monotonic()
         result = store.recall("target", query, "initial")
         elapsed = time.monotonic() - start
         route = {"catalog_domains": len(store.nodes), **routing(store.db)}
+
     return {
         "records": [item["text"] for item in result["records"]],
         "action": result["action"],
@@ -257,6 +269,7 @@ def hindsight_recall(
     )
     if not retained["success"] or retained["items_count"] != len(records):
         raise RuntimeError("Hindsight did not retain the shared history.")
+
     prep_time = time.monotonic() - start
     start = time.monotonic()
     result = json_request(
@@ -268,6 +281,7 @@ def hindsight_recall(
             "max_tokens": 768,
         },
     )
+
     return {
         "records": [item["text"] for item in result["results"]],
         "bank": bank,
@@ -282,6 +296,7 @@ def stage_verifier(upstream: Path, destination: Path) -> None:
         raise ValueError(
             "The upstream evaluator revision differs from the pinned revision."
         )
+
     vendor = upstream / "scripts/vendor"
     destination.mkdir()
     source = (vendor / "eval.py").read_text()
@@ -291,6 +306,7 @@ def stage_verifier(upstream: Path, destination: Path) -> None:
     (destination / "eval.py").write_text(
         source.replace(network, '"--network", "none", "--platform", "linux/amd64",')
     )
+
     for name in ("log_parsers.py", "swe_constants.py"):
         shutil.copyfile(vendor / name, destination / name)
 
@@ -300,6 +316,7 @@ def score(verifier: Path, spec: dict, patch: str, folder: Path, gold: bool) -> d
     payload = folder / "input.json"
     write_json(payload, [{**spec, "patch": patch}])
     flags = ["--golden-eval"] if gold else []
+
     try:
         proc = subprocess.run(
             [
@@ -317,10 +334,12 @@ def score(verifier: Path, spec: dict, patch: str, folder: Path, gold: bool) -> d
             text=True,
             timeout=240,
         )
+
         (folder / "verifier.log").write_text(proc.stdout + proc.stderr)
         report = folder / "verdict.json"
         if not report.is_file():
             return {"status": "verifier-error"}
+
         verdict = read_json(report)["items"][0]
         if verdict["error"] or verdict["exit_code"] in (125, 126, 127):
             status = "verifier-error"
@@ -353,6 +372,7 @@ def solve(
     workspace = folder / "source"
     shutil.copytree(base, workspace, symlinks=True)
     trace = folder / "codex.jsonl"
+
     try:
         # The user's global Codex instructions are not part of any arm. A private
         # CODEX_HOME keeps them, and the user's skills and rules, out of the solver.
@@ -377,12 +397,14 @@ def solve(
             output = exc.stdout.encode() if isinstance(exc.stdout, str) else exc.stdout
             trace.write_bytes(output)
         raise
+
     usage = result["usage"]
     uncached = codex.uncached_tokens(usage)
     if uncached is None:
         raise ValueError("Codex did not report its uncached input usage.")
     patch = predicted_patch(workspace)
     (folder / "prediction.diff").write_text(patch)
+
     return {
         "seconds": result["seconds"],
         "usage": usage,
@@ -394,6 +416,7 @@ def solve(
 
 def outcomes(results: list[dict]) -> dict:
     summary = {}
+
     for arm in dict.fromkeys(row["arm"] for row in results):
         arm_rows = [row for row in results if row["arm"] == arm]
         # A case whose gold patch fails is out of the comparison, so it is not an attempt.
@@ -406,6 +429,7 @@ def outcomes(results: list[dict]) -> dict:
             row.get("verdict", {}).get("status") == "verified" for row in rows
         )
         completed = sum("usage" in row for row in rows)
+
         summary[arm] = {
             "attempts": len(rows),
             "gold_blocked": len(arm_rows) - len(rows),
@@ -422,6 +446,7 @@ def outcomes(results: list[dict]) -> dict:
             if passed_tests and completed == len(rows)
             else None,
         }
+
     return summary
 
 
@@ -456,6 +481,7 @@ def schedule(
 def run(args: argparse.Namespace) -> None:
     arms = tuple(args.arms)
     endpoint = args.hindsight_url.rstrip("/")
+
     if "hindsight" in arms:
         url = urlsplit(endpoint)
         if url.scheme != "http" or url.hostname not in {
@@ -466,15 +492,19 @@ def run(args: argparse.Namespace) -> None:
             raise ValueError("Use a loopback HTTP endpoint for Hindsight.")
         if not args.hindsight_version:
             raise ValueError("Name the Hindsight version for the hindsight arm.")
+
     ranges = {arm: (low, high) for arm, low, high in args.attempts}
     unknown = sorted(set(ranges) - set(arms))
     if unknown:
         raise ValueError(f"Name these arms in --arms too: {', '.join(unknown)}.")
+
     frozen = frozen_policy() if "frozen" in arms else None
     manifest = read_json(args.manifest)
+
     args.output.mkdir(parents=True)
     verifier_dir = args.output / "verifier"
     stage_verifier(args.upstream, verifier_dir)
+
     report = {
         "arms": list(arms),
         "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
@@ -495,6 +525,7 @@ def run(args: argparse.Namespace) -> None:
         "gold": {},
         "results": [],
     }
+
     report_lock = Lock()
 
     def write_report() -> None:
@@ -506,6 +537,7 @@ def run(args: argparse.Namespace) -> None:
         data = read_json(args.prepared / f"{name}.json")
         spec, history = data["spec"], data["history"]
         base = args.bases / name
+
         if spec["instance_id"] != name or spec["base_commit"] != pin["base_commit"]:
             raise ValueError(f"The prepared data differs from the manifest. {name}")
         if git(base, "rev-parse", "HEAD") != pin["base_commit"] or git(
@@ -514,6 +546,7 @@ def run(args: argparse.Namespace) -> None:
             raise ValueError(
                 f"The base checkout does not match the pinned clean commit. {name}"
             )
+
         image = subprocess.run(
             ["docker", "image", "inspect", spec["image_name"], "--format", "{{.Id}}"],
             check=True,
@@ -521,15 +554,18 @@ def run(args: argparse.Namespace) -> None:
             text=True,
         ).stdout.strip()
         spec = {**spec, "image_name": image}
+
         folder = args.output / name
         folder.mkdir()
         gold = score(
             verifier_dir / "eval.py", spec, spec["patch"], folder / "gold", gold=True
         )
+
         with report_lock:
             report["gold"][name] = {**gold, "image": image, "history": history}
             write_report()
         print(f"{name} gold: {gold['status']}", flush=True)
+
         order = arms[:: 1 if index % 2 == 0 else -1]
         for attempt, arm in schedule(order, ranges):
             # Attempt 1 keeps the folder name of the earlier single-attempt runs.
@@ -541,6 +577,7 @@ def run(args: argparse.Namespace) -> None:
                 "attempt": attempt,
                 "status": "gold-blocked",
             }
+
             if gold["status"] != "verified":
                 with report_lock:
                     report["results"].append(row)
@@ -549,9 +586,11 @@ def run(args: argparse.Namespace) -> None:
             query = spec["problem_statement"]
             if not query.strip():
                 raise ValueError(f"The prepared case has no problem statement. {name}")
+
             try:
                 row["status"] = "memory-error"
                 cap = BUDGET["memory_utf8_bytes"]
+
                 if arm == "frozen":
                     memory = learned_recall(
                         base, cell / "store", history, query, frozen
@@ -564,6 +603,7 @@ def run(args: argparse.Namespace) -> None:
                     memory = hindsight_recall(
                         endpoint, bank, history, query, timestamp.isoformat()
                     )
+
                 context = collect_context(memory["records"], cap)
                 row.update(
                     memory=memory,
@@ -571,6 +611,7 @@ def run(args: argparse.Namespace) -> None:
                     target_lookups=1,
                 )
                 (cell / "context.txt").write_text(context)
+
                 row["status"] = "solver-error"
                 row.update(solve(base, cell, query, context, BUDGET))
                 patch = (cell / "prediction.diff").read_text()
@@ -586,6 +627,7 @@ def run(args: argparse.Namespace) -> None:
                         gold=False,
                     )
                     row.update(verdict=verdict, status=verdict["status"])
+
                 if row["budget_exceeded"]:
                     row["status"] = "budget-exceeded"
             except subprocess.TimeoutExpired:
@@ -601,6 +643,7 @@ def run(args: argparse.Namespace) -> None:
                 subprocess.SubprocessError,
             ) as exc:
                 row["error"] = str(exc)
+
             with report_lock:
                 report["results"].append(row)
                 write_report()
@@ -632,6 +675,7 @@ def main() -> None:
     unpack.add_argument("destination", type=Path)
     unpack.add_argument("--cached-pulls", type=Path)
     unpack.add_argument("--manifest", type=Path, default=MANIFEST)
+
     compare = commands.add_parser("run")
     compare.add_argument("output", type=lambda value: Path(value).resolve())
     compare.add_argument("--prepared", type=Path, required=True)
@@ -650,6 +694,7 @@ def main() -> None:
         metavar="ARM=FIRST-LAST",
         help="The attempt numbers of an arm. Each arm runs attempt 1 by default.",
     )
+
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.parquet, args.destination, args.cached_pulls, args.manifest)

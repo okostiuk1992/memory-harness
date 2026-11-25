@@ -83,6 +83,7 @@ def split_metrics(detail: dict) -> dict:
 def retrieval_entries(report: dict) -> list[dict]:
     fixture = report["protocol"]["fixture_sha256"]
     entries = []
+
     for arm, scores in report["scores"].items():
         latency = scores.get("median_lookup_ms")
         encode = scores.get("query_encode_ms")
@@ -99,6 +100,7 @@ def retrieval_entries(report: dict) -> list[dict]:
                 **outcomes_of(report, arm),
             }
         )
+
     return entries
 
 
@@ -111,6 +113,7 @@ def outcomes_of(report: dict, arm: str) -> dict:
 def qualifier_entries(report: dict, retrieval: dict | None) -> list[dict]:
     fixture = report["protocol"]["fixture_sha256"]
     entries = []
+
     for arm, scores in report["scores"].items():
 
         def split(name: str) -> dict:
@@ -137,6 +140,7 @@ def qualifier_entries(report: dict, retrieval: dict | None) -> list[dict]:
                     s: retrieval["detail"][key][s]["all"]["exact"]
                     for s in ("dev", "test")
                 }
+
         entries.append(
             {
                 "board": "qualifier",
@@ -149,6 +153,7 @@ def qualifier_entries(report: dict, retrieval: dict | None) -> list[dict]:
                 **outcomes_of(report, arm),
             }
         )
+
     return entries
 
 
@@ -157,6 +162,7 @@ def index_entries(report: dict) -> list[dict]:
     protocol = report["protocol"]
     fixture = f"random-vectors:dim={protocol['dim']}:k={protocol['k']}"
     sizes = sorted(report["sizes"], key=int)
+
     entries = []
     for backend in report["sizes"][sizes[0]]:
         per_size = {}
@@ -172,6 +178,7 @@ def index_entries(report: dict) -> list[dict]:
                 "build_seconds": row.get("build_seconds"),
                 "disk_bytes": row.get("disk_bytes"),
             }
+
         entries.append(
             {
                 "board": "index",
@@ -182,6 +189,7 @@ def index_entries(report: dict) -> list[dict]:
                 "index": per_size,
             }
         )
+
     return entries
 
 
@@ -198,6 +206,7 @@ POLICY_KEYS = (
 def policy_entries(report: dict) -> list[dict]:
     """One entry per policy variant and assumption set. These results are simulated."""
     entries = []
+
     for assumptions, config in report["configurations"].items():
         for variant, result in config["variants"].items():
             versus = config["versus_baseline"].get(variant, {})
@@ -213,15 +222,18 @@ def policy_entries(report: dict) -> list[dict]:
                     "versus_baseline": versus,
                 }
             )
+
     return entries
 
 
 def live_entries(comparison: dict, source: str) -> list[dict]:
     entries = []
+
     for side in ("before", "after"):
         scores = comparison["scores"][side]
         cases = [c for pair in comparison["pairs"] for c in pair[side]["cases"]]
         suites = sorted({pair[side]["suite"] for pair in comparison["pairs"]})
+
         entries.append(
             {
                 "board": "live",
@@ -258,6 +270,7 @@ def live_entries(comparison: dict, source: str) -> list[dict]:
                 },
             }
         )
+
     return entries
 
 
@@ -290,6 +303,7 @@ def changed(old: object, new: object) -> bool:
 def headline(entry: dict) -> dict:
     """The few numbers that the history keeps for each run of an entry."""
     board = entry["board"]
+
     if board in ("retrieval", "qualifier"):
         metric = "exact" if board == "retrieval" else "both"
         out = {
@@ -316,6 +330,7 @@ def headline(entry: dict) -> dict:
             "median_query_ms": row["median_query_ms"],
             "agreement": row["agreement"],
         }
+
     policy = entry["policy"]
     return {
         "pass_rate": policy.get("pass_rate"),
@@ -334,6 +349,7 @@ def merge(ledger: dict, entries: list[dict], run_commit: str) -> int:
     """
     stamp, added = now(), 0
     index = {key(e): e for e in ledger["entries"]}
+
     for entry in entries:
         existing = index.get(key(entry))
         if existing is None:
@@ -343,6 +359,7 @@ def merge(ledger: dict, entries: list[dict], run_commit: str) -> int:
             index[key(entry)] = entry
             added += 1
             continue
+
         if "history" not in existing:
             # Entries from before the history field start it with their last recorded run.
             existing["history"] = [
@@ -356,6 +373,7 @@ def merge(ledger: dict, entries: list[dict], run_commit: str) -> int:
         else:
             # Re-adding an unchanged report is not a new attempt. New fields fill in without a new run.
             existing.update(entry)
+
     return added
 
 
@@ -363,6 +381,7 @@ def guardrails(entry: dict, baseline: dict | None) -> list[str]:
     """Return the failed selection rules. An empty list means the entry is eligible."""
     failed = []
     dev = entry["dev"]
+
     if baseline:
         for kind in COVERAGE_TYPES:
             if (
@@ -379,6 +398,7 @@ def guardrails(entry: dict, baseline: dict | None) -> list[str]:
         )
     if entry.get("lookup_ms") is not None and entry["lookup_ms"] > MAX_LATENCY_MS:
         failed.append(f"lookup {entry['lookup_ms']:.0f} ms > {MAX_LATENCY_MS:.0f} ms")
+
     return failed
 
 
@@ -403,6 +423,7 @@ def ranked(ledger: dict, board: str) -> list[dict]:
         for e in ledger["entries"]
         if e["board"] == board and (board == "live" or e["fixture_sha256"] == main)
     ]
+
     if board == "index":
         # Exact indexes first, then agreement with exact search and speed on the largest store.
         def index_order(e: dict) -> tuple:
@@ -432,6 +453,7 @@ def ranked(ledger: dict, board: str) -> list[dict]:
                 e["live"].get("seconds_per_success") or float("inf"),
             ),
         )
+
     others = [
         e
         for e in ledger["entries"]
@@ -442,6 +464,7 @@ def ranked(ledger: dict, board: str) -> list[dict]:
         if board == "retrieval"
         else None
     )
+
     rows = []
     for entry in entries:
         row = dict(entry)
@@ -453,6 +476,7 @@ def ranked(ledger: dict, board: str) -> list[dict]:
             else []
         )
         row["ceiling"] = entry["arm"] == CEILING
+
         # A tuned arm re-tunes its thresholds on the dev split of the other fixture, so its
         # configuration text names other values there. Prefer the same text, else the latest
         # run of the same arm.
@@ -467,6 +491,7 @@ def ranked(ledger: dict, board: str) -> list[dict]:
         metric = "exact" if board == "retrieval" else "both"
         row["confirmation"] = confirm[-1]["test"][metric] if confirm else None
         rows.append(row)
+
     metric = "exact" if board == "retrieval" else "both"
 
     def order(row: dict) -> tuple:
@@ -493,18 +518,21 @@ def paired(
     """
     if not before or len(before) != len(after):
         return None
+
     n = len(before)
     gained = sum(a == "0" and b == "1" for a, b in zip(before, after))
     lost = sum(a == "1" and b == "0" for a, b in zip(before, after))
     rng = random.Random(seed)
     p_lost = lost / n
     p_gained = gained / (n - lost) if n > lost else 0.0
+
     values = []
     for _ in range(samples):
         down = rng.binomialvariate(n, p_lost)
         up = rng.binomialvariate(n - down, p_gained)
         values.append((up - down) / n)
     values.sort()
+
     return {
         "before": before.count("1") / n,
         "after": after.count("1") / n,
@@ -569,6 +597,7 @@ def find(ledger: dict, board: str, arm: str, fixture: str | None = None) -> dict
 def live_outcomes(ledger: dict) -> dict[str, dict]:
     """Combine every live run of a preset. Offline rows join these by exact name only."""
     out: dict[str, dict] = {}
+
     for entry in ledger["entries"]:
         if entry["board"] != "live":
             continue
@@ -584,12 +613,14 @@ def live_outcomes(ledger: dict) -> dict[str, dict]:
             row["timed"] = False
         else:
             row["seconds"] += live["seconds_per_success"] * live["passed"]
+
     for row in out.values():
         passed = row["passed"]
         row["uncached_per_correct"] = row["uncached"] / passed if passed else None
         row["seconds_per_correct"] = (
             row["seconds"] / passed if passed and row["timed"] else None
         )
+
     return out
 
 
@@ -620,11 +651,13 @@ def main() -> None:
     add.add_argument("--live", type=Path, action="append", default=[])
     add.add_argument("--index", type=Path, action="append", default=[])
     add.add_argument("--policy", type=Path, action="append", default=[])
+
     show = sub.add_parser("show", help="Print a board.")
     show.add_argument(
         "board", choices=("retrieval", "qualifier", "live", "index", "policy")
     )
     show.add_argument("--top", type=int, default=15)
+
     pair = sub.add_parser(
         "compare",
         help="Compare two arms query by query: the second arm minus the first.",
@@ -633,10 +666,13 @@ def main() -> None:
     pair.add_argument("with_", metavar="with", help="The arm with the tool.")
     pair.add_argument("--board", choices=tuple(OUTCOME), default="retrieval")
     pair.add_argument("--split", choices=("dev", "test"), default="dev")
+
     history = sub.add_parser("history", help="Print every recorded run of an arm.")
     history.add_argument("arm")
+
     args = parser.parse_args()
     ledger = load()
+
     if args.op == "add":
         run_commit = commit()
         added = 0
@@ -663,9 +699,11 @@ def main() -> None:
             added += merge(
                 ledger, policy_entries(json.loads(path.read_text())), run_commit
             )
+
         save(ledger)
         print(f"{added} new entries; {len(ledger['entries'])} in the ledger.")
         return
+
     if args.op == "compare":
         first = find(ledger, args.board, args.without)
         second = find(ledger, args.board, args.with_)
@@ -683,6 +721,7 @@ def main() -> None:
             f"gained {result['gained']}, lost {result['lost']} of {result['queries']}: {verdict(result)}"
         )
         return
+
     if args.op == "history":
         for entry in ledger["entries"]:
             if entry["arm"] != args.arm:
@@ -693,6 +732,7 @@ def main() -> None:
             for line in entry.get("history", []):
                 print("  " + json.dumps(line))
         return
+
     for n, row in enumerate(ranked(ledger, args.board)[: args.top], 1):
         if args.board == "index":
             line = row["index"][max(row["index"], key=int)]

@@ -16,8 +16,12 @@ import memory_world  # noqa: E402
 import screen_retrieval  # noqa: E402
 
 from mem_construct import codex  # noqa: E402
-from mem_construct.catalog import catalog  # noqa: E402
-from mem_construct.store import informative_words  # noqa: E402
+from mem_construct.classification.infrastructure.catalog_files import (  # noqa: E402
+    catalog,
+)
+from mem_construct.memory.application.store import (  # noqa: E402
+    informative_words,
+)
 
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 

@@ -22,8 +22,8 @@ from pathlib import Path
 import memory_world
 from environment import environment
 
-from mem_construct.catalog import embed, worker_socket
-from mem_construct.store import Store
+from mem_construct.embedding.infrastructure.embedder import embed, worker_socket
+from mem_construct.memory.application.store import Store
 
 Search = Callable[[dict], list[int]]
 TYPES = ("id", "named", "alias", "paraphrase", "file", "multi", "none", "none_related")
@@ -54,11 +54,13 @@ def score(fixture: dict, delivered: dict[str, list[int]]) -> dict:
     """Score delivered sets by split and query type."""
     records = {r["id"]: r for r in fixture["records"]}
     queries = {q["id"]: q for q in fixture["queries"]}
+
     if delivered.keys() != queries.keys():
         raise ValueError("Deliver a record list for every query exactly once.")
     rows = []
     for qid, ids in delivered.items():
         query = queries[qid]
+
         if (
             not isinstance(ids, list)
             or len(ids) > MAX_DELIVERED
@@ -70,6 +72,7 @@ def score(fixture: dict, delivered: dict[str, list[int]]) -> dict:
             )
         ):
             raise ValueError(f"Invalid delivered records for {qid}.")
+
         expected = set(query["expected"])
         got = set(ids)
         first = next((n for n, i in enumerate(ids, 1) if i in expected), None)
@@ -92,6 +95,7 @@ def score(fixture: dict, delivered: dict[str, list[int]]) -> dict:
                 "context_chars": sum(len(record_text(records[i])) for i in ids),
             }
         )
+
     return rows
 
 
@@ -188,6 +192,7 @@ def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
             "MEMORY_SOCKET": str(Path(folder) / "absent.sock"),
             **(settings or {}),
         }
+
         with environment(values):
             stores, mapping = {}, {}
             for project, cat in fixture["catalogs"].items():
@@ -204,6 +209,7 @@ def seeded_stores(fixture: dict, settings: dict[str, str] | None = None):
                     store.edit(mid, "verify", "Fixture check.", example=r["example"])
                     mapping[(project, mid)] = r["id"]
                 stores[project] = store
+
             try:
                 yield stores, mapping
             finally:
@@ -259,9 +265,11 @@ def built_arms(fixture: dict) -> dict[str, tuple[str, dict[str, list[int]], floa
 
 def run(export_path: Path | None, seed: int = memory_world.SEED) -> dict:
     fixture = memory_world.build(seed)
+
     if export_path:
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(export(fixture), indent=2) + "\n")
+
     report = {
         "suite": "retrieval-screen",
         "protocol": {
@@ -289,10 +297,12 @@ def run(export_path: Path | None, seed: int = memory_world.SEED) -> dict:
     ) -> None:
         rows = score(fixture, delivered)
         detail = breakdown(rows)
+
         report["configurations"][name] = description
         report["detail"][name] = detail
         report["cases"][name] = rows
         report["outcomes"][name] = {"exact": outcome_bits(rows)}
+
         test = detail["test"]
         report["scores"][name] = {
             "test_complete": test["all"]["complete"],

@@ -379,6 +379,7 @@ def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
             ],
         ),
     ]
+
     live = leaderboard.live_outcomes(ledger) if ledger else {}
     rows.append(
         (
@@ -392,6 +393,7 @@ def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
             [live_cells(live, a)[1] for _, a in picks],
         )
     )
+
     return finalist_table([(f, label(a)) for f, a in picks], rows)
 
 
@@ -496,6 +498,7 @@ def scatter(points: list[tuple[str, float, float, int]], names: list[str]) -> st
     out.append(
         f'<text x="14" y="{top + size / 2}" transform="rotate(-90 14 {top + size / 2})" text-anchor="middle">Test exact</text>'
     )
+
     for name, dev, test, series in points:
         tip = f"{name}: dev {dev:.1%}, test {test:.1%}, gap {test - dev:+.1%}"
         out.append(
@@ -503,6 +506,7 @@ def scatter(points: list[tuple[str, float, float, int]], names: list[str]) -> st
             f'<circle cx="{sx(dev):.1f}" cy="{sy(test):.1f}" r="4.5" fill="var({SERIES[series]})" '
             f'stroke="var(--surface)" stroke-width="2"/></g>'
         )
+
     return legend(names) + "".join(out) + "</svg>"
 
 
@@ -518,12 +522,14 @@ def versus_cell(reference: dict | None, row: dict, split: str) -> str:
     result = leaderboard.compare(reference, row, split)
     if result is None:
         return NOT_RECORDED
+
     low, high = result["ci95"]
     outcome = leaderboard.verdict(result)
     color = {"better": "var(--good)", "worse": "var(--crit)"}.get(
         outcome, "var(--muted)"
     )
     tip = f"{split} queries: gained {result['gained']}, lost {result['lost']} of {result['queries']}; {outcome}"
+
     return (
         f'<span data-tip="{esc(tip)}">{result["difference"] * 100:+.1f} '
         f'<span style="color:{color}">({low * 100:+.1f} to {high * 100:+.1f})</span></span>'
@@ -665,6 +671,7 @@ def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
         "retrieval",
         models,
     )
+
     qrank = leaderboard.ranked(ledger, "qualifier")
     qarms = {r["arm"]: r for r in qrank}
     pair(
@@ -688,6 +695,7 @@ def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
         "qualifier",
         models,
     )
+
     index = {e["arm"]: e for e in ledger["entries"] if e["board"] == "index"}
     if "numpy-exact" in index and "sqlite-vec" in index:
         size = max(index["sqlite-vec"]["index"], key=int)
@@ -708,11 +716,13 @@ def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
                 "result_text": '<span class="muted-text">One run, no interval</span>',
             }
         )
+
     if policy:
         config = policy["configurations"]["defaults"]
         versus = config["versus_baseline"]
         fixed = config["baseline"]
         variants = config["variants"]
+
         if "off" in versus:
             d = versus["off"]["pass_rate"]
             low, high = d["ci95_over_seeds"]
@@ -731,6 +741,7 @@ def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
                     },
                 }
             )
+
         others = [v for v in versus if v != "off" and "pass_rate" in versus[v]]
         if others:
             best = max(sorted(others), key=lambda v: variants[v]["pass_rate"])
@@ -750,6 +761,7 @@ def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
                     },
                 }
             )
+
     return steps
 
 
@@ -758,6 +770,7 @@ def effect_chart(steps: list[dict]) -> str:
     rows = [s for s in steps if s.get("result")]
     if not rows:
         return ""
+
     values = [
         v * 100 for s in rows for v in (*s["result"]["ci95"], s["result"]["difference"])
     ]
@@ -780,12 +793,14 @@ def effect_chart(steps: list[dict]) -> str:
             f'<text x="{x}" y="{height + 16}" text-anchor="middle" class="muted">{tick:+.0f}</text>'
         )
         tick += 10 if hi - lo <= 80 else 20
+
     out.append(
         f'<line x1="{sx(0)}" x2="{sx(0)}" y1="14" y2="{height}" stroke="var(--axis)" stroke-width="1.5"/>'
     )
     out.append(
         f'<text x="{sx(0)}" y="10" text-anchor="middle" class="muted">no change</text>'
     )
+
     for n, s in enumerate(rows):
         y = 34 + n * row_h
         r = s["result"]
@@ -801,6 +816,7 @@ def effect_chart(steps: list[dict]) -> str:
             f'<circle cx="{sx(mid)}" cy="{y}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>'
             f'<text x="{sx(b) + 8}" y="{y + 4}" class="ink halo">{mid:+.1f}</text></g>'
         )
+
     return "".join(out) + "</svg>"
 
 
@@ -809,6 +825,7 @@ def versus_matrix(entries: list[tuple[str, dict]], split: str = "test") -> str:
     head = '<th style="text-align:left">Row minus column, pts</th>' + "".join(
         f"<th>{esc(name)}</th>" for name, _ in entries
     )
+
     body = []
     for row_name, row in entries:
         cells = [f"<td>{esc(row_name)}</td>"]
@@ -830,12 +847,14 @@ def versus_matrix(entries: list[tuple[str, dict]], split: str = "test") -> str:
             )
             cells.append(f'<td class="dv {css}" data-tip="{esc(tip)}">{d:+.0f}</td>')
         body.append("<tr>" + "".join(cells) + "</tr>")
+
     legend_html = (
         '<div class="legend"><span><i class="sq" style="background:var(--dp2)"></i>Row better: the interval is above 0</span>'
         '<span><i class="sq" style="background:var(--dn2)"></i>Row worse: the interval is below 0</span>'
         '<span><i class="sq" style="background:var(--dz);outline:1px solid var(--ring)"></i>No clear difference</span>'
         '<span class="muted-text">Darker: 5 and 15 points or more</span></div>'
     )
+
     return (
         f'{legend_html}<div style="overflow-x:auto"><table class="matrix"><thead><tr>{head}</tr></thead>'
         f"<tbody>{''.join(body)}</tbody></table></div>"
@@ -849,6 +868,7 @@ def tools_section(ledger: dict | None, policy: dict | None) -> str:
             "Record the memory-off arm and per-query outcomes in the ledger.",
             "make screen && make leaderboard",
         )
+
     steps = tool_steps(ledger, policy)
     body = []
     waiting = [s["step"] for s in steps if "pending" in s]
@@ -882,6 +902,7 @@ def tools_section(ledger: dict | None, policy: dict | None) -> str:
             f'<td class="n">{outcome}</td>',
         ]
         body.append("<tr>" + "".join(cells) + "</tr>")
+
     head = "".join(
         f'<th style="text-align:{"left" if i < 4 else "right"}">{esc(h)}</th>'
         for i, h in enumerate(
@@ -923,6 +944,7 @@ def tools_section(ledger: dict | None, policy: dict | None) -> str:
             key=lambda r: first.index(r["arm"]) if r["arm"] in first else len(first),
         )
     ]
+
     return f"""
 <h2 id="tools">Impact of each tool, offline</h2>
 <p>The offline screens ask the same question as the live table, one tool at a time: what changes when the tool is added?
@@ -948,6 +970,7 @@ def leaderboard_section(ledger: dict | None) -> str:
         return pending(
             "Leaderboard", "No configuration is recorded yet.", "make leaderboard"
         )
+
     rows = leaderboard.ranked(ledger, "retrieval")
     live = leaderboard.live_outcomes(ledger)
     baseline = next((r for r in rows if r["arm"] == "harness-domain"), None)
@@ -960,6 +983,7 @@ def leaderboard_section(ledger: dict | None) -> str:
             state = f'<span class="badge" data-tip="{esc("; ".join(r["failed"]))}">✗ {len(r["failed"])} rule{"s" if len(r["failed"]) > 1 else ""}</span>'
         else:
             state = '<span class="badge ok">Eligible</span>'
+
         empty = [dev[k] for k in ("none", "none_related") if dev.get(k) is not None]
         cells = [
             "" if r["ceiling"] else str(n),
@@ -981,11 +1005,13 @@ def leaderboard_section(ledger: dict | None) -> str:
             runs_cell(r),
             esc(r["commit"]),
         ]
+
         body.append(
             "<tr>"
             + "".join(c if c.startswith("<td") else f"<td>{c}</td>" for c in cells)
             + "</tr>"
         )
+
     head = [
         "#",
         "Configuration",
@@ -1051,6 +1077,7 @@ def leaderboard_section(ledger: dict | None) -> str:
         + "</tr>"
         for n, r in enumerate(qrows, 1)
     )
+
     qhead = [
         "#",
         "Qualifier",
@@ -1116,6 +1143,7 @@ a lot between runs of four tasks, which is why Phase 4 repeats every comparison.
 <th>Suite</th><th>Preset</th><th>Run</th><th>Passed</th><th>Total input / correct result</th><th>Uncached / correct result</th>
 <th>End-to-end s / correct result</th><th>Records at start</th><th>Searches after rules</th><th>Runs</th></tr></thead>
 <tbody>{lbody}</tbody></table></div>"""
+
     attempts = sum(1 for e in ledger["entries"] if e["board"] == "retrieval")
     return f"""
 <h2 id="leaderboard">Leaderboard for tuning</h2>
@@ -1179,12 +1207,14 @@ def time_rows(
             ("Codex seconds per correct result", "—"),
             ("End-to-end seconds per correct result", "—"),
         ]
+
     codex = sum(agent)
     end_to_end = (
         NOT_RECORDED
         if any(m is None for m in memory)
         else f"{(codex + sum(memory)) / passed:,.1f}"
     )
+
     return [
         ("Codex seconds per correct result", f"{codex / passed:,.1f}"),
         ("End-to-end seconds per correct result", end_to_end),
@@ -1200,10 +1230,12 @@ def ratio_chart(
     height = row_h * len(rows) + 34
     out = [svg_open(left + width + 110, height)]
     x_ref = left + reference / top_value * width
+
     # The reference line goes first, so bars and their labels sit on top of it.
     out.append(
         f'<line x1="{x_ref}" x2="{x_ref}" y1="0" y2="{height - 22}" stroke="var(--muted)"/>'
     )
+
     for n, (name, value, tip) in enumerate(rows):
         y = n * row_h + 8
         w = max(value / top_value * width, 0.5)
@@ -1217,6 +1249,7 @@ def ratio_chart(
         out.append(
             f'<text x="{left + w + 6}" y="{y + 12}" class="ink halo">{esc(unit.format(value))}</text>'
         )
+
     out.append(
         f'<text x="{x_ref}" y="{height - 6}" text-anchor="middle" class="muted">memory off</text>'
     )
@@ -1244,8 +1277,10 @@ def outcome_rows(rows: list[dict], passed_key: str = "pass") -> dict:
         )
         for r in rows
     ]
+
     agent = sum(seconds) if None not in seconds else None
     overhead = sum(m or 0 for m in memory) / 1000 if None not in memory else None
+
     return {
         "tasks": n,
         "passed": passed,
@@ -1361,6 +1396,7 @@ def impact_section(results: Path, live: list[Path]) -> str:
             [cell(c["e2e_pass"], off["e2e_pass"], "{:.1f}", True) for _, c in configs],
         ),
     ]
+
     head = "".join(f"<th>{esc(h)}</th>" for h in ["Measure", *[n for n, _ in configs]])
     body = []
     for name, values in measures:
@@ -1415,10 +1451,12 @@ def impact_section(results: Path, live: list[Path]) -> str:
             "lower is better",
         ),
     ]
+
     chart_html = "".join(
         f'<div class="card"><h3>{esc(t)}</h3>{ratio_chart(rows, ref, fmt, better)}</div>'
         for t, rows, ref, fmt, better in charts
     )
+
     paired = ""
     for path in live:
         data = json.loads(path.read_text())
@@ -1439,6 +1477,7 @@ def impact_section(results: Path, live: list[Path]) -> str:
                         f"{name} {fmt.format(v['difference'] * scale)} (95% {fmt.format(v['ci95'][0] * scale)} to {fmt.format(v['ci95'][1] * scale)})"
                     )
             paired += f'<p class="note">Paired run {esc(path.parent.name)}, {esc(data["presets"]["after"])} minus memory off: {esc("; ".join(parts))}.</p>'
+
     best = max(
         memory, key=lambda nc: (nc[1]["rate"], -(nc[1]["uncached_pass"] or 1e12))
     )
@@ -1460,6 +1499,7 @@ vs {off["passed"]}/{off["tasks"]} with memory off</div></div>
 <div class="card tile"><div class="v">{(top_time[1]["e2e_pass"] / off["e2e_pass"] - 1) * 100:+.0f}%</div>
 <div class="l">Speed: end-to-end seconds per correct result</div><div class="n">{esc(top_time[0])}:
 {top_time[1]["e2e_pass"]:.1f} s vs {off["e2e_pass"]:.1f} s with memory off</div></div></div>"""
+
     return f"""
 <h2 id="impact">Impact of memory</h2>
 <p>A memory system earns its place in three ways: more tasks pass, each correct result costs fewer tokens, and each
@@ -1480,6 +1520,7 @@ def heatmap(rows: list[str], cols: list[str], values: dict, note: str) -> str:
     width = left + cell_w * len(cols)
     height = 50 + cell_h * len(rows)
     out = [svg_open(width, height)]
+
     for c, col in enumerate(cols):
         lines = wrap(col)
         x = left + c * cell_w + cell_w / 2
@@ -1490,6 +1531,7 @@ def heatmap(rows: list[str], cols: list[str], values: dict, note: str) -> str:
         out.append(
             f'<text x="{x}" y="{34 - 14 * (len(lines) - 1)}" text-anchor="middle">{spans}</text>'
         )
+
     for r, row in enumerate(rows):
         y = 44 + r * cell_h
         out.append(
@@ -1512,6 +1554,7 @@ def heatmap(rows: list[str], cols: list[str], values: dict, note: str) -> str:
                 f'<rect x="{x + 1}" y="{y + 1}" width="{cell_w - 2}" height="{cell_h - 2}" rx="4" fill="var(--h{step})"/>'
                 f'<text x="{x + cell_w / 2}" y="{y + 18}" text-anchor="middle" style="fill:var(--t{step})">{value:.0%}</text></g>'
             )
+
     return "".join(out) + "</svg>"
 
 
@@ -1551,6 +1594,7 @@ def line_chart(
         out.append(
             f'<text x="{sx(value)}" y="{top + height + 18}" text-anchor="middle" class="muted">{esc(text)}</text>'
         )
+
     out.append(
         f'<line x1="{left}" x2="{left + width}" y1="{top + height}" y2="{top + height}" stroke="var(--axis)"/>'
     )
@@ -1560,6 +1604,7 @@ def line_chart(
     out.append(
         f'<text x="14" y="{top + height / 2}" transform="rotate(-90 14 {top + height / 2})" text-anchor="middle">{esc(y_label)}</text>'
     )
+
     for n, (name, values) in enumerate(series):
         color = f"var({SERIES[n]})"
         points = [(sx(x), sy(v), x, v) for x, v in zip(xs, values) if v is not None]
@@ -1597,6 +1642,7 @@ def forest(
     ),
 ) -> str:
     """Draw each estimate with its 95% interval. The defaults label pass-rate changes."""
+
     # About 7 units per character at the page font. Long labels widen the label column.
     char = 7
     left = max(250, char * max((len(r[0]) for r in rows), default=0) + 20)
@@ -1612,6 +1658,7 @@ def forest(
         svg_open(total, height + 18),
         f'<text x="{title_x}" y="12" class="ink">{esc(title)}</text>',
     ]
+
     for value in dict.fromkeys((lo, 0.0, hi)):
         # Leave out the zero label when it would overlap an end label. The zero line stays.
         if value == 0.0 and lo < 0 < hi and min(sx(0) - sx(lo), sx(hi) - sx(0)) < 52:
@@ -1622,6 +1669,7 @@ def forest(
     out.append(
         f'<line x1="{sx(0)}" x2="{sx(0)}" y1="20" y2="{height}" stroke="var(--axis)"/>'
     )
+
     for n, (name, mid, a, b) in enumerate(rows):
         y = 30 + n * row_h
         out.append(
@@ -1652,6 +1700,7 @@ def retrieval_section(
     arms = [a for a in order if a in report["scores"]] + [
         a for a in report["scores"] if a not in order
     ]
+
     types = [t for t in TYPE_LABELS if t in report["detail"][arms[0]]["test"]]
     values = {}
     for a in arms:
@@ -1663,6 +1712,7 @@ def retrieval_section(
                 if t.startswith("none")
                 else row.get("complete")
             )
+
     heat = heatmap(arms, [TYPE_LABELS[t] for t in types], values, "on the test split")
     heat_table = table(
         ["Arm", *[TYPE_LABELS[t] for t in types]],
@@ -1671,6 +1721,7 @@ def retrieval_section(
             for a in arms
         ],
     )
+
     return f"""
 <h2 id="retrieval">Retrieval</h2>
 <p>Each arm returns the records that it would put in the memory packet, at most three. <strong>Exact</strong> means the
@@ -1709,6 +1760,7 @@ def index_section(report: dict) -> str:
         (b, [report["sizes"][str(s)].get(b, {}).get("median_query_ms") for s in sizes])
         for b in backends
     ]
+
     rows = []
     for b in backends:
         row = [
@@ -1721,6 +1773,7 @@ def index_section(report: dict) -> str:
             row += [num(r.get("median_query_ms"), 3), pct(agree)]
         row.append(f"{report['sizes'][str(sizes[-1])][b]['disk_bytes'] / 1e6:,.1f} MB")
         rows.append(row)
+
     headers = (
         ["Index", "Exact"]
         + [h for s in sizes for h in (f"ms @ {s:,}", f"agree @ {s:,}")]
@@ -1738,6 +1791,7 @@ def index_section(report: dict) -> str:
         [(0.01, "0.01"), (0.1, "0.1"), (1, "1"), (10, "10"), (100, "100")],
         "ms",
     )
+
     return f"""
 <h2 id="indexes">Vector indexes</h2>
 <p>The SQLite store stays the source of truth; a vector index is derived from verified records. With exact search, every
@@ -1756,11 +1810,13 @@ def policy_section(report: dict) -> str:
     panels, rows = [], []
     variants = [v for v in POLICY_LABELS if v != "off"]
     lows, highs = [], []
+
     for data in configs.values():
         for v in variants:
             lows.append(data["versus_baseline"][v]["pass_rate"]["ci95_over_seeds"][0])
             highs.append(data["versus_baseline"][v]["pass_rate"]["ci95_over_seeds"][1])
     lo, hi = min(min(lows), -0.02) - 0.01, max(highs) + 0.01
+
     for name, data in configs.items():
         items = []
         for v in variants:
@@ -1778,6 +1834,7 @@ def policy_section(report: dict) -> str:
         panels.append(
             f'<div class="card">{forest(items, lo, hi, "Assumptions: " + name)}</div>'
         )
+
     main = configs[next(iter(configs))]
     keep = ["fixed", "domain-greedy", "domain-greedy-learned"]
     windows = main["variants"][keep[0]]["windows"]
@@ -1814,6 +1871,7 @@ def policy_section(report: dict) -> str:
         ],
         "Table view, simulated pass rate per window",
     )
+
     return f"""
 <h2 id="policy">Retrieval policy (simulation)</h2>
 <p><strong>This section is a simulation.</strong> The store, ranking, and policy are the shipped code, but a model of the
@@ -1865,6 +1923,7 @@ def live_summary_section(summary: dict | None) -> str:
             "No paired Codex comparison is pooled yet.",
             "make live-summary",
         )
+
     rows = summary["comparisons"]
 
     def name(c: dict) -> str:
@@ -1911,6 +1970,7 @@ def live_summary_section(summary: dict | None) -> str:
             f"{n}: {m * 100:+.1f} pts pass rate, 95% interval {a * 100:+.1f} to {b * 100:+.1f}"
         ),
     )
+
     body = []
     for c in rows:
         change = c["difference"].get("uncached_input_per_success")
@@ -1933,6 +1993,7 @@ def live_summary_section(summary: dict | None) -> str:
                 f'<span class="badge {state}">{esc(verdict)}</span>',
             ]
         )
+
     return f"""<p>Each comparison pools every round of <code>make compare</code> for one pair of presets. The Phase 4 gate needs
 no loss of accuracy, and a 95% interval for uncached input per verified success that excludes harm. Failed attempts keep
 their cost. The intervals resample tasks and keep the repeats of a task together, so a suite with few tasks gives wide
@@ -1950,6 +2011,7 @@ def live_section(paths: list[Path]) -> str:
             "No paired Codex comparison exists yet.",
             "make compare BASELINE=learned CANDIDATE=<preset> SUITE=print ROUNDS=2",
         )
+
     cards = []
     for path in paths:
         data = json.loads(path.read_text())
@@ -1990,8 +2052,10 @@ def live_section(paths: list[Path]) -> str:
                 ),
                 ("Tasks passed", f"{s['passed']}/{s['trials']}"),
             ]
+
             for key, value in values:
                 measures.setdefault(key, []).append(value)
+
         diff = data.get("paired_difference", {}).get("uncached_input_tokens")
         note = ""
         if diff:
@@ -2004,11 +2068,13 @@ def live_section(paths: list[Path]) -> str:
                 f'<p class="note">Paired difference in uncached input per task ({esc(columns[1])} minus {esc(columns[0])}): '
                 f"{diff['difference']:+,.0f} tokens, 95% interval {diff['ci95'][0]:+,.0f} to {diff['ci95'][1]:+,.0f}. {verdict}</p>"
             )
+
         suites = sorted({pair["before"]["suite"] for pair in data["pairs"]})
         cards.append(
             f'<div class="card"><h3>{esc(path.parent.name)} · {esc(", ".join(suites))} suite · '
             f"{data['scores']['before']['trials']} tasks per arm</h3>{measure_table(columns, list(measures.items()))}{note}</div>"
         )
+
     return (
         '<p><span class="badge part">Early evidence</span> These paired runs have few tasks per arm. They show the '
         "workflow and the direction of an effect, not its size. Phase 4 of the plan repeats them with at least two "
@@ -2056,6 +2122,7 @@ def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
             "No Stage A VibeMemBench run is pooled yet.",
             "make stage-a-summary",
         )
+
     arms, stats = summary["arms"], summary["summary"]
     n = len(summary["common_cases"])
     repeated = summary.get("attempts") == "all"
@@ -2097,6 +2164,7 @@ def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
             f"{name}: {m * 100:+.1f} pts, 95% interval {a * 100:+.1f} to {b * 100:+.1f}"
         ),
     )
+
     costed = [p for p in pairs if p["uncached_input_per_verified"]]
     cost_chart = (
         forest(
@@ -2250,6 +2318,7 @@ def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
         1,
         ",.0f",
     )
+
     pair_rows = []
     for p in pairs:
         c = p["uncached_input_per_verified"]
@@ -2275,6 +2344,7 @@ def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
         ]
         for name, g in summary["excluded"].items()
     ]
+
     partial = [
         a for a in arms if summary["arm_cases"][a] != max(summary["arm_cases"].values())
     ]
@@ -2285,6 +2355,7 @@ def stage_a_section(summary: dict | None, intro: str | None = None) -> str:
         if partial
         else ""
     )
+
     budget = summary["budget"]
     better = (
         "Cases better for the baseline / the candidate"
@@ -2302,6 +2373,7 @@ change leaves out the cases where either arm timed out. The intervals resample c
 <code>build_catalog.py</code> generated from the base checkout, and no person reviewed it. Source:
 <code>results/stage-a-summary.json</code>, from <code>benchmarks/stage_a_summary.py</code>.</p>"""
     )
+
     return f"""{intro}
 {partial_note}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px">
@@ -2342,6 +2414,7 @@ def phase7_section(summary: dict | None) -> str:
             "No Phase 7 attempt is pooled yet.",
             "make phase7-summary",
         )
+
     gate = next(
         (
             p
@@ -2351,6 +2424,7 @@ def phase7_section(summary: dict | None) -> str:
         None,
     )
     state, verdict = phase7_gate(gate) if gate else ("part", "Not decided")
+
     attempts = sorted(
         {v["attempts"] // v["cases"] for v in summary["summary"].values()}
     )
@@ -2360,6 +2434,7 @@ the same {summary["budget"]["memory_utf8_bytes"]:,} bytes. Each arm ran {", ".jo
 {len(summary["common_cases"])} cases. Attempt 1 of the notes and the frozen arm is the Stage A run. The gate needs at least
 as many verified fixes as the notes alone and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals resample cases with
 all their attempts. Source: <code>results/phase7-summary.json</code>, from <code>make phase7-summary</code>.</p>"""
+
     return stage_a_section(summary, intro)
 
 
@@ -2371,6 +2446,7 @@ def phase9_section(summary: dict | None) -> str:
             "No Phase 9 attempt is pooled yet.",
             "make phase9-summary",
         )
+
     gate = next(
         (
             p
@@ -2384,6 +2460,7 @@ def phase9_section(summary: dict | None) -> str:
         if gate
         else ("part", "Not decided")
     )
+
     attempts = sorted(
         {v["attempts"] // v["cases"] for v in summary["summary"].values()}
     )
@@ -2396,6 +2473,7 @@ same command, and the harness sends no memory. Each arm ran {", ".join(map(str, 
 <code>learned-keywords</code>: the keyword rules, the UCB policy, and the learned first lookup, with lexical retrieval. It needs at least as many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. The intervals
 resample cases with all their attempts. Source: <code>results/phase9-summary.json</code>, from
 <code>make phase9-summary</code>.</p>"""
+
     return stage_a_section(summary, intro)
 
 
@@ -2407,6 +2485,7 @@ def phase10_section(summary: dict | None) -> str:
             "No Phase 10 attempt is pooled yet.",
             "make phase10-summary",
         )
+
     gate = next(
         (
             p
@@ -2418,6 +2497,7 @@ def phase10_section(summary: dict | None) -> str:
     state, verdict = (
         phase7_gate(gate, "the harness notes") if gate else ("part", "Not decided")
     )
+
     attempts = sorted(
         {v["attempts"] // v["cases"] for v in summary["summary"].values()}
     )
@@ -2429,6 +2509,7 @@ attempts. Each arm ran {", ".join(map(str, attempts))} attempts on each of {len(
 isolated solver home. The gate compares <code>package-notes-8</code> with <code>harness-notes</code>. It needs at least as
 many verified fixes and a 95% cost interval below +{HARM_MARGIN:.0%}. Source: <code>results/phase10-summary.json</code>,
 from <code>make phase10-summary</code>.</p>"""
+
     return stage_a_section(summary, intro)
 
 
@@ -2439,10 +2520,12 @@ def external_section(paths: list[Path]) -> str:
             "No VibeMemBench comparison exists yet.",
             "poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 ...",
         )
+
     cards, skipped = [], []
     for path in paths:
         data = json.loads(path.read_text())
         arms = list(data["summary"])
+
         # An aborted run leaves arms with different cases. Its numbers compare nothing, so the report names it only.
         cases = [
             frozenset(r["case"] for r in data["results"] if r["arm"] == arm)
@@ -2451,6 +2534,7 @@ def external_section(paths: list[Path]) -> str:
         if not cases or not cases[0] or len(set(cases)) > 1:
             skipped.append(path.parent.name)
             continue
+
         measures: dict[str, list[str]] = {}
         for arm in arms:
             s = data["summary"][arm]
@@ -2470,6 +2554,7 @@ def external_section(paths: list[Path]) -> str:
                 ((r.get("memory") or {}).get("retain_usage") or {}).get("input_tokens")
                 for r in rows
             ]
+
             values = [
                 ("Cases", f"{len({r['case'] for r in rows})}"),
                 (
@@ -2505,13 +2590,16 @@ def external_section(paths: list[Path]) -> str:
                 ("Solver runs completed", f"{s['completed_solvers']}/{len(rows)}"),
                 ("Verified fixes", f"{s['verified']}/{len(rows)}"),
             ]
+
             for key, value in values:
                 measures.setdefault(key, []).append(value)
+
         width = max(len(v) for v in measures.values())
         rows_out = [(k, v + ["—"] * (width - len(v))) for k, v in measures.items()]
         cards.append(
             f'<div class="card"><h3>{esc(path.parent.name)}</h3>{measure_table(arms, rows_out)}</div>'
         )
+
     return (
         '<p><span class="badge part">Early evidence</span> The existing VibeMemBench runs compare the learned keyword '
         "configuration with Hindsight on at most three cases. One verified fix more or less changes every number here. "
@@ -2542,6 +2630,7 @@ def chosen_rows(chosen: dict, ledger: dict | None) -> list[tuple[str, ...]]:
         {r["arm"]: r for r in leaderboard.ranked(ledger, "retrieval")} if ledger else {}
     )
     approved = chosen.get("status") == "approved"
+
     rows = []
     for d in chosen["decisions"]:
         entry = board.get(d.get("arm") or "")
@@ -2564,6 +2653,7 @@ def chosen_rows(chosen: dict, ledger: dict | None) -> list[tuple[str, ...]]:
             else "part"
         )
         rows.append((d["component"], d["pick"], d["result"], state, *values))
+
     return rows
 
 
@@ -2579,6 +2669,7 @@ def decisions(
             "ok",
         )
     ]
+
     if chosen:
         rows += chosen_rows(chosen, ledger)
     elif ledger:
@@ -2610,6 +2701,7 @@ def decisions(
                     "ok" if confirmed else "part",
                 )
             )
+
         vectors = [
             r for r in eligible if retrieval_family(r["arm"]) in EMBEDDER_FAMILIES
         ]
@@ -2631,6 +2723,7 @@ def decisions(
                     "pending",
                 )
             )
+
         qualifiers = leaderboard.ranked(ledger, "qualifier")
         if qualifiers:
             q = qualifiers[0]
@@ -2643,6 +2736,7 @@ def decisions(
                     "part",
                 )
             )
+
     biggest = max(indexes["sizes"], key=int)
     vec = indexes["sizes"][biggest].get("sqlite-vec")
     if vec and vec["exact_search"] and not chosen:
@@ -2655,6 +2749,7 @@ def decisions(
                 "ok",
             )
         )
+
     main = next(iter(policy["configurations"].values()))["versus_baseline"]
     best = max(
         (v for v in main if v != "off"),
@@ -2671,6 +2766,7 @@ def decisions(
             "ok",
         )
     )
+
     names = {"ok": "Settled", "part": "Leading", "pending": "Pending"}
     if chosen:
         names["part"] = "Proposed"
@@ -2682,6 +2778,7 @@ def decisions(
             f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {state}">{esc(b)}</span></td>'
             f'{cells}<td class="l">{esc(c)}</td></tr>'
         )
+
     head = "".join(f"<th>{c}</th>" for c in columns)
     key = " ".join(f'<span class="badge {k}">{v}</span>' for k, v in names.items())
     source = (
@@ -2690,6 +2787,7 @@ def decisions(
         if chosen
         else "The table recomputes from the leaderboard and the result files each time the report renders."
     )
+
     return f"""<h2 id="decisions">Decisions so far</h2><div class="card"><table><thead><tr><th>Component</th>
 <th style="text-align:left">Current pick</th>{head}<th style="text-align:left">Evidence</th></tr></thead><tbody>{body}</tbody></table>
 <p class="note">{key} {esc(source)}</p></div>"""
@@ -2698,6 +2796,7 @@ def decisions(
 def render(args: argparse.Namespace) -> str:
     results = args.results
     models = args.models if (args.models / "retrieval-screen.json").exists() else None
+
     retrieval_path = (
         models / "retrieval-screen.json"
         if models
@@ -2708,18 +2807,22 @@ def render(args: argparse.Namespace) -> str:
         if models
         else results / "screen-qualifier.json"
     )
+
     retrieval, qualifier = load(retrieval_path), load(qualifier_path)
     indexes, policy = (
         load(results / "screen-indexes.json"),
         load(results / "policy-simulation.json"),
     )
+
     if None in (retrieval, qualifier, indexes, policy):
         raise FileNotFoundError(
             "Run `make screen` and keep the tracked results in place."
         )
+
     ledger = load(results / "leaderboard.json")
     chosen = load(results / "decisions.json")
     pooled = load(results / "live-summary.json")
+
     live = sorted(
         p
         for p in args.runs.glob("*/comparison.json")
@@ -2736,6 +2839,7 @@ def render(args: argparse.Namespace) -> str:
     phase7 = load(results / "phase7-summary.json")
     phase9 = load(results / "phase9-summary.json")
     phase10 = load(results / "phase10-summary.json")
+
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True
@@ -2786,6 +2890,7 @@ def render(args: argparse.Namespace) -> str:
             else "After freeze",
         ),
     ]
+
     words = {"ok": "Done", "part": "Partial", "pending": "Pending"}
     status = "".join(
         f'<tr><td>{esc(a)}</td><td class="l"><span class="badge {b}">{words[b]}</span></td><td class="l">{esc(c)}</td></tr>'
@@ -2800,6 +2905,7 @@ def render(args: argparse.Namespace) -> str:
             'make screen-models SCREEN_ARGS="--device mps --laya --laya-model .model --llm-url http://127.0.0.1:8080/v1"',
         )
     )
+
     sections = [
         ("impact", "Impact"),
         ("tools", "Tool effects"),
@@ -2815,6 +2921,7 @@ def render(args: argparse.Namespace) -> str:
         ("limits", "Limits"),
     ]
     nav = " · ".join(f'<a href="#{k}">{esc(v)}</a>' for k, v in sections)
+
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project memory: component study</title><style>{CSS}</style></head><body><div class="viz-root"><main>
 <button class="toggle" id="theme" type="button">Light / dark</button>

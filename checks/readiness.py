@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 from mem_construct.codex import MODEL, task, uncached_tokens
-from mem_construct.store import MODE, Store
+from mem_construct.memory.application.store import MODE, Store
 
 DOMAINS = {
     "version": 1,
@@ -95,10 +95,12 @@ def run(output, quantum=17):
     git = fixture(repo)
     a, b = repo, output / "worktree"
     git("worktree", "add", "--detach", str(b), "HEAD")
+
     prompt = (
         f"Fix settle_refund in billing.py. Our settlement contract rounds nonnegative cents down to "
         f"a multiple of {quantum}. Verify the change with examples."
     )
+
     first = task(a, prompt, "settlement", trace=output / "A.jsonl")
     store = Store(a)
     ok = passes(a, "settle_refund", quantum)
@@ -124,6 +126,7 @@ def run(output, quantum=17):
                 )
                 ids.append(rec["id"])
                 break
+
     second = task(
         b,
         "Add preview_refund(cents) to billing.py. The preview must follow our project’s settlement rule for nonnegative cents. Verify the implementation.",
@@ -131,6 +134,7 @@ def run(output, quantum=17):
         trace=output / "B.jsonl",
     )
     good = passes(b, "preview_refund", quantum)
+
     for item, trace in [(first, "A.jsonl"), (second, "B.jsonl")]:
         item["trace_sha256"] = hashlib.sha256((output / trace).read_bytes()).hexdigest()
     store.outcome(
@@ -139,6 +143,7 @@ def run(output, quantum=17):
         "Independent preview oracle checked 211 amounts.",
         uncached_tokens(second["usage"]),
     )
+
     correction = None
     if ids:
         new = store.submit(
@@ -155,10 +160,12 @@ def run(output, quantum=17):
             replaces=ids[0],
             example="14 refund cents settle to 13 cents.",
         )
+
         store.start("revision", "Check the billing refund contract")
         later = store.recall("revision", "billing refund contract", "check")
         delivered = [r["id"] for r in later["records"]]
         correction = new["id"] in delivered and ids[0] not in delivered
+
     report = {
         "model": MODEL,
         "mode": MODE,
@@ -173,6 +180,7 @@ def run(output, quantum=17):
             ok and good and set(ids) & set(second["recalled"]) and correction
         ),
     }
+
     (output / "result.json").write_text(json.dumps(report, indent=2))
     return report
 

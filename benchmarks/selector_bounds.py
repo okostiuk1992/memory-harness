@@ -29,6 +29,7 @@ def bounds(cases: list[dict], top3: dict[str, dict[str, list[int]]]) -> dict:
     verifier = sum(set(c["expected"]) <= set(c["delivered"]) for c in cases)
     paraphrases = [c for c in cases if c["type"] == "paraphrase"]
     related = [c for c in cases if c["type"] == "none_related" and c["delivered"]]
+
     result: dict = {
         "queries": len(cases),
         "exact": exact,
@@ -38,6 +39,7 @@ def bounds(cases: list[dict], top3: dict[str, dict[str, list[int]]]) -> dict:
         "related_no_memory_with_a_record": len(related),
         "selector": {},
     }
+
     for name, delivered in top3.items():
         pool = sum(
             set(c["expected"]) <= set(c["delivered"]) | set(delivered[c["query"]])
@@ -53,6 +55,7 @@ def bounds(cases: list[dict], top3: dict[str, dict[str, list[int]]]) -> dict:
                 delivered[c["query"]][0] in c["delivered"] for c in related
             ),
         }
+
     return result
 
 
@@ -63,17 +66,20 @@ def main() -> None:
     parser.add_argument("--arm", default=ARM)
     parser.add_argument("--embedders", nargs="+", default=list(EMBEDDERS))
     args = parser.parse_args()
+
     screen = json.loads((args.models / "retrieval-screen.json").read_text())
     if args.arm not in screen["cases"]:
         parser.error(
             f"The screen in {args.models} has no per-query cases for {args.arm}."
         )
+
     top3 = {}
     for name in args.embedders:
         path = args.models / f"retrieval-{name}-top3.json"
         if not path.is_file():
             parser.error(f"No top-3 deliveries for {name}: {path}")
         top3[name] = json.loads(path.read_text())["delivered"]
+
     cases = screen["cases"][args.arm]
     report = {
         "arm": args.arm,
@@ -86,6 +92,7 @@ def main() -> None:
             for split in sorted({c["split"] for c in cases})
         },
     }
+
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     for split, r in report["splits"].items():
         n = r["queries"]

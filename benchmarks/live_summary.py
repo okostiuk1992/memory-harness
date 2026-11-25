@@ -42,6 +42,7 @@ def summarize(runs: Path) -> dict:
             continue
         pair = (data["presets"]["before"], data["presets"]["after"])
         groups.setdefault(pair, []).append(path.parent)
+
     rng = random.Random(0)
     comparisons = []
     for (baseline, candidate), folders in sorted(groups.items()):
@@ -55,6 +56,7 @@ def summarize(runs: Path) -> dict:
             for arm in ("before", "after")
         }
         recorded = all(s is not None for arm in searches.values() for s in arm)
+
         comparisons.append(
             {
                 "baseline": baseline,
@@ -81,6 +83,7 @@ def summarize(runs: Path) -> dict:
                 ),
             }
         )
+
     return {
         "version": 1,
         "description": __doc__.split("\n\n")[0],
@@ -97,8 +100,10 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--runs", type=Path, default=ROOT / "runs")
     args = parser.parse_args()
+
     summary = summarize(args.runs)
     args.output.write_text(json.dumps(summary, indent=2) + "\n")
+
     for c in summary["comparisons"]:
         change = c["difference"].get("uncached_input_per_success")
         text = (

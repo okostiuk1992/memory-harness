@@ -37,6 +37,7 @@ def load_rows(path):
     if not isinstance(rows, list) or not rows:
         raise ValueError(f"{path} contains no trial rows.")
     suite = suite_of(path, data)
+
     trials = []
     for row in rows:
         usage = row.get("usage") or {}
@@ -62,6 +63,7 @@ def load_rows(path):
                 "source": str(path),
             }
         )
+
     return trials
 
 
@@ -102,12 +104,14 @@ def describe(trials, rng, samples):
         else None,
         "uncached_input_per_success_ci95": per_success(trials, rng, samples),
     }
+
     for metric in METRICS:
         values = [t[metric] for t in trials]
         result[metric] = {
             "mean": round(statistics.fmean(values), 1),
             "ci95": [round(v, 1) for v in interval(values, rng, samples)],
         }
+
     spread = {}
     for task in sorted({t["task"] for t in trials}):
         values = [t["uncached_input_tokens"] for t in trials if t["task"] == task]
@@ -118,6 +122,7 @@ def describe(trials, rng, samples):
                 "max": max(values),
             }
     result["repeat_spread"] = spread
+
     if len(trials) < FEW_TRIALS:
         result["warning"] = f"Fewer than {FEW_TRIALS} trials give wide intervals."
     return result
@@ -128,6 +133,7 @@ def difference(baseline, candidate, rng, samples):
     tasks = sorted({t["task"] for t in baseline})
     paired = tasks == sorted({t["task"] for t in candidate})
     result = {"paired_by_task": paired}
+
     for metric in METRICS + ("passed",):
         if paired:
             # Resample tasks. Each task contributes the mean of its repeats in each group.
@@ -151,6 +157,7 @@ def difference(baseline, candidate, rng, samples):
                 - statistics.fmean(rng.choices(a, k=len(a)))
                 for _ in range(samples)
             )
+
         low, high = draws[int(0.025 * samples)], draws[int(0.975 * samples) - 1]
         result["pass_rate" if metric == "passed" else metric] = {
             "difference": round(point, 4 if metric == "passed" else 1),
@@ -159,6 +166,7 @@ def difference(baseline, candidate, rng, samples):
             else [round(low, 1), round(high, 1)],
             "ci_excludes_zero": low > 0 or high < 0,
         }
+
     if paired:
         result["uncached_input_per_success"] = per_success_change(
             baseline, candidate, tasks, rng, samples
@@ -197,6 +205,7 @@ def per_success_change(baseline, candidate, tasks, rng, samples):
         for v in (change(rng.choices(tasks, k=len(tasks))) for _ in range(samples))
         if v is not None
     )
+
     if point is None or len(draws) < 0.95 * samples:
         return None
     low, high = draws[int(0.025 * len(draws))], draws[int(0.975 * len(draws)) - 1]
@@ -213,6 +222,7 @@ def compare(groups, baseline=None, samples=10000, seed=0):
         name: [t for path in paths for t in load_rows(path)]
         for name, paths in groups.items()
     }
+
     report = {
         "method": (
             "Percentile bootstrap with "
@@ -221,6 +231,7 @@ def compare(groups, baseline=None, samples=10000, seed=0):
         ),
         "groups": {name: describe(rows, rng, samples) for name, rows in trials.items()},
     }
+
     if baseline is not None:
         if baseline not in trials:
             raise ValueError("The baseline must name one of the groups.")

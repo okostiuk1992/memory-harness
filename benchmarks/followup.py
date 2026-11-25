@@ -11,9 +11,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mem_construct import catalog, cli, codex, policy, store
+from mem_construct import cli, codex
+from mem_construct.agents.interface import hooks
+from mem_construct.classification.domain import catalog
+from mem_construct.memory.application import store
+from mem_construct.memory.domain import policy
 from mem_construct.codex import MODEL, binary, task, uncached_tokens
-from mem_construct.store import MODE, Store, git
+from mem_construct.memory.application.store import MODE, Store
+from mem_construct.workspace.infrastructure.project import git
 
 RULES = [
     ("billing", "Billing lane tags use a B followed by two digits.", "7 gives B07."),
@@ -244,6 +249,7 @@ def evaluate(root, suite, *, run_task=task):
             "Current outbound retention adds 41 days to the supplied age.",
             "GULL492: age 4 gives 45.",
         )
+
     root.mkdir(parents=True, exist_ok=False)
     repo = root / "repository"
     os.environ["MEMORY_STATE"] = str(root / "state")
@@ -265,6 +271,7 @@ def evaluate(root, suite, *, run_task=task):
         "-qm",
         "Initial adapter",
     )
+
     db = Store(repo)
     db.start("contracts", "Fixture owner supplied the contracts.")
 
@@ -282,6 +289,7 @@ def evaluate(root, suite, *, run_task=task):
         return record["id"]
 
     ids = [verified(*rule) for rule in rules]
+
     report = {
         "mode": MODE,
         "suite": suite,
@@ -289,11 +297,12 @@ def evaluate(root, suite, *, run_task=task):
         "codex": subprocess.check_output([binary(), "--version"], text=True).strip(),
         "source_sha256": {
             m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-            for m in (catalog, cli, codex, policy, store)
+            for m in (catalog, cli, codex, hooks, policy, store)
         },
         "fixture_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "cases": [],
     }
+
     for key, prompt, ticket, name, expression, expected_number in cases:
         if key == "revision":
             ids.append(
@@ -302,12 +311,14 @@ def evaluate(root, suite, *, run_task=task):
                     replaces=ids[4],
                 )
             )
+
         cwd = root / key
         git(repo, "worktree", "add", "--detach", str(cwd), "HEAD")
         if ticket:
             (cwd / "contract.txt").write_text(ticket + "\n")
         trace = root / (key + ".jsonl")
         result = run_task(cwd, prompt, key, trace=trace)
+
         oracle = f"import runpy\nf=runpy.run_path('adapter.py')[{name!r}]\nfor n in (*range(211),791,10005):\n expected={expression}\n value=f(n)\n assert type(value) is type(expected) and value==expected"
         passed = (
             subprocess.run(
@@ -318,6 +329,7 @@ def evaluate(root, suite, *, run_task=task):
             ).returncode
             == 0
         )
+
         cost = uncached_tokens(result["usage"])
         db.outcome(key, passed, "Independent oracle checked 213 inputs.", cost)
         events = [
@@ -328,6 +340,7 @@ def evaluate(root, suite, *, run_task=task):
         ]
         expected = ids[expected_number - 1] if expected_number else None
         event_ids = [[r["id"] for r in event["records"]] for event in events]
+
         report["cases"].append(
             {
                 "case": key,

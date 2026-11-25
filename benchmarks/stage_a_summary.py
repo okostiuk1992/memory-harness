@@ -61,6 +61,7 @@ def outcome(row: dict) -> dict:
         status = "verified" if tests else "failed-tests"
         if row.get("budget_exceeded"):
             status = "budget-exceeded"
+
     usage = row.get("usage") or {}
     return {
         "attempt": row.get("attempt", 1),
@@ -107,6 +108,7 @@ def collect(paths: list[Path]) -> tuple[dict, dict]:
                     "exit_code": check.get("exit_code"),
                     "source": shown(path.parent),
                 }
+
         for row in data["results"]:
             if row["status"] == "gold-blocked":
                 continue
@@ -127,6 +129,7 @@ def collect(paths: list[Path]) -> tuple[dict, dict]:
             result["routing"] = route
             result["source"] = shown(path.parent)
             attempts.append(result)
+
     for attempts in results.values():
         attempts.sort(key=lambda r: r["attempt"])
     return results, gold
@@ -158,6 +161,7 @@ def case_ratio_ci(
     totals = [
         (sum(numerator(r) for r in g), sum(denominator(r) for r in g)) for g in groups
     ]
+
     draws = []
     for _ in range(SAMPLES):
         sample = rng.choices(totals, k=len(totals))
@@ -167,6 +171,7 @@ def case_ratio_ci(
     if len(draws) < 0.95 * SAMPLES:
         return None
     draws.sort()
+
     return [
         round(draws[int(0.025 * len(draws))], digits),
         round(draws[int(0.975 * len(draws)) - 1], digits),
@@ -188,6 +193,7 @@ def arm_summary(results: dict, arm: str, cases: list[str], rng: random.Random) -
     )
     routes = [r["routing"] for r in rows if r["routing"]]
     timeouts = sum(not r["completed"] for r in rows)
+
     return {
         "cases": len(groups),
         "attempts": len(rows),
@@ -248,6 +254,7 @@ def pair_summary(
     before = trials(results, baseline, cases)
     after = trials(results, candidate, cases)
     diff = difference(before, after, rng, SAMPLES)
+
     complete = [
         case
         for case in cases
@@ -261,6 +268,7 @@ def pair_summary(
         rng,
         SAMPLES,
     )
+
     return {
         "baseline": baseline,
         "candidate": candidate,
@@ -295,18 +303,21 @@ def summarize(
             key: [r for r in rows if r["attempt"] == 1] for key, rows in results.items()
         }
         results = {key: rows for key, rows in results.items() if rows}
+
     order = arms or ARM_ORDER
     present = [a for a in order if any(arm == a for _, arm in results)]
     ran = {arm: sorted(c for c, a in results if a == arm) for arm in present}
     common = (
         sorted(set.intersection(*(set(v) for v in ran.values()))) if present else []
     )
+
     compared = []
     for baseline, candidate in pairs or PAIRS:
         if baseline in ran and candidate in ran:
             shared = sorted(set(ran[baseline]) & set(ran[candidate]))
             if shared:
                 compared.append(pair_summary(results, baseline, candidate, shared, rng))
+
     return {
         "version": 2,
         "sources": sorted(shown(p) for p in paths),
@@ -362,11 +373,13 @@ def main() -> None:
         metavar="BASELINE:CANDIDATE",
         help="A paired comparison. By default the Stage A pairs.",
     )
+
     args = parser.parse_args()
     paths = sorted(args.runs.resolve().glob(f"{args.glob}/comparison.json"))
     summary = summarize(
         paths, arms=args.arms, all_attempts=args.all_attempts, pairs=args.pair
     )
+
     args.output.write_text(json.dumps(summary, indent=2) + "\n")
     print(
         f"{len(summary['common_cases'])} common cases, arms {', '.join(summary['arms'])}. "

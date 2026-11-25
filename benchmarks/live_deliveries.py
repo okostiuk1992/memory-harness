@@ -21,7 +21,7 @@ import followup
 import heldout
 from environment import environment
 
-from mem_construct.store import Store
+from mem_construct.memory.application.store import Store
 
 # print uses heldout. The other suites use followup.
 SUITES = {
@@ -43,6 +43,7 @@ def replay(cases: list[dict]):
         recalled = store.recall(task_id, prompt, "initial")
         Path(trace).write_text("")
         ids = [r["id"] for r in recalled["records"]]
+
         cases.append(
             {
                 "case": task_id,
@@ -53,6 +54,7 @@ def replay(cases: list[dict]):
                 "vector_scores": recalled.get("vector_scores", {}),
             }
         )
+
         usage = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
         return {
             "answer": "",
@@ -97,6 +99,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("output", type=Path, help="A new directory for the replays.")
     parser.add_argument("--suites", nargs="+", default=list(SUITES), choices=SUITES)
+
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)

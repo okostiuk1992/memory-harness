@@ -169,6 +169,7 @@ def main() -> None:
                     rows[-1]["coverage"],
                     flush=True,
                 )
+
         os.environ.pop("SDEBENCH_RECORD_CHARS", None)
         os.environ.pop("SDEBENCH_RECALL_BYTES", None)
         args.output.write_text(json.dumps(rows, indent=1))
@@ -186,6 +187,7 @@ def main() -> None:
                 "mean_records": round(sum(r["records"] for r in part) / len(part), 2),
                 "mean_bytes": round(sum(r["bytes"] for r in part) / len(part)),
             }
+
     print(json.dumps(summary, indent=1))
     args.output.with_suffix(".summary.json").write_text(json.dumps(summary, indent=1))
 

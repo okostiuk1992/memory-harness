@@ -316,6 +316,7 @@ def tracked(repo: Path) -> list[str] | None:
         ).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
+
     return sorted(p for p in out.decode(errors="ignore").split("\0") if p)
 
 
@@ -342,6 +343,7 @@ def walk(repo: Path, limit: int):
             files += [
                 (Path(folder) / n).relative_to(repo).as_posix() for n in sorted(names)
             ]
+
     count = 0
     for rel in files:
         parts = rel.split("/")
@@ -427,6 +429,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
     docs_text: list[tuple[str, str]] = []
     segment_files = Counter()
     skip = {normalize(repo.name)}
+
     # The first heading of the top README names the project, not a domain.
     for readme in ("README.md", "README.rst", "README.adoc", "README.txt", "README"):
         if (repo / readme).is_file():
@@ -436,6 +439,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
             if title:
                 skip.add(normalize(title.group(1).strip()))
             break
+
     for path in walk(repo, limit):
         rel = path.relative_to(repo).as_posix()
         parts = rel.split("/")
@@ -443,6 +447,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
             text = path.read_text(errors="ignore")
         except OSError:
             continue
+
         if path.name == "CODEOWNERS":
             for line in text.splitlines():
                 owned = line.split("#")[0].split()
@@ -459,6 +464,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
                     if 0 < len(chunk.split()) <= 3:
                         ev.add("doc", chunk.strip(), rel)
             continue
+
         stats["source files"] += 1
         stats[f"*{path.suffix.lower() or path.name}"] += 1
         folders = []
@@ -475,6 +481,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
             if key and key not in seen:
                 segment_files[key] += 1
                 seen.add(key)
+
         stem = path.name.split(".")[0]
         # The file path places the module inside its folders, so the folders can become its parent.
         ev.add("module", stem, rel, rel)
@@ -491,6 +498,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
         for literal in ROUTE.findall(text):
             for segment in route_segments(literal):
                 ev.add("route", segment, rel)
+
     subjects = []
     if commits:
         try:
@@ -517,6 +525,7 @@ def mine(repo: Path, commits: int, limit: int) -> tuple[Evidence, dict]:
         if match:
             for scope in re.split(r"[,/ ]+", match.group(1)):
                 ev.add("scope", scope, subject[:80])
+
     # Folder names under nearly every file are project roots, such as com/acme or the repository name.
     total = max(stats["source files"], 1)
     roots = {
@@ -546,6 +555,7 @@ def choose(
     """Keep candidates with creating evidence from enough families, best first."""
     subjects = [set(terms(s)) for s in extra["subjects"]]
     subjects = [words | {singular(w) for w in words} for words in subjects]
+
     rows = []
     for key, found in ev.kinds.items():
         kinds = Counter(found)
@@ -571,6 +581,7 @@ def choose(
                 "commit_share": hits / len(subjects) if subjects else 0.0,
             }
         )
+
     rows.sort(key=lambda r: (-r["score"], r["key"]))
     chosen, dropped = [], []
     for row in rows:
@@ -590,6 +601,7 @@ def choose(
                 dropped.append({**row, "reason": reason})
             continue
         chosen.append(row)
+
     broad = {
         domain_id(r["key"]): r["commit_share"]
         for r in chosen
@@ -621,6 +633,7 @@ def promote(chosen: list[dict], dropped: list[dict], ev: Evidence) -> list[dict]
         if len(children) >= 2:
             row = {**row, "reason": None, "groups": [c["key"] for c in children]}
             out.append(row)
+
     dropped[:] = [r for r in dropped if not any(r["key"] == o["key"] for o in out)]
     return out
 
@@ -629,6 +642,7 @@ def nest(chosen: list[dict], ev: Evidence) -> dict[tuple, tuple]:
     """Make a domain a child when most of its folders sit inside one other domain's folder."""
     paths = {r["key"]: set(ev.dirs.get(r["key"], {})) for r in chosen}
     folders = {k: {f for f in v if f.endswith("/")} for k, v in paths.items()}
+
     parents = {}
     for row in chosen:
         mine_ = paths[row["key"]]
@@ -684,6 +698,7 @@ def build(
     chosen, dropped, broad = choose(ev, extra, max_domains, min_families)
     chosen = promote(chosen, dropped, ev)
     parents = nest(chosen, ev)
+
     aliases: dict[tuple, list[str]] = {}
     owners: dict[str, set] = defaultdict(set)
     for row in chosen:
@@ -709,6 +724,7 @@ def build(
         for form, keys in owners.items()
         if len(keys) > 1
     }
+
     domains = []
     for row in chosen:
         key = row["key"]
@@ -722,6 +738,7 @@ def build(
             entry["parent"] = domain_id(parents[key])
         domains.append(entry)
     domains.sort(key=lambda d: (d.get("parent", d["id"]), "parent" in d, d["id"]))
+
     modules = {}
     for row in chosen:
         for folder, _ in ev.dirs[row["key"]].most_common():
@@ -733,6 +750,7 @@ def build(
                 == row["key"]
             ):
                 modules.setdefault(folder, domain_id(row["key"]))
+
     return {
         "catalog": {"version": 1, "domains": domains},
         "modules": dict(sorted(modules.items())),
@@ -753,7 +771,9 @@ def validate(catalog: dict) -> str:
         try:
             # The sibling MemConstruct checkout, as in pyproject.toml.
             sys.path.insert(0, str(ROOT.parent / "MemConstruct" / "src"))
-            from mem_construct.catalog import catalog as load
+            from mem_construct.classification.infrastructure.catalog_files import (
+                catalog as load,
+            )
 
             os.environ["MEMORY_CATALOG"] = str(path)
             load(Path(folder))
@@ -762,6 +782,7 @@ def validate(catalog: dict) -> str:
             pass
         finally:
             os.environ.pop("MEMORY_CATALOG", None)
+
     ids = [d["id"] for d in catalog["domains"]]
     nodes = {d["id"]: d for d in catalog["domains"]}
     if len(ids) != len(set(ids)):
@@ -772,12 +793,14 @@ def validate(catalog: dict) -> str:
             raise ValueError(f"Invalid domain: {d['id']}")
         if parent and (parent not in nodes or nodes[parent].get("parent")):
             raise ValueError(f"Invalid parent for {d['id']}")
+
     return "The built-in checks pass. The store's loader was not importable with this Python."
 
 
 def report(result: dict, repo: Path, check: str) -> str:
     ev = result["evidence"]
     stats = result["stats"]
+
     lines = [
         f"# Proposed domain catalog for {repo.name}",
         "",
@@ -800,6 +823,7 @@ def report(result: dict, repo: Path, check: str) -> str:
         "| ID | Parent | Aliases | Families | Evidence | Examples |",
         "|---|---|---|---|---|---|",
     ]
+
     by_id = {d["id"]: d for d in result["catalog"]["domains"]}
     for row in result["chosen"]:
         d = by_id[domain_id(row["key"])]
@@ -814,6 +838,7 @@ def report(result: dict, repo: Path, check: str) -> str:
         lines.append(
             f"| `{d['id']}` | {d.get('parent', '')} | {', '.join(d['aliases'])} | {', '.join(row['families'])} | {found} | {examples.replace('|', '/')} |"
         )
+
     if result["broad"]:
         lines += ["", "## Broad words to review", ""]
         lines += [
@@ -826,6 +851,7 @@ def report(result: dict, repo: Path, check: str) -> str:
             f"- `{form}`: {', '.join(keys)}"
             for form, keys in sorted(result["conflicts"].items())
         ]
+
     lines += [
         "",
         "## Candidates not taken",
@@ -847,6 +873,7 @@ def report(result: dict, repo: Path, check: str) -> str:
         "3. Run the keyword labeler on those tasks with this catalog and with the edited one. Compare the domain accuracy.",
         "",
     ]
+
     return "\n".join(lines)
 
 
@@ -875,6 +902,7 @@ def main() -> None:
         help="Commit subjects to read; 0 skips git.",
     )
     parser.add_argument("--max-files", type=int, default=50_000)
+
     args = parser.parse_args()
     repo, out = args.repo.expanduser().resolve(), args.out.expanduser().resolve()
     if not repo.is_dir():
@@ -883,10 +911,12 @@ def main() -> None:
         parser.error(
             "Write the output outside the repository. The script only reads the repository."
         )
+
     result = build(
         repo, args.max_domains, args.min_families, args.commits, args.max_files
     )
     check = validate(result["catalog"])
+
     out.mkdir(parents=True, exist_ok=True)
     (out / "domains.json").write_text(json.dumps(result["catalog"], indent=2) + "\n")
     (out / "modules.json").write_text(json.dumps(result["modules"], indent=2) + "\n")

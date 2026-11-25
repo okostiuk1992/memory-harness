@@ -29,7 +29,9 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 - Keep SQLite transactions short. Run classifier, model, and external command calls outside write transactions. Make retryable writes idempotent.
 - Add type annotations to new interfaces. Validate external data before narrowing its type.
 - Keep imports at module scope. Explain a local import when it avoids a cycle or defers an optional dependency.
-- Separate logical phases with a blank line. Use a loop when a comprehension hides branching.
+- Separate the logical phases of a long function with one blank line, as PEP 8 recommends. Phases include input checks, reads, computation, writes, and the result.
+- Use blank lines sparingly. Do not split a short function or tightly coupled lines. Do not put a blank line after a line that ends with a colon.
+- Use a loop when a comprehension hides branching.
 - Name a complex predicate when its name explains a project rule. Keep simple checks inline.
 
 ## Validation

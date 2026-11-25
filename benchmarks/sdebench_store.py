@@ -26,7 +26,7 @@ from contextlib import closing
 from pathlib import Path
 
 from environment import environment
-from mem_construct.store import Store
+from mem_construct.memory.application.store import Store
 from vibemembench import frozen_policy
 
 # The store refuses a claim over 2,000 characters.
@@ -120,6 +120,7 @@ def ingest(folder: Path, documents: list[dict]) -> dict[str, int]:
                     memory = store.submit(CORPUS_TASK, text, evidence, kind=KIND)
                     store.edit(memory["id"], "verify", evidence)
                     records += 1
+
     return {"documents": len(documents), "records": records}
 
 
@@ -142,6 +143,7 @@ def recall(folder: Path, query: str) -> dict[str, object]:
                 )
                 for record in result["records"]
             ]
+
     texts = [record["text"] for record in result["records"]]
     return {
         "records": texts,
@@ -155,12 +157,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("ingest", "recall"))
     parser.add_argument("folder", type=Path)
+
     args = parser.parse_args()
     try:
         record_chars()
         store_policy()
     except ValueError as exc:
         parser.error(str(exc))
+
     request = json.load(sys.stdin)
     if args.command == "ingest":
         documents = request.get("documents")

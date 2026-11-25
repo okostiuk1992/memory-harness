@@ -14,8 +14,8 @@ import json
 import random
 import re
 
-from mem_construct.catalog import terms
-from mem_construct.store import INSTRUCTION_WORDS, STOP_WORDS
+from mem_construct.classification.domain.catalog import terms
+from mem_construct.memory.application.store import INSTRUCTION_WORDS, STOP_WORDS
 
 VERSION = 1
 SEED = 2026
@@ -400,6 +400,7 @@ def build(seed: int = SEED) -> dict:
     used: set[str] = set()
     records, queries, prompts = [], [], []
     next_id = 1
+
     for project, domains in PROJECTS.items():
         by_id = {d["id"]: d for d in domains}
         rules = []
@@ -429,6 +430,7 @@ def build(seed: int = SEED) -> dict:
                 next_id += 1
                 records.append(record)
                 rules.append((record, domain, topic))
+
             for kind, text in (
                 (
                     "procedure",
@@ -452,15 +454,18 @@ def build(seed: int = SEED) -> dict:
                     }
                 )
                 next_id += 1
+
         shared = {}
         for record, domain, topic in rules:
             shared.setdefault(topic["phrase"], set()).add(domain["id"])
+
         for record, domain, topic in rules:
             split = split_of(record["ref"])
             verb = rng.choice(QUERY_VERBS)
             styles = ["id", "named", "paraphrase", "file"]
             if domain.get("aliases"):
                 styles.append("alias")
+
             for style in rng.sample(styles, 3):
                 if style == "id":
                     text = f"{verb} the handling for case {record['ref']}."
@@ -479,6 +484,7 @@ def build(seed: int = SEED) -> dict:
                         raise AssertionError(
                             f"Paraphrase shares words {overlap}: {text}"
                         )
+
                 queries.append(
                     {
                         "id": f"q{len(queries) + 1:04d}",
@@ -490,6 +496,7 @@ def build(seed: int = SEED) -> dict:
                         "shared_topic": len(shared[topic["phrase"]]) > 1,
                     }
                 )
+
         for _ in range(12):
             (a, da, ta), (b, db, tb) = rng.sample(rules, 2)
             if da["id"] == db["id"]:
@@ -505,6 +512,7 @@ def build(seed: int = SEED) -> dict:
                     "shared_topic": False,
                 }
             )
+
         for index, (record, domain, topic) in enumerate(rules[::TOPICS_PER_DOMAIN]):
             text = RELATED_NO_MEMORY[index % len(RELATED_NO_MEMORY)].format(
                 fn=identifier(topic["phrase"]), module=domain["id"]
@@ -520,6 +528,7 @@ def build(seed: int = SEED) -> dict:
                     "shared_topic": False,
                 }
             )
+
         for index, text in enumerate(NO_MEMORY_PROMPTS):
             queries.append(
                 {
@@ -532,12 +541,14 @@ def build(seed: int = SEED) -> dict:
                     "shared_topic": False,
                 }
             )
+
         for index in range(50):
             record, domain, topic = rules[rng.randrange(len(rules))]
             style = DOMAIN_STYLES[index % len(DOMAIN_STYLES)]
             explicit = index % 2 == 0
             kinds = EXPLICIT_KIND if explicit else IMPLICIT_KIND
             kind = rng.choice(sorted(kinds))
+
             if style == "multi":
                 other = rng.choice([d for d in domains if d["id"] != domain["id"]])
                 target = f"{domain['name']} and {other['name']}"
@@ -552,6 +563,7 @@ def build(seed: int = SEED) -> dict:
                     "file": f"the code in `{domain['id']}.py`",
                 }[style]
                 scopes = [domain["id"]]
+
             # Prompts use the canonical topic. Topic paraphrases do not fit the noun slots.
             text = kinds[kind].format(topic=topic["phrase"], target=target)
             prompts.append(
@@ -567,6 +579,7 @@ def build(seed: int = SEED) -> dict:
                 }
             )
         del by_id
+
     fixture = {
         "version": VERSION,
         "seed": seed,
@@ -578,6 +591,7 @@ def build(seed: int = SEED) -> dict:
     fixture["fixture_sha256"] = hashlib.sha256(
         json.dumps(fixture, sort_keys=True).encode()
     ).hexdigest()
+
     return fixture
 
 

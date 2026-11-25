@@ -41,6 +41,12 @@ PURE_IMPORTS = {
 # Built-in functions that read or write outside the process memory.
 IO_BUILTINS = {"open", "print", "input"}
 CLASS_SUFFIXES = ("Service", "Manager", "Helper")
+# A report renderer receives computed values. It does no statistics and ranks no board.
+RENDERER_PREFIX = "reporting.interface."
+COMMAND_LINE_SUFFIX = "_cli"
+STATISTICS_MODULES = {"random", "statistics"}
+LEDGER_MODULE = "memory_harness.reporting.domain.leaderboard"
+LEDGER_COMPUTATIONS = {"compare", "find", "live_outcomes", "paired", "ranked"}
 EXTERNAL_PRODUCT = "mem_construct"
 ENTRY_FOLDERS = ("benchmarks", "checks")
 # These two files run in the Python of the agent-memory-benchmark runner. That interpreter
@@ -243,6 +249,34 @@ class LayerTests(unittest.TestCase):
                         node.name.endswith(CLASS_SUFFIXES),
                         f"{module}:{node.lineno} {node.name}",
                     )
+
+
+class RendererTests(unittest.TestCase):
+    def test_report_renderers_receive_computed_values(self) -> None:
+        for module in modules():
+            is_renderer = module.startswith(RENDERER_PREFIX) and not module.endswith(
+                COMMAND_LINE_SUFFIX
+            )
+            if not is_renderer:
+                continue
+            tree = tree_of(module)
+            for node, imported in imports(tree, module):
+                where = f"{module}:{node.lineno} imports {imported}"
+                self.assertNotIn(imported.split(".")[0], STATISTICS_MODULES, where)
+            for node in ast.walk(tree):
+                imports_computation = (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == LEDGER_MODULE
+                    and any(a.name in LEDGER_COMPUTATIONS for a in node.names)
+                )
+                calls_computation = (
+                    isinstance(node, ast.Attribute)
+                    and isinstance(node.value, ast.Name)
+                    and node.value.id == "leaderboard"
+                    and node.attr in LEDGER_COMPUTATIONS
+                )
+                if imports_computation or calls_computation:
+                    self.fail(f"{module}:{node.lineno} computes a ledger board.")
 
 
 class EntryScriptTests(unittest.TestCase):

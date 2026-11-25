@@ -3,7 +3,10 @@
 from collections.abc import Callable
 from pathlib import Path
 
+from memory_harness.reporting.domain.external_runs import external_runs
+from memory_harness.reporting.domain.report_boards import decision_picks, report_boards
 from memory_harness.reporting.domain.report_inputs import ReportInputs
+from memory_harness.reporting.domain.report_picks import impact_numbers
 from memory_harness.reporting.infrastructure.report_files import (
     early_vibemembench_runs,
     has_model_screens,
@@ -35,6 +38,9 @@ def collect_report_inputs(results: Path, models: Path, runs: Path) -> ReportInpu
     if retrieval is None or qualifier is None or indexes is None or policy is None:
         raise FileNotFoundError(MISSING_SCREENS)
 
+    ledger = load_optional(results / "leaderboard.json")
+    external = early_vibemembench_runs(runs)
+
     return ReportInputs(
         retrieval=retrieval,
         retrieval_source=display_path(retrieval_path),
@@ -43,7 +49,9 @@ def collect_report_inputs(results: Path, models: Path, runs: Path) -> ReportInpu
         indexes=indexes,
         policy=policy,
         models_present=screens == models,
-        ledger=load_optional(results / "leaderboard.json"),
+        ledger=ledger,
+        boards=report_boards(ledger, policy),
+        decision_picks=decision_picks(indexes, policy),
         chosen=load_optional(results / "decisions.json"),
         pooled=load_optional(results / "live-summary.json"),
         stage_a=load_optional(results / "stage-a-summary.json"),
@@ -51,9 +59,9 @@ def collect_report_inputs(results: Path, models: Path, runs: Path) -> ReportInpu
         phase9=load_optional(results / "phase9-summary.json"),
         phase10=load_optional(results / "phase10-summary.json"),
         coding_present=(results / "coding").exists(),
-        coding_tasks=read_coding_tasks(results),
+        impact=impact_numbers(read_coding_tasks(results)),
         live=paired_live_runs(runs),
-        external=early_vibemembench_runs(runs),
+        external=external_runs([(run.folder, run.data) for run in external]),
         commit=head_commit(),
         generated_at=utc_now(),
     )

@@ -1,8 +1,6 @@
 """Render the comparisons with other memory systems: Stage A, Phases 7, 9, and 10, and the early runs."""
 
-import statistics
-
-from memory_harness.reporting.domain.report_inputs import RunReport
+from memory_harness.reporting.domain.external_runs import ExternalArm, ExternalRun
 from memory_harness.reporting.interface.live_sections import (
     HARM_MARGIN,
     time_rows,
@@ -450,7 +448,51 @@ from <code>make phase10-summary</code>.</p>"""
     return stage_a_section(summary, intro)
 
 
-def external_section(runs: list[RunReport]) -> str:
+def external_arm_values(arm: ExternalArm) -> list[tuple[str, str]]:
+    """Return the measure rows of one arm of an early run."""
+    done = arm.completed
+    return [
+        ("Cases", f"{arm.cases}"),
+        (
+            "Memory text per case, mean UTF-8 bytes",
+            f"{arm.memory_bytes_mean:,.0f}"
+            if arm.memory_bytes_mean is not None
+            else "—",
+        ),
+        (
+            "Memory lookup, median seconds",
+            f"{arm.lookup_seconds_median:.2f}"
+            if arm.lookup_seconds_median is not None
+            else NOT_RECORDED,
+        ),
+        (
+            "Extraction model input tokens",
+            f"{arm.extraction_input_tokens:,}"
+            if arm.extraction_input_tokens is not None
+            else "none",
+        ),
+        (
+            "Memory preparation, mean seconds per case",
+            f"{arm.prepare_seconds_mean:,.1f}"
+            if arm.prepare_seconds_mean is not None
+            else NOT_RECORDED,
+        ),
+        *(usage_rows(done, arm.verified) if done else []),
+        *(
+            time_rows(
+                [r.get("seconds") for r in done],
+                [(r.get("memory") or {}).get("recall_seconds") for r in done],
+                arm.verified,
+            )
+            if done
+            else []
+        ),
+        ("Solver runs completed", f"{arm.completed_solvers}/{arm.attempts}"),
+        ("Verified fixes", f"{arm.verified}/{arm.attempts}"),
+    ]
+
+
+def external_section(runs: list[ExternalRun]) -> str:
     if not runs:
         return pending(
             "External comparison",
@@ -460,79 +502,19 @@ def external_section(runs: list[RunReport]) -> str:
 
     cards, skipped = [], []
     for run in runs:
-        data = run.data
-        arms = list(data["summary"])
-
         # An aborted run leaves arms with different cases. Its numbers compare nothing, so the report names it only.
-        cases = [
-            frozenset(r["case"] for r in data["results"] if r["arm"] == arm)
-            for arm in arms
-        ]
-        if not cases or not cases[0] or len(set(cases)) > 1:
+        if run.arms is None:
             skipped.append(run.folder)
             continue
 
         measures: dict[str, list[str]] = {}
-        for arm in arms:
-            s = data["summary"][arm]
-            rows = [r for r in data["results"] if r["arm"] == arm]
-            done = [r for r in rows if r.get("usage")]
-            lookups = sorted(
-                r["memory"]["recall_seconds"]
-                for r in rows
-                if (r.get("memory") or {}).get("recall_seconds") is not None
-            )
-            prep = [
-                r["memory"]["prepare_seconds"]
-                for r in rows
-                if (r.get("memory") or {}).get("prepare_seconds") is not None
-            ]
-            extraction = [
-                ((r.get("memory") or {}).get("retain_usage") or {}).get("input_tokens")
-                for r in rows
-            ]
-
-            values = [
-                ("Cases", f"{len({r['case'] for r in rows})}"),
-                (
-                    "Memory text per case, mean UTF-8 bytes",
-                    f"{sum(r.get('memory_utf8_bytes') or 0 for r in rows) / len(rows):,.0f}"
-                    if rows
-                    else "—",
-                ),
-                (
-                    "Memory lookup, median seconds",
-                    f"{lookups[len(lookups) // 2]:.2f}" if lookups else NOT_RECORDED,
-                ),
-                (
-                    "Extraction model input tokens",
-                    f"{sum(e for e in extraction if e):,}"
-                    if any(extraction)
-                    else "none",
-                ),
-                (
-                    "Memory preparation, mean seconds per case",
-                    f"{statistics.fmean(prep):,.1f}" if prep else NOT_RECORDED,
-                ),
-                *(usage_rows(done, s["verified"]) if done else []),
-                *(
-                    time_rows(
-                        [r.get("seconds") for r in done],
-                        [(r.get("memory") or {}).get("recall_seconds") for r in done],
-                        s["verified"],
-                    )
-                    if done
-                    else []
-                ),
-                ("Solver runs completed", f"{s['completed_solvers']}/{len(rows)}"),
-                ("Verified fixes", f"{s['verified']}/{len(rows)}"),
-            ]
-
-            for key, value in values:
+        for _, arm in run.arms:
+            for key, value in external_arm_values(arm):
                 measures.setdefault(key, []).append(value)
 
         width = max(len(v) for v in measures.values())
         rows_out = [(k, v + ["—"] * (width - len(v))) for k, v in measures.items()]
+        arms = [name for name, _ in run.arms]
         cards.append(
             f'<div class="card"><h3>{esc(run.folder)}</h3>{measure_table(arms, rows_out)}</div>'
         )

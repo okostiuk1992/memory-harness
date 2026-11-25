@@ -1,6 +1,7 @@
 """Render the offline screen sections: retrieval and qualifier finalists, indexes, and the policy simulation."""
 
-from memory_harness.reporting.domain import leaderboard
+from memory_harness.reporting.domain.leaderboard import MEMORY_OFF
+from memory_harness.reporting.domain.report_boards import ReportBoards
 from memory_harness.reporting.domain.report_picks import (
     RETRIEVAL_FAMILIES,
     dev_pick,
@@ -47,7 +48,7 @@ def live_cells(live: dict[str, dict], arm: str) -> tuple[str, str]:
 CHANGE_KEYS = ("test_exact", "test_complete")
 
 
-def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
+def retrieval_finalists(report: dict, live: dict[str, dict] | None = None) -> str:
     scores, detail = report["scores"], report["detail"]
     groups: dict[str, list[str]] = {}
     for arm in scores:
@@ -71,7 +72,7 @@ def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
         count = sum(n for n, _ in parts)
         return pct(sum(n * v for n, v in parts) / count) if count else "—"
 
-    off = scores.get(leaderboard.MEMORY_OFF)
+    off = scores.get(MEMORY_OFF)
 
     def value(arm: str, key: str, kind: str) -> str:
         v = scores[arm].get(key)
@@ -82,12 +83,7 @@ def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
             if kind == "pct"
             else num(v, 2 if kind == "n2" else 3 if kind == "ms" else 0)
         )
-        if (
-            kind == "pct"
-            and off
-            and arm != leaderboard.MEMORY_OFF
-            and key in CHANGE_KEYS
-        ):
+        if kind == "pct" and off and arm != MEMORY_OFF and key in CHANGE_KEYS:
             base = off.get(key)
             if base is not None:
                 change = (v - base) * 100
@@ -135,7 +131,7 @@ def retrieval_finalists(report: dict, ledger: dict | None = None) -> str:
         ),
     ]
 
-    live = leaderboard.live_outcomes(ledger) if ledger else {}
+    live = live or {}
     rows.append(
         (
             "Live: uncached input per correct result",
@@ -222,12 +218,10 @@ def qualifier_finalists(report: dict, retrieval: dict) -> str:
 
 
 def retrieval_section(
-    report: dict, source: str, ledger: dict | None, pending_models: str
+    report: dict, source: str, boards: ReportBoards | None, pending_models: str
 ) -> str:
     """Show the retrieval finalists and where each arm succeeds by query type."""
-    order = (
-        [r["arm"] for r in leaderboard.ranked(ledger, "retrieval")] if ledger else []
-    )
+    order = [r["arm"] for r in boards.retrieval] if boards else []
     arms = [a for a in order if a in report["scores"]] + [
         a for a in report["scores"] if a not in order
     ]
@@ -261,7 +255,7 @@ packet holds every required record and nothing else; on a task that needs no mem
 <div class="card"><h3>Finalists</h3><p class="note">Each column is the best arm of one family on the dev split. Points
 in brackets are changes against memory off. The
 values come from the test split. The shipped domain mode is the baseline, and the true-domain arm is a ceiling, not a
-candidate. The live rows fill in when a live preset carries the same name as the arm.</p>{retrieval_finalists(report, ledger)}</div>
+candidate. The live rows fill in when a live preset carries the same name as the arm.</p>{retrieval_finalists(report, boards.live_outcomes if boards else None)}</div>
 {pending_models}
 <div class="card"><h3>Where each arm succeeds, by query type</h3>
 <p class="note">Rows follow the leaderboard order. Cells show the complete rate on the test split for queries that need

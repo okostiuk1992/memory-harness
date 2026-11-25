@@ -1,7 +1,6 @@
 """Assemble the final report page from its sections."""
 
 from memory_harness.reporting.domain.report_inputs import ReportInputs
-from memory_harness.reporting.domain.report_picks import impact_numbers
 from memory_harness.reporting.interface.external_sections import (
     external_section,
     phase7_section,
@@ -29,7 +28,7 @@ from memory_harness.reporting.interface.tool_sections import tools_section
 
 
 def render(inputs: ReportInputs) -> str:
-    ledger, stage_a = inputs.ledger, inputs.stage_a
+    boards, stage_a = inputs.boards, inputs.stage_a
     live, external = inputs.live, inputs.external
     stages = [
         (
@@ -111,16 +110,16 @@ def render(inputs: ReportInputs) -> str:
 combination of store, embedder, qualifier, and policy does that best, and how it compares with other memory systems. Each
 section names its source. Simulated results are labeled.</p>
 <nav class="nav">{nav}</nav>
-{impact_section(impact_numbers(inputs.coding_tasks), live)}
-{tools_section(ledger, inputs.policy)}
+{impact_section(inputs.impact, live)}
+{tools_section(boards)}
 <h2 id="status">Status</h2><div class="card"><table><thead><tr><th>Stage</th><th style="text-align:left">State</th>
 <th style="text-align:left">Scope</th></tr></thead><tbody>{status}</tbody></table></div>
-{decisions(ledger, inputs.indexes, inputs.policy, inputs.chosen)}
-{leaderboard_section(ledger)}
+{decisions(boards, inputs.decision_picks, inputs.chosen)}
+{leaderboard_section(boards)}
 <h2 id="evidence">Component evidence</h2>
 <p>The sections below hold the detail behind the leaderboard: retrieval finalists and query types, qualifier
 finalists, vector indexes, and the policy simulation.</p>
-{retrieval_section(inputs.retrieval, inputs.retrieval_source, ledger, model_card)}
+{retrieval_section(inputs.retrieval, inputs.retrieval_source, boards, model_card)}
 {qualifier_section(inputs.qualifier, inputs.retrieval, inputs.qualifier_source)}
 {index_section(inputs.indexes)}
 {policy_section(inputs.policy)}

@@ -1,9 +1,11 @@
 """Render the leaderboard and the decisions so far."""
 
-from memory_harness.reporting.domain import leaderboard
-from memory_harness.reporting.domain.report_picks import (
-    EMBEDDER_FAMILIES,
-    retrieval_family,
+from memory_harness.reporting.domain.leaderboard import MAX_EXTRA, MAX_LATENCY_MS
+from memory_harness.reporting.domain.report_boards import (
+    BOARD_SPLIT,
+    DecisionPicks,
+    ReportBoards,
+    Versus,
 )
 from memory_harness.reporting.interface.report_charts import scatter
 from memory_harness.reporting.interface.report_html import (
@@ -20,18 +22,18 @@ from memory_harness.reporting.interface.screen_sections import (
 )
 
 
-def versus_cell(reference: dict | None, row: dict, split: str) -> str:
+def versus_cell(cell: Versus, split: str) -> str:
     """Paired difference of one board row against a reference row, in points."""
-    if reference is None or row["arm"] == reference["arm"] or row.get("ceiling"):
+    if cell.skipped:
         return "—"
-    result = leaderboard.compare(reference, row, split)
+    result = cell.result
     if result is None:
         return NOT_RECORDED
 
     low, high = result["ci95"]
-    outcome = leaderboard.verdict(result)
+    outcome = cell.verdict
     color = {"better": "var(--good)", "worse": "var(--crit)"}.get(
-        outcome, "var(--muted)"
+        outcome or "", "var(--muted)"
     )
     tip = f"{split} queries: gained {result['gained']}, lost {result['lost']} of {result['queries']}; {outcome}"
 
@@ -56,17 +58,16 @@ def runs_cell(row: dict) -> str:
     return f'<span data-tip="{esc(" | ".join(lines))}" style="text-decoration:underline dotted">{row["runs"]}</span>'
 
 
-def leaderboard_section(ledger: dict | None) -> str:
-    if not ledger or not ledger["entries"]:
+def leaderboard_section(boards: ReportBoards | None) -> str:
+    if not boards or not boards.has_entries:
         return pending(
             "Leaderboard", "No configuration is recorded yet.", "make leaderboard"
         )
 
-    rows = leaderboard.ranked(ledger, "retrieval")
-    live = leaderboard.live_outcomes(ledger)
-    baseline = next((r for r in rows if r["arm"] == "harness-domain"), None)
+    rows = boards.retrieval
+    live = boards.live_outcomes
     body = []
-    for n, r in enumerate(rows, 1):
+    for n, (r, cell) in enumerate(zip(rows, boards.retrieval_versus_shipped), 1):
         dev, test = r["dev"], r["test"]
         if r["ceiling"]:
             state = '<span class="badge">Ceiling</span>'
@@ -82,7 +83,7 @@ def leaderboard_section(ledger: dict | None) -> str:
             state,
             f"<strong>{pct(dev['exact'])}</strong>",
             pct(test["exact"]),
-            versus_cell(baseline, r, "dev"),
+            versus_cell(cell, BOARD_SPLIT),
             pct(dev["complete"]),
             num(dev["extra_per_query"], 2),
             pct(dev.get("paraphrase")),
@@ -142,8 +143,7 @@ def leaderboard_section(ledger: dict | None) -> str:
         if not r["ceiling"]
     ]
 
-    qrows = leaderboard.ranked(ledger, "qualifier")
-    shipped = next((r for r in qrows if r["arm"] == "keywords"), None)
+    qrows = boards.qualifier
     qbody = "".join(
         "<tr>"
         + "".join(
@@ -153,7 +153,7 @@ def leaderboard_section(ledger: dict | None) -> str:
                 esc(r["arm"]),
                 f"<strong>{pct(r['dev']['both'])}</strong>",
                 pct(r["test"]["both"]),
-                versus_cell(shipped, r, "dev"),
+                versus_cell(cell, BOARD_SPLIT),
                 pct(r["dev"]["kind"]),
                 pct(r["dev"]["implicit_kind"]),
                 pct(r["dev"]["scope"]),
@@ -166,7 +166,7 @@ def leaderboard_section(ledger: dict | None) -> str:
             ]
         )
         + "</tr>"
-        for n, r in enumerate(qrows, 1)
+        for n, (r, cell) in enumerate(zip(qrows, boards.qualifier_versus_shipped), 1)
     )
 
     qhead = [
@@ -191,23 +191,16 @@ def leaderboard_section(ledger: dict | None) -> str:
         + f"</tr></thead><tbody>{qbody}</tbody></table></div>"
     )
 
-    lrows = leaderboard.ranked(ledger, "live")
     live_html = ""
-    if lrows:
+    if boards.live:
         # The board ranks each suite on its own, so the rank restarts for each suite.
-        ranks: list[int] = []
-        seen: dict[str, int] = {}
-        for r in lrows:
-            suite = leaderboard.live_suite(r)
-            seen[suite] = seen.get(suite, 0) + 1
-            ranks.append(seen[suite])
         lbody = "".join(
             "<tr>"
             + "".join(
                 f"<td>{c}</td>"
                 for c in [
                     str(n),
-                    esc(leaderboard.live_suite(r)),
+                    esc(suite),
                     esc(r["arm"]),
                     esc(r["source"]),
                     f"{r['live']['passed']}/{r['live']['trials']}",
@@ -227,7 +220,7 @@ def leaderboard_section(ledger: dict | None) -> str:
                 ]
             )
             + "</tr>"
-            for n, r in zip(ranks, lrows)
+            for n, suite, r in ((b.rank, b.suite, b.row) for b in boards.live)
         )
         live_html = f"""<div class="card"><h3>Live presets</h3><p class="note">Each row is one preset in one paired run. Within each suite, ranked by
 pass rate, then uncached input per correct result, then end-to-end seconds per correct result. The same preset can differ
@@ -236,7 +229,7 @@ a lot between runs of four tasks, which is why Phase 4 repeats every comparison.
 <th>End-to-end s / correct result</th><th>Records at start</th><th>Searches after rules</th><th>Runs</th></tr></thead>
 <tbody>{lbody}</tbody></table></div>"""
 
-    attempts = sum(1 for e in ledger["entries"] if e["board"] == "retrieval")
+    attempts = boards.retrieval_attempts
     return f"""
 <h2 id="leaderboard">Leaderboard for tuning</h2>
 <p>Every configuration that a screen or live run tries gets one entry in <code>results/leaderboard.json</code>, including
@@ -244,8 +237,8 @@ the ones that lose. Each entry keeps a history line for every run that changed i
 Tune on the dev split only. The column against the shipped mode is paired by query: run
 <code>python benchmarks/leaderboard.py compare harness-domain ARM</code> for the same number on the command line. The board ranks eligible configurations by dev exact packets. Test values
 sit beside them, and the seed-2027 column confirms a configuration on a fresh fixture. A configuration is eligible when it
-keeps reference, name, and alias coverage within 2 points of the shipped mode, delivers at most {leaderboard.MAX_EXTRA}
-extra records per query, and looks up in under {leaderboard.MAX_LATENCY_MS:.0f} ms. Hover a failed status to see which
+keeps reference, name, and alias coverage within 2 points of the shipped mode, delivers at most {MAX_EXTRA}
+extra records per query, and looks up in under {MAX_LATENCY_MS:.0f} ms. Hover a failed status to see which
 rule failed. The ledger holds {attempts} retrieval attempts; more attempts make a lucky dev result more likely, so trust a
 lead only after the seed-2027 check.</p>
 <div class="card"><h3>Retrieval configurations</h3>{table_html}</div>
@@ -257,11 +250,9 @@ run the shipped domain mode with each qualifier's labels.</p>{qtable}</div>
 {live_html}"""
 
 
-def chosen_rows(chosen: dict, ledger: dict | None) -> list[tuple[str, ...]]:
+def chosen_rows(chosen: dict, boards: ReportBoards | None) -> list[tuple[str, ...]]:
     """Rows from results/decisions.json. Dev, test, and seed-2027 values come from the ledger."""
-    board = (
-        {r["arm"]: r for r in leaderboard.ranked(ledger, "retrieval")} if ledger else {}
-    )
+    board = {r["arm"]: r for r in boards.retrieval} if boards else {}
     approved = chosen.get("status") == "approved"
 
     rows: list[tuple[str, ...]] = []
@@ -290,8 +281,66 @@ def chosen_rows(chosen: dict, ledger: dict | None) -> list[tuple[str, ...]]:
     return rows
 
 
+def retrieval_decision_rows(boards: ReportBoards) -> list[tuple[str, ...]]:
+    """Rows for the leading retrieval configuration, the embedder, and the qualifier."""
+    rows: list[tuple[str, ...]] = []
+    decision = boards.decision
+    top = decision.top
+    if top is not None:
+        note = (
+            f"Top eligible on dev: {pct(top['dev']['exact'])} exact (test {pct(top['test']['exact'])}). "
+            f"{decision.eligible} of {decision.configurations} configurations are eligible. "
+            + (
+                "Confirmed on seed 2027."
+                if decision.confirmed
+                else "Needs the seed-2027 check."
+            )
+        )
+        rows.append(
+            (
+                "Retrieval configuration",
+                label(top["arm"]),
+                note,
+                "ok" if decision.confirmed else "part",
+            )
+        )
+
+    embedder = decision.embedder
+    if embedder is not None:
+        rows.append(
+            (
+                "Embedder setup",
+                label(embedder["arm"]),
+                f"Best eligible arm with an embedder: {pct(embedder['dev']['exact'])} dev exact.",
+                "part",
+            )
+        )
+    else:
+        rows.append(
+            (
+                "Embedder setup",
+                "Pending",
+                "No eligible arm uses an embedder yet. Run the model screens.",
+                "pending",
+            )
+        )
+
+    if boards.qualifier:
+        q = boards.qualifier[0]
+        rows.append(
+            (
+                "Qualifier",
+                q["arm"],
+                f"Both labels correct on {pct(q['dev']['both'])} of dev prompts. Retrieval exact with its labels: "
+                f"{pct(q['dev']['retrieval_exact'])} on dev.",
+                "part",
+            )
+        )
+    return rows
+
+
 def decisions(
-    ledger: dict | None, indexes: dict, policy: dict, chosen: dict | None = None
+    boards: ReportBoards | None, picks: DecisionPicks, chosen: dict | None = None
 ) -> str:
     """Summarize the current pick for each component from the leaderboard and the result files."""
     rows: list[tuple[str, ...]] = [
@@ -304,74 +353,11 @@ def decisions(
     ]
 
     if chosen:
-        rows += chosen_rows(chosen, ledger)
-    elif ledger:
-        board = leaderboard.ranked(ledger, "retrieval")
-        baseline = next((r for r in board if r["arm"] == leaderboard.BASELINE), None)
-        eligible = [r for r in board if not r["failed"] and not r["ceiling"]]
-        if eligible:
-            top = eligible[0]
-            confirmed = (
-                top["confirmation"] is not None
-                and baseline is not None
-                and baseline["confirmation"] is not None
-                and top["confirmation"] > baseline["confirmation"]
-            )
-            note = (
-                f"Top eligible on dev: {pct(top['dev']['exact'])} exact (test {pct(top['test']['exact'])}). "
-                f"{len(eligible)} of {len(board) - 1} configurations are eligible. "
-                + (
-                    "Confirmed on seed 2027."
-                    if confirmed
-                    else "Needs the seed-2027 check."
-                )
-            )
-            rows.append(
-                (
-                    "Retrieval configuration",
-                    label(top["arm"]),
-                    note,
-                    "ok" if confirmed else "part",
-                )
-            )
+        rows += chosen_rows(chosen, boards)
+    elif boards:
+        rows += retrieval_decision_rows(boards)
 
-        vectors = [
-            r for r in eligible if retrieval_family(r["arm"]) in EMBEDDER_FAMILIES
-        ]
-        if vectors:
-            rows.append(
-                (
-                    "Embedder setup",
-                    label(vectors[0]["arm"]),
-                    f"Best eligible arm with an embedder: {pct(vectors[0]['dev']['exact'])} dev exact.",
-                    "part",
-                )
-            )
-        else:
-            rows.append(
-                (
-                    "Embedder setup",
-                    "Pending",
-                    "No eligible arm uses an embedder yet. Run the model screens.",
-                    "pending",
-                )
-            )
-
-        qualifiers = leaderboard.ranked(ledger, "qualifier")
-        if qualifiers:
-            q = qualifiers[0]
-            rows.append(
-                (
-                    "Qualifier",
-                    q["arm"],
-                    f"Both labels correct on {pct(q['dev']['both'])} of dev prompts. Retrieval exact with its labels: "
-                    f"{pct(q['dev']['retrieval_exact'])} on dev.",
-                    "part",
-                )
-            )
-
-    biggest = max(indexes["sizes"], key=int)
-    vec = indexes["sizes"][biggest].get("sqlite-vec")
+    biggest, vec = picks.largest_index, picks.largest_vector
     if vec and vec["exact_search"] and not chosen:
         rows.append(
             (
@@ -383,12 +369,7 @@ def decisions(
             )
         )
 
-    main = next(iter(policy["configurations"].values()))["versus_baseline"]
-    best = max(
-        (v for v in main if v != "off"),
-        key=lambda v: main[v]["pass_rate"]["difference"],
-    )
-    d = main[best]["pass_rate"]
+    best, d = picks.best_policy, picks.best_policy_pass_rate
     rows.append(
         (
             "Retrieval policy",

@@ -1,10 +1,10 @@
 """Render the offline effect of each tool: with and without the tool, and tool against tool."""
 
-from memory_harness.reporting.domain import leaderboard
-from memory_harness.reporting.domain.report_picks import (
-    RETRIEVAL_FAMILIES,
-    best_by_dev,
-    retrieval_family,
+from memory_harness.reporting.domain.leaderboard import verdict
+from memory_harness.reporting.domain.report_boards import (
+    ReportBoards,
+    ToolStep,
+    VersusMatrix,
 )
 from memory_harness.reporting.interface.report_charts import effect_chart
 from memory_harness.reporting.interface.report_html import (
@@ -17,7 +17,6 @@ from memory_harness.reporting.interface.report_html import (
 )
 from memory_harness.reporting.interface.report_labels import (
     POLICY_LABELS,
-    QUALIFIER_NAMES,
     label,
     qualifier_name,
 )
@@ -27,214 +26,79 @@ RESULT_BADGES = {
     "worse": '<span class="badge worse">Worse</span>',
     "no clear difference": '<span class="badge even">No clear difference</span>',
 }
+MEASURES = {
+    "retrieval": "Exact packets",
+    "qualifier": "Both labels correct",
+    "policy": "Pass rate",
+}
 
 
-def tool_steps(ledger: dict, policy: dict | None) -> list[dict]:
-    """List each with-and-without comparison. A step without data says what to run."""
-    steps: list[dict] = []
-    rank = leaderboard.ranked(ledger, "retrieval")
-    arms = {r["arm"]: r for r in rank}
-    family: dict[str, list[dict]] = {}
-    for r in rank:
-        family.setdefault(retrieval_family(r["arm"]), []).append(r)
-    leader = next((r for r in rank if not r["failed"] and not r["ceiling"]), None)
-    models = "Run the model screens on the Mac: make screen-models."
-
-    def pair(
-        step: str, without: dict | None, with_: dict | None, board: str, why: str
-    ) -> None:
-        if not without or not with_:
-            steps.append({"step": step, "pending": why})
-            return
-        name = label if board == "retrieval" else qualifier_name
-        steps.append(
-            {
-                "step": step,
-                "board": board,
-                "without": name(without["arm"]),
-                "with": name(with_["arm"]),
-                "measure": "Exact packets"
-                if board == "retrieval"
-                else "Both labels correct",
-                "result": leaderboard.compare(without, with_, "test"),
-            }
-        )
-
-    off = arms.get(leaderboard.MEMORY_OFF)
-    pair("Memory", off, arms.get("harness-domain"), "retrieval", "Rerun make screen.")
-    if leader and leader["arm"] != "harness-domain":
-        pair(
-            "Memory, leading configuration",
-            off,
-            leader,
-            "retrieval",
-            "Rerun make screen.",
-        )
-    pair(
-        "Domain qualifier in retrieval",
-        arms.get("harness-domain+none"),
-        arms.get("harness-domain"),
-        "retrieval",
-        "Rerun make screen.",
-    )
-    pair(
-        "Module-name evidence",
-        arms.get("harness-domain"),
-        arms.get("harness-domain+keywords-filenames"),
-        "retrieval",
-        "Rerun make screen.",
-    )
-    model_qualifiers = [
-        r
-        for r in family.get("Shipped ranking + qualifier", [])
-        if r["arm"] != "harness-domain+keywords-filenames"
-    ]
-    pair(
-        "Typed decision model or local LLM as qualifier",
-        arms.get("harness-domain"),
-        best_by_dev(model_qualifiers, "exact"),
-        "retrieval",
-        models,
-    )
-    lexical = best_by_dev(family.get("Lexical", []), "exact")
-    vector = best_by_dev(family.get("Vector", []), "exact")
-    pair("Embedder instead of lexical search", lexical, vector, "retrieval", models)
-    pair(
-        "Hybrid BM25 + vector",
-        vector,
-        best_by_dev(family.get("Hybrid BM25 + vector", []), "exact"),
-        "retrieval",
-        models,
-    )
-    pair(
-        "Reranker",
-        vector,
-        best_by_dev(family.get("Reranker", []), "exact"),
-        "retrieval",
-        models,
-    )
-    pair(
-        "Embedder check on the shipped ranking",
-        arms.get("harness-domain"),
-        best_by_dev(family.get("Shipped ranking + embedder check", []), "exact"),
-        "retrieval",
-        models,
-    )
-
-    qrank = leaderboard.ranked(ledger, "qualifier")
-    qarms = {r["arm"]: r for r in qrank}
-    pair(
-        "Qualifier labels",
-        qarms.get("none"),
-        qarms.get("keywords"),
-        "qualifier",
-        "Rerun make screen.",
-    )
-    pair(
-        "Module names in the qualifier",
-        qarms.get("keywords"),
-        qarms.get("keywords-filenames"),
-        "qualifier",
-        "Rerun make screen.",
-    )
-    pair(
-        "Typed decision model or local LLM labels",
-        qarms.get("keywords"),
-        best_by_dev([r for r in qrank if r["arm"] not in QUALIFIER_NAMES], "both"),
-        "qualifier",
-        models,
-    )
-
-    index = {e["arm"]: e for e in ledger["entries"] if e["board"] == "index"}
-    if "numpy-exact" in index and "sqlite-vec" in index:
-        size = max(index["sqlite-vec"]["index"], key=int)
-        before = index["numpy-exact"]["index"][size]
-        after = index["sqlite-vec"]["index"][size]
-        steps.append(
-            {
-                "step": "Vector index",
-                "without": "No index: exact scan in NumPy",
-                "with": "sqlite-vec in the store file",
-                "measure": f"Median query, ms, at {int(size):,} records",
-                "before_text": num(before["median_query_ms"], 1),
-                "after_text": num(after["median_query_ms"], 1),
-                "difference_text": (
-                    f"{after['median_query_ms'] - before['median_query_ms']:+.1f} ms, "
-                    f"same top 3 in {after['agreement']:.0%}"
-                ),
-                "result_text": '<span class="muted-text">One run, no interval</span>',
-            }
-        )
-
-    if policy:
-        config = policy["configurations"]["defaults"]
-        versus = config["versus_baseline"]
-        fixed = config["baseline"]
-        variants = config["variants"]
-
-        if "off" in versus:
-            d = versus["off"]["pass_rate"]
-            low, high = d["ci95_over_seeds"]
-            steps.append(
-                {
-                    "step": "Memory policy",
-                    "board": "policy",
-                    "without": "Memory off",
-                    "with": f"Preset {fixed}",
-                    "measure": "Pass rate",
-                    "result": {
-                        "before": variants["off"]["pass_rate"],
-                        "after": variants[fixed]["pass_rate"],
-                        "difference": -d["difference"],
-                        "ci95": [-high, -low],
-                    },
-                }
-            )
-
-        others = [v for v in versus if v != "off" and "pass_rate" in versus[v]]
-        if others:
-            best = max(sorted(others), key=lambda v: variants[v]["pass_rate"])
-            d = versus[best]["pass_rate"]
-            steps.append(
-                {
-                    "step": "Learned policy against the fixed preset",
-                    "board": "policy",
-                    "without": f"Preset {fixed}",
-                    "with": POLICY_LABELS.get(best, best),
-                    "measure": "Pass rate",
-                    "result": {
-                        "before": variants[fixed]["pass_rate"],
-                        "after": variants[best]["pass_rate"],
-                        "difference": d["difference"],
-                        "ci95": d["ci95_over_seeds"],
-                    },
-                }
-            )
-
-    return steps
+def step_name(board: str, arm: str, is_preset: bool) -> str:
+    if board == "retrieval":
+        return label(arm)
+    if board == "qualifier":
+        return qualifier_name(arm)
+    return f"Preset {arm}" if is_preset else POLICY_LABELS.get(arm, arm)
 
 
-def versus_matrix(entries: list[tuple[str, dict]], split: str = "test") -> str:
+def tool_step_row(step: ToolStep) -> dict:
+    """Return the display values of one tool step."""
+    if step.pending is not None:
+        return {"step": step.step, "pending": step.pending}
+    if step.index is not None:
+        timing = step.index
+        return {
+            "step": step.step,
+            "without": "No index: exact scan in NumPy",
+            "with": "sqlite-vec in the store file",
+            "measure": f"Median query, ms, at {int(timing.size):,} records",
+            "before_text": num(timing.before_ms, 1),
+            "after_text": num(timing.after_ms, 1),
+            "difference_text": (
+                f"{timing.after_ms - timing.before_ms:+.1f} ms, "
+                f"same top 3 in {timing.agreement:.0%}"
+            ),
+            "result_text": '<span class="muted-text">One run, no interval</span>',
+        }
+    assert step.without_arm is not None and step.with_arm is not None
+    return {
+        "step": step.step,
+        "board": step.board,
+        "without": step_name(step.board, step.without_arm, step.without_is_preset),
+        "with": step_name(step.board, step.with_arm, step.with_is_preset),
+        "measure": MEASURES[step.board],
+        "result": step.result,
+    }
+
+
+def tool_step_rows(steps: list[ToolStep]) -> list[dict]:
+    return [tool_step_row(step) for step in steps]
+
+
+def versus_matrix(names: list[str], matrix: VersusMatrix) -> str:
     """Tool against tool: each cell is the row minus the column, paired by query."""
+    split = matrix.split
     head = '<th style="text-align:left">Row minus column, pts</th>' + "".join(
-        f"<th>{esc(name)}</th>" for name, _ in entries
+        f"<th>{esc(name)}</th>" for name in names
     )
 
     body = []
-    for row_name, row in entries:
+    for row_name, line in zip(names, matrix.cells):
         cells = [f"<td>{esc(row_name)}</td>"]
-        for col_name, col in entries:
-            if row is col:
+        for col_name, cell in zip(names, line):
+            if cell is None:
                 cells.append('<td class="dv" style="color:var(--muted)">—</td>')
                 continue
-            result = leaderboard.compare(col, row, split)
+            result = cell.result
             if result is None:
                 cells.append(f'<td class="dv">{NOT_RECORDED}</td>')
                 continue
-            outcome = leaderboard.verdict(result)
+            outcome = cell.verdict
             d = result["difference"] * 100
             step = 1 if abs(d) < 5 else 2 if abs(d) < 15 else 3
-            css = {"better": f"dv-p{step}", "worse": f"dv-n{step}"}.get(outcome, "dv-z")
+            css = {"better": f"dv-p{step}", "worse": f"dv-n{step}"}.get(
+                outcome or "", "dv-z"
+            )
             tip = (
                 f"{row_name} minus {col_name}: {interval_text(result)}; gained {result['gained']}, "
                 f"lost {result['lost']} of {result['queries']} {split} queries; {outcome}"
@@ -255,15 +119,15 @@ def versus_matrix(entries: list[tuple[str, dict]], split: str = "test") -> str:
     )
 
 
-def tools_section(ledger: dict | None, policy: dict | None) -> str:
-    if not ledger or not leaderboard.find(ledger, "retrieval", leaderboard.MEMORY_OFF):
+def tools_section(boards: ReportBoards | None) -> str:
+    if not boards or not boards.memory_off_recorded:
         return pending(
             "Impact of each tool, offline",
             "Record the memory-off arm and per-query outcomes in the ledger.",
             "make screen && make leaderboard",
         )
 
-    steps = tool_steps(ledger, policy)
+    steps = tool_step_rows(boards.tool_steps)
     body = []
     waiting = [s["step"] for s in steps if "pending" in s]
     for s in steps:
@@ -276,7 +140,7 @@ def tools_section(ledger: dict | None, policy: dict | None) -> str:
             difference = (
                 f"{r['difference'] * 100:+.1f} ({low * 100:+.1f} to {high * 100:+.1f})"
             )
-            outcome = RESULT_BADGES[leaderboard.verdict(r)]
+            outcome = RESULT_BADGES[verdict(r)]
         else:
             before, after = s["before_text"], s["after_text"]
             difference, outcome = esc(s["difference_text"]), s["result_text"]
@@ -320,24 +184,8 @@ def tools_section(ledger: dict | None, policy: dict | None) -> str:
         else ""
     )
 
-    rank = leaderboard.ranked(ledger, "retrieval")
-    family: dict[str, list[dict]] = {}
-    for r in rank:
-        family.setdefault(retrieval_family(r["arm"]), []).append(r)
-    retrieval_arms = [
-        (label(pick["arm"]), pick)
-        for f in RETRIEVAL_FAMILIES
-        if f != "Ceiling" and (pick := best_by_dev(family.get(f, []), "exact"))
-    ]
-    qrank = leaderboard.ranked(ledger, "qualifier")
-    first = [a for a in QUALIFIER_NAMES if any(r["arm"] == a for r in qrank)]
-    qualifier_arms = [
-        (qualifier_name(r["arm"]), r)
-        for r in sorted(
-            qrank,
-            key=lambda r: first.index(r["arm"]) if r["arm"] in first else len(first),
-        )
-    ]
+    retrieval_names = [label(r["arm"]) for r in boards.retrieval_matrix.rows]
+    qualifier_names = [qualifier_name(r["arm"]) for r in boards.qualifier_matrix.rows]
 
     return f"""
 <h2 id="tools">Impact of each tool, offline</h2>
@@ -354,6 +202,6 @@ pair.</p></div>
 <div class="card"><h3>Retrieval: tool against tool</h3><p class="note">Exact packets on the test split. Each family is
 represented by its dev-split pick. Read along a row: positive numbers mean the row configuration delivered the exact
 packet on more queries than the column configuration. Hover a cell for the interval and the number of queries gained and
-lost.</p>{versus_matrix(retrieval_arms)}</div>
+lost.</p>{versus_matrix(retrieval_names, boards.retrieval_matrix)}</div>
 <div class="card"><h3>Qualifiers: tool against tool</h3><p class="note">Prompts with both labels correct, on the test
-split.</p>{versus_matrix(qualifier_arms)}</div>"""
+split.</p>{versus_matrix(qualifier_names, boards.qualifier_matrix)}</div>"""

@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from memory_harness.reporting.domain.external_runs import ExternalRun
+from memory_harness.reporting.domain.report_boards import DecisionPicks, ReportBoards
+
 
 @dataclass(frozen=True)
 class RunReport:
@@ -25,6 +28,8 @@ class ReportInputs:
     policy: dict[str, Any]
     models_present: bool
     ledger: dict[str, Any] | None
+    boards: ReportBoards | None
+    decision_picks: DecisionPicks
     chosen: dict[str, Any] | None
     pooled: dict[str, Any] | None
     stage_a: dict[str, Any] | None
@@ -32,8 +37,8 @@ class ReportInputs:
     phase9: dict[str, Any] | None
     phase10: dict[str, Any] | None
     coding_present: bool
-    coding_tasks: list[tuple[str, list[dict[str, Any]]]]
+    impact: list[tuple[str, dict[str, Any]]]
     live: list[RunReport]
-    external: list[RunReport]
+    external: list[ExternalRun]
     commit: str
     generated_at: datetime

@@ -5,7 +5,8 @@ from pathlib import Path
 
 from memory_harness.reporting.application.final_report import collect_report_inputs
 from memory_harness.reporting.application.live_summary import summarize_live_runs
-from memory_harness.reporting.domain import leaderboard, report_picks
+from memory_harness.reporting.domain import leaderboard, report_boards, report_picks
+from memory_harness.reporting.domain.external_runs import external_runs
 from memory_harness.reporting.infrastructure.report_files import (
     read_coding_tasks,
     read_run_reports,
@@ -75,7 +76,12 @@ class FinalReportTests(unittest.TestCase):
         root = REPOSITORY_ROOT / "results"
         ledger = json.loads((root / "leaderboard.json").read_text())
         policy = json.loads((root / "policy-simulation.json").read_text())
-        steps = {s["step"]: s for s in tool_sections.tool_steps(ledger, policy)}
+        steps = {
+            s["step"]: s
+            for s in tool_sections.tool_step_rows(
+                report_boards.tool_steps(ledger, policy)
+            )
+        }
         memory = steps["Memory"]
         self.assertEqual(
             (memory["without"], memory["with"]), ("Memory off", "Shipped domain mode")
@@ -158,7 +164,11 @@ class FinalReportTests(unittest.TestCase):
         }
         indexes = json.loads((root / "screen-indexes.json").read_text())
         policy = json.loads((root / "policy-simulation.json").read_text())
-        page = leaderboard_sections.decisions(ledger, indexes, policy, chosen)
+        page = leaderboard_sections.decisions(
+            report_boards.report_boards(ledger, policy),
+            report_boards.decision_picks(indexes, policy),
+            chosen,
+        )
         detail = report["detail"][arm]
         self.assertIn(report_html.pct(detail["dev"]["all"]["exact"]), page)
         # The second fixture fills the seed-2027 column with its test value.
@@ -212,8 +222,11 @@ class FinalReportTests(unittest.TestCase):
                 for a in ("mine", "theirs")
             ]
             partial = [{"case": "c1", "arm": "mine", "usage": usage, "memory": {}}]
+            reports = read_run_reports(
+                [write("complete", full), write("aborted", partial)]
+            )
             page = external_sections.external_section(
-                read_run_reports([write("complete", full), write("aborted", partial)])
+                external_runs([(r.folder, r.data) for r in reports])
             )
         self.assertIn("<h3>complete</h3>", page)
         self.assertNotIn("<h3>aborted</h3>", page)

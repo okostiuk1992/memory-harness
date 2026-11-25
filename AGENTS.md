@@ -31,7 +31,7 @@ Bounded contexts in `src/memory_harness`:
 
 - `retrieval`: offline retrieval evaluations, fixture worlds, delivery replays, and selector bounds.
 - `live`: live agent comparisons that run Codex, the VibeMemBench cases, and the readiness check.
-- `sdebench`: the SDE-bench provider, store, and retrieval integration.
+- `sdebench`: the store helper that the SDE-bench provider runs. The provider and the retrieval screen stay in `benchmarks/` and run in the runner's Python.
 - `catalog`: domain catalog drafts for target repositories.
 - `reporting`: statistics, summaries, the leaderboard, and the final report.
 - `shared`: the run environment record and file helpers without an evaluation rule. It has no layer folders.

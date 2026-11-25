@@ -25,6 +25,7 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 
 Put evaluation code in the `src/memory_harness` package. Enforce each checkable rule in `tests/test_architecture.py`.
 Keep `benchmarks/*.py` and `checks/readiness.py` as thin entry scripts. The Make targets, the docs, and recorded commands run them by path.
+`benchmarks/sdebench_provider.py` and `benchmarks/sdebench_retrieval.py` are the exceptions. They run in the Python of the agent-memory-benchmark runner, which does not have this package.
 
 Bounded contexts in `src/memory_harness`:
 
@@ -33,7 +34,7 @@ Bounded contexts in `src/memory_harness`:
 - `sdebench`: the SDE-bench provider, store, and retrieval integration.
 - `catalog`: domain catalog drafts for target repositories.
 - `reporting`: statistics, summaries, the leaderboard, and the final report.
-- `shared`: the run environment record and file helpers without an evaluation rule.
+- `shared`: the run environment record and file helpers without an evaluation rule. It has no layer folders.
 
 Layers in each context:
 
@@ -50,6 +51,7 @@ Dependency rules:
 - Application code does not import interface code.
 - Infrastructure code does not import application or interface code.
 - An entry script parses no data and holds no evaluation rule. It calls one application or interface function.
+- Find the repository with `REPOSITORY_ROOT` from `shared/paths.py`. Do not compute it from the path of a module file.
 - Import `mem_construct` only in infrastructure modules. Map its records to harness types at that boundary.
 - Domain and application code do not read the process environment. Read settings in infrastructure, and pass the values inward.
 - A dependency across contexts follows the same layer direction. Prefer a change in one context.

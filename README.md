@@ -86,16 +86,20 @@ The `off` arm sends no memory.
 Run Hindsight on a loopback address.
 See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/installation).
 
-New runs use Hindsight 1.3.0, pgvector on PostgreSQL 17, and Qwen2.5-7B-Instruct Q4_K_M.
-The run of 23 November 2026 used Hindsight 1.2.3.
-Run the [Qwen model](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) with [llama.cpp b12590](https://github.com/ggml-org/llama.cpp/releases/tag/b12590).
-Unpack the llama.cpp build in `runs/external/llama`. Its release digest is `sha256:c0961e9c1ee87fb17357825a8f4a0a294ce7334093e1295917f71f17977d5ad6` for `macos-arm64`.
-Bind the model to loopback and set its alias to `qwen2.5-7b-instruct`.
+New runs use Hindsight 1.3.0 and pgvector on PostgreSQL 17. Hindsight extracts facts with `gpt-6.2-sol` through the OpenAI API.
+MemConstruct uses no language model for its memory. The extraction model is the solver model, so that a weak extraction model does not handicap Hindsight.
+The run of 23 November 2026 used Hindsight 1.2.3 with a local [Qwen2.5-7B-Instruct Q4_K_M model](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) on [llama.cpp b12590](https://github.com/ggml-org/llama.cpp/releases/tag/b12590). It is a different arm.
 Install `hindsight-api==1.3.0` in a separate Python 3.13 environment, for example `runs/external/hindsight-1.3.0`.
 Do not put the environment or the fixtures in `/tmp`, because macOS removes old files there.
+Save the OpenAI key in `runs/external/openai.env` with mode 600, for example in an interactive zsh terminal:
+
+```sh
+read -rs "KEY?OpenAI API key: " && (umask 077; printf 'HINDSIGHT_API_LLM_API_KEY=%s\n' "$KEY" > runs/external/openai.env); unset KEY
+```
+
+Give the key only to the Hindsight process. Start the harness without `OPENAI_API_KEY`, so that Codex uses the ChatGPT sign-in.
 Set `HINDSIGHT_API_DATABASE_URL` to the pgvector database URL.
-Set `HINDSIGHT_API_LLM_PROVIDER=openai` and point `HINDSIGHT_API_LLM_BASE_URL` at the local model's `/v1` endpoint.
-Set `HINDSIGHT_API_LLM_MODEL=qwen2.5-7b-instruct` and `HINDSIGHT_API_LLM_API_KEY=local`.
+Set `HINDSIGHT_API_LLM_PROVIDER=openai` and `HINDSIGHT_API_LLM_MODEL=gpt-6.2-sol`.
 Start Hindsight with `hindsight-api --host 127.0.0.1 --port 8888`. Hindsight downloads its default local embedding and reranking models.
 
 Download `test.parquet` from the [pinned dataset revision](https://huggingface.co/datasets/Tongyi-ConvAI/VibeMemBench/tree/11164976b4f920cdb0d0cd570ca572e49acea1e8).
@@ -114,7 +118,7 @@ poetry run python benchmarks/vibemembench.py run runs/vibemembench-01 \
   --prepared /tmp/vmb/prepared --bases /tmp/vmb/bases \
   --upstream /tmp/DAMO-ConvAI/VibeMemBench \
   --hindsight-url http://127.0.0.1:8888 \
-  --hindsight-version '1.3.0, local Qwen2.5-7B-Instruct'
+  --hindsight-version '1.3.0, gpt-6.2-sol extraction through the OpenAI API'
 ```
 
 Each arm gets one target lookup, up to 2,048 UTF-8 bytes of memory, and one fresh Sol 6.2 turn.

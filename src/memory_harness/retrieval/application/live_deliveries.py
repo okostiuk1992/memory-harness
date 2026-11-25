@@ -17,9 +17,11 @@ from memory_harness.retrieval.domain.deliveries import (
     DeliveredCase,
     cases_with_records,
 )
-from memory_harness.retrieval.infrastructure.delivery_replay import replay
+from memory_harness.retrieval.infrastructure.delivery_replay import (
+    replay,
+    suite_memory_state,
+)
 from memory_harness.shared.files import write_json
-from memory_harness.shared.environment import environment
 
 # print uses the held-out suite. The other suites use the follow-up suite.
 SUITES: dict[str, Callable[..., None]] = {
@@ -48,8 +50,7 @@ def deliveries(
     run_suite = SUITES[suite]
     cases: list[DeliveredCase] = []
     folder = root / suite / PRESET
-    # The suite sets MEMORY_STATE for its own store. environment() restores it afterwards.
-    with environment({"MEMORY_STATE": str(folder / "state")}):
+    with suite_memory_state(folder / "state"):
         run_suite(
             folder,
             suite,

@@ -53,7 +53,7 @@ Dependency rules:
 - An entry script parses no data and holds no evaluation rule. It calls one application or interface function.
 - Find the repository with `REPOSITORY_ROOT` from `shared/paths.py`. Do not compute it from the path of a module file.
 - Import `mem_construct` only in infrastructure modules. Map its records to harness types at that boundary.
-- Domain and application code do not read the process environment. Read settings in infrastructure, and pass the values inward.
+- Domain and application code do not read or change the process environment. Read and set settings in infrastructure, and pass the values inward.
 - A dependency across contexts follows the same layer direction. Prefer a change in one context.
 
 Evaluations and results:

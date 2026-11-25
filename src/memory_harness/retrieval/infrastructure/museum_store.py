@@ -1,6 +1,8 @@
 """Seed a MemConstruct store with the museum contracts and run the check queries."""
 
+import contextlib
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
@@ -12,10 +14,24 @@ from mem_construct.memory.application.store import MODE, RecallResult, Store
 from mem_construct.memory.domain import policy
 from mem_construct.workspace.infrastructure.project import git
 
-__all__ = ["MODE", "MuseumStore", "SOURCE_MODULES"]
+from memory_harness.shared.environment import environment
+
+__all__ = ["MODE", "MuseumStore", "SOURCE_MODULES", "without_worker"]
 
 # The MemConstruct modules whose source the report hashes, in report order.
 SOURCE_MODULES: tuple[ModuleType, ...] = (store, catalog, policy)
+# A socket path where no worker listens, so the vector fallback cannot run.
+NO_WORKER_SOCKET = "no-worker.sock"
+
+
+@contextlib.contextmanager
+def without_worker(folder: Path) -> Iterator[None]:
+    """Point MemConstruct at a socket under folder where no worker listens.
+
+    The earlier MEMORY_SOCKET value comes back after the block.
+    """
+    with environment({"MEMORY_SOCKET": str(folder / NO_WORKER_SOCKET)}):
+        yield
 
 
 class MuseumStore:

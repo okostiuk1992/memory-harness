@@ -48,6 +48,8 @@ STATISTICS_MODULES = {"random", "statistics"}
 LEDGER_MODULE = "memory_harness.reporting.domain.leaderboard"
 LEDGER_COMPUTATIONS = {"compare", "find", "live_outcomes", "paired", "ranked"}
 EXTERNAL_PRODUCT = "mem_construct"
+# The helper that sets process environment variables. Only infrastructure uses it.
+ENVIRONMENT_MODULE = "shared.environment"
 ENTRY_FOLDERS = ("benchmarks", "checks")
 # These two files run in the Python of the agent-memory-benchmark runner. That interpreter
 # does not have this package, so the files cannot be thin entry scripts.
@@ -232,6 +234,15 @@ class LayerTests(unittest.TestCase):
                 )
                 if reads_os or imports_reader:
                     self.fail(f"{module}:{node.lineno} reads the environment.")
+
+    def test_domain_and_application_change_no_environment(self) -> None:
+        for module in modules():
+            if area(module) not in ("domain", "application"):
+                continue
+            for node, imported in package_imports(tree_of(module), module):
+                self.assertNotEqual(
+                    imported, ENVIRONMENT_MODULE, f"{module}:{node.lineno}"
+                )
 
     def test_only_infrastructure_imports_mem_construct(self) -> None:
         for module in modules():

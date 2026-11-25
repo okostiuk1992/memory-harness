@@ -26,12 +26,9 @@ from memory_harness.retrieval.infrastructure.museum_store import (
     SOURCE_MODULES,
     MuseumStore,
     context_bytes,
+    without_worker,
 )
 from memory_harness.shared.files import file_sha256, modules_sha256, write_json
-from memory_harness.shared.environment import environment
-
-# A socket path where no worker listens, so the vector fallback cannot run.
-NO_WORKER_SOCKET = "no-worker.sock"
 
 
 def evaluate_museum_cases(folder: Path) -> list[dict[str, Any]]:
@@ -66,7 +63,7 @@ def evaluate_museum_cases(folder: Path) -> list[dict[str, Any]]:
 def run_museum_retrieval_check(output: Path) -> dict[str, int]:
     """Write the report to output. Return the exact cases per mode."""
     with tempfile.TemporaryDirectory() as folder:
-        with environment({"MEMORY_SOCKET": str(Path(folder) / NO_WORKER_SOCKET)}):
+        with without_worker(Path(folder)):
             runs = {MODE: evaluate_museum_cases(Path(folder))}
 
     report = {

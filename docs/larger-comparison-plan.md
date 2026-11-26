@@ -23,9 +23,12 @@ So the current limits mix two questions: can the agent solve the task, and can i
 - An offline replay of the `frozen` recall on the 28 Stage A cases gives different records on 5 cases with the new tag. The cases are `cs-si__eodag-1717`, `elastic__curator-1437`, `hdmf-dev__hdmf-839`, `pyccel__pyccel-2019`, and `xgcm__xgcm-558`. The replay with the old rule gives the recorded deliveries of 23 November on these 5 cases.
 - So the earlier `frozen` attempt cannot count as attempt 1 of the current `frozen` arm.
 - The sde-bench `project-memory` arm reads the frozen settings, so it also uses the new tag. The offline screen of `benchmarks/sdebench_retrieval.py` ran again with the new tag on 2026-11-24. On all 61 tasks, its deliveries equal those of screen 2 of `results/finalist-screens.md`, with 2,048 bytes and with 8,192 bytes: 58 hits and 39 decisions delivered. So the new tag changes no sde-bench delivery. The output is in `runs/sdebench/screen2-empty`.
-- Since MemConstruct commit `2e93ebe`, the `guarded` profile also sets `MEMORY_SUBMIT_REMINDER=on`. With this setting, a stop hook asks the agent once per task to submit what a test proved.
-- The comparison arms do not use this hook. Both benchmarks call the store directly, and the solver runs Codex without project hooks or the MCP server. The arms read only the settings of `frozen-config.json`, which does not set `MEMORY_SUBMIT_REMINDER`.
-- So the hook changes no delivery and no solver prompt of these comparisons. It changes only what an agent writes to memory, and Hindsight has no such step here. Measure it in a separate experiment.
+- Since MemConstruct commit `20574cd`, `MEMORY_SUBMIT_REMINDER` and `MEMORY_AGENT_VERDICTS` are `on` by default. Each install profile also writes both settings.
+- With these settings, the stop hook asks the agent once per task to submit what a test proved. It also asks for a proposed verdict. The MCP server adds the `propose_verdict` tool.
+- Only the stop hook and the MCP server read these settings. The `Store` methods do not read them.
+- The current comparison arms do not use them. Both benchmarks call the store directly, and the solver runs Codex without project hooks or the MCP server.
+- So these settings change no delivery and no solver prompt of these comparisons. They change only what an agent writes to memory, and Hindsight has no such step here.
+- If an arm runs project hooks or the MCP server, set `MEMORY_SUBMIT_REMINDER=off` and `MEMORY_AGENT_VERDICTS=off` in its environment. Otherwise, the stop hook keeps the agent working once more, and the agent sees one more tool. Measure these features in a separate experiment.
 - Two long runs on different days differed by 33% in uncached input, because the cache of the model provider changed. Compare the cost of two arms only between attempts that ran in the same session.
 - Screen 2 of `results/finalist-screens.md` ran the budget question of B3 offline on all 61 sde-bench tasks. A budget of 8,192 bytes sent the same single record as 2,048 bytes.
 

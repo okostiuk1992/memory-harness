@@ -65,3 +65,7 @@ results/paper/**
 !results/paper/*.md
 !results/paper/smoke/*/*/validated.json
 /.claude/launch.json
+!results/t1-t2-2026-11-26.md
+!results/t1-summary-official.json
+!results/t1-summary-wide.json
+!results/t2-summary.json

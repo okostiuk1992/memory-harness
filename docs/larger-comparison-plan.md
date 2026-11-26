@@ -245,3 +245,20 @@ Done on 2026-11-25.
 - Each new `comparison.json` adds `summary_at_official_limits` after `summary`. It is `null` when the run used lower limits than the official ones.
 - `benchmarks/stage_a_summary.py` scores each pooled run at the official limits by default. With the same two options, it pools at wider limits for the A2 question. It refuses a run with lower limits than the requested ones.
 - The four recorded pooled summaries do not change.
+
+### Results
+
+T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives the full report, with the provenance and the intervals.
+
+| Question | Answer |
+|---|---|
+| Does one memory system solve more tasks? | No answer yet. On VibeMemBench, each pass-rate interval includes zero, with the official limits and with the wider limits. |
+| Does one memory system make fixes cheaper? | With the official limits, MemConstruct used 12.4% less uncached input per verified fix than Hindsight (−24.6% to −0.04%). On sde-bench, it used 27.9% less than memory-off. |
+| Does one memory system prevent wrong fixes? | Yes. On sde-bench, MemConstruct removed 0.44 corrections per task against memory-off, and BM25 removed 0.70. BM25 needed fewer than MemConstruct on the conversation tasks only. |
+| Do the limits cause the difference? | In part. At 240 seconds, 16 VibeMemBench runs timed out. At 600 seconds, none timed out, and each arm verified 3 to 5 more runs. |
+
+- T2 needs no attempt 3. The corrections intervals of all three pairs exclude zero after attempt 2.
+- MemConstruct changed during attempt 2 of T2. The report names the commit and explains why it does not change the first lookup.
+- The BM25 gap on conversations comes from the first lookup. It delivers only the first 2,000-character record of the matched conversation.
+- An offline screen sent the other records of the same conversation, up to 8,192 bytes. It delivered the whole decision on 26 of 33 conversation tasks, against 11 for the current lookup.
+- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a live run of the same-conversation delivery.

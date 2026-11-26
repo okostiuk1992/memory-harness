@@ -165,9 +165,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
 
 <main>
   <header class="hero">
-    <span class="eyebrow">Project memory for coding agents · benchmark of 23 Nov 2026</span>
+    <span class="eyebrow">Project memory for coding agents · benchmarks of 23 to 26 Nov 2026</span>
     <h1>Memory that recalls only what someone checked</h1>
-    <p class="lede">Project memory stores verified knowledge about one repository and gives a coding agent a small, ranked slice of it at the start of each task. Below, it runs against Hindsight on the same 28 coding tasks with the same solver model.</p>
+    <p class="lede">Project memory stores verified knowledge about one repository and gives a coding agent a small, ranked slice of it at the start of each task. Below, it runs against Hindsight on the same 28 coding tasks with the same solver model. The figures in this header are from the run of 23 November. The repeat of 25 and 26 November follows the header.</p>
     <div class="legend" aria-hidden="true">
       <span class="key"><span class="swatch sw-ours"></span>Project memory, guarded profile</span>
       <span class="key"><span class="swatch sw-theirs"></span>Hindsight 1.2.3</span>
@@ -196,8 +196,43 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
   </header>
 
+  <section aria-labelledby="repeat">
+    <span class="eyebrow">Repeat · VibeMemBench and sde-bench · 25 and 26 Nov 2026</span>
+    <h2 id="repeat">Three attempts per task, wider limits, and all of sde-bench</h2>
+    <p>The run of 23 November had one attempt per arm, and every interval included zero. So we repeated it with more attempts and fixed the four questions before the first run. VibeMemBench ran 28 tasks with 3 attempts for each arm: 252 runs. sde-bench ran all 61 tasks with 2 attempts for each arm: 366 runs. Project memory ran with the tag <code>frozen/guarded-2026-11-24</code>, and Hindsight ran at version 1.3.0 with <code>gpt-6.2-sol</code> extraction.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>VibeMemBench arm, 84 runs each</th><th>Verified, 240 s and 80k</th><th>Verified, 600 s and 200k</th><th>Uncached input per fix, 240 s and 80k</th><th>Memory sent</th><th>Median lookup</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Project memory</td><td class="n">61 (73%)</td><td class="n">65 (77%)</td><td class="n">45,485</td><td class="n">336 bytes</td><td class="n">4 ms</td></tr>
+          <tr><td>Hindsight 1.3.0</td><td class="n">59 (70%)</td><td class="n">64 (76%)</td><td class="n">50,255</td><td class="n">1,401 bytes</td><td class="n">777 ms</td></tr>
+          <tr><td>No memory</td><td class="n">58 (69%)</td><td class="n">61 (73%)</td><td class="n">50,184</td><td class="n">none</td><td class="n">none</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What VibeMemBench says.</b> No arm solves more tasks. Each pass-rate interval includes zero. With the official limits, project memory used 12.4% less uncached input per verified fix than Hindsight, with a 95% interval of −24.6% to −0.04%. With the wider limits, that difference was −5.5%, and its interval included zero.</p>
+      <p>The limits caused part of the earlier gap. At 240 seconds, 16 runs timed out. At 600 seconds, none timed out, and every failed run failed a test.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>sde-bench arm, 122 attempts each</th><th>Corrections per task</th><th>Git history, 28 tasks</th><th>Conversation, 33 tasks</th><th>Uncached input per task</th><th>Memory per task</th></tr></thead>
+        <tbody>
+          <tr><td>No memory</td><td class="n">0.762</td><td class="n">0.375</td><td class="n">1.091</td><td class="n">26,132</td><td class="n">none</td></tr>
+          <tr class="hl"><td>Project memory</td><td class="n">0.320</td><td class="n">0.089</td><td class="n">0.515</td><td class="n">18,833</td><td class="n">about 1.1 KB</td></tr>
+          <tr><td>BM25, the runner's baseline</td><td class="n">0.066</td><td class="n">0.107</td><td class="n">0.030</td><td class="n">21,052</td><td class="n">about 19 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What sde-bench says.</b> Every arm solved every attempt, so corrections separate the arms. Against no memory, project memory removed 0.44 corrections per task (−0.61 to −0.30) and used 27.9% less uncached input per solved task. BM25 removed 0.70 corrections per task (−0.85 to −0.55).</p>
+      <p>BM25 led only on past conversations. There, project memory needed 0.49 more corrections per task. On Git-history decisions the two arms tied, and project memory used 34% less input. Project memory ranked the right conversation first, but its 2 KB lookup sent only the first part of it. An offline screen that sends the rest of the same conversation, up to 8 KB, delivered the whole decision on 26 of 33 conversation tasks, against 11 now.</p>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted)">Hindsight did not run on sde-bench in this repeat. The full report, with the intervals and the provenance, is <code>results/t1-t2-2026-11-26.md</code>. The sections below keep the results of 23 and 24 November.</p>
+  </section>
+
   <section aria-labelledby="bench">
-    <span class="eyebrow">Benchmark</span>
+    <span class="eyebrow">Benchmark · 23 Nov 2026</span>
     <h2 id="bench">Same tasks, same model, same memory budget</h2>
     <p>Both systems received the same four merged pull requests before each VibeMemBench task. Each got one lookup and at most 2,048 bytes of memory. Then a fresh Codex turn on <code>gpt-6.2-sol</code> tried to fix the issue, and an independent verifier ran the hidden tests in Docker with no network.</p>
 
@@ -414,13 +449,15 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </ul>
     <h3>Next</h3>
     <ul class="plain">
-      <li><b>sde-bench full pass.</b> All 61 tasks with more attempts, reported by decision source. Hindsight on all tasks needs a cheaper extraction model or a larger budget.</li>
+      <li><b>Hindsight on all of sde-bench.</b> The repeat of 26 November ran all 61 tasks without Hindsight. Hindsight on all tasks needs a cheaper extraction model or a larger budget.</li>
+      <li><b>Send the whole matched conversation.</b> A live sde-bench run must show that the larger delivery reduces corrections.</li>
       <li><b>platform-admin replay.</b> Merged pull requests rebuilt as tasks, memory on and off, with the reviewed catalog and the vector fallback in use.</li>
     </ul>
   </section>
 
   <footer>
-    <span>Runs: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
+    <span>Repeat of 25 and 26 Nov: <code>runs/vibemembench-t1-2026-11-25-*</code> and <code>runs/sdebench/t2</code>, pooled with <code>benchmarks/stage_a_summary.py</code> and <code>benchmarks/sdebench_summary.py</code>: all attempts, intervals that resample tasks, 10,000 samples, seed 0.</span>
+    <span>Run of 23 Nov: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
     <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
     <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>
   </footer>

@@ -1,0 +1,4918 @@
+{
+  "version": 2,
+  "sources": [
+    "runs/vibemembench-t1-2026-11-25-arch/comparison.json",
+    "runs/vibemembench-t1-2026-11-25-g1/comparison.json",
+    "runs/vibemembench-t1-2026-11-25-g2/comparison.json",
+    "runs/vibemembench-t1-2026-11-25-g3/comparison.json",
+    "runs/vibemembench-t1-2026-11-25-mpmath/comparison.json"
+  ],
+  "rule": "Upstream resolve rule: passed_match and no verifier error. A run over the solver token budget fails the official count.",
+  "attempts": "all",
+  "budget": {
+    "memory_utf8_bytes": 2048,
+    "target_lookups": 1,
+    "solver_turns": 1,
+    "solver_seconds": 600,
+    "solver_uncached_input_tokens": 200000,
+    "reasoning_effort": "medium"
+  },
+  "samples": 10000,
+  "seed": 0,
+  "arms": [
+    "frozen",
+    "hindsight",
+    "off"
+  ],
+  "common_cases": [
+    "adamchainz__flake8-comprehensions-553",
+    "aio-libs__aiohttp-8720",
+    "alteryx__woodwork-1557",
+    "apiflask__apiflask-382",
+    "aws-cloudformation__cfn-lint-2387",
+    "bashtage__arch-752",
+    "codezonediitj__pydatastructs-253",
+    "cs-si__eodag-1717",
+    "delgan__loguru-985",
+    "elastic__curator-1437",
+    "fatiando__harmonica-478",
+    "getmoto__moto-8780",
+    "hdmf-dev__hdmf-839",
+    "hypothesisworks__hypothesis-2653",
+    "ipython__traitlets-670",
+    "mpmath__mpmath-881",
+    "neurodatawithoutborders__pynwb-998",
+    "pallets__click-1915",
+    "pandas-dev__pandas-59080",
+    "pybamm-team__pybamm-4267",
+    "pyccel__pyccel-2019",
+    "pyqtgraph__pyqtgraph-2648",
+    "s-knibbs__dataclasses-jsonschema-64",
+    "scikit-build__scikit-build-core-793",
+    "sdv-dev__rdt-875",
+    "systemd__mkosi-3346",
+    "vyperlang__vyper-3264",
+    "xgcm__xgcm-558"
+  ],
+  "arm_cases": {
+    "frozen": 28,
+    "hindsight": 28,
+    "off": 28
+  },
+  "summary": {
+    "frozen": {
+      "cases": 28,
+      "attempts": 84,
+      "verified": 65,
+      "verified_rate": 0.7738,
+      "verified_rate_ci95": [
+        0.631,
+        0.9048
+      ],
+      "passed_tests_ignoring_budget": 65,
+      "budget_exceeded": 0,
+      "solver_timeouts": 0,
+      "uncached_input_per_verified": 49508.4,
+      "uncached_input_per_verified_ci95": [
+        38798.8,
+        64205.4
+      ],
+      "cost_is_lower_bound": false,
+      "seconds_per_verified": 160.4,
+      "end_to_end_seconds_per_verified": 160.5,
+      "end_to_end_seconds_per_verified_ci95": [
+        120.6,
+        217.2
+      ],
+      "lookup_seconds_median": 0.004,
+      "memory_utf8_bytes_mean": 335.5,
+      "routing": {
+        "recorded": 84,
+        "with_catalog": 0,
+        "domain_scoped": 0,
+        "vector_records": 0
+      }
+    },
+    "hindsight": {
+      "cases": 28,
+      "attempts": 84,
+      "verified": 64,
+      "verified_rate": 0.7619,
+      "verified_rate_ci95": [
+        0.6071,
+        0.9048
+      ],
+      "passed_tests_ignoring_budget": 64,
+      "budget_exceeded": 0,
+      "solver_timeouts": 0,
+      "uncached_input_per_verified": 52388.4,
+      "uncached_input_per_verified_ci95": [
+        41506.6,
+        68070.9
+      ],
+      "cost_is_lower_bound": false,
+      "seconds_per_verified": 167.1,
+      "end_to_end_seconds_per_verified": 168.3,
+      "end_to_end_seconds_per_verified_ci95": [
+        127.3,
+        225.1
+      ],
+      "lookup_seconds_median": 0.777,
+      "memory_utf8_bytes_mean": 1400.5,
+      "routing": null
+    },
+    "off": {
+      "cases": 28,
+      "attempts": 84,
+      "verified": 61,
+      "verified_rate": 0.7262,
+      "verified_rate_ci95": [
+        0.5714,
+        0.869
+      ],
+      "passed_tests_ignoring_budget": 61,
+      "budget_exceeded": 0,
+      "solver_timeouts": 0,
+      "uncached_input_per_verified": 53511.3,
+      "uncached_input_per_verified_ci95": [
+        40045.7,
+        74265.5
+      ],
+      "cost_is_lower_bound": false,
+      "seconds_per_verified": 173.6,
+      "end_to_end_seconds_per_verified": 173.6,
+      "end_to_end_seconds_per_verified_ci95": [
+        128.0,
+        242.1
+      ],
+      "lookup_seconds_median": 0,
+      "memory_utf8_bytes_mean": 0.0,
+      "routing": null
+    }
+  },
+  "pairs": [
+    {
+      "baseline": "off",
+      "candidate": "frozen",
+      "cases": 28,
+      "attempts": [
+        84,
+        84
+      ],
+      "baseline_only": 2,
+      "candidate_only": 6,
+      "pass_rate": {
+        "difference": 0.0476,
+        "ci95": [
+          -0.0595,
+          0.1548
+        ],
+        "ci_excludes_zero": false
+      },
+      "uncached_input_per_verified": {
+        "relative_change": -0.0748,
+        "ci95": [
+          -0.2337,
+          0.1201
+        ],
+        "ci_excludes_zero": false
+      },
+      "cost_cases": 28
+    },
+    {
+      "baseline": "off",
+      "candidate": "hindsight",
+      "cases": 28,
+      "attempts": [
+        84,
+        84
+      ],
+      "baseline_only": 1,
+      "candidate_only": 5,
+      "pass_rate": {
+        "difference": 0.0357,
+        "ci95": [
+          -0.0595,
+          0.119
+        ],
+        "ci_excludes_zero": false
+      },
+      "uncached_input_per_verified": {
+        "relative_change": -0.021,
+        "ci95": [
+          -0.1685,
+          0.1508
+        ],
+        "ci_excludes_zero": false
+      },
+      "cost_cases": 28
+    },
+    {
+      "baseline": "hindsight",
+      "candidate": "frozen",
+      "cases": 28,
+      "attempts": [
+        84,
+        84
+      ],
+      "baseline_only": 2,
+      "candidate_only": 3,
+      "pass_rate": {
+        "difference": 0.0119,
+        "ci95": [
+          -0.0714,
+          0.0833
+        ],
+        "ci_excludes_zero": false
+      },
+      "uncached_input_per_verified": {
+        "relative_change": -0.055,
+        "ci95": [
+          -0.1847,
+          0.0881
+        ],
+        "ci_excludes_zero": false
+      },
+      "cost_cases": 28
+    }
+  ],
+  "excluded": {},
+  "cases": {
+    "adamchainz__flake8-comprehensions-553": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 40591,
+          "input_tokens": 329487,
+          "output_tokens": 4413,
+          "seconds": 113.17,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44734,
+          "input_tokens": 179006,
+          "output_tokens": 1971,
+          "seconds": 54.64,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24345,
+          "input_tokens": 368409,
+          "output_tokens": 5077,
+          "seconds": 127.6,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 23585,
+          "input_tokens": 366113,
+          "output_tokens": 5671,
+          "seconds": 139.06,
+          "memory_utf8_bytes": 765,
+          "lookup_seconds": 0.224,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 29059,
+          "input_tokens": 369155,
+          "output_tokens": 5380,
+          "seconds": 135.79,
+          "memory_utf8_bytes": 1750,
+          "lookup_seconds": 0.514,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21520,
+          "input_tokens": 234896,
+          "output_tokens": 1868,
+          "seconds": 54.55,
+          "memory_utf8_bytes": 1750,
+          "lookup_seconds": 0.668,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31228,
+          "input_tokens": 315644,
+          "output_tokens": 3912,
+          "seconds": 102.91,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 33358,
+          "input_tokens": 278862,
+          "output_tokens": 3784,
+          "seconds": 96.63,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 22497,
+          "input_tokens": 328289,
+          "output_tokens": 4206,
+          "seconds": 111.74,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "aio-libs__aiohttp-8720": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 63246,
+          "input_tokens": 932366,
+          "output_tokens": 8196,
+          "seconds": 222.73,
+          "memory_utf8_bytes": 272,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 46987,
+          "input_tokens": 653835,
+          "output_tokens": 5491,
+          "seconds": 148.85,
+          "memory_utf8_bytes": 272,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 42683,
+          "input_tokens": 689851,
+          "output_tokens": 4645,
+          "seconds": 130.16,
+          "memory_utf8_bytes": 272,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 75187,
+          "input_tokens": 392883,
+          "output_tokens": 3933,
+          "seconds": 115.57,
+          "memory_utf8_bytes": 774,
+          "lookup_seconds": 0.981,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31091,
+          "input_tokens": 581491,
+          "output_tokens": 4394,
+          "seconds": 125.08,
+          "memory_utf8_bytes": 1746,
+          "lookup_seconds": 1.918,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 66102,
+          "input_tokens": 521526,
+          "output_tokens": 4006,
+          "seconds": 126.98,
+          "memory_utf8_bytes": 1746,
+          "lookup_seconds": 1.737,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 42131,
+          "input_tokens": 721555,
+          "output_tokens": 7164,
+          "seconds": 192.39,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 33568,
+          "input_tokens": 519968,
+          "output_tokens": 4241,
+          "seconds": 128.88,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 65365,
+          "input_tokens": 636885,
+          "output_tokens": 5044,
+          "seconds": 140.49,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "alteryx__woodwork-1557": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 19094,
+          "input_tokens": 146198,
+          "output_tokens": 1654,
+          "seconds": 50.11,
+          "memory_utf8_bytes": 457,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 14937,
+          "input_tokens": 256089,
+          "output_tokens": 1830,
+          "seconds": 65.26,
+          "memory_utf8_bytes": 457,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24528,
+          "input_tokens": 166096,
+          "output_tokens": 1472,
+          "seconds": 46.39,
+          "memory_utf8_bytes": 457,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25324,
+          "input_tokens": 441708,
+          "output_tokens": 3050,
+          "seconds": 107.5,
+          "memory_utf8_bytes": 828,
+          "lookup_seconds": 0.506,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21197,
+          "input_tokens": 367053,
+          "output_tokens": 2875,
+          "seconds": 90.74,
+          "memory_utf8_bytes": 1914,
+          "lookup_seconds": 0.704,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15189,
+          "input_tokens": 175701,
+          "output_tokens": 1386,
+          "seconds": 45.91,
+          "memory_utf8_bytes": 1914,
+          "lookup_seconds": 0.777,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27567,
+          "input_tokens": 282927,
+          "output_tokens": 1982,
+          "seconds": 68.39,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 33930,
+          "input_tokens": 269450,
+          "output_tokens": 2518,
+          "seconds": 77.11,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 14729,
+          "input_tokens": 213897,
+          "output_tokens": 1615,
+          "seconds": 54.03,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "apiflask__apiflask-382": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 24196,
+          "input_tokens": 387204,
+          "output_tokens": 3508,
+          "seconds": 109.5,
+          "memory_utf8_bytes": 589,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 23875,
+          "input_tokens": 386371,
+          "output_tokens": 3610,
+          "seconds": 104.89,
+          "memory_utf8_bytes": 589,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 28639,
+          "input_tokens": 466143,
+          "output_tokens": 3814,
+          "seconds": 111.16,
+          "memory_utf8_bytes": 589,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 26917,
+          "input_tokens": 450597,
+          "output_tokens": 4137,
+          "seconds": 114.66,
+          "memory_utf8_bytes": 670,
+          "lookup_seconds": 0.732,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 52069,
+          "input_tokens": 290405,
+          "output_tokens": 3195,
+          "seconds": 85.46,
+          "memory_utf8_bytes": 1469,
+          "lookup_seconds": 1.361,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 24295,
+          "input_tokens": 360807,
+          "output_tokens": 3675,
+          "seconds": 101.19,
+          "memory_utf8_bytes": 1469,
+          "lookup_seconds": 1.361,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 40641,
+          "input_tokens": 376257,
+          "output_tokens": 3368,
+          "seconds": 91.68,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 23084,
+          "input_tokens": 314924,
+          "output_tokens": 2936,
+          "seconds": 84.11,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 44659,
+          "input_tokens": 268147,
+          "output_tokens": 2894,
+          "seconds": 82.74,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "aws-cloudformation__cfn-lint-2387": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 32186,
+          "input_tokens": 598330,
+          "output_tokens": 4176,
+          "seconds": 131.56,
+          "memory_utf8_bytes": 760,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 50844,
+          "input_tokens": 353308,
+          "output_tokens": 3318,
+          "seconds": 97.6,
+          "memory_utf8_bytes": 760,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 42956,
+          "input_tokens": 342604,
+          "output_tokens": 2885,
+          "seconds": 91.14,
+          "memory_utf8_bytes": 760,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 50705,
+          "input_tokens": 444433,
+          "output_tokens": 3825,
+          "seconds": 127.62,
+          "memory_utf8_bytes": 868,
+          "lookup_seconds": 0.318,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 30227,
+          "input_tokens": 261651,
+          "output_tokens": 2090,
+          "seconds": 73.96,
+          "memory_utf8_bytes": 2028,
+          "lookup_seconds": 0.884,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 27118,
+          "input_tokens": 389102,
+          "output_tokens": 3189,
+          "seconds": 108.96,
+          "memory_utf8_bytes": 2028,
+          "lookup_seconds": 0.581,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 33835,
+          "input_tokens": 282283,
+          "output_tokens": 2396,
+          "seconds": 80.92,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 26072,
+          "input_tokens": 327896,
+          "output_tokens": 2699,
+          "seconds": 94.7,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 26834,
+          "input_tokens": 354898,
+          "output_tokens": 3846,
+          "seconds": 123.64,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "bashtage__arch-752": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 48842,
+          "input_tokens": 793290,
+          "output_tokens": 7054,
+          "seconds": 179.88,
+          "memory_utf8_bytes": 749,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 38108,
+          "input_tokens": 604380,
+          "output_tokens": 5391,
+          "seconds": 143.98,
+          "memory_utf8_bytes": 749,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 49671,
+          "input_tokens": 801927,
+          "output_tokens": 5808,
+          "seconds": 160.38,
+          "memory_utf8_bytes": 749,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 52209,
+          "input_tokens": 899569,
+          "output_tokens": 7732,
+          "seconds": 220.41,
+          "memory_utf8_bytes": 1011,
+          "lookup_seconds": 0.882,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 47865,
+          "input_tokens": 1177593,
+          "output_tokens": 7554,
+          "seconds": 210.5,
+          "memory_utf8_bytes": 2021,
+          "lookup_seconds": 2.056,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 40803,
+          "input_tokens": 717155,
+          "output_tokens": 5836,
+          "seconds": 173.32,
+          "memory_utf8_bytes": 2021,
+          "lookup_seconds": 2.065,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 36398,
+          "input_tokens": 643758,
+          "output_tokens": 6336,
+          "seconds": 165.29,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 31639,
+          "input_tokens": 492951,
+          "output_tokens": 5048,
+          "seconds": 128.91,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 45748,
+          "input_tokens": 651060,
+          "output_tokens": 5068,
+          "seconds": 132.12,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-arch"
+        }
+      ]
+    },
+    "codezonediitj__pydatastructs-253": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21787,
+          "input_tokens": 249627,
+          "output_tokens": 3476,
+          "seconds": 87.54,
+          "memory_utf8_bytes": 266,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17745,
+          "input_tokens": 136529,
+          "output_tokens": 2709,
+          "seconds": 68.45,
+          "memory_utf8_bytes": 266,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17105,
+          "input_tokens": 180433,
+          "output_tokens": 2247,
+          "seconds": 60.99,
+          "memory_utf8_bytes": 266,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 34728,
+          "input_tokens": 212008,
+          "output_tokens": 2936,
+          "seconds": 73.92,
+          "memory_utf8_bytes": 985,
+          "lookup_seconds": 0.281,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17513,
+          "input_tokens": 188265,
+          "output_tokens": 2221,
+          "seconds": 59.09,
+          "memory_utf8_bytes": 2044,
+          "lookup_seconds": 0.519,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 53601,
+          "input_tokens": 158945,
+          "output_tokens": 2066,
+          "seconds": 52.13,
+          "memory_utf8_bytes": 2044,
+          "lookup_seconds": 0.672,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 18594,
+          "input_tokens": 161570,
+          "output_tokens": 2386,
+          "seconds": 61.7,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 18228,
+          "input_tokens": 215732,
+          "output_tokens": 2823,
+          "seconds": 73.08,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 16840,
+          "input_tokens": 180424,
+          "output_tokens": 2677,
+          "seconds": 66.6,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "cs-si__eodag-1717": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 38485,
+          "input_tokens": 567893,
+          "output_tokens": 7108,
+          "seconds": 177.41,
+          "memory_utf8_bytes": 173,
+          "lookup_seconds": 0.008,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 32225,
+          "input_tokens": 524769,
+          "output_tokens": 5617,
+          "seconds": 144.84,
+          "memory_utf8_bytes": 173,
+          "lookup_seconds": 0.007,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 33209,
+          "input_tokens": 526265,
+          "output_tokens": 5553,
+          "seconds": 143.85,
+          "memory_utf8_bytes": 173,
+          "lookup_seconds": 0.007,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 36721,
+          "input_tokens": 510961,
+          "output_tokens": 5328,
+          "seconds": 134.99,
+          "memory_utf8_bytes": 664,
+          "lookup_seconds": 0.977,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 53762,
+          "input_tokens": 808578,
+          "output_tokens": 8389,
+          "seconds": 216.41,
+          "memory_utf8_bytes": 1402,
+          "lookup_seconds": 1.622,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 49117,
+          "input_tokens": 423773,
+          "output_tokens": 5158,
+          "seconds": 128.93,
+          "memory_utf8_bytes": 1402,
+          "lookup_seconds": 1.541,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 62891,
+          "input_tokens": 486955,
+          "output_tokens": 5484,
+          "seconds": 139.37,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 78871,
+          "input_tokens": 725783,
+          "output_tokens": 8322,
+          "seconds": 211.09,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 79868,
+          "input_tokens": 621436,
+          "output_tokens": 5901,
+          "seconds": 151.78,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "delgan__loguru-985": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25159,
+          "input_tokens": 243015,
+          "output_tokens": 2157,
+          "seconds": 65.96,
+          "memory_utf8_bytes": 388,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 20811,
+          "input_tokens": 327883,
+          "output_tokens": 3254,
+          "seconds": 93.96,
+          "memory_utf8_bytes": 388,
+          "lookup_seconds": 0.01,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 16347,
+          "input_tokens": 206427,
+          "output_tokens": 2144,
+          "seconds": 60.18,
+          "memory_utf8_bytes": 388,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15072,
+          "input_tokens": 175328,
+          "output_tokens": 1640,
+          "seconds": 55.23,
+          "memory_utf8_bytes": 678,
+          "lookup_seconds": 1.1,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 56150,
+          "input_tokens": 216022,
+          "output_tokens": 1728,
+          "seconds": 57.93,
+          "memory_utf8_bytes": 1359,
+          "lookup_seconds": 1.273,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 61579,
+          "input_tokens": 367627,
+          "output_tokens": 2532,
+          "seconds": 80.36,
+          "memory_utf8_bytes": 1359,
+          "lookup_seconds": 2.15,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25291,
+          "input_tokens": 244427,
+          "output_tokens": 2455,
+          "seconds": 78.18,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 13762,
+          "input_tokens": 149826,
+          "output_tokens": 1469,
+          "seconds": 44.93,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17567,
+          "input_tokens": 210463,
+          "output_tokens": 2229,
+          "seconds": 61.47,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "elastic__curator-1437": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 42484,
+          "input_tokens": 282996,
+          "output_tokens": 3665,
+          "seconds": 94.49,
+          "memory_utf8_bytes": 291,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 42007,
+          "input_tokens": 200983,
+          "output_tokens": 2872,
+          "seconds": 80.37,
+          "memory_utf8_bytes": 291,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25830,
+          "input_tokens": 295014,
+          "output_tokens": 3372,
+          "seconds": 87.45,
+          "memory_utf8_bytes": 291,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44519,
+          "input_tokens": 288359,
+          "output_tokens": 3114,
+          "seconds": 82.79,
+          "memory_utf8_bytes": 811,
+          "lookup_seconds": 0.308,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 29766,
+          "input_tokens": 359494,
+          "output_tokens": 3882,
+          "seconds": 111.35,
+          "memory_utf8_bytes": 1756,
+          "lookup_seconds": 0.842,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 45043,
+          "input_tokens": 327027,
+          "output_tokens": 2931,
+          "seconds": 82.96,
+          "memory_utf8_bytes": 1756,
+          "lookup_seconds": 1.006,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 58187,
+          "input_tokens": 449483,
+          "output_tokens": 4729,
+          "seconds": 123.11,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25222,
+          "input_tokens": 267142,
+          "output_tokens": 2975,
+          "seconds": 79.53,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25110,
+          "input_tokens": 295318,
+          "output_tokens": 3694,
+          "seconds": 99.32,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "fatiando__harmonica-478": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31785,
+          "input_tokens": 584105,
+          "output_tokens": 6810,
+          "seconds": 170.62,
+          "memory_utf8_bytes": 240,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 35379,
+          "input_tokens": 354995,
+          "output_tokens": 3803,
+          "seconds": 99.86,
+          "memory_utf8_bytes": 240,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 30246,
+          "input_tokens": 588966,
+          "output_tokens": 5489,
+          "seconds": 140.9,
+          "memory_utf8_bytes": 240,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24879,
+          "input_tokens": 353455,
+          "output_tokens": 3368,
+          "seconds": 88.73,
+          "memory_utf8_bytes": 721,
+          "lookup_seconds": 0.472,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 62251,
+          "input_tokens": 529067,
+          "output_tokens": 5278,
+          "seconds": 137.87,
+          "memory_utf8_bytes": 1445,
+          "lookup_seconds": 0.568,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27660,
+          "input_tokens": 588300,
+          "output_tokens": 6021,
+          "seconds": 155.55,
+          "memory_utf8_bytes": 1445,
+          "lookup_seconds": 0.563,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 27554,
+          "input_tokens": 443170,
+          "output_tokens": 3519,
+          "seconds": 96.87,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27339,
+          "input_tokens": 427595,
+          "output_tokens": 4098,
+          "seconds": 107.08,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25572,
+          "input_tokens": 403940,
+          "output_tokens": 3215,
+          "seconds": 98.5,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "getmoto__moto-8780": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 26415,
+          "input_tokens": 280623,
+          "output_tokens": 1765,
+          "seconds": 62.89,
+          "memory_utf8_bytes": 202,
+          "lookup_seconds": 0.013,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25095,
+          "input_tokens": 397831,
+          "output_tokens": 2552,
+          "seconds": 92.55,
+          "memory_utf8_bytes": 202,
+          "lookup_seconds": 0.012,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 28509,
+          "input_tokens": 260573,
+          "output_tokens": 1987,
+          "seconds": 75.08,
+          "memory_utf8_bytes": 202,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 42180,
+          "input_tokens": 316612,
+          "output_tokens": 2467,
+          "seconds": 78.46,
+          "memory_utf8_bytes": 935,
+          "lookup_seconds": 1.842,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 36783,
+          "input_tokens": 264111,
+          "output_tokens": 2296,
+          "seconds": 75.79,
+          "memory_utf8_bytes": 2035,
+          "lookup_seconds": 0.766,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 30331,
+          "input_tokens": 385915,
+          "output_tokens": 2102,
+          "seconds": 75.39,
+          "memory_utf8_bytes": 2035,
+          "lookup_seconds": 1.471,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 39631,
+          "input_tokens": 476495,
+          "output_tokens": 2470,
+          "seconds": 86.56,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 20090,
+          "input_tokens": 271610,
+          "output_tokens": 1773,
+          "seconds": 65.06,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21811,
+          "input_tokens": 403507,
+          "output_tokens": 2525,
+          "seconds": 94.93,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "hdmf-dev__hdmf-839": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 79688,
+          "input_tokens": 1194440,
+          "output_tokens": 8056,
+          "seconds": 225.3,
+          "memory_utf8_bytes": 360,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 69977,
+          "input_tokens": 748121,
+          "output_tokens": 6716,
+          "seconds": 184.9,
+          "memory_utf8_bytes": 360,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 38234,
+          "input_tokens": 697690,
+          "output_tokens": 5522,
+          "seconds": 157.37,
+          "memory_utf8_bytes": 360,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 46393,
+          "input_tokens": 887481,
+          "output_tokens": 5385,
+          "seconds": 172.21,
+          "memory_utf8_bytes": 782,
+          "lookup_seconds": 0.43,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 55795,
+          "input_tokens": 997491,
+          "output_tokens": 7063,
+          "seconds": 208.31,
+          "memory_utf8_bytes": 1743,
+          "lookup_seconds": 0.993,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 67809,
+          "input_tokens": 743649,
+          "output_tokens": 5622,
+          "seconds": 163.83,
+          "memory_utf8_bytes": 1743,
+          "lookup_seconds": 0.93,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 45088,
+          "input_tokens": 704672,
+          "output_tokens": 6199,
+          "seconds": 171.19,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44172,
+          "input_tokens": 738828,
+          "output_tokens": 6608,
+          "seconds": 186.99,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 55910,
+          "input_tokens": 654054,
+          "output_tokens": 5806,
+          "seconds": 151.1,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "hypothesisworks__hypothesis-2653": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 73889,
+          "input_tokens": 694177,
+          "output_tokens": 6701,
+          "seconds": 172.96,
+          "memory_utf8_bytes": 993,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 56746,
+          "input_tokens": 967978,
+          "output_tokens": 8243,
+          "seconds": 218.17,
+          "memory_utf8_bytes": 993,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44073,
+          "input_tokens": 686249,
+          "output_tokens": 6727,
+          "seconds": 172.24,
+          "memory_utf8_bytes": 993,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 51432,
+          "input_tokens": 1019496,
+          "output_tokens": 8422,
+          "seconds": 220.43,
+          "memory_utf8_bytes": 830,
+          "lookup_seconds": 0.31,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 37999,
+          "input_tokens": 656111,
+          "output_tokens": 4380,
+          "seconds": 128.34,
+          "memory_utf8_bytes": 1795,
+          "lookup_seconds": 0.569,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 89891,
+          "input_tokens": 857891,
+          "output_tokens": 6607,
+          "seconds": 179.18,
+          "memory_utf8_bytes": 1795,
+          "lookup_seconds": 0.493,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 78185,
+          "input_tokens": 774889,
+          "output_tokens": 7816,
+          "seconds": 209.16,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 81200,
+          "input_tokens": 950576,
+          "output_tokens": 7737,
+          "seconds": 205.24,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 63768,
+          "input_tokens": 916760,
+          "output_tokens": 6947,
+          "seconds": 193.47,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "ipython__traitlets-670": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 37258,
+          "input_tokens": 621578,
+          "output_tokens": 5385,
+          "seconds": 143.54,
+          "memory_utf8_bytes": 386,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 34329,
+          "input_tokens": 551833,
+          "output_tokens": 4127,
+          "seconds": 113.4,
+          "memory_utf8_bytes": 386,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 51286,
+          "input_tokens": 423510,
+          "output_tokens": 4163,
+          "seconds": 115.61,
+          "memory_utf8_bytes": 386,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 30254,
+          "input_tokens": 419118,
+          "output_tokens": 3375,
+          "seconds": 97.23,
+          "memory_utf8_bytes": 773,
+          "lookup_seconds": 0.258,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 43879,
+          "input_tokens": 544103,
+          "output_tokens": 4281,
+          "seconds": 115.58,
+          "memory_utf8_bytes": 1689,
+          "lookup_seconds": 0.496,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 67101,
+          "input_tokens": 795421,
+          "output_tokens": 6008,
+          "seconds": 175.15,
+          "memory_utf8_bytes": 1689,
+          "lookup_seconds": 0.626,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31449,
+          "input_tokens": 451929,
+          "output_tokens": 3021,
+          "seconds": 100.86,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 32266,
+          "input_tokens": 474378,
+          "output_tokens": 4038,
+          "seconds": 122.53,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 28440,
+          "input_tokens": 367512,
+          "output_tokens": 3170,
+          "seconds": 90.91,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "mpmath__mpmath-881": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27306,
+          "input_tokens": 345258,
+          "output_tokens": 3966,
+          "seconds": 100.48,
+          "memory_utf8_bytes": 396,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 71668,
+          "input_tokens": 462580,
+          "output_tokens": 4238,
+          "seconds": 109.96,
+          "memory_utf8_bytes": 396,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 36896,
+          "input_tokens": 913568,
+          "output_tokens": 5610,
+          "seconds": 163.26,
+          "memory_utf8_bytes": 396,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 35995,
+          "input_tokens": 771995,
+          "output_tokens": 5443,
+          "seconds": 167.83,
+          "memory_utf8_bytes": 804,
+          "lookup_seconds": 0.325,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 41884,
+          "input_tokens": 501020,
+          "output_tokens": 4173,
+          "seconds": 122.19,
+          "memory_utf8_bytes": 1702,
+          "lookup_seconds": 0.655,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 28344,
+          "input_tokens": 412856,
+          "output_tokens": 4150,
+          "seconds": 110.93,
+          "memory_utf8_bytes": 1702,
+          "lookup_seconds": 0.64,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27053,
+          "input_tokens": 363565,
+          "output_tokens": 5077,
+          "seconds": 123.27,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 36668,
+          "input_tokens": 436028,
+          "output_tokens": 5079,
+          "seconds": 127.12,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 32582,
+          "input_tokens": 513606,
+          "output_tokens": 4725,
+          "seconds": 127.58,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-mpmath"
+        }
+      ]
+    },
+    "neurodatawithoutborders__pynwb-998": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 19087,
+          "input_tokens": 187535,
+          "output_tokens": 1903,
+          "seconds": 59.23,
+          "memory_utf8_bytes": 160,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17840,
+          "input_tokens": 211248,
+          "output_tokens": 2131,
+          "seconds": 62.34,
+          "memory_utf8_bytes": 160,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15752,
+          "input_tokens": 177032,
+          "output_tokens": 2122,
+          "seconds": 58.81,
+          "memory_utf8_bytes": 160,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 37001,
+          "input_tokens": 218505,
+          "output_tokens": 2127,
+          "seconds": 61.56,
+          "memory_utf8_bytes": 922,
+          "lookup_seconds": 0.529,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17033,
+          "input_tokens": 161545,
+          "output_tokens": 1795,
+          "seconds": 53.47,
+          "memory_utf8_bytes": 1990,
+          "lookup_seconds": 1.016,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 29249,
+          "input_tokens": 290497,
+          "output_tokens": 2352,
+          "seconds": 68.9,
+          "memory_utf8_bytes": 1990,
+          "lookup_seconds": 1.145,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 23152,
+          "input_tokens": 212208,
+          "output_tokens": 1900,
+          "seconds": 58.35,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 50699,
+          "input_tokens": 278539,
+          "output_tokens": 2788,
+          "seconds": 77.48,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 30068,
+          "input_tokens": 322164,
+          "output_tokens": 3658,
+          "seconds": 96.82,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "pallets__click-1915": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21997,
+          "input_tokens": 331373,
+          "output_tokens": 2567,
+          "seconds": 79.86,
+          "memory_utf8_bytes": 428,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 62783,
+          "input_tokens": 341695,
+          "output_tokens": 2551,
+          "seconds": 91.05,
+          "memory_utf8_bytes": 428,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 39261,
+          "input_tokens": 261213,
+          "output_tokens": 2266,
+          "seconds": 65.5,
+          "memory_utf8_bytes": 428,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 18306,
+          "input_tokens": 189314,
+          "output_tokens": 2259,
+          "seconds": 61.31,
+          "memory_utf8_bytes": 643,
+          "lookup_seconds": 0.618,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 17545,
+          "input_tokens": 187273,
+          "output_tokens": 2366,
+          "seconds": 64.34,
+          "memory_utf8_bytes": 1406,
+          "lookup_seconds": 0.907,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24264,
+          "input_tokens": 351816,
+          "output_tokens": 2585,
+          "seconds": 82.74,
+          "memory_utf8_bytes": 1406,
+          "lookup_seconds": 1.001,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25561,
+          "input_tokens": 352345,
+          "output_tokens": 2584,
+          "seconds": 77.78,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 23646,
+          "input_tokens": 314206,
+          "output_tokens": 3358,
+          "seconds": 93.62,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 23874,
+          "input_tokens": 330178,
+          "output_tokens": 2691,
+          "seconds": 80.38,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "pandas-dev__pandas-59080": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 19987,
+          "input_tokens": 255507,
+          "output_tokens": 1683,
+          "seconds": 55.3,
+          "memory_utf8_bytes": 568,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15008,
+          "input_tokens": 157216,
+          "output_tokens": 1457,
+          "seconds": 46.98,
+          "memory_utf8_bytes": 568,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15950,
+          "input_tokens": 157134,
+          "output_tokens": 1536,
+          "seconds": 47.61,
+          "memory_utf8_bytes": 568,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 10985,
+          "input_tokens": 99689,
+          "output_tokens": 1245,
+          "seconds": 36.77,
+          "memory_utf8_bytes": 711,
+          "lookup_seconds": 0.967,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15843,
+          "input_tokens": 135395,
+          "output_tokens": 1665,
+          "seconds": 49.8,
+          "memory_utf8_bytes": 1767,
+          "lookup_seconds": 2.042,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27776,
+          "input_tokens": 158208,
+          "output_tokens": 1722,
+          "seconds": 50.41,
+          "memory_utf8_bytes": 1767,
+          "lookup_seconds": 2.117,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15172,
+          "input_tokens": 201156,
+          "output_tokens": 1878,
+          "seconds": 56.97,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 15262,
+          "input_tokens": 133022,
+          "output_tokens": 1571,
+          "seconds": 46.75,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 14818,
+          "input_tokens": 131554,
+          "output_tokens": 1279,
+          "seconds": 39.79,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "pybamm-team__pybamm-4267": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 40026,
+          "input_tokens": 739802,
+          "output_tokens": 6953,
+          "seconds": 181.33,
+          "memory_utf8_bytes": 234,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 84517,
+          "input_tokens": 1019685,
+          "output_tokens": 12475,
+          "seconds": 292.7,
+          "memory_utf8_bytes": 234,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 48195,
+          "input_tokens": 531395,
+          "output_tokens": 3965,
+          "seconds": 114.05,
+          "memory_utf8_bytes": 234,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 50120,
+          "input_tokens": 860744,
+          "output_tokens": 9382,
+          "seconds": 231.94,
+          "memory_utf8_bytes": 834,
+          "lookup_seconds": 0.59,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44652,
+          "input_tokens": 816108,
+          "output_tokens": 9173,
+          "seconds": 223.25,
+          "memory_utf8_bytes": 1895,
+          "lookup_seconds": 1.12,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 54277,
+          "input_tokens": 970629,
+          "output_tokens": 14767,
+          "seconds": 338.18,
+          "memory_utf8_bytes": 1895,
+          "lookup_seconds": 1.121,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31159,
+          "input_tokens": 456503,
+          "output_tokens": 4300,
+          "seconds": 111.76,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 56560,
+          "input_tokens": 513648,
+          "output_tokens": 5664,
+          "seconds": 151.71,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 30333,
+          "input_tokens": 389117,
+          "output_tokens": 4449,
+          "seconds": 113.81,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "pyccel__pyccel-2019": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 77708,
+          "input_tokens": 2167820,
+          "output_tokens": 11660,
+          "seconds": 302.49,
+          "memory_utf8_bytes": 309,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 97816,
+          "input_tokens": 3253656,
+          "output_tokens": 15651,
+          "seconds": 399.37,
+          "memory_utf8_bytes": 309,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 77556,
+          "input_tokens": 2054132,
+          "output_tokens": 13714,
+          "seconds": 339.66,
+          "memory_utf8_bytes": 309,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 71222,
+          "input_tokens": 1543350,
+          "output_tokens": 11106,
+          "seconds": 274.43,
+          "memory_utf8_bytes": 679,
+          "lookup_seconds": 0.194,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 81732,
+          "input_tokens": 2487748,
+          "output_tokens": 13577,
+          "seconds": 371.57,
+          "memory_utf8_bytes": 1581,
+          "lookup_seconds": 0.361,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 71122,
+          "input_tokens": 1918034,
+          "output_tokens": 10336,
+          "seconds": 271.45,
+          "memory_utf8_bytes": 1581,
+          "lookup_seconds": 0.345,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 94031,
+          "input_tokens": 3160527,
+          "output_tokens": 15507,
+          "seconds": 406.5,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 120331,
+          "input_tokens": 2405899,
+          "output_tokens": 13526,
+          "seconds": 338.52,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 90872,
+          "input_tokens": 2311928,
+          "output_tokens": 12174,
+          "seconds": 318.58,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "pyqtgraph__pyqtgraph-2648": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 16241,
+          "input_tokens": 177777,
+          "output_tokens": 1480,
+          "seconds": 48.48,
+          "memory_utf8_bytes": 87,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 22942,
+          "input_tokens": 179614,
+          "output_tokens": 1514,
+          "seconds": 46.88,
+          "memory_utf8_bytes": 87,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 16656,
+          "input_tokens": 206224,
+          "output_tokens": 1921,
+          "seconds": 61.28,
+          "memory_utf8_bytes": 87,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 19988,
+          "input_tokens": 243988,
+          "output_tokens": 1982,
+          "seconds": 67.03,
+          "memory_utf8_bytes": 795,
+          "lookup_seconds": 2.376,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 16647,
+          "input_tokens": 185607,
+          "output_tokens": 1656,
+          "seconds": 55.27,
+          "memory_utf8_bytes": 1679,
+          "lookup_seconds": 3.07,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 32292,
+          "input_tokens": 159396,
+          "output_tokens": 1559,
+          "seconds": 53.53,
+          "memory_utf8_bytes": 1679,
+          "lookup_seconds": 2.864,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 34079,
+          "input_tokens": 233759,
+          "output_tokens": 1946,
+          "seconds": 69.87,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24593,
+          "input_tokens": 210065,
+          "output_tokens": 2009,
+          "seconds": 67.02,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 27259,
+          "input_tokens": 213755,
+          "output_tokens": 1643,
+          "seconds": 55.64,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "s-knibbs__dataclasses-jsonschema-64": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 28318,
+          "input_tokens": 375838,
+          "output_tokens": 6100,
+          "seconds": 147.55,
+          "memory_utf8_bytes": 186,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 43222,
+          "input_tokens": 312022,
+          "output_tokens": 4918,
+          "seconds": 120.85,
+          "memory_utf8_bytes": 186,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 43462,
+          "input_tokens": 380358,
+          "output_tokens": 5251,
+          "seconds": 130.58,
+          "memory_utf8_bytes": 186,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 34372,
+          "input_tokens": 408900,
+          "output_tokens": 4953,
+          "seconds": 125.41,
+          "memory_utf8_bytes": 747,
+          "lookup_seconds": 0.406,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31062,
+          "input_tokens": 454870,
+          "output_tokens": 8726,
+          "seconds": 202.14,
+          "memory_utf8_bytes": 1725,
+          "lookup_seconds": 0.79,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 61944,
+          "input_tokens": 664184,
+          "output_tokens": 8641,
+          "seconds": 210.52,
+          "memory_utf8_bytes": 1725,
+          "lookup_seconds": 0.795,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 51265,
+          "input_tokens": 404033,
+          "output_tokens": 6354,
+          "seconds": 155.52,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 28848,
+          "input_tokens": 444336,
+          "output_tokens": 6381,
+          "seconds": 163.28,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 29692,
+          "input_tokens": 489852,
+          "output_tokens": 8471,
+          "seconds": 199.97,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "scikit-build__scikit-build-core-793": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 37822,
+          "input_tokens": 525246,
+          "output_tokens": 5679,
+          "seconds": 141.71,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 53814,
+          "input_tokens": 499638,
+          "output_tokens": 4968,
+          "seconds": 125.25,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 61920,
+          "input_tokens": 859360,
+          "output_tokens": 6478,
+          "seconds": 161.4,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 41213,
+          "input_tokens": 575997,
+          "output_tokens": 5568,
+          "seconds": 140.63,
+          "memory_utf8_bytes": 828,
+          "lookup_seconds": 0.246,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 40868,
+          "input_tokens": 646564,
+          "output_tokens": 5754,
+          "seconds": 151.1,
+          "memory_utf8_bytes": 1905,
+          "lookup_seconds": 0.32,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 60117,
+          "input_tokens": 775509,
+          "output_tokens": 6995,
+          "seconds": 176.13,
+          "memory_utf8_bytes": 1905,
+          "lookup_seconds": 0.32,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 45200,
+          "input_tokens": 784144,
+          "output_tokens": 7244,
+          "seconds": 179.72,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 54154,
+          "input_tokens": 780682,
+          "output_tokens": 7219,
+          "seconds": 182.48,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 44462,
+          "input_tokens": 762670,
+          "output_tokens": 7573,
+          "seconds": 187.0,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "sdv-dev__rdt-875": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 22100,
+          "input_tokens": 335828,
+          "output_tokens": 2630,
+          "seconds": 77.65,
+          "memory_utf8_bytes": 611,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 31656,
+          "input_tokens": 437672,
+          "output_tokens": 3296,
+          "seconds": 95.09,
+          "memory_utf8_bytes": 611,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 38964,
+          "input_tokens": 278452,
+          "output_tokens": 2518,
+          "seconds": 69.77,
+          "memory_utf8_bytes": 611,
+          "lookup_seconds": 0.004,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 42050,
+          "input_tokens": 650690,
+          "output_tokens": 4216,
+          "seconds": 145.18,
+          "memory_utf8_bytes": 899,
+          "lookup_seconds": 0.452,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 22337,
+          "input_tokens": 382145,
+          "output_tokens": 3001,
+          "seconds": 86.6,
+          "memory_utf8_bytes": 1938,
+          "lookup_seconds": 0.854,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 45025,
+          "input_tokens": 427745,
+          "output_tokens": 3667,
+          "seconds": 104.04,
+          "memory_utf8_bytes": 1938,
+          "lookup_seconds": 0.853,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 49903,
+          "input_tokens": 559727,
+          "output_tokens": 3786,
+          "seconds": 122.04,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 26328,
+          "input_tokens": 354392,
+          "output_tokens": 2433,
+          "seconds": 74.73,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 28645,
+          "input_tokens": 522469,
+          "output_tokens": 3296,
+          "seconds": 98.7,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g3"
+        }
+      ]
+    },
+    "systemd__mkosi-3346": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 62710,
+          "input_tokens": 919414,
+          "output_tokens": 9545,
+          "seconds": 251.25,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 43150,
+          "input_tokens": 806030,
+          "output_tokens": 10434,
+          "seconds": 257.8,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 34104,
+          "input_tokens": 514104,
+          "output_tokens": 5749,
+          "seconds": 145.63,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0.002,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 60367,
+          "input_tokens": 973519,
+          "output_tokens": 10507,
+          "seconds": 258.47,
+          "memory_utf8_bytes": 678,
+          "lookup_seconds": 0.524,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 39864,
+          "input_tokens": 712376,
+          "output_tokens": 5726,
+          "seconds": 145.9,
+          "memory_utf8_bytes": 1507,
+          "lookup_seconds": 0.255,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 49081,
+          "input_tokens": 859577,
+          "output_tokens": 9776,
+          "seconds": 242.08,
+          "memory_utf8_bytes": 1507,
+          "lookup_seconds": 0.473,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 48263,
+          "input_tokens": 1135751,
+          "output_tokens": 10087,
+          "seconds": 267.0,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 47817,
+          "input_tokens": 992073,
+          "output_tokens": 8424,
+          "seconds": 217.08,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 44090,
+          "input_tokens": 739258,
+          "output_tokens": 8103,
+          "seconds": 211.03,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    },
+    "vyperlang__vyper-3264": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25794,
+          "input_tokens": 390082,
+          "output_tokens": 3445,
+          "seconds": 96.31,
+          "memory_utf8_bytes": 154,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 25797,
+          "input_tokens": 323013,
+          "output_tokens": 3088,
+          "seconds": 87.07,
+          "memory_utf8_bytes": 154,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 41958,
+          "input_tokens": 290662,
+          "output_tokens": 2740,
+          "seconds": 80.2,
+          "memory_utf8_bytes": 154,
+          "lookup_seconds": 0.003,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 21561,
+          "input_tokens": 276921,
+          "output_tokens": 2336,
+          "seconds": 67.21,
+          "memory_utf8_bytes": 635,
+          "lookup_seconds": 0.432,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 34061,
+          "input_tokens": 374413,
+          "output_tokens": 3126,
+          "seconds": 90.15,
+          "memory_utf8_bytes": 1380,
+          "lookup_seconds": 0.45,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 24215,
+          "input_tokens": 318103,
+          "output_tokens": 3505,
+          "seconds": 104.12,
+          "memory_utf8_bytes": 1380,
+          "lookup_seconds": 0.942,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 35762,
+          "input_tokens": 376754,
+          "output_tokens": 3279,
+          "seconds": 91.97,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 46951,
+          "input_tokens": 390503,
+          "output_tokens": 4056,
+          "seconds": 110.4,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 23621,
+          "input_tokens": 344261,
+          "output_tokens": 2900,
+          "seconds": 82.71,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g1"
+        }
+      ]
+    },
+    "xgcm__xgcm-558": {
+      "frozen": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 55368,
+          "input_tokens": 470216,
+          "output_tokens": 3480,
+          "seconds": 106.0,
+          "memory_utf8_bytes": 134,
+          "lookup_seconds": 0.005,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 36464,
+          "input_tokens": 338160,
+          "output_tokens": 2413,
+          "seconds": 71.94,
+          "memory_utf8_bytes": 134,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 29669,
+          "input_tokens": 429029,
+          "output_tokens": 4111,
+          "seconds": 136.53,
+          "memory_utf8_bytes": 134,
+          "lookup_seconds": 0.006,
+          "routing": {
+            "catalog_domains": 0,
+            "scopes": [
+              "unknown"
+            ],
+            "scope_source": "rules",
+            "classifier": "rules-modules",
+            "vector_records": 0
+          },
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "hindsight": [
+        {
+          "attempt": 1,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 26996,
+          "input_tokens": 318964,
+          "output_tokens": 2927,
+          "seconds": 91.69,
+          "memory_utf8_bytes": 576,
+          "lookup_seconds": 2.109,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 27648,
+          "input_tokens": 383104,
+          "output_tokens": 3234,
+          "seconds": 94.47,
+          "memory_utf8_bytes": 1225,
+          "lookup_seconds": 2.254,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "failed-tests",
+          "passed": false,
+          "passed_any_cost": false,
+          "completed": true,
+          "uncached_input_tokens": 71130,
+          "input_tokens": 310874,
+          "output_tokens": 2358,
+          "seconds": 75.75,
+          "memory_utf8_bytes": 1225,
+          "lookup_seconds": 1.687,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ],
+      "off": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 65754,
+          "input_tokens": 728026,
+          "output_tokens": 7150,
+          "seconds": 201.27,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 2,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 33465,
+          "input_tokens": 622905,
+          "output_tokens": 5186,
+          "seconds": 160.72,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        },
+        {
+          "attempt": 3,
+          "status": "verified",
+          "passed": true,
+          "passed_any_cost": true,
+          "completed": true,
+          "uncached_input_tokens": 56007,
+          "input_tokens": 537671,
+          "output_tokens": 4138,
+          "seconds": 116.46,
+          "memory_utf8_bytes": 0,
+          "lookup_seconds": 0,
+          "routing": null,
+          "source": "runs/vibemembench-t1-2026-11-25-g2"
+        }
+      ]
+    }
+  }
+}

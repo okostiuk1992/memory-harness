@@ -29,6 +29,9 @@ PYTHON = HARNESS / ".venv" / "bin" / "python"
 # The store helper reads this setting too. With it, the arm is the expanded prototype.
 EXPAND_SOURCE_SETTING = "SDEBENCH_EXPAND_SOURCE_BYTES"
 EXPANDED_NAME = "project-memory-expanded"
+# With this setting as well, the arm is the linked prototype.
+LINK_SOURCE_SETTING = "SDEBENCH_LINK_SOURCE"
+LINKED_NAME = "project-memory-linked"
 
 
 def unit_folder(root: Path, unit: str) -> Path:
@@ -48,7 +51,9 @@ class ProjectMemoryProvider(MemoryProvider):
     def __init__(self) -> None:
         self._root: Path | None = None
         # The runner records this name as the memory provider of the run.
-        if os.environ.get(EXPAND_SOURCE_SETTING, "").strip():
+        if os.environ.get(LINK_SOURCE_SETTING, "").strip():
+            self.name = LINKED_NAME
+        elif os.environ.get(EXPAND_SOURCE_SETTING, "").strip():
             self.name = EXPANDED_NAME
 
     def prepare(

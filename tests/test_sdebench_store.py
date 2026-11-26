@@ -10,9 +10,11 @@ from unittest.mock import patch
 from memory_harness.live.infrastructure.frozen_config import frozen_policy
 from memory_harness.sdebench.domain.corpus import (
     RECORD_CHARS,
+    append_source,
     expand_by_source,
     parts,
 )
+from memory_harness.sdebench.domain.linking import linked_document
 from memory_harness.sdebench.infrastructure.settings import record_chars, store_policy
 from memory_harness.shared.paths import REPOSITORY_ROOT
 
@@ -77,6 +79,41 @@ class ExpandTests(unittest.TestCase):
         )
         # The lookup can already exceed a small budget. Expansion then adds nothing.
         self.assertEqual(expand_by_source(delivered, parts_by_source, 1), delivered)
+
+
+DECISION = (
+    "Developer: merge_records keeps duplicate contacts.\n"
+    "Assistant: Key duplicates on the lowercased email and the calendar day. "
+    "Keep the newest record."
+)
+AMENDMENT = (
+    "Developer: Amendment to the merge_records rule. The nightly sync sends stripped records.\n"
+    "Assistant: Keep the duplicate key on the lowercased email and the calendar day. "
+    "On a collision the most filled record wins, not the newest."
+)
+DECOYS = {
+    f"task-1:decoy-{i}": f"Developer: the {topic} module needs a review of its cache."
+    for i, topic in enumerate(("listutils", "iterutils", "urlutils", "strutils"))
+}
+
+
+class LinkTests(unittest.TestCase):
+    def test_a_later_conversation_on_the_same_decision_is_linked(self):
+        texts = {"task-1:chat0": DECISION, "task-1:chat1": AMENDMENT, **DECOYS}
+        self.assertEqual(linked_document("task-1:chat0", texts), "task-1:chat1")
+        self.assertEqual(linked_document("task-1:chat1", texts), "task-1:chat0")
+
+    def test_no_document_is_linked_without_a_clear_lead(self):
+        texts = {"task-1:chat0": DECISION, **DECOYS}
+        self.assertIsNone(linked_document("task-1:chat0", texts))
+        self.assertIsNone(linked_document("task-1:absent", texts))
+        self.assertIsNone(linked_document("task-1:chat0", {"task-1:chat0": DECISION}))
+
+    def test_the_linked_parts_follow_within_the_budget(self):
+        delivered = [("first", "a")]
+        added = append_source(delivered, "b", ["second", "x" * 50, "third"], 20)
+        self.assertEqual(added, [("first", "a"), ("second", "b"), ("third", "b")])
+        self.assertEqual(append_source(added, "b", ["second"], 20), added)
 
 
 class StoreTests(unittest.TestCase):
@@ -194,6 +231,32 @@ class StoreTests(unittest.TestCase):
             expanded["bytes"], sum(len(t.encode()) for t in expanded["records"])
         )
 
+    def test_the_linked_arm_adds_the_amendment_of_the_matched_conversation(self):
+        folder = self.base / "task-1"
+        documents = [
+            {"id": "task-1:chat0", "content": DECISION},
+            {"id": "task-1:chat1", "content": AMENDMENT},
+        ] + [{"id": name, "content": text} for name, text in DECOYS.items()]
+        self.run_helper("ingest", folder, {"documents": documents})
+        query = {"query": "merge_records keeps duplicate contacts after a sync"}
+
+        settings = {"SDEBENCH_EXPAND_SOURCE_BYTES": "8192"}
+        with patch.dict(os.environ, settings):
+            expanded = self.run_helper("recall", folder, query)
+        with patch.dict(os.environ, {**settings, "SDEBENCH_LINK_SOURCE": "1"}):
+            linked = self.run_helper("recall", folder, query)
+
+        first = expanded["sources"][0]
+        self.assertIn(first, {"task-1:chat0", "task-1:chat1"})
+        self.assertEqual(set(expanded["sources"]), {first})
+        self.assertEqual(
+            linked["records"][: len(expanded["records"])], expanded["records"]
+        )
+        self.assertEqual(set(linked["sources"]), {"task-1:chat0", "task-1:chat1"})
+        self.assertEqual(
+            linked["bytes"], sum(len(t.encode()) for t in linked["records"])
+        )
+
     def test_invalid_screen_settings_fail_before_any_store(self):
         folder = self.base / "task-1"
         for name, value in (
@@ -201,6 +264,8 @@ class StoreTests(unittest.TestCase):
             ("SDEBENCH_RECORD_CHARS", "0"),
             ("SDEBENCH_RECALL_BYTES", "many"),
             ("SDEBENCH_EXPAND_SOURCE_BYTES", "0"),
+            ("SDEBENCH_LINK_SOURCE", "yes"),
+            ("SDEBENCH_LINK_SOURCE", "1"),
         ):
             with self.subTest(name=name, value=value):
                 result = subprocess.run(

@@ -89,3 +89,20 @@ def expand_by_source(
                 kept.append((text, source))
                 used += size
     return kept
+
+
+def append_source(
+    delivered: list[tuple[str, str]],
+    source: str,
+    texts: list[str],
+    budget_bytes: int,
+) -> list[tuple[str, str]]:
+    """Add the parts of one more document after the delivered records, within the budget."""
+    kept = list(delivered)
+    used = sum(len(text.encode()) for text, _ in kept)
+    for text in texts:
+        size = len(text.encode())
+        if (text, source) not in kept and used + size <= budget_bytes:
+            kept.append((text, source))
+            used += size
+    return kept

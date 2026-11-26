@@ -4,11 +4,13 @@ from pathlib import Path
 from typing import TypedDict
 
 from memory_harness.sdebench.domain.corpus import (
+    append_source,
     evidence_of,
     expand_by_source,
     parts,
     source_of,
 )
+from memory_harness.sdebench.domain.linking import linked_document
 from memory_harness.sdebench.infrastructure.task_store import (
     CorpusRecord,
     read_source_parts,
@@ -65,23 +67,37 @@ def recall_decision(
     query: str,
     policy: dict[str, str],
     expand_bytes: int | None = None,
+    link: bool = False,
 ) -> RecallResult:
     """Run the first lookup of the target task and name the source of each record.
 
     With `expand_bytes`, the prototype arm also sends the other parts of each delivered
     document, within that many bytes in all. MemConstruct itself has no such step.
+    With `link` as well, the linked prototype arm then adds the document that continues the
+    first delivered document, for example a later conversation that amends the decision.
     """
     found = recall_target(folder, query, policy)
     delivered = [
         (text, source_of(evidence))
         for text, evidence in zip(found["texts"], found["evidences"])
     ]
-    if expand_bytes is not None:
-        delivered = expand_by_source(delivered, read_source_parts(folder), expand_bytes)
+    if expand_bytes is None:
+        return result_of(delivered, found["action"])
 
+    split = read_source_parts(folder)
+    delivered = expand_by_source(delivered, split, expand_bytes)
+    if link and delivered:
+        texts = {source: "\n".join(pieces) for source, pieces in split.items()}
+        linked = linked_document(delivered[0][1], texts)
+        if linked is not None:
+            delivered = append_source(delivered, linked, split[linked], expand_bytes)
+    return result_of(delivered, found["action"])
+
+
+def result_of(delivered: list[tuple[str, str]], action: str) -> RecallResult:
     return {
         "records": [text for text, _ in delivered],
         "sources": [source for _, source in delivered],
-        "action": found["action"],
+        "action": action,
         "bytes": sum(len(text.encode()) for text, _ in delivered),
     }

@@ -19,6 +19,7 @@ from memory_harness.reporting.domain.stage_a_pooling import case_ratio_ci
 
 SAMPLES = 10000
 ARM_ORDER = (
+    "project-memory-linked",
     "project-memory-expanded",
     "project-memory",
     "bm25",
@@ -32,6 +33,8 @@ PAIRS = (
     ("bm25", "project-memory"),
     ("project-memory", "project-memory-expanded"),
     ("bm25", "project-memory-expanded"),
+    ("project-memory-expanded", "project-memory-linked"),
+    ("bm25", "project-memory-linked"),
 )
 HISTORY_SOURCE = "history"
 # The runner names the decision source of each task. Amended conversations are conversations.

@@ -127,7 +127,7 @@ Test whether more memory helps the 2 KB arms:
 - Arms: `project-memory` with `SDEBENCH_INITIAL=three`, and `hindsight-http` with a recall limit of about 8 KB.
 - Tasks: all 61. Attempt 1 only. Run both arms in the same session as one new attempt of the B1 `project-memory` arm.
 - Codex runs: 61 × 3 = 183.
-- Code change: none. `benchmarks/sdebench_store.py` reads `SDEBENCH_INITIAL` and `SDEBENCH_RECALL_BYTES`. Write the settings into the run name.
+- Code change: needed. MemConstruct commit `afffd7e` runs only the frozen configuration, and it removed the three-record first lookup. Harness commit `b72af74` removed `SDEBENCH_INITIAL`. `benchmarks/sdebench_store.py` still reads `SDEBENCH_RECALL_BYTES`. Write the settings into the run name.
 
 ## Order and gates
 
@@ -187,7 +187,7 @@ It uses about 679 Codex runs instead of about 1,485.
 | Step | Contents | Codex runs | Uncached input, estimate | Time, estimate |
 |---|---|---|---|---|
 | T1. VibeMemBench | A1 and A2 in one run: 28 cases, `frozen`, `hindsight`, and `off`, attempts 1 to 3, wider limits | 252 | about 21 million tokens | about 9 hours |
-| T2. sde-bench | B1 with 2 attempts, plus `project-memory` with `SDEBENCH_INITIAL=three` in the session of attempt 1 | 427 | about 9 million tokens | about 7 hours |
+| T2. sde-bench | B1 with 2 attempts | 366 | about 8 million tokens | about 6.5 hours |
 
 T1 runs each attempt with 600 seconds and 200,000 uncached input tokens. The report then scores each run against the official limits too.
 
@@ -200,13 +200,14 @@ T2 runs `vanilla`, `project-memory`, and `bm25` on all 61 tasks with attempts 1 
 
 - The plan asks for at least 3 attempts. The trimmed run starts with 2, and the report states this departure.
 - Run attempt 3 only when an interval of a primary metric still includes zero after attempt 2.
-- `project-memory` with `SDEBENCH_INITIAL=three` runs once, in the same session as attempt 1. Write the setting into the run name.
+- Attempt 2 runs the three arms in the reverse order.
 
 ### What the trimmed run leaves out
 
 - A3, the 26 more cases. Add it first if the T1 intervals stay wide, because more cases give more information than more attempts.
 - B2, Hindsight on sde-bench. Without it, sde-bench compares project memory only with no memory and with BM25. VibeMemBench still compares it with Hindsight.
 - The `hindsight-http` arm of B3 with about 8 KB of recall. It needs the ingestion of B2.
+- The `project-memory` arm of B3 with three records in the first lookup. The current MemConstruct cannot run it, because commit `afffd7e` removed that lookup. On 2026-11-26 the user chose to leave it out instead of restoring the setting. The offline screen 2 of `results/finalist-screens.md` still measures it: the decision reached the agent on 3 more of 61 tasks.
 
 ### Hindsight version
 

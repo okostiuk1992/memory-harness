@@ -10,10 +10,12 @@ this project and exchanges JSON on standard input and output.
 FOLDER holds one task: an empty Git repository in `repo` and the store in `state`.
 The store uses the frozen guarded configuration, like the frozen VibeMemBench arm.
 
-Two settings exist for screens. Each default keeps the frozen behavior.
+Three settings exist for screens and prototypes. Each default keeps the frozen behavior.
 
 - `SDEBENCH_RECORD_CHARS`: the largest record, from 1 to 2,000 characters. Default 2,000.
 - `SDEBENCH_RECALL_BYTES`: the recall budget in bytes. Default: the frozen 2,048 bytes.
+- `SDEBENCH_EXPAND_SOURCE_BYTES`: after the lookup, add the other parts of each delivered
+  document, within this many bytes in all. Default: no expansion.
 """
 
 import argparse
@@ -29,7 +31,11 @@ from memory_harness.sdebench.application.task_corpus import (
     ingest_corpus,
     recall_decision,
 )
-from memory_harness.sdebench.infrastructure.settings import record_chars, store_policy
+from memory_harness.sdebench.infrastructure.settings import (
+    expand_source_bytes,
+    record_chars,
+    store_policy,
+)
 
 
 def is_document_list(documents: object) -> TypeGuard[list[CorpusDocument]]:
@@ -50,6 +56,7 @@ def main() -> None:
     try:
         chars = record_chars()
         policy = store_policy()
+        expand = expand_source_bytes()
     except ValueError as exc:
         parser.error(str(exc))
 
@@ -64,5 +71,5 @@ def main() -> None:
         query = request.get("query")
         if not isinstance(query, str) or not query.strip():
             parser.error("Send a query.")
-        result = recall_decision(args.folder, query, policy)
+        result = recall_decision(args.folder, query, policy, expand)
     json.dump(result, sys.stdout, ensure_ascii=False)

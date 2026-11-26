@@ -26,6 +26,9 @@ HARNESS = Path(
 )
 HELPER = HARNESS / "benchmarks" / "sdebench_store.py"
 PYTHON = HARNESS / ".venv" / "bin" / "python"
+# The store helper reads this setting too. With it, the arm is the expanded prototype.
+EXPAND_SOURCE_SETTING = "SDEBENCH_EXPAND_SOURCE_BYTES"
+EXPANDED_NAME = "project-memory-expanded"
 
 
 def unit_folder(root: Path, unit: str) -> Path:
@@ -44,6 +47,9 @@ class ProjectMemoryProvider(MemoryProvider):
 
     def __init__(self) -> None:
         self._root: Path | None = None
+        # The runner records this name as the memory provider of the run.
+        if os.environ.get(EXPAND_SOURCE_SETTING, "").strip():
+            self.name = EXPANDED_NAME
 
     def prepare(
         self, store_dir: Path, unit_ids: set[str] | None = None, reset: bool = True

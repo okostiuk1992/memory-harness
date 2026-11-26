@@ -18,12 +18,20 @@ from memory_harness.reporting.domain.bootstrap import Trial, per_success_change
 from memory_harness.reporting.domain.stage_a_pooling import case_ratio_ci
 
 SAMPLES = 10000
-ARM_ORDER = ("project-memory", "bm25", "vanilla", "hindsight-http")
+ARM_ORDER = (
+    "project-memory-expanded",
+    "project-memory",
+    "bm25",
+    "vanilla",
+    "hindsight-http",
+)
 # Each pair is (baseline, candidate). The difference is candidate minus baseline.
 PAIRS = (
     ("vanilla", "project-memory"),
     ("vanilla", "bm25"),
     ("bm25", "project-memory"),
+    ("project-memory", "project-memory-expanded"),
+    ("bm25", "project-memory-expanded"),
 )
 HISTORY_SOURCE = "history"
 # The runner names the decision source of each task. Amended conversations are conversations.

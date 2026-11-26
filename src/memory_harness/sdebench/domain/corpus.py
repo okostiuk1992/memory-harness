@@ -64,3 +64,28 @@ def positive_setting(
     if highest is not None and value > highest:
         raise ValueError(f"{name} must be at most {highest}.")
     return value
+
+
+def expand_by_source(
+    delivered: list[tuple[str, str]],
+    parts: dict[str, list[str]],
+    budget_bytes: int,
+) -> list[tuple[str, str]]:
+    """Add the other parts of each delivered document, in document order.
+
+    `delivered` holds (text, source) pairs in the order of the lookup. The delivered records
+    stay first. Then each source adds its other parts while they fit the budget. A part that
+    does not fit is skipped, and a smaller later part can still fit.
+    """
+    kept = list(delivered)
+    used = sum(len(text.encode()) for text, _ in kept)
+    sources = list(dict.fromkeys(source for _, source in delivered))
+    for source in sources:
+        for text in parts.get(source, []):
+            if (text, source) in kept:
+                continue
+            size = len(text.encode())
+            if used + size <= budget_bytes:
+                kept.append((text, source))
+                used += size
+    return kept

@@ -8,7 +8,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from memory_harness.live.infrastructure.frozen_config import frozen_policy
-from memory_harness.sdebench.domain.corpus import RECORD_CHARS, parts
+from memory_harness.sdebench.domain.corpus import (
+    RECORD_CHARS,
+    expand_by_source,
+    parts,
+)
 from memory_harness.sdebench.infrastructure.settings import record_chars, store_policy
 from memory_harness.shared.paths import REPOSITORY_ROOT
 
@@ -35,6 +39,44 @@ class PartsTests(unittest.TestCase):
         chunks = parts("word " * 100 + "y" * 250, limit=200)
         self.assertTrue(all(len(c) <= 200 for c in chunks))
         self.assertEqual("".join(chunks).replace(" ", ""), ("word" * 100) + "y" * 250)
+
+
+class ExpandTests(unittest.TestCase):
+    def test_the_other_parts_follow_in_document_order_within_the_budget(self):
+        parts_by_source = {
+            "chat0": ["first turns", "middle " + "x" * 40, "last rule"],
+            "decoy": ["unrelated"],
+        }
+        delivered = [("first turns", "chat0")]
+        self.assertEqual(
+            expand_by_source(delivered, parts_by_source, 100),
+            [
+                ("first turns", "chat0"),
+                ("middle " + "x" * 40, "chat0"),
+                ("last rule", "chat0"),
+            ],
+        )
+        # The long middle part does not fit, but the short last part still does.
+        self.assertEqual(
+            expand_by_source(delivered, parts_by_source, 25),
+            [("first turns", "chat0"), ("last rule", "chat0")],
+        )
+
+    def test_a_delivered_middle_part_keeps_its_place_and_others_follow(self):
+        parts_by_source = {"chat0": ["a", "b", "c"], "chat1": ["d", "e"]}
+        delivered = [("b", "chat0"), ("e", "chat1")]
+        self.assertEqual(
+            expand_by_source(delivered, parts_by_source, 100),
+            [
+                ("b", "chat0"),
+                ("e", "chat1"),
+                ("a", "chat0"),
+                ("c", "chat0"),
+                ("d", "chat1"),
+            ],
+        )
+        # The lookup can already exceed a small budget. Expansion then adds nothing.
+        self.assertEqual(expand_by_source(delivered, parts_by_source, 1), delivered)
 
 
 class StoreTests(unittest.TestCase):
@@ -127,12 +169,38 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(store_policy(), frozen_policy())
         self.assertEqual(record_chars(), RECORD_CHARS)
 
+    def test_the_expanded_arm_sends_the_rest_of_the_matched_conversation(self):
+        folder = self.base / "task-1"
+        turns = ["Developer: the penalty schedule for overdue invoices " + "x" * 300]
+        turns += [f"Developer: note {i} " + "y" * 300 for i in range(3)]
+        turns.append("Developer: final answer, round down to the cent.")
+        chat = {"id": "task-1:chat0", "content": "\n".join(turns)}
+        decoy = {"id": "task-1:decoy-1", "content": "Developer: the cache retries."}
+        with patch.dict(os.environ, {"SDEBENCH_RECORD_CHARS": "400"}):
+            self.run_helper("ingest", folder, {"documents": [chat, decoy]})
+        query = {"query": "penalty schedule for overdue invoices"}
+
+        frozen = self.run_helper("recall", folder, query)
+        self.assertEqual(frozen["sources"], ["task-1:chat0"])
+        self.assertNotIn("round down", " ".join(frozen["records"]))
+
+        with patch.dict(os.environ, {"SDEBENCH_EXPAND_SOURCE_BYTES": "8192"}):
+            expanded = self.run_helper("recall", folder, query)
+        # The lookup found the first part. The others follow in document order.
+        self.assertEqual(expanded["records"], parts(chat["content"], 400))
+        self.assertEqual(set(expanded["sources"]), {"task-1:chat0"})
+        self.assertIn("round down", " ".join(expanded["records"]))
+        self.assertEqual(
+            expanded["bytes"], sum(len(t.encode()) for t in expanded["records"])
+        )
+
     def test_invalid_screen_settings_fail_before_any_store(self):
         folder = self.base / "task-1"
         for name, value in (
             ("SDEBENCH_RECORD_CHARS", "2001"),
             ("SDEBENCH_RECORD_CHARS", "0"),
             ("SDEBENCH_RECALL_BYTES", "many"),
+            ("SDEBENCH_EXPAND_SOURCE_BYTES", "0"),
         ):
             with self.subTest(name=name, value=value):
                 result = subprocess.run(

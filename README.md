@@ -165,6 +165,15 @@ uv run amb run --dataset sdebench --split boltons --mode coding --memory project
 
 `SDE_CODEX_SUBSCRIPTION=1` copies `~/.codex/auth.json` into each agent container. A ChatGPT login cannot use `gpt-5.4-mini`, the runner default. `amb run` checks for a Gemini key in every mode, but coding mode does not call Gemini. Set `SDE_TASK_FILTER` to a comma-separated list such as `=boltons-budget,=boltons-budget-history` to run a subset.
 
+To compare repeated runs, put the attempt in each run name, for example `t2-a1-vanilla`. Then pool the runs from this repository:
+
+```sh
+.venv/bin/python benchmarks/sdebench_summary.py runs/t2-summary.json \
+  --runs runs/sdebench/t2/sdebench --glob 't2-a*'
+```
+
+The summary gives corrections per task, solved tasks, uncached input, and seconds for each arm. It shows all tasks, the Git-history tasks, and the conversation tasks. The intervals resample tasks with all their attempts. A run that failed before grading is listed as an error, and the summary is marked partial.
+
 To screen retrieval without an agent, run `benchmarks/sdebench_retrieval.py` from the runner checkout. Each `--arm NAME=CHARS:BYTES` sets the record size and the recall budget.
 
 ```sh

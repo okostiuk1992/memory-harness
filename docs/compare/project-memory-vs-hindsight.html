@@ -228,7 +228,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
       <p><b>What sde-bench says.</b> Every arm solved every attempt, so corrections separate the arms. Against no memory, project memory removed 0.44 corrections per task (−0.61 to −0.30) and used 27.9% less uncached input per solved task. BM25 removed 0.70 corrections per task (−0.85 to −0.55).</p>
       <p>BM25 led only on past conversations. There, project memory needed 0.49 more corrections per task. On Git-history decisions the two arms tied, and project memory used 34% less input. Project memory ranked the right conversation first, but its 2 KB lookup sent only the first part of it. An offline screen that sends the rest of the same conversation, up to 8 KB, delivered the whole decision on 26 of 33 conversation tasks, against 11 now.</p>
     </div>
-    <p style="font-size:0.9rem;color:var(--muted)">Hindsight did not run on sde-bench in this repeat. The full report, with the intervals and the provenance, is <code>results/t1-t2-2026-11-26.md</code>. The sections below keep the results of 23 and 24 November.</p>
+    <p style="font-size:0.9rem;color:var(--muted)">Hindsight used 520,878 tokens of its extraction model for the 28 VibeMemBench cases, at $1.05, apart from the Codex tokens above. Only the first attempt of each case extracted, because the attempts shared one bank. Hindsight did not run on sde-bench in this repeat. The full report, with the intervals and the provenance, is <code>results/t1-t2-2026-11-26.md</code>. The sections below keep the results of 23 and 24 November.</p>
   </section>
 
   <section aria-labelledby="bench">

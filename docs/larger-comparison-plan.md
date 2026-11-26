@@ -219,7 +219,7 @@ T2 runs `vanilla`, `project-memory`, and `bm25` on all 61 tasks with attempts 1 
 - Give the API key only to the Hindsight process. Start the harness without `OPENAI_API_KEY`, so that Codex uses the ChatGPT sign-in as in the earlier runs.
 - On 2026-11-25, Hindsight 1.3.0 started on an empty database and applied its migrations. It still serves the `memories` and `memories/recall` routes that the harness calls.
 - That check did not run retain or recall, because the llama.cpp build was missing. Run one retain and one recall before T1.
-- The `hindsight` arm retains the history in each attempt, so each attempt pays for its extraction.
+- The `hindsight` arm retains the history in each attempt. All attempts of a case share one bank, so Hindsight extracts only in attempt 1. T1 confirmed this.
 - Run the 28 cases in the five Phase 7 batches of `runs/vmb/batches`. Run `bashtage__arch-752` and `mpmath__mpmath-881` alone, because their gold checks fail under parallel load.
 
 ### Set up the fixtures again
@@ -261,4 +261,5 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - MemConstruct changed during attempt 2 of T2. The report names the commit and explains why it does not change the first lookup.
 - The BM25 gap on conversations comes from the first lookup. It delivers only the first 2,000-character record of the matched conversation.
 - An offline screen sent the other records of the same conversation, up to 8,192 bytes. It delivered the whole decision on 26 of 33 conversation tasks, against 11 for the current lookup.
+- Hindsight used 520,878 tokens of `gpt-6.2-sol` for T1, at $1.05, by the OpenAI usage page. The retain responses count 354,858 of them. The rest is mostly background consolidation, which new runs record.
 - Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a live run of the same-conversation delivery.

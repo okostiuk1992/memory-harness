@@ -130,7 +130,9 @@ Codex leaves test files unchanged so the verifier can apply its independent test
 The verifier runs with Docker networking disabled. It scores the published reference patch before either solver attempt.
 Read `comparison.json` for per-case test results, memory latency, and uncached input per verified success.
 The report calculates uncached input per verified success when every attempt in the arm reports usage.
-Codex token totals exclude Hindsight's extraction model. The report records its retain usage separately.
+Codex token totals exclude Hindsight's extraction model. Each Hindsight row records the usage of its retain.
+All attempts of a case share one Hindsight bank, so only the first attempt extracts facts.
+After the last attempt of a case, the run waits for the background operations of the bank. Then `hindsight_usage` records every chat-model call of the bank, consolidation included.
 One trial per task measures the smoke suite only.
 
 ### External sde-bench comparison

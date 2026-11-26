@@ -355,6 +355,109 @@ class VibeMemBenchTests(unittest.TestCase):
         self.assertEqual(recall[1]["query"], "Task")
         self.assertEqual(recall[1]["query_timestamp"], "2024-02-01T00:00:00+00:00")
 
+    def test_hindsight_usage_adds_every_bucket_and_operation(self):
+        stats = {
+            "bank_id": "vmb-x-0",
+            "retention_days": 1,
+            "buckets": [
+                {
+                    "time": "2026-11-25T00:00:00Z",
+                    "statuses": {"success": 3},
+                    "total": 3,
+                    "tokens": {
+                        "input": 300,
+                        "output": 30,
+                        "cached": 100,
+                        "thoughts": 7,
+                        "total": 330,
+                    },
+                    "series": {
+                        "retain": {"calls": 1, "tokens": 120},
+                        "consolidation": {"calls": 2, "tokens": 210},
+                    },
+                },
+                {
+                    "time": "2026-11-26T00:00:00Z",
+                    "statuses": {"success": 1},
+                    "total": 1,
+                    # A server before reasoning usage omits thoughts.
+                    "tokens": {"input": 50, "output": 5, "cached": 0, "total": 55},
+                    "series": {"consolidation": {"calls": 1, "tokens": 55}},
+                },
+            ],
+        }
+        usage = hindsight.usage_from_stats(stats)
+        self.assertEqual(
+            (usage["calls"], usage["input_tokens"], usage["cached_tokens"]),
+            (4, 350, 100),
+        )
+        self.assertEqual((usage["output_tokens"], usage["thoughts_tokens"]), (35, 7))
+        self.assertEqual(usage["total_tokens"], 385)
+        self.assertEqual(
+            usage["operations"],
+            {
+                "retain": {"calls": 1, "total_tokens": 120},
+                "consolidation": {"calls": 3, "total_tokens": 265},
+            },
+        )
+        self.assertEqual(usage["retention_days"], 1)
+
+        stats["buckets"][1]["tokens"]["input"] = "50"
+        with self.assertRaisesRegex(ValueError, "invalid input token count"):
+            hindsight.usage_from_stats(stats)
+        with self.assertRaisesRegex(ValueError, "without buckets"):
+            hindsight.usage_from_stats({"bank_id": "vmb-x-0"})
+
+    def test_hindsight_usage_waits_for_background_operations(self):
+        open_counts = iter([1, 0, 0, 0])
+        stats = {
+            "buckets": [
+                {
+                    "total": 1,
+                    "tokens": {"input": 9, "output": 1, "cached": 0, "total": 10},
+                }
+            ]
+        }
+
+        def answer(url):
+            if "/operations?" in url:
+                return {"total": next(open_counts)}
+            return stats
+
+        slept = []
+        with patch.object(hindsight, "json_request", side_effect=answer) as request:
+            usage = hindsight.hindsight_bank_usage(
+                "http://localhost:8888", "vmb-x 0", clock=lambda: 0, sleep=slept.append
+            )
+
+        self.assertEqual(usage["total_tokens"], 10)
+        self.assertEqual(
+            slept, [hindsight.OPERATIONS_POLL_SECONDS, hindsight.TRACE_FLUSH_SECONDS]
+        )
+        urls = [call.args[0] for call in request.call_args_list]
+        self.assertEqual(
+            urls[0],
+            "http://localhost:8888/v1/default/banks/vmb-x%200/operations?status=pending&limit=1",
+        )
+        self.assertEqual(
+            urls[-1],
+            "http://localhost:8888/v1/default/banks/vmb-x%200/llm-requests/stats"
+            "?period=30d&call_type=llm&split_by=operation",
+        )
+
+    def test_hindsight_usage_reports_operations_that_do_not_finish(self):
+        times = iter([0, hindsight.OPERATIONS_WAIT_SECONDS])
+        with (
+            patch.object(hindsight, "json_request", return_value={"total": 1}),
+            self.assertRaisesRegex(RuntimeError, "still had open operations"),
+        ):
+            hindsight.hindsight_bank_usage(
+                "http://localhost:8888",
+                "vmb-x-0",
+                clock=lambda: next(times),
+                sleep=lambda _: None,
+            )
+
     def test_token_cost_includes_failed_attempts(self):
         results = [
             {

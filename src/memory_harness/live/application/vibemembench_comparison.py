@@ -32,7 +32,10 @@ from memory_harness.live.infrastructure.frozen_config import (
     frozen_policy,
     read_frozen_config,
 )
-from memory_harness.live.infrastructure.hindsight import hindsight_recall
+from memory_harness.live.infrastructure.hindsight import (
+    hindsight_bank_usage,
+    hindsight_recall,
+)
 from memory_harness.shared.files import read_json, replace_json
 from memory_harness.live.infrastructure.learned_recall import learned_recall
 from memory_harness.live.infrastructure.solver import solve
@@ -122,6 +125,8 @@ def run_vibemembench_comparison(
         # Runs before this field used the user's CODEX_HOME and global instructions.
         "solver_home": "isolated",
         "gold": {},
+        # The model usage of each Hindsight bank, by case. Earlier runs did not record it.
+        "hindsight_usage": {},
         "results": [],
     }
 
@@ -138,6 +143,25 @@ def run_vibemembench_comparison(
         with report_lock:
             report["results"].append(row)
             write_report()
+
+    def hindsight_bank(index: int) -> str:
+        # All attempts of a case share one bank, so only the first attempt extracts.
+        return f"vmb-{report['id']}-{index}"
+
+    def record_hindsight_usage(name: str, index: int) -> None:
+        """Record the model usage of the case's bank. A failure is recorded, not hidden."""
+        try:
+            usage: dict[str, Any] = dict(
+                hindsight_bank_usage(endpoint, hindsight_bank(index))
+            )
+        except ARM_FAILURES as exc:
+            usage = {"error": str(exc)}
+        with report_lock:
+            report["hindsight_usage"][name] = usage
+            write_report()
+        progress(
+            f"{name} hindsight usage: {usage.get('total_tokens', usage.get('error'))}"
+        )
 
     def run_case(index: int, pin: dict[str, Any]) -> None:
         name = pin["instance_id"]
@@ -197,6 +221,9 @@ def run_vibemembench_comparison(
             add_row(row)
             progress(f"{name} {attempt_label(arm, attempt)}: {row['status']}")
 
+        if "hindsight" in arms and gold["status"] == "verified":
+            record_hindsight_usage(name, index)
+
     def run_arm(
         row: dict[str, Any],
         arm: str,
@@ -217,7 +244,7 @@ def run_vibemembench_comparison(
         elif arm == "off":
             memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
         else:
-            bank = f"vmb-{report['id']}-{index}"
+            bank = hindsight_bank(index)
             timestamp = datetime.fromisoformat(spec["created_at"] + "+00:00")
             memory = hindsight_recall(
                 endpoint, bank, history, query, timestamp.isoformat()

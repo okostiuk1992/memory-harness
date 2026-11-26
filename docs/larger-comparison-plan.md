@@ -265,4 +265,7 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - The BM25 gap on conversations comes from the first lookup. It delivers only the first 2,000-character record of the matched conversation.
 - An offline screen sent the other records of the same conversation, up to 8,192 bytes. It delivered the whole decision on 26 of 33 conversation tasks, against 11 for the current lookup.
 - Hindsight used 520,878 tokens of `gpt-6.2-sol` for T1, at $1.05, by the OpenAI usage page. The retain responses count 354,858 of them. The rest is mostly background consolidation, which new runs record.
-- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a live run of the same-conversation delivery.
+- E1 ran the same-conversation delivery live on 26 November 2026, as a harness prototype. `results/e1-2026-11-26.md` gives the report.
+- In E1, the delivery removed 0.364 corrections per task on conversation tasks (−0.530 to −0.197), and it used 38.8% less input there. Git-history tasks did not change.
+- After E1, the remaining gap to BM25 is in the 4 amended-conversation tasks. The amendment is a separate document that the lookup does not deliver.
+- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a link between a decision and its amendment.

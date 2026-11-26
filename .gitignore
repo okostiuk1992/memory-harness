@@ -69,3 +69,6 @@ results/paper/**
 !results/t1-summary-official.json
 !results/t1-summary-wide.json
 !results/t2-summary.json
+!results/e1-2026-11-26.md
+!results/e1-summary.json
+!results/e1-t2-summary.json

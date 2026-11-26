@@ -11,7 +11,7 @@ cost change leaves out the cases where either arm timed out in any attempt.
 import random
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, TypedDict
+from typing import Any, TypedDict, TypeVar
 
 from memory_harness.live.domain.vibemembench import (
     BUDGET,
@@ -41,6 +41,8 @@ RULE = (
 )
 
 Attempts = dict[tuple[str, str], list[dict[str, Any]]]
+# One attempt row of any benchmark summary.
+Row = TypeVar("Row")
 
 
 class StageARun(TypedDict):
@@ -177,9 +179,9 @@ def trials(results: Attempts, arm: str, cases: Sequence[str]) -> list[Trial]:
 
 
 def case_ratio_ci(
-    groups: Sequence[Sequence[dict[str, Any]]],
-    numerator: Callable[[dict[str, Any]], float],
-    denominator: Callable[[dict[str, Any]], float],
+    groups: Sequence[Sequence[Row]],
+    numerator: Callable[[Row], float],
+    denominator: Callable[[Row], float],
     rng: random.Random,
     digits: int = 1,
 ) -> list[float] | None:

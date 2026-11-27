@@ -181,3 +181,36 @@ Decision: on 2026-11-24 the user ranked accuracy above the cost bound and approv
 - The tag `frozen/guarded-2026-11-21` stays. Reports that name it used `learned`.
 - The `frozen`, `frozen-catalog`, and `frozen-notes` arms of VibeMemBench and the sde-bench helper read the frozen settings, so they now use `empty`. Do not pool a new attempt of these arms with attempts that name the earlier tag.
 - The `learned-keywords` arm keeps `learned`, because Phase 10 pools it with the Phase 9 attempts.
+
+## Refreeze: the source delivery and the amendment link
+
+Question: should the frozen finalist deliver the whole matched document and the document that amends it?
+
+E1 and E2 tested two harness prototypes on all 61 sde-bench tasks, with 2 attempts per arm. `results/e1-2026-11-26.md` and `results/e2-2026-11-26.md` give the reports.
+
+| Arm | Corrections per task | Uncached input per task | Source |
+|---|---:|---:|---|
+| One lookup, 2,048 bytes | 0.320 | 18,983 | E1 |
+| Whole matched document, 8,192 bytes | 0.131 | 11,602 | E2 |
+| Whole document and linked amendment | 0.049 | 10,633 | E2 |
+| BM25, ten records | 0.066 | 21,052 | T2 |
+
+- The linked arm needed 0.082 fewer corrections per task than the expanded arm (−0.164 to −0.016). It needed fewer on 5 tasks and more on none.
+- Against BM25, the linked arm needed the same corrections on 60 of 61 tasks and used 49.5% less uncached input per solved task.
+
+MemConstruct `3f00440` makes the two steps a product feature. A record can name a source document and its part. A lookup that delivers a part also delivers the other active parts, in part order. Then it adds the source that the first source links to with BM25, when the best score is at least 1.5 times the next score. A delivery with sources holds at most 8,192 serialized bytes. Records without a source keep the 2,048-byte delivery.
+
+Checks of `3f00440`:
+
+- A replay of all 61 sde-bench tasks through `benchmarks/sdebench_store.py` delivers the same sources as the E2 linked arm. It delivers the same 63 whole decision documents. On `boltons-listmerge-001`, it sends 465 fewer bytes, because the product counts serialized bytes.
+- `make live-deliveries` delivers the same records in all four suites as before the change. Only the latency and the source hash differ.
+- `make screen-built` gives the same report as before the change.
+- `make eval-retrieval` gives the same deliveries as before the change.
+- MemConstruct `make test` passes 268 tests. The harness `make test` passes 101 tests.
+
+Decision: on 2026-11-27 the user approved the source delivery and the link for the frozen configuration.
+
+- `src/mem_construct/frozen-config.json` in MemConstruct `61f3fe2` records the date 2026-11-27, the code commit `3f00440`, and the tag `frozen/guarded-sources-2026-11-27`. The settings do not change. A new `source_delivery` section holds the budget and the link margin.
+- The sde-bench ingest names the corpus document of each record as its source. Harness commit `2ad44b0` removes the expanded and linked prototype arms. Commit `06655b6` keeps them.
+- The tag `frozen/guarded-2026-11-24` stays. T1, T2, E1, and E2 used it. Do not pool a new attempt of the `project-memory` arm with those attempts.
+- A live sde-bench run of the frozen configuration has not run yet. It must confirm the prototype result.

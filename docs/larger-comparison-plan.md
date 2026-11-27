@@ -271,4 +271,5 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - E2 ran a link between a decision and its amendment live on 26 November 2026, as a harness prototype. `results/e2-2026-11-26.md` gives the report.
 - In E2, the link removed 0.082 corrections per task against the E1 delivery (−0.164 to −0.016). It needed no correction on the 6 amended tasks.
 - With the link, the corrections match BM25 on 60 of 61 tasks, with 49.5% less input per solved task. The 3 remaining corrections also occur with BM25.
-- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a MemConstruct feature for the whole conversation and the link.
+- On 27 November 2026, MemConstruct `3f00440` made the whole conversation and the link a product feature. The freeze `frozen/guarded-sources-2026-11-27` records it. `results/finalist-screens.md` gives the checks.
+- Next decisions: a live sde-bench run of the new freeze against memory-off, A3 for the VibeMemBench question, and B2 for Hindsight on sde-bench.

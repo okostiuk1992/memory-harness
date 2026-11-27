@@ -52,9 +52,9 @@ def ingest_corpus(
         for document in documents
     }
     records: list[CorpusRecord] = [
-        {"text": text, "evidence": evidence_of(source)}
+        {"text": text, "evidence": evidence_of(source), "source": source, "part": part}
         for source, texts in split.items()
-        for text in texts
+        for part, text in enumerate(texts)
     ]
     stored = store_verified_records(folder, records, policy)
     save_source_parts(folder, split)
@@ -71,8 +71,9 @@ def recall_decision(
 ) -> RecallResult:
     """Run the first lookup of the target task and name the source of each record.
 
-    With `expand_bytes`, the prototype arm also sends the other parts of each delivered
-    document, within that many bytes in all. MemConstruct itself has no such step.
+    MemConstruct `3f00440` and later delivers the other parts of each matched document and
+    the linked amendment itself. With `expand_bytes`, the prototype arm of E1 adds the
+    same parts to the lookup of an earlier MemConstruct, within that many bytes in all.
     With `link` as well, the linked prototype arm then adds the document that continues the
     first delivered document, for example a later conversation that amends the decision.
     """

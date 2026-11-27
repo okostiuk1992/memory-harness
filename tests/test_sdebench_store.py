@@ -217,16 +217,16 @@ class StoreTests(unittest.TestCase):
             self.run_helper("ingest", folder, {"documents": [chat, decoy]})
         query = {"query": "penalty schedule for overdue invoices"}
 
+        # MemConstruct delivers the other parts of the matched source, in document order.
         frozen = self.run_helper("recall", folder, query)
-        self.assertEqual(frozen["sources"], ["task-1:chat0"])
-        self.assertNotIn("round down", " ".join(frozen["records"]))
+        self.assertEqual(frozen["records"], parts(chat["content"], 400))
+        self.assertEqual(set(frozen["sources"]), {"task-1:chat0"})
+        self.assertIn("round down", " ".join(frozen["records"]))
 
+        # The prototype arm adds nothing to the delivery of MemConstruct.
         with patch.dict(os.environ, {"SDEBENCH_EXPAND_SOURCE_BYTES": "8192"}):
             expanded = self.run_helper("recall", folder, query)
-        # The lookup found the first part. The others follow in document order.
-        self.assertEqual(expanded["records"], parts(chat["content"], 400))
-        self.assertEqual(set(expanded["sources"]), {"task-1:chat0"})
-        self.assertIn("round down", " ".join(expanded["records"]))
+        self.assertEqual(expanded["records"], frozen["records"])
         self.assertEqual(
             expanded["bytes"], sum(len(t.encode()) for t in expanded["records"])
         )
@@ -240,19 +240,16 @@ class StoreTests(unittest.TestCase):
         self.run_helper("ingest", folder, {"documents": documents})
         query = {"query": "merge_records keeps duplicate contacts after a sync"}
 
-        settings = {"SDEBENCH_EXPAND_SOURCE_BYTES": "8192"}
-        with patch.dict(os.environ, settings):
-            expanded = self.run_helper("recall", folder, query)
-        with patch.dict(os.environ, {**settings, "SDEBENCH_LINK_SOURCE": "1"}):
-            linked = self.run_helper("recall", folder, query)
+        # MemConstruct links the matched conversation with its amendment.
+        frozen = self.run_helper("recall", folder, query)
+        self.assertIn(frozen["sources"][0], {"task-1:chat0", "task-1:chat1"})
+        self.assertEqual(set(frozen["sources"]), {"task-1:chat0", "task-1:chat1"})
 
-        first = expanded["sources"][0]
-        self.assertIn(first, {"task-1:chat0", "task-1:chat1"})
-        self.assertEqual(set(expanded["sources"]), {first})
-        self.assertEqual(
-            linked["records"][: len(expanded["records"])], expanded["records"]
-        )
-        self.assertEqual(set(linked["sources"]), {"task-1:chat0", "task-1:chat1"})
+        # The prototype arm adds nothing to the delivery of MemConstruct.
+        settings = {"SDEBENCH_EXPAND_SOURCE_BYTES": "8192", "SDEBENCH_LINK_SOURCE": "1"}
+        with patch.dict(os.environ, settings):
+            linked = self.run_helper("recall", folder, query)
+        self.assertEqual(linked["records"], frozen["records"])
         self.assertEqual(
             linked["bytes"], sum(len(t.encode()) for t in linked["records"])
         )

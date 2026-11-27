@@ -23,6 +23,8 @@ PARTS_FILE = "parts.json"
 class CorpusRecord(TypedDict):
     text: str
     evidence: str
+    source: str
+    part: int
 
 
 class TargetRecall(TypedDict):
@@ -46,7 +48,11 @@ def reset_task(folder: Path) -> None:
 def store_verified_records(
     folder: Path, records: list[CorpusRecord], policy: dict[str, str]
 ) -> int:
-    """Store each record as a verified fact of the corpus task. Return the count."""
+    """Store each record as a verified fact of the corpus task. Return the count.
+
+    Each record names its corpus document as its source, so a lookup that finds one part of
+    a document delivers the other parts too.
+    """
     repo, state = task_paths(folder)
     count = 0
     with environment(policy):
@@ -55,7 +61,12 @@ def store_verified_records(
             store.start(CORPUS_TASK, "sde-bench task corpus")
             for record in records:
                 memory = store.submit(
-                    CORPUS_TASK, record["text"], record["evidence"], kind=KIND
+                    CORPUS_TASK,
+                    record["text"],
+                    record["evidence"],
+                    kind=KIND,
+                    source=record["source"],
+                    part=record["part"],
                 )
                 store.edit(memory["id"], "verify", record["evidence"])
                 count += 1

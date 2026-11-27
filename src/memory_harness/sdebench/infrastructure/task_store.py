@@ -1,7 +1,6 @@
 """Keep the store of one SDE-bench task: an empty Git repository and a MemConstruct store.
 
-FOLDER holds one task: the repository in `repo`, the store in `state`, and the parts of
-each corpus document in `parts.json`.
+FOLDER holds one task: the repository in `repo` and the store in `state`.
 """
 
 import shutil
@@ -14,10 +13,6 @@ from mem_construct.memory.application.store import Store
 
 from memory_harness.sdebench.domain.corpus import CORPUS_TASK, KIND, TARGET_TASK
 from memory_harness.shared.environment import environment
-from memory_harness.shared.files import read_json, write_json
-
-# The records of each corpus document, in document order. The expanded arm reads it.
-PARTS_FILE = "parts.json"
 
 
 class CorpusRecord(TypedDict):
@@ -95,21 +90,3 @@ def recall_target(folder: Path, query: str, policy: dict[str, str]) -> TargetRec
         "evidences": evidences,
         "action": result["action"],
     }
-
-
-def save_source_parts(folder: Path, parts: dict[str, list[str]]) -> None:
-    write_json(folder / PARTS_FILE, parts)
-
-
-def read_source_parts(folder: Path) -> dict[str, list[str]]:
-    """Read the parts of each corpus document. The ingest of this harness wrote them."""
-    parts = read_json(folder / PARTS_FILE)
-    valid = isinstance(parts, dict) and all(
-        isinstance(texts, list) and all(isinstance(t, str) for t in texts)
-        for texts in parts.values()
-    )
-    if not valid:
-        raise ValueError(
-            f"{folder / PARTS_FILE} does not map documents to their parts."
-        )
-    return parts

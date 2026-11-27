@@ -27,7 +27,7 @@ def summarize_sdebench_runs(
     if not paths:
         raise ValueError("No sde-bench result files match.")
     runs = [read_sdebench_run(path) for path in paths]
-    results, sources = collect(runs)
+    results, sources, retries = collect(runs)
     return summarize_attempts(
         results,
         sources,
@@ -36,6 +36,7 @@ def summarize_sdebench_runs(
         seed,
         arms,
         pairs,
+        retries,
     )
 
 

@@ -82,21 +82,41 @@ class SdeRun(TypedDict):
     arm: str
     attempt: int
     model: str
+    # True: the run repeats attempts that failed before grading in another run.
+    retry: bool
     rows: list[SdeRow]
 
 
 Attempts = dict[tuple[str, str], list[SdeAttempt]]
 
 
+class SdeRetry(TypedDict):
+    """A failed attempt that a retry run replaced. The summary keeps the failure."""
+
+    task: str
+    arm: str
+    attempt: int
+    error: str | None
+    failed_source: str
+    retry_source: str
+
+
 def failed(attempt: SdeAttempt) -> bool:
     return attempt["corrections"] is None
 
 
-def collect(runs: Sequence[SdeRun]) -> tuple[Attempts, dict[str, str]]:
-    """Return the attempts by (task, arm), and the decision source of each task."""
+def collect(
+    runs: Sequence[SdeRun],
+) -> tuple[Attempts, dict[str, str], list[SdeRetry]]:
+    """Return the attempts by (task, arm), the decision source of each task, and the retries.
+
+    A retry run can replace only an attempt that failed before grading.
+    """
     results: Attempts = {}
     sources: dict[str, str] = {}
-    for run in runs:
+    retries: list[SdeRetry] = []
+    ordered = [r for r in runs if not r["retry"]] + [r for r in runs if r["retry"]]
+    for run in ordered:
         for row in run["rows"]:
             task = row["task"]
             known = sources.setdefault(task, row["decision_source"])
@@ -107,15 +127,35 @@ def collect(runs: Sequence[SdeRun]) -> tuple[Attempts, dict[str, str]]:
                 )
 
             attempts = results.setdefault((task, run["arm"]), [])
-            if any(a["attempt"] == run["attempt"] for a in attempts):
+            same = [a for a in attempts if a["attempt"] == run["attempt"]]
+            if not run["retry"]:
+                if same:
+                    raise ValueError(
+                        f"Two runs report {run['arm']} attempt {run['attempt']} on {task}."
+                    )
+                attempts.append(row["attempt"])
+                continue
+
+            if not same or not failed(same[0]):
                 raise ValueError(
-                    f"Two runs report {run['arm']} attempt {run['attempt']} on {task}."
+                    f"{run['source']} retries {run['arm']} attempt {run['attempt']} on "
+                    f"{task}, but no run reports that attempt as failed."
                 )
-            attempts.append(row["attempt"])
+            retries.append(
+                {
+                    "task": task,
+                    "arm": run["arm"],
+                    "attempt": run["attempt"],
+                    "error": same[0]["error"],
+                    "failed_source": same[0]["source"],
+                    "retry_source": row["attempt"]["source"],
+                }
+            )
+            attempts[attempts.index(same[0])] = row["attempt"]
 
     for attempts in results.values():
         attempts.sort(key=lambda a: a["attempt"])
-    return results, sources
+    return results, sources, retries
 
 
 def graded_tasks(
@@ -309,6 +349,7 @@ def summarize_attempts(
     seed: int,
     arms: Sequence[str] | None,
     pairs: Sequence[tuple[str, str]] | None,
+    retries: Sequence[SdeRetry] = (),
 ) -> dict[str, Any]:
     """Return the summary of the collected attempts, with seeded intervals."""
     rng = random.Random(seed)
@@ -348,6 +389,8 @@ def summarize_attempts(
         "arm_tasks": {arm: len(v) for arm, v in ran.items()},
         "partial": bool(errors) or any(len(v) != len(common) for v in ran.values()),
         "errors": errors,
+        # Failed attempts that a retry run replaced. Earlier summaries have no retries.
+        "retried": list(retries),
         "summary": {
             name: {arm: arm_summary(results, arm, tasks, rng) for arm in present}
             for name, tasks in groups.items()

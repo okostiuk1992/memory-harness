@@ -2,7 +2,8 @@
 
 The runner writes one result file for each run: <runs>/<run name>/coding/<split>.json.
 Each run holds one arm and one attempt, and its name gives the attempt, such as
-t2-a1-vanilla. This script joins the runs by task, arm, and attempt.
+t2-a1-vanilla. A run name that ends with -retry repeats attempts that failed before
+grading, and the summary lists each replaced failure. This script joins the runs by task, arm, and attempt.
 
 The summary describes each arm and each pair of arms for all tasks, for the Git-history
 tasks, and for the conversation tasks. The intervals resample tasks and keep all attempts
@@ -49,6 +50,11 @@ def main() -> None:
         f"{len(summary['common_tasks'])} common tasks, arms {', '.join(summary['arms'])}, "
         f"{len(summary['errors'])} errors.{partial} Wrote {args.output}."
     )
+    for retry in summary["retried"]:
+        print(
+            f"Retried {retry['arm']} attempt {retry['attempt']} on {retry['task']}: "
+            f"{retry['retry_source']} replaces {retry['failed_source']}."
+        )
     for arm, values in summary["summary"][ALL_TASKS].items():
         if "corrections_per_task" in values:
             print(

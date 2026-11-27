@@ -153,6 +153,46 @@ class SdebenchSummaryTest(unittest.TestCase):
         (pair,) = summary["pairs"]["all"]
         self.assertEqual((pair["tasks"], pair["left_out_tasks"]), (1, ["c1"]))
 
+    def test_a_retry_run_replaces_only_a_failed_attempt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            first = write_run(
+                folder,
+                "t2-a1-project-memory",
+                "project-memory",
+                [task_row("h1", 0), task_row("c1", None, solved=False)],
+            )
+            retry = write_run(
+                folder,
+                "t2-a1-project-memory-retry",
+                "project-memory",
+                [task_row("c1", 1)],
+            )
+            # The retry run comes first in the list, and the summary still pools it last.
+            summary = summarize_sdebench_runs([retry, first])
+
+            self.assertFalse(summary["partial"])
+            self.assertEqual(summary["errors"], [])
+            (retried,) = summary["retried"]
+            self.assertEqual(
+                (retried["task"], retried["arm"], retried["attempt"]),
+                ("c1", "project-memory", 1),
+            )
+            self.assertIn("no such image", retried["error"])
+            self.assertIn("-retry", retried["retry_source"])
+            (attempt,) = summary["tasks"]["c1"]["project-memory"]
+            self.assertEqual(attempt["corrections"], 1)
+
+            graded = write_run(folder, "t2-a1-vanilla", "vanilla", [task_row("h1", 0)])
+            again = write_run(
+                folder, "t2-a1-vanilla-retry", "vanilla", [task_row("h1", 2)]
+            )
+            with self.assertRaisesRegex(ValueError, "no run reports that attempt"):
+                summarize_sdebench_runs([graded, again])
+            alone = write_run(folder, "t2-a2-bm25-retry", "bm25", [task_row("h1", 0)])
+            with self.assertRaisesRegex(ValueError, "no run reports that attempt"):
+                summarize_sdebench_runs([alone])
+
     def test_refuses_runs_that_disagree(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

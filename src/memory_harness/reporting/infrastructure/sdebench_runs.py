@@ -15,6 +15,9 @@ from memory_harness.shared.paths import display_path
 
 # A run name holds its attempt number, for example t2-a1-vanilla.
 ATTEMPT_PATTERN = re.compile(r"(?:^|-)a([1-9][0-9]*)(?:-|$)")
+# A run name that ends with this suffix repeats failed attempts, for example
+# c2-a2-project-memory-retry.
+RETRY_SUFFIX = "-retry"
 RESULT_GLOB = "coding/*.json"
 
 
@@ -102,6 +105,7 @@ def read_sdebench_run(path: Path) -> SdeRun:
         "arm": arm,
         "attempt": attempt,
         "model": str(data.get("answer_llm")),
+        "retry": name.endswith(RETRY_SUFFIX),
         "rows": [read_attempt(path, row, attempt) for row in rows],
     }
 

@@ -268,4 +268,7 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - E1 ran the same-conversation delivery live on 26 November 2026, as a harness prototype. `results/e1-2026-11-26.md` gives the report.
 - In E1, the delivery removed 0.364 corrections per task on conversation tasks (−0.530 to −0.197), and it used 38.8% less input there. Git-history tasks did not change.
 - After E1, the remaining gap to BM25 is in the 4 amended-conversation tasks. The amendment is a separate document that the lookup does not deliver.
-- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a link between a decision and its amendment.
+- E2 ran a link between a decision and its amendment live on 26 November 2026, as a harness prototype. `results/e2-2026-11-26.md` gives the report.
+- In E2, the link removed 0.082 corrections per task against the E1 delivery (−0.164 to −0.016). It needed no correction on the 6 amended tasks.
+- With the link, the corrections match BM25 on 60 of 61 tasks, with 49.5% less input per solved task. The 3 remaining corrections also occur with BM25.
+- Next decisions: A3 for the VibeMemBench question, B2 for Hindsight on sde-bench, and a MemConstruct feature for the whole conversation and the link.

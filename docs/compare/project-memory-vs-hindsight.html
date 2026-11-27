@@ -252,6 +252,28 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
   </section>
 
+  <section aria-labelledby="link">
+    <span class="eyebrow">Prototype · sde-bench · 26 Nov 2026</span>
+    <h2 id="link">Link a decision with its amendment</h2>
+    <p>On 4 amended tasks, a second conversation changes the rule, and the whole-conversation prototype did not deliver it. So a second prototype adds one step. It ranks the other documents of the task, with the delivered conversation as the query. It adds the best one only when it scores at least 1.5 times the next one. Offline, this step changed the delivery of the 6 amended tasks and of no other task. We ran it against the whole-conversation arm in one session: 61 tasks, 2 attempts, 244 runs.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>sde-bench arm, 122 attempts each</th><th>Corrections per task</th><th>Git history, 28 tasks</th><th>Conversation, 33 tasks</th><th>Uncached input per task</th></tr></thead>
+        <tbody>
+          <tr><td>No memory, 26 Nov repeat</td><td class="n">0.762</td><td class="n">0.375</td><td class="n">1.091</td><td class="n">26,132</td></tr>
+          <tr><td>Project memory</td><td class="n">0.320</td><td class="n">0.071</td><td class="n">0.530</td><td class="n">18,983</td></tr>
+          <tr><td>Project memory, whole conversation</td><td class="n">0.131</td><td class="n">0.089</td><td class="n">0.167</td><td class="n">11,602</td></tr>
+          <tr class="hl"><td>Project memory, whole conversation and link</td><td class="n">0.049</td><td class="n">0.071</td><td class="n">0.030</td><td class="n">10,633</td></tr>
+          <tr><td>BM25, 26 Nov repeat</td><td class="n">0.066</td><td class="n">0.107</td><td class="n">0.030</td><td class="n">21,052</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What the link says.</b> It removed 0.082 corrections per task against the whole-conversation arm (−0.164 to −0.016). It needed fewer corrections on 5 tasks and more on none. The 6 amended tasks needed no correction in both attempts. Against BM25, the corrections match on 60 of 61 tasks, and the link arm used 49.5% less uncached input per solved task.</p>
+      <p>The 3 tasks that still need a correction need one with BM25 too, so the delivery does not cause them. Both steps are harness prototypes. A MemConstruct feature needs a new freeze and a live run. The full report is <code>results/e2-2026-11-26.md</code>.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="bench">
     <span class="eyebrow">Benchmark · 23 Nov 2026</span>
     <h2 id="bench">Same tasks, same model, same memory budget</h2>
@@ -471,7 +493,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <h3>Next</h3>
     <ul class="plain">
       <li><b>Hindsight on all of sde-bench.</b> The repeat of 26 November ran all 61 tasks without Hindsight. Hindsight on all tasks needs a cheaper extraction model or a larger budget.</li>
-      <li><b>Link a decision with its amendment.</b> The whole-conversation prototype closed most of the conversation gap. The amended tasks need the second conversation too. A MemConstruct feature then needs a new freeze and a live run.</li>
+      <li><b>Make the two prototype steps a MemConstruct feature.</b> Together, the whole conversation and the link reach the corrections of BM25 with half its input. The feature then needs a new freeze and a live run.</li>
       <li><b>platform-admin replay.</b> Merged pull requests rebuilt as tasks, memory on and off, with the reviewed catalog and the vector fallback in use.</li>
     </ul>
   </section>
@@ -479,6 +501,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
   <footer>
     <span>Repeat of 25 and 26 Nov: <code>runs/vibemembench-t1-2026-11-25-*</code> and <code>runs/sdebench/t2</code>, pooled with <code>benchmarks/stage_a_summary.py</code> and <code>benchmarks/sdebench_summary.py</code>: all attempts, intervals that resample tasks, 10,000 samples, seed 0.</span>
     <span>Prototype of 26 Nov: <code>runs/sdebench/e1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the BM25 and no-memory runs of the repeat.</span>
+    <span>Link prototype of 26 Nov: <code>runs/sdebench/e2</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the project memory runs of E1 and the BM25 and no-memory runs of the repeat.</span>
     <span>Run of 23 Nov: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
     <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
     <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>

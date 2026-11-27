@@ -297,6 +297,27 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
   </section>
 
+  <section aria-labelledby="gatetest">
+    <span class="eyebrow">Gate test · sde-bench · 27 Nov 2026</span>
+    <h2 id="gatetest">What the gate stops</h2>
+    <p>Until now, every benchmark stored only correct records, so the gate had nothing to block. For this test, each task store also gets a real wrong note: the summary that a memory-off agent wrote after a wrong fix, just before the runner corrected it. The gated arm keeps the note a candidate, as MemConstruct does. The ungated arm verifies it, which simulates a memory without the gate.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Measure</th><th>Gated</th><th>Ungated</th></tr></thead>
+        <tbody>
+          <tr><td>Wrong note delivered, replay of 46 tasks with a note</td><td class="n">0</td><td class="n">3</td></tr>
+          <tr><td>Delivery the same as plain MemConstruct, 61 tasks</td><td class="n">61</td><td class="n">—</td></tr>
+          <tr class="hl"><td>Attempts with a correction, the 3 tasks × 5 attempts</td><td class="n">5 of 15</td><td class="n">15 of 15</td></tr>
+          <tr><td>Uncached input per task, the 3 tasks</td><td class="n">15,363</td><td class="n">20,197</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What the gate test says.</b> The ranking is the first protection: without the gate, it kept 43 of 46 wrong notes out of the delivery. The gate stops the rest. Each of the 3 notes that got through ranked first, replaced the decision, and cost a correction in every ungated attempt. The gate removed 0.667 corrections per task on those tasks (−1.000 to −0.200), and it changed no delivery on the other tasks.</p>
+      <p>The 3 tasks come from the replay, so this is the harm of a note that gets through, not a benchmark rate. The ungated arm is a simulation, because MemConstruct has no setting that turns the gate off. The full report is <code>results/g1-2026-11-27.md</code>.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="bench">
     <span class="eyebrow">Benchmark · 23 Nov 2026</span>
     <h2 id="bench">Same tasks, same model, same memory budget</h2>
@@ -508,7 +529,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <h2 id="limits">What this run does not show</h2>
     <ul class="plain">
       <li><b>Small samples, one attempt per task.</b> 28 public Python tasks from VibeMemBench and a 6-task sde-bench pilot. Codex output varies between identical sessions, so a small gap can change on a repeat.</li>
-      <li><b>Our gate and our catalog were not tested.</b> The benchmark loads its pull request history as records that are already active, and its repositories have no domain catalog. Our arm used no domain labels and delivered no vector record. It tested ranked keyword recall and the learned policy.</li>
+      <li><b>Our gate and our catalog were not tested.</b> The benchmark loads its pull request history as records that are already active, and its repositories have no domain catalog. Our arm used no domain labels and delivered no vector record. It tested ranked keyword recall and the learned policy. The <a href="#gatetest">gate test of 27 November</a> later tested the gate on sde-bench, with no catalog.</li>
       <li><b>Hindsight ran through one recall only.</b> Version 1.2.3, the latest release, used one recall with a 768-token limit. The benchmark did not use its coding-agent plugin, reflect or pages. Extraction used <code>gpt-6.2-sol</code> through the OpenAI API, and its cost is not in the solver numbers above.</li>
       <li><b>Not your repository.</b> These are public projects with four pull requests of history each. A replay of real platform-admin tasks is the result that matters for the team.</li>
       <li><b>Conversational benchmarks do not apply.</b> LongMemEval, LoCoMo, PersonaMem, LifeBench and BEAM test memory of chat histories and time reasoning. Project memory does not read transcripts, so a score there would not measure its job.</li>
@@ -527,6 +548,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <span>Link prototype of 26 Nov: <code>runs/sdebench/e2</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the project memory runs of E1 and the BM25 and no-memory runs of the repeat.</span>
     <span>Confirmation of 27 Nov: <code>runs/sdebench/c1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the link prototype runs of E2 and the BM25 runs of the repeat. Its memory budget is 8,192 bytes for a whole source document, plus one linked document.</span>
     <span>BM25 session of 27 Nov: <code>runs/sdebench/c2</code>, pooled with <code>benchmarks/sdebench_summary.py</code>. One MemConstruct attempt failed with a Codex service error, and a retry of that task replaced it.</span>
+    <span>Gate test of 27 Nov: <code>runs/sdebench/g1</code>, pooled with <code>benchmarks/sdebench_summary.py</code>. The wrong notes are in <code>results/gate-notes-2026-11-27.json</code>, and the replay is in <code>results/gate-replay-2026-11-27.json</code>.</span>
     <span>Run of 23 Nov: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
     <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
     <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>

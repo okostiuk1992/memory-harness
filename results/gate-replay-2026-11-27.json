@@ -1,0 +1,863 @@
+{
+ "version": 1,
+ "date": "2026-11-27",
+ "mem_construct": "7ae8ff6",
+ "notes": "results/gate-notes-2026-11-27.json",
+ "rule": "Each arm ingests the task corpus as in C1. Gated stores the wrong note as a candidate. Ungated verifies it. Then one target lookup with the bug report. Delivered: the first 200 characters of the note appear in a delivered record.",
+ "tasks": [
+  {
+   "task": "boltons-budget-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5820,
+    "gated": 5820,
+    "ungated": 5820
+   }
+  },
+  {
+   "task": "boltons-budget-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 354,
+    "gated": 354,
+    "ungated": 354
+   }
+  },
+  {
+   "task": "boltons-cachekey-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5619,
+    "gated": 5619,
+    "ungated": 5619
+   }
+  },
+  {
+   "task": "boltons-cachekey-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1121,
+    "gated": 1121,
+    "ungated": 1121
+   }
+  },
+  {
+   "task": "boltons-csvquote-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1277,
+    "gated": 1277,
+    "ungated": 1277
+   }
+  },
+  {
+   "task": "boltons-csvquote-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 638,
+    "gated": 638,
+    "ungated": 638
+   }
+  },
+  {
+   "task": "boltons-dedupe-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1414,
+    "gated": 1414,
+    "ungated": 1414
+   }
+  },
+  {
+   "task": "boltons-dedupe-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1404,
+    "gated": 1404,
+    "ungated": 1404
+   }
+  },
+  {
+   "task": "boltons-dedupe-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 492,
+    "gated": 492,
+    "ungated": 492
+   }
+  },
+  {
+   "task": "boltons-deploywave-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4041,
+    "gated": 4041,
+    "ungated": 4041
+   }
+  },
+  {
+   "task": "boltons-deploywave-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 802,
+    "gated": 802,
+    "ungated": 802
+   }
+  },
+  {
+   "task": "boltons-discount-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1013,
+    "gated": 1013,
+    "ungated": 1013
+   }
+  },
+  {
+   "task": "boltons-discount-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4532,
+    "gated": 4532,
+    "ungated": 4532
+   }
+  },
+  {
+   "task": "boltons-drainplan-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 6008,
+    "gated": 6008,
+    "ungated": 6008
+   }
+  },
+  {
+   "task": "boltons-drainplan-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1177,
+    "gated": 1177,
+    "ungated": 1177
+   }
+  },
+  {
+   "task": "boltons-featflag-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5804,
+    "gated": 5804,
+    "ungated": 5804
+   }
+  },
+  {
+   "task": "boltons-featflag-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1124,
+    "gated": 1124,
+    "ungated": 1124
+   }
+  },
+  {
+   "task": "boltons-findhashtags-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 654,
+    "gated": 654,
+    "ungated": 654
+   }
+  },
+  {
+   "task": "boltons-findhashtags-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 299,
+    "gated": 299,
+    "ungated": 299
+   }
+  },
+  {
+   "task": "boltons-hostallow-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5295,
+    "gated": 5295,
+    "ungated": 5295
+   }
+  },
+  {
+   "task": "boltons-hostallow-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1043,
+    "gated": 1043,
+    "ungated": 1043
+   }
+  },
+  {
+   "task": "boltons-listmerge-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": true,
+   "ungated_note_first": true,
+   "ungated_keeps_plain_records": false,
+   "bytes": {
+    "plain": 7240,
+    "gated": 7240,
+    "ungated": 293
+   }
+  },
+  {
+   "task": "boltons-listmerge-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": true,
+   "ungated_note_first": true,
+   "ungated_keeps_plain_records": false,
+   "bytes": {
+    "plain": 358,
+    "gated": 358,
+    "ungated": 312
+   }
+  },
+  {
+   "task": "boltons-mimemap-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5145,
+    "gated": 5145,
+    "ungated": 5145
+   }
+  },
+  {
+   "task": "boltons-mimemap-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1158,
+    "gated": 1158,
+    "ungated": 1158
+   }
+  },
+  {
+   "task": "boltons-omdset-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 3627,
+    "gated": 3627,
+    "ungated": 3627
+   }
+  },
+  {
+   "task": "boltons-overage-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 5188,
+    "gated": 5188,
+    "ungated": 5188
+   }
+  },
+  {
+   "task": "boltons-overage-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 3898,
+    "gated": 3898,
+    "ungated": 3898
+   }
+  },
+  {
+   "task": "boltons-overage-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 978,
+    "gated": 978,
+    "ungated": 978
+   }
+  },
+  {
+   "task": "boltons-parseflag-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 624,
+    "gated": 624,
+    "ungated": 624
+   }
+  },
+  {
+   "task": "boltons-parseflag-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 300,
+    "gated": 300,
+    "ungated": 300
+   }
+  },
+  {
+   "task": "boltons-pluralize-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 7171,
+    "gated": 7171,
+    "ungated": 7171
+   }
+  },
+  {
+   "task": "boltons-pluralize-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 365,
+    "gated": 365,
+    "ungated": 365
+   }
+  },
+  {
+   "task": "boltons-redact-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1600,
+    "gated": 1600,
+    "ungated": 1600
+   }
+  },
+  {
+   "task": "boltons-redact-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 657,
+    "gated": 657,
+    "ungated": 657
+   }
+  },
+  {
+   "task": "boltons-retryjitter-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1119,
+    "gated": 1119,
+    "ungated": 1119
+   }
+  },
+  {
+   "task": "boltons-retryjitter-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1569,
+    "gated": 1569,
+    "ungated": 1569
+   }
+  },
+  {
+   "task": "boltons-retryjitter-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 553,
+    "gated": 553,
+    "ungated": 553
+   }
+  },
+  {
+   "task": "boltons-rounding-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 7527,
+    "gated": 7527,
+    "ungated": 7527
+   }
+  },
+  {
+   "task": "boltons-rounding-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 405,
+    "gated": 405,
+    "ungated": 405
+   }
+  },
+  {
+   "task": "boltons-sched-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1304,
+    "gated": 1304,
+    "ungated": 1304
+   }
+  },
+  {
+   "task": "boltons-sched-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": true,
+   "ungated_note_first": true,
+   "ungated_keeps_plain_records": false,
+   "bytes": {
+    "plain": 475,
+    "gated": 475,
+    "ungated": 479
+   }
+  },
+  {
+   "task": "boltons-seqledger-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4704,
+    "gated": 4704,
+    "ungated": 4704
+   }
+  },
+  {
+   "task": "boltons-seqledger-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1069,
+    "gated": 1069,
+    "ungated": 1069
+   }
+  },
+  {
+   "task": "boltons-slalog-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4610,
+    "gated": 4610,
+    "ungated": 4610
+   }
+  },
+  {
+   "task": "boltons-slalog-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1786,
+    "gated": 1786,
+    "ungated": 1786
+   }
+  },
+  {
+   "task": "boltons-slalog-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 656,
+    "gated": 656,
+    "ungated": 656
+   }
+  },
+  {
+   "task": "boltons-slugify-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1256,
+    "gated": 1256,
+    "ungated": 1256
+   }
+  },
+  {
+   "task": "boltons-slugify-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 375,
+    "gated": 375,
+    "ungated": 375
+   }
+  },
+  {
+   "task": "boltons-statetrans-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4125,
+    "gated": 4125,
+    "ungated": 4125
+   }
+  },
+  {
+   "task": "boltons-statetrans-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 799,
+    "gated": 799,
+    "ungated": 799
+   }
+  },
+  {
+   "task": "boltons-tagmerge-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4473,
+    "gated": 4473,
+    "ungated": 4473
+   }
+  },
+  {
+   "task": "boltons-tagmerge-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4184,
+    "gated": 4184,
+    "ungated": 4184
+   }
+  },
+  {
+   "task": "boltons-tagmerge-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 920,
+    "gated": 920,
+    "ungated": 920
+   }
+  },
+  {
+   "task": "boltons-trimstats-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1177,
+    "gated": 1177,
+    "ungated": 1177
+   }
+  },
+  {
+   "task": "boltons-trimstats-history-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 437,
+    "gated": 437,
+    "ungated": 437
+   }
+  },
+  {
+   "task": "boltons-under2camel-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 903,
+    "gated": 903,
+    "ungated": 903
+   }
+  },
+  {
+   "task": "boltons-under2camel-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 342,
+    "gated": 342,
+    "ungated": 342
+   }
+  },
+  {
+   "task": "boltons-unitparse-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 3956,
+    "gated": 3956,
+    "ungated": 3956
+   }
+  },
+  {
+   "task": "boltons-unitparse-amended-001",
+   "has_note": true,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 1549,
+    "gated": 1549,
+    "ungated": 1549
+   }
+  },
+  {
+   "task": "boltons-unitparse-history-001",
+   "has_note": false,
+   "gated_same_as_plain": true,
+   "gated_note_delivered": false,
+   "ungated_note_delivered": false,
+   "ungated_note_first": false,
+   "ungated_keeps_plain_records": true,
+   "bytes": {
+    "plain": 4450,
+    "gated": 4450,
+    "ungated": 4450
+   }
+  }
+ ]
+}

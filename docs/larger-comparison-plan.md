@@ -277,4 +277,7 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - A replay showed that the new freeze delivers the same VibeMemBench records as the old freeze on all 28 cases. So A3 needs no rerun for this change.
 - C2 ran the new freeze against BM25 in one session on 27 November 2026. `results/c2-2026-11-27.md` gives the report.
 - In C2, MemConstruct needed 0.041 corrections per task against 0.066 for BM25, with 29.6% less input per solved task. The C1 figure of 42% against the T2 BM25 runs was too high.
-- Next decisions: a test of the verification gate, the platform-admin replay, and B2 for Hindsight on sde-bench.
+- G1 tested the verification gate on 27 November 2026 with real wrong notes from memory-off runs. `results/g1-2026-11-27.md` gives the report.
+- In a replay without the gate, 3 of 46 wrong notes reached the agent. With the gate, none did, and the deliveries did not change.
+- On those 3 tasks, ungated attempts needed a correction 15 times in 15. Gated attempts needed one 5 times in 15.
+- Next decisions: the platform-admin replay, and B2 for Hindsight on sde-bench.

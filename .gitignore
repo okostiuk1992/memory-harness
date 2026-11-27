@@ -81,3 +81,6 @@ results/paper/**
 !results/c2-2026-11-27.md
 !results/c2-summary.json
 !results/gate-notes-2026-11-27.json
+!results/gate-replay-2026-11-27.json
+!results/g1-2026-11-27.md
+!results/g1-summary.json

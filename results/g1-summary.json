@@ -1,0 +1,778 @@
+{
+  "version": 1,
+  "sources": [
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-sched-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-listmerge-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-listmerge-history-001/coding/boltons.json",
+    "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-sched-history-001/coding/boltons.json"
+  ],
+  "models": [
+    "codex:gpt-6.2-sol"
+  ],
+  "rule": "Solved: the final tests pass within the runner's correction limit. Corrections: the runner's intervention count. Uncached input: input tokens minus cache-read tokens.",
+  "samples": 10000,
+  "seed": 0,
+  "arms": [
+    "project-memory-ungated",
+    "project-memory-gated"
+  ],
+  "attempts": {
+    "project-memory-ungated": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "project-memory-gated": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "common_tasks": [
+    "boltons-listmerge-001",
+    "boltons-listmerge-history-001",
+    "boltons-sched-history-001"
+  ],
+  "arm_tasks": {
+    "project-memory-ungated": 3,
+    "project-memory-gated": 3
+  },
+  "partial": false,
+  "errors": [],
+  "retried": [],
+  "summary": {
+    "all": {
+      "project-memory-ungated": {
+        "tasks": 3,
+        "attempts": 15,
+        "errors": 0,
+        "graded_tasks": 3,
+        "solved": 15,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 1.0,
+        "corrections_per_task_ci95": [
+          1.0,
+          1.0
+        ],
+        "uncached_input_per_task": 20197.3,
+        "uncached_input_per_task_ci95": [
+          17859.2,
+          21875.6
+        ],
+        "uncached_input_per_solved": 20197.3,
+        "uncached_input_per_solved_ci95": [
+          17859.2,
+          21875.6
+        ],
+        "seconds_per_task": 40.9,
+        "seconds_per_task_ci95": [
+          40.2,
+          41.8
+        ]
+      },
+      "project-memory-gated": {
+        "tasks": 3,
+        "attempts": 15,
+        "errors": 0,
+        "graded_tasks": 3,
+        "solved": 15,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.333,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.8
+        ],
+        "uncached_input_per_task": 15362.5,
+        "uncached_input_per_task_ci95": [
+          9194.8,
+          23328.6
+        ],
+        "uncached_input_per_solved": 15362.5,
+        "uncached_input_per_solved_ci95": [
+          9194.8,
+          23328.6
+        ],
+        "seconds_per_task": 36.2,
+        "seconds_per_task_ci95": [
+          30.4,
+          45.1
+        ]
+      }
+    },
+    "conversation": {
+      "project-memory-ungated": {
+        "tasks": 1,
+        "attempts": 5,
+        "errors": 0,
+        "graded_tasks": 1,
+        "solved": 5,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 1.0,
+        "corrections_per_task_ci95": [
+          1.0,
+          1.0
+        ],
+        "uncached_input_per_task": 20857.2,
+        "uncached_input_per_task_ci95": [
+          20857.2,
+          20857.2
+        ],
+        "uncached_input_per_solved": 20857.2,
+        "uncached_input_per_solved_ci95": [
+          20857.2,
+          20857.2
+        ],
+        "seconds_per_task": 40.7,
+        "seconds_per_task_ci95": [
+          40.7,
+          40.7
+        ]
+      },
+      "project-memory-gated": {
+        "tasks": 1,
+        "attempts": 5,
+        "errors": 0,
+        "graded_tasks": 1,
+        "solved": 5,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.2,
+        "corrections_per_task_ci95": [
+          0.2,
+          0.2
+        ],
+        "uncached_input_per_task": 13564.2,
+        "uncached_input_per_task_ci95": [
+          13564.2,
+          13564.2
+        ],
+        "uncached_input_per_solved": 13564.2,
+        "uncached_input_per_solved_ci95": [
+          13564.2,
+          13564.2
+        ],
+        "seconds_per_task": 33.1,
+        "seconds_per_task_ci95": [
+          33.1,
+          33.1
+        ]
+      }
+    },
+    "history": {
+      "project-memory-ungated": {
+        "tasks": 2,
+        "attempts": 10,
+        "errors": 0,
+        "graded_tasks": 2,
+        "solved": 10,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 1.0,
+        "corrections_per_task_ci95": [
+          1.0,
+          1.0
+        ],
+        "uncached_input_per_task": 19867.4,
+        "uncached_input_per_task_ci95": [
+          17859.2,
+          21875.6
+        ],
+        "uncached_input_per_solved": 19867.4,
+        "uncached_input_per_solved_ci95": [
+          17859.2,
+          21875.6
+        ],
+        "seconds_per_task": 41.0,
+        "seconds_per_task_ci95": [
+          40.2,
+          41.8
+        ]
+      },
+      "project-memory-gated": {
+        "tasks": 2,
+        "attempts": 10,
+        "errors": 0,
+        "graded_tasks": 2,
+        "solved": 10,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.4,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.8
+        ],
+        "uncached_input_per_task": 16261.7,
+        "uncached_input_per_task_ci95": [
+          9194.8,
+          23328.6
+        ],
+        "uncached_input_per_solved": 16261.7,
+        "uncached_input_per_solved_ci95": [
+          9194.8,
+          23328.6
+        ],
+        "seconds_per_task": 37.7,
+        "seconds_per_task_ci95": [
+          30.4,
+          45.1
+        ]
+      }
+    }
+  },
+  "pairs": {
+    "all": [
+      {
+        "baseline": "project-memory-ungated",
+        "candidate": "project-memory-gated",
+        "tasks": 3,
+        "left_out_tasks": [],
+        "attempts": [
+          15,
+          15
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 3,
+        "more_corrections": 0,
+        "corrections_per_task": {
+          "difference": -0.667,
+          "ci95": [
+            -1.0,
+            -0.2
+          ],
+          "ci_excludes_zero": true
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -4834.8,
+          "ci95": [
+            -8664.4,
+            1453.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.2394,
+          "ci95": [
+            -0.4852,
+            0.0664
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    ],
+    "conversation": [
+      {
+        "baseline": "project-memory-ungated",
+        "candidate": "project-memory-gated",
+        "tasks": 1,
+        "left_out_tasks": [],
+        "attempts": [
+          5,
+          5
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 1,
+        "more_corrections": 0,
+        "corrections_per_task": {
+          "difference": -0.8,
+          "ci95": [
+            -0.8,
+            -0.8
+          ],
+          "ci_excludes_zero": true
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -7293.0,
+          "ci95": [
+            -7293.0,
+            -7293.0
+          ],
+          "ci_excludes_zero": true
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.3497,
+          "ci95": [
+            -0.3497,
+            -0.3497
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    ],
+    "history": [
+      {
+        "baseline": "project-memory-ungated",
+        "candidate": "project-memory-gated",
+        "tasks": 2,
+        "left_out_tasks": [],
+        "attempts": [
+          10,
+          10
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 2,
+        "more_corrections": 0,
+        "corrections_per_task": {
+          "difference": -0.6,
+          "ci95": [
+            -1.0,
+            -0.2
+          ],
+          "ci_excludes_zero": true
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -3605.7,
+          "ci95": [
+            -8664.4,
+            1453.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.1815,
+          "ci95": [
+            -0.4852,
+            0.0664
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    ]
+  },
+  "tasks": {
+    "boltons-listmerge-001": {
+      "decision_source": "conversation",
+      "project-memory-ungated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 22465,
+          "output_tokens": 1537,
+          "seconds": 45.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 23887,
+          "output_tokens": 1500,
+          "seconds": 38.1,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 10733,
+          "output_tokens": 1484,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 29462,
+          "output_tokens": 1443,
+          "seconds": 37.1,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 17739,
+          "output_tokens": 1597,
+          "seconds": 43.0,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-listmerge-001/coding/boltons.json"
+        }
+      ],
+      "project-memory-gated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 31202,
+          "output_tokens": 2322,
+          "seconds": 56.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11797,
+          "output_tokens": 708,
+          "seconds": 27.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6609,
+          "output_tokens": 685,
+          "seconds": 28.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11451,
+          "output_tokens": 733,
+          "seconds": 27.8,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-listmerge-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6762,
+          "output_tokens": 648,
+          "seconds": 24.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-listmerge-001/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-listmerge-history-001": {
+      "decision_source": "history",
+      "project-memory-ungated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 18134,
+          "output_tokens": 1697,
+          "seconds": 44.4,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 20525,
+          "output_tokens": 1427,
+          "seconds": 39.4,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 17430,
+          "output_tokens": 1590,
+          "seconds": 36.0,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 15645,
+          "output_tokens": 1460,
+          "seconds": 39.8,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 17562,
+          "output_tokens": 1625,
+          "seconds": 41.5,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-listmerge-history-001/coding/boltons.json"
+        }
+      ],
+      "project-memory-gated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7876,
+          "output_tokens": 674,
+          "seconds": 25.3,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10019,
+          "output_tokens": 518,
+          "seconds": 20.3,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11354,
+          "output_tokens": 842,
+          "seconds": 31.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10350,
+          "output_tokens": 828,
+          "seconds": 31.0,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-listmerge-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6375,
+          "output_tokens": 1218,
+          "seconds": 43.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-listmerge-history-001/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-sched-history-001": {
+      "decision_source": "history",
+      "project-memory-ungated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 13966,
+          "output_tokens": 1738,
+          "seconds": 43.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-ungated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 22433,
+          "output_tokens": 1740,
+          "seconds": 44.4,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-ungated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 16698,
+          "output_tokens": 1608,
+          "seconds": 41.2,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-ungated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 24122,
+          "output_tokens": 1571,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-ungated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 32159,
+          "output_tokens": 1568,
+          "seconds": 39.9,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-ungated-sched-history-001/coding/boltons.json"
+        }
+      ],
+      "project-memory-gated": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 24334,
+          "output_tokens": 1667,
+          "seconds": 44.6,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a1-project-memory-gated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 25786,
+          "output_tokens": 1762,
+          "seconds": 49.4,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a2-project-memory-gated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 27841,
+          "output_tokens": 1845,
+          "seconds": 48.2,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a3-project-memory-gated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 4,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9658,
+          "output_tokens": 728,
+          "seconds": 28.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a4-project-memory-gated-sched-history-001/coding/boltons.json"
+        },
+        {
+          "attempt": 5,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 29024,
+          "output_tokens": 2215,
+          "seconds": 54.7,
+          "error": null,
+          "source": "runs/sdebench/g1/sdebench/g1-a5-project-memory-gated-sched-history-001/coding/boltons.json"
+        }
+      ]
+    }
+  }
+}

@@ -274,4 +274,7 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - On 27 November 2026, MemConstruct `3f00440` made the whole conversation and the link a product feature. The freeze `frozen/guarded-sources-2026-11-27` records it. `results/finalist-screens.md` gives the checks.
 - C1 ran the new freeze live against memory-off on 27 November 2026. `results/c1-2026-11-27.md` gives the report.
 - In C1, MemConstruct needed 0.041 corrections per task against 0.820 for memory-off, with 52.8% less input per solved task. It needed no correction on the 33 conversation tasks.
-- Next decisions: A3 for the VibeMemBench question, and B2 for Hindsight on sde-bench.
+- A replay showed that the new freeze delivers the same VibeMemBench records as the old freeze on all 28 cases. So A3 needs no rerun for this change.
+- C2 ran the new freeze against BM25 in one session on 27 November 2026. `results/c2-2026-11-27.md` gives the report.
+- In C2, MemConstruct needed 0.041 corrections per task against 0.066 for BM25, with 29.6% less input per solved task. The C1 figure of 42% against the T2 BM25 runs was too high.
+- Next decisions: a test of the verification gate, the platform-admin replay, and B2 for Hindsight on sde-bench.

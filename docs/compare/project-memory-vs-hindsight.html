@@ -286,12 +286,14 @@ code { font-family: var(--mono); font-size: 0.9em; }
           <tr class="hl"><td>MemConstruct, frozen 27 Nov</td><td class="n">0.041</td><td class="n">0.089</td><td class="n">0.000</td><td class="n">12,205</td></tr>
           <tr><td>Link prototype, 26 Nov</td><td class="n">0.049</td><td class="n">0.071</td><td class="n">0.030</td><td class="n">10,633</td></tr>
           <tr><td>BM25, 26 Nov repeat</td><td class="n">0.066</td><td class="n">0.107</td><td class="n">0.030</td><td class="n">21,052</td></tr>
+          <tr><td>MemConstruct, frozen 27 Nov, BM25 session</td><td class="n">0.041</td><td class="n">0.071</td><td class="n">0.015</td><td class="n">12,739</td></tr>
+          <tr><td>BM25, 27 Nov, same session</td><td class="n">0.066</td><td class="n">0.107</td><td class="n">0.030</td><td class="n">18,099</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout">
       <p><b>What the confirmation says.</b> The product gives the prototype result. Against no memory, it removed 0.779 corrections per task (−0.943 to −0.631), with fewer corrections on 44 tasks and more on none. It used 52.8% less uncached input per solved task. No conversation task needed a correction.</p>
-      <p>Against the BM25 runs of 26 November, it used 42.0% less uncached input per solved task. The 2 Git history tasks that need a correction in every attempt need one with no memory too. The full report is <code>results/c1-2026-11-27.md</code>.</p>
+      <p>Then we ran it against BM25 in one session. Both arms needed few corrections: 0.041 per task for MemConstruct and 0.066 for BM25. MemConstruct needed fewer on 3 tasks and more on none, but that interval reaches zero. It used 29.6% less uncached input per solved task (−37.0% to −21.0%). Against the BM25 runs of 26 November, the saving looked like 42%, because BM25 used more input in that session. The reports are <code>results/c1-2026-11-27.md</code> and <code>results/c2-2026-11-27.md</code>.</p>
     </div>
   </section>
 
@@ -524,6 +526,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <span>Prototype of 26 Nov: <code>runs/sdebench/e1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the BM25 and no-memory runs of the repeat.</span>
     <span>Link prototype of 26 Nov: <code>runs/sdebench/e2</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the project memory runs of E1 and the BM25 and no-memory runs of the repeat.</span>
     <span>Confirmation of 27 Nov: <code>runs/sdebench/c1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the link prototype runs of E2 and the BM25 runs of the repeat. Its memory budget is 8,192 bytes for a whole source document, plus one linked document.</span>
+    <span>BM25 session of 27 Nov: <code>runs/sdebench/c2</code>, pooled with <code>benchmarks/sdebench_summary.py</code>. One MemConstruct attempt failed with a Codex service error, and a retry of that task replaced it.</span>
     <span>Run of 23 Nov: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
     <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
     <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>

@@ -213,4 +213,9 @@ Decision: on 2026-11-27 the user approved the source delivery and the link for t
 - `src/mem_construct/frozen-config.json` in MemConstruct `61f3fe2` records the date 2026-11-27, the code commit `3f00440`, and the tag `frozen/guarded-sources-2026-11-27`. The settings do not change. A new `source_delivery` section holds the budget and the link margin.
 - The sde-bench ingest names the corpus document of each record as its source. Harness commit `2ad44b0` removes the expanded and linked prototype arms. Commit `06655b6` keeps them.
 - The tag `frozen/guarded-2026-11-24` stays. T1, T2, E1, and E2 used it. Do not pool a new attempt of the `project-memory` arm with those attempts.
-- A live sde-bench run of the frozen configuration has not run yet. It must confirm the prototype result.
+- C1 confirmed the prototype result live on 2026-11-27. MemConstruct needed 0.041 corrections per task against 0.820 for memory-off. `results/c1-2026-11-27.md` gives the report.
+- On 2026-11-27, a replay compared the first VibeMemBench lookups of the two freezes.
+  - For each of the 28 T1 cases, the replay built a new store from the prepared pull-request history. Then it ran `learned_recall` with the problem statement and the frozen policy.
+  - MemConstruct `3738cf6` and `7ae8ff6` came from extracts in `runs/external`. The two freezes have the same settings.
+  - The two freezes delivered the same records and the same action on 28 of 28 cases. Both replays also matched the attempt-1 deliveries of the T1 run on 28 of 28 cases.
+  - VibeMemBench records have no source, so the source delivery and the link do not start. The T1 results stay valid for the new freeze, and A3 needs no rerun for this change.

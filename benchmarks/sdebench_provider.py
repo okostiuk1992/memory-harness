@@ -26,6 +26,9 @@ HARNESS = Path(
 )
 HELPER = HARNESS / "benchmarks" / "sdebench_store.py"
 PYTHON = HARNESS / ".venv" / "bin" / "python"
+# The store helper reads this setting too. With it, the arm is one arm of the gate test.
+GATE_SETTING = "SDEBENCH_GATE"
+GATE_NAMES = {"on": "project-memory-gated", "off": "project-memory-ungated"}
 
 
 def unit_folder(root: Path, unit: str) -> Path:
@@ -45,6 +48,12 @@ class ProjectMemoryProvider(MemoryProvider):
 
     def __init__(self) -> None:
         self._root: Path | None = None
+        # The runner records this name as the memory provider of the run.
+        gate = os.environ.get(GATE_SETTING, "").strip()
+        if gate:
+            if gate not in GATE_NAMES:
+                raise ValueError(f"{GATE_SETTING} must be on, off, or empty.")
+            self.name = GATE_NAMES[gate]
 
     def prepare(
         self, store_dir: Path, unit_ids: set[str] | None = None, reset: bool = True
@@ -78,7 +87,7 @@ class ProjectMemoryProvider(MemoryProvider):
                 {"id": document.id, "content": document.content}
             )
         for unit, items in units.items():
-            self._call("ingest", unit, {"documents": items})
+            self._call("ingest", unit, {"documents": items, "unit": unit})
 
     def retrieve(
         self,

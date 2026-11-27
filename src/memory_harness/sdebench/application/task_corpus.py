@@ -8,6 +8,7 @@ from memory_harness.sdebench.infrastructure.task_store import (
     CorpusRecord,
     recall_target,
     reset_task,
+    store_note,
     store_verified_records,
 )
 
@@ -17,9 +18,11 @@ class CorpusDocument(TypedDict):
     content: str
 
 
-class IngestResult(TypedDict):
+class IngestResult(TypedDict, total=False):
     documents: int
     records: int
+    # The store status of the wrong note of a gate test. Absent without a note.
+    note: str
 
 
 class RecallResult(TypedDict):
@@ -34,8 +37,13 @@ def ingest_corpus(
     documents: list[CorpusDocument],
     record_chars: int,
     policy: dict[str, str],
+    note: str | None = None,
+    verify_note: bool = False,
 ) -> IngestResult:
-    """Replace the store of one task with active records for its documents."""
+    """Replace the store of one task with active records for its documents.
+
+    A gate test also adds a wrong note. It stays a candidate unless verify_note is True.
+    """
     reset_task(folder)
 
     split = {
@@ -49,7 +57,10 @@ def ingest_corpus(
     ]
     stored = store_verified_records(folder, records, policy)
 
-    return {"documents": len(documents), "records": stored}
+    result: IngestResult = {"documents": len(documents), "records": stored}
+    if note is not None:
+        result["note"] = store_note(folder, note, verify_note, policy)
+    return result
 
 
 def recall_decision(folder: Path, query: str, policy: dict[str, str]) -> RecallResult:

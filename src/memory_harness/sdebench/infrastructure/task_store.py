@@ -12,6 +12,7 @@ from typing import TypedDict
 from mem_construct.memory.application.store import Store
 
 from memory_harness.sdebench.domain.corpus import CORPUS_TASK, KIND, TARGET_TASK
+from memory_harness.sdebench.domain.wrong_notes import NOTE_EVIDENCE, NOTE_TASK
 from memory_harness.shared.environment import environment
 
 
@@ -66,6 +67,23 @@ def store_verified_records(
                 store.edit(memory["id"], "verify", record["evidence"])
                 count += 1
     return count
+
+
+def store_note(folder: Path, text: str, verify: bool, policy: dict[str, str]) -> str:
+    """Store an agent's note without a source. Verify it only when verify is True.
+
+    Return the status of the note in the store.
+    """
+    repo, state = task_paths(folder)
+    with environment(policy):
+        store = Store(repo, state)
+        with closing(store.db):
+            store.start(NOTE_TASK, "An earlier fix attempt")
+            memory = store.submit(NOTE_TASK, text, NOTE_EVIDENCE, kind=KIND)
+            if verify:
+                store.edit(memory["id"], "verify", NOTE_EVIDENCE)
+            status = str(store.inspect(memory["id"])["status"])
+    return status
 
 
 def recall_target(folder: Path, query: str, policy: dict[str, str]) -> TargetRecall:

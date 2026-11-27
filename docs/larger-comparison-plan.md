@@ -272,4 +272,6 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - In E2, the link removed 0.082 corrections per task against the E1 delivery (−0.164 to −0.016). It needed no correction on the 6 amended tasks.
 - With the link, the corrections match BM25 on 60 of 61 tasks, with 49.5% less input per solved task. The 3 remaining corrections also occur with BM25.
 - On 27 November 2026, MemConstruct `3f00440` made the whole conversation and the link a product feature. The freeze `frozen/guarded-sources-2026-11-27` records it. `results/finalist-screens.md` gives the checks.
-- Next decisions: a live sde-bench run of the new freeze against memory-off, A3 for the VibeMemBench question, and B2 for Hindsight on sde-bench.
+- C1 ran the new freeze live against memory-off on 27 November 2026. `results/c1-2026-11-27.md` gives the report.
+- In C1, MemConstruct needed 0.041 corrections per task against 0.820 for memory-off, with 52.8% less input per solved task. It needed no correction on the 33 conversation tasks.
+- Next decisions: A3 for the VibeMemBench question, and B2 for Hindsight on sde-bench.

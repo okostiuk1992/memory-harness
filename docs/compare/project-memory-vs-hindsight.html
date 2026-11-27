@@ -274,6 +274,27 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
   </section>
 
+  <section aria-labelledby="confirm">
+    <span class="eyebrow">Live confirmation · sde-bench · 27 Nov 2026</span>
+    <h2 id="confirm">The two steps in MemConstruct</h2>
+    <p>MemConstruct now delivers the whole source document of a record and its linked amendment. The freeze <code>frozen/guarded-sources-2026-11-27</code> records both steps. We ran the frozen product against no memory in one session: 61 tasks, 2 attempts, 244 runs.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>sde-bench arm, 122 attempts each</th><th>Corrections per task</th><th>Git history, 28 tasks</th><th>Conversation, 33 tasks</th><th>Uncached input per task</th></tr></thead>
+        <tbody>
+          <tr><td>No memory, 27 Nov</td><td class="n">0.820</td><td class="n">0.411</td><td class="n">1.167</td><td class="n">25,871</td></tr>
+          <tr class="hl"><td>MemConstruct, frozen 27 Nov</td><td class="n">0.041</td><td class="n">0.089</td><td class="n">0.000</td><td class="n">12,205</td></tr>
+          <tr><td>Link prototype, 26 Nov</td><td class="n">0.049</td><td class="n">0.071</td><td class="n">0.030</td><td class="n">10,633</td></tr>
+          <tr><td>BM25, 26 Nov repeat</td><td class="n">0.066</td><td class="n">0.107</td><td class="n">0.030</td><td class="n">21,052</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>What the confirmation says.</b> The product gives the prototype result. Against no memory, it removed 0.779 corrections per task (−0.943 to −0.631), with fewer corrections on 44 tasks and more on none. It used 52.8% less uncached input per solved task. No conversation task needed a correction.</p>
+      <p>Against the BM25 runs of 26 November, it used 42.0% less uncached input per solved task. The 2 Git history tasks that need a correction in every attempt need one with no memory too. The full report is <code>results/c1-2026-11-27.md</code>.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="bench">
     <span class="eyebrow">Benchmark · 23 Nov 2026</span>
     <h2 id="bench">Same tasks, same model, same memory budget</h2>
@@ -493,7 +514,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <h3>Next</h3>
     <ul class="plain">
       <li><b>Hindsight on all of sde-bench.</b> The repeat of 26 November ran all 61 tasks without Hindsight. Hindsight on all tasks needs a cheaper extraction model or a larger budget.</li>
-      <li><b>Make the two prototype steps a MemConstruct feature.</b> Together, the whole conversation and the link reach the corrections of BM25 with half its input. The feature then needs a new freeze and a live run.</li>
+      <li><b>A product path for documents.</b> The sde-bench ingest gives each record its source document. MemConstruct needs its own way to add a document.</li>
       <li><b>platform-admin replay.</b> Merged pull requests rebuilt as tasks, memory on and off, with the reviewed catalog and the vector fallback in use.</li>
     </ul>
   </section>
@@ -502,6 +523,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
     <span>Repeat of 25 and 26 Nov: <code>runs/vibemembench-t1-2026-11-25-*</code> and <code>runs/sdebench/t2</code>, pooled with <code>benchmarks/stage_a_summary.py</code> and <code>benchmarks/sdebench_summary.py</code>: all attempts, intervals that resample tasks, 10,000 samples, seed 0.</span>
     <span>Prototype of 26 Nov: <code>runs/sdebench/e1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the BM25 and no-memory runs of the repeat.</span>
     <span>Link prototype of 26 Nov: <code>runs/sdebench/e2</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the project memory runs of E1 and the BM25 and no-memory runs of the repeat.</span>
+    <span>Confirmation of 27 Nov: <code>runs/sdebench/c1</code>, pooled with <code>benchmarks/sdebench_summary.py</code> together with the link prototype runs of E2 and the BM25 runs of the repeat. Its memory budget is 8,192 bytes for a whole source document, plus one linked document.</span>
     <span>Run of 23 Nov: <code>runs/vibemembench-guarded-vs-hindsight-2026-11-23-*</code>, pooled with <code>benchmarks/stage_a_summary.py</code>: first attempts, percentile bootstrap, 10,000 samples, seed 0.</span>
     <span>Budget per run: one memory lookup, 2,048 bytes of memory, one Codex turn, 240 seconds, 80,000 uncached input tokens, medium reasoning. Codex CLI 0.171.0-alpha.13. Scoring follows the upstream resolve rule.</span>
     <span>Hindsight is a product of Vectorize. Its descriptions here come from its public documentation.</span>

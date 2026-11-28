@@ -1,0 +1,231 @@
+{
+  "suite": "rank-depth",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/rank-depth-2026-11-28.py",
+  "script_sha256": "766875ab38877b75c91326baffc315b85aee038b88aaa31847241aca9b13b4fa",
+  "harness_commit": "d87c9ba",
+  "mem_construct_commit": "e06e4ca",
+  "mem_construct_changed_files": [
+    " M README.md",
+    " M src/mem_construct/ui-static/app.js",
+    " M src/mem_construct/ui-static/index.html",
+    " M src/mem_construct/ui-static/ui.css",
+    " M tests/test_ui.py",
+    " M tests/test_ui_records_history.py",
+    " M tests/test_ui_tasks_history.py"
+  ],
+  "python": "3.15.2",
+  "sqlite": "3.54.1",
+  "host": [
+    "Darwin",
+    "arm64"
+  ],
+  "method": {
+    "world": "memory_world version 1, built by world_words.build_world",
+    "fixture_sha256": {
+      "2026": "8ce23d0835549dd0e63468cb2a9fb624d4d7fb3b033a461c493e98cb8efd17ef",
+      "2027": "b5b413d689c26d18ad5d192af8c1deba0e1928d67d6cee12d369cc6156fb8f5a"
+    },
+    "stores": "screen_stores.seeded_stores with the running worker. The stores run the frozen configuration.",
+    "change": "Store._adaptive_action returns recall3 when the available actions are recall1, recall2 and recall3, which is the first-lookup depth choice. Other choices are unchanged.",
+    "depth_k": "Depth k is the first k records of the depth-3 delivery, which keeps rank order.",
+    "counted": "A depth lookup has the action recall3 and at least one expected record. Cover lookups and queries without an expected record are counted but not scored.",
+    "complete": "All expected records are in the first k records.",
+    "unneeded": "Delivered records that are not expected, among the first k.",
+    "other_domain": "On shared-topic lookups, a delivered record whose scopes differ from the scopes of the first expected record.",
+    "interval": "Percentile bootstrap over lookups, 10000 samples, one generator with seed 0, in split order.",
+    "rescue_bound": "With zero rescues, the Clopper-Pearson two-sided 95% upper bound."
+  },
+  "splits": {
+    "2026-dev": {
+      "depth_lookups_with_expected": 85,
+      "cover_lookups": 9,
+      "queries_without_expected": 13,
+      "first_expected_rank": {
+        "1": 79,
+        "2": 0,
+        "3": 0,
+        "not_in_top_3": 6
+      },
+      "by_depth": {
+        "1": {
+          "complete": 0.929,
+          "complete_interval": [
+            0.871,
+            0.976
+          ],
+          "unneeded_per_lookup": 0.071,
+          "unneeded_interval": [
+            0.024,
+            0.129
+          ]
+        },
+        "2": {
+          "complete": 0.929,
+          "complete_interval": [
+            0.871,
+            0.976
+          ],
+          "unneeded_per_lookup": 0.965,
+          "unneeded_interval": [
+            0.871,
+            1.059
+          ]
+        },
+        "3": {
+          "complete": 0.929,
+          "complete_interval": [
+            0.871,
+            0.976
+          ],
+          "unneeded_per_lookup": 1.8,
+          "unneeded_interval": [
+            1.647,
+            1.941
+          ]
+        }
+      },
+      "rescued_by_depth_3": 0,
+      "rescue_rate_upper_95": 0.0425,
+      "misses_by_type": {
+        "paraphrase": 6
+      },
+      "shared_topic_lookups": 62,
+      "other_domain_records_at_depth_3": 23,
+      "without_expected_delivering_records": 7,
+      "without_expected_actions": {
+        "recall3": 7,
+        "skip": 6
+      }
+    },
+    "2026-test": {
+      "depth_lookups_with_expected": 159,
+      "cover_lookups": 21,
+      "queries_without_expected": 24,
+      "first_expected_rank": {
+        "1": 149,
+        "2": 0,
+        "3": 0,
+        "not_in_top_3": 10
+      },
+      "by_depth": {
+        "1": {
+          "complete": 0.937,
+          "complete_interval": [
+            0.899,
+            0.975
+          ],
+          "unneeded_per_lookup": 0.063,
+          "unneeded_interval": [
+            0.025,
+            0.101
+          ]
+        },
+        "2": {
+          "complete": 0.937,
+          "complete_interval": [
+            0.899,
+            0.975
+          ],
+          "unneeded_per_lookup": 0.994,
+          "unneeded_interval": [
+            0.937,
+            1.05
+          ]
+        },
+        "3": {
+          "complete": 0.937,
+          "complete_interval": [
+            0.893,
+            0.975
+          ],
+          "unneeded_per_lookup": 1.862,
+          "unneeded_interval": [
+            1.767,
+            1.95
+          ]
+        }
+      },
+      "rescued_by_depth_3": 0,
+      "rescue_rate_upper_95": 0.0229,
+      "misses_by_type": {
+        "paraphrase": 10
+      },
+      "shared_topic_lookups": 106,
+      "other_domain_records_at_depth_3": 41,
+      "without_expected_delivering_records": 15,
+      "without_expected_actions": {
+        "recall3": 12,
+        "skip": 12
+      }
+    },
+    "2027-test": {
+      "depth_lookups_with_expected": 124,
+      "cover_lookups": 22,
+      "queries_without_expected": 25,
+      "first_expected_rank": {
+        "1": 116,
+        "2": 0,
+        "3": 0,
+        "not_in_top_3": 8
+      },
+      "by_depth": {
+        "1": {
+          "complete": 0.935,
+          "complete_interval": [
+            0.887,
+            0.976
+          ],
+          "unneeded_per_lookup": 0.065,
+          "unneeded_interval": [
+            0.024,
+            0.113
+          ]
+        },
+        "2": {
+          "complete": 0.935,
+          "complete_interval": [
+            0.887,
+            0.976
+          ],
+          "unneeded_per_lookup": 1.048,
+          "unneeded_interval": [
+            1.016,
+            1.089
+          ]
+        },
+        "3": {
+          "complete": 0.935,
+          "complete_interval": [
+            0.887,
+            0.976
+          ],
+          "unneeded_per_lookup": 1.952,
+          "unneeded_interval": [
+            1.887,
+            2.016
+          ]
+        }
+      },
+      "rescued_by_depth_3": 0,
+      "rescue_rate_upper_95": 0.0293,
+      "misses_by_type": {
+        "paraphrase": 8
+      },
+      "shared_topic_lookups": 100,
+      "other_domain_records_at_depth_3": 45,
+      "without_expected_delivering_records": 16,
+      "without_expected_actions": {
+        "recall3": 13,
+        "skip": 12
+      }
+    }
+  },
+  "pooled": {
+    "depth_lookups_with_expected": 368,
+    "rescued_by_depth_3": 0,
+    "rescue_rate_upper_95": 0.01
+  }
+}

@@ -1,0 +1,1128 @@
+{
+  "suite": "margin-replay",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/margin-replay-2026-11-28.py",
+  "script_sha256": "232a810502179d87d7425bdae3337fb27e07e7a72cff4e6b0579d9108a9c6aa2",
+  "harness_commit": "fcdd60f",
+  "mem_construct_commit": "65628c9",
+  "mem_construct_changed_files": [],
+  "rule": "Keep record k > 1 when it matches at least as many references as record 1 and score_1 <= margin * score_k.",
+  "summary": {
+    "1.25": {
+      "fixture_lookups": 492,
+      "fixture_extra_records": 176,
+      "fixture_extra_unneeded": 176,
+      "fixture_rescued": 0,
+      "t1_depth_lookups": 27,
+      "t1_lookups_with_extra": 7,
+      "t1_extra_records": 8,
+      "t1_extra_with_new_gold_file": {
+        "bashtage__arch-752": [
+          "arch/univariate/base.py"
+        ]
+      },
+      "t1_kept": {
+        "apiflask__apiflask-382": [
+          1
+        ],
+        "aws-cloudformation__cfn-lint-2387": [
+          1
+        ],
+        "bashtage__arch-752": [
+          1
+        ],
+        "delgan__loguru-985": [
+          1
+        ],
+        "fatiando__harmonica-478": [
+          1
+        ],
+        "hypothesisworks__hypothesis-2653": [
+          1,
+          2
+        ],
+        "neurodatawithoutborders__pynwb-998": [
+          1
+        ]
+      }
+    },
+    "1.5": {
+      "fixture_lookups": 492,
+      "fixture_extra_records": 522,
+      "fixture_extra_unneeded": 522,
+      "fixture_rescued": 0,
+      "t1_depth_lookups": 27,
+      "t1_lookups_with_extra": 14,
+      "t1_extra_records": 18,
+      "t1_extra_with_new_gold_file": {
+        "bashtage__arch-752": [
+          "arch/univariate/base.py"
+        ],
+        "elastic__curator-1437": [
+          "curator/actions.py"
+        ]
+      },
+      "t1_kept": {
+        "apiflask__apiflask-382": [
+          1
+        ],
+        "aws-cloudformation__cfn-lint-2387": [
+          1
+        ],
+        "bashtage__arch-752": [
+          1,
+          2
+        ],
+        "codezonediitj__pydatastructs-253": [
+          1
+        ],
+        "dbt-labs__dbt-redshift-420": [
+          1
+        ],
+        "delgan__loguru-985": [
+          1
+        ],
+        "elastic__curator-1437": [
+          1,
+          2
+        ],
+        "fatiando__harmonica-478": [
+          1
+        ],
+        "hypothesisworks__hypothesis-2653": [
+          1,
+          2
+        ],
+        "ipython__traitlets-670": [
+          1
+        ],
+        "neurodatawithoutborders__pynwb-998": [
+          1
+        ],
+        "pallets__click-1915": [
+          1,
+          2
+        ],
+        "pybamm-team__pybamm-4267": [
+          1
+        ],
+        "vyperlang__vyper-3264": [
+          1
+        ]
+      }
+    },
+    "2.0": {
+      "fixture_lookups": 492,
+      "fixture_extra_records": 761,
+      "fixture_extra_unneeded": 761,
+      "fixture_rescued": 0,
+      "t1_depth_lookups": 27,
+      "t1_lookups_with_extra": 23,
+      "t1_extra_records": 37,
+      "t1_extra_with_new_gold_file": {
+        "bashtage__arch-752": [
+          "arch/univariate/base.py"
+        ],
+        "codezonediitj__pydatastructs-253": [
+          "pydatastructs/graphs/__init__.py"
+        ],
+        "elastic__curator-1437": [
+          "curator/actions.py"
+        ],
+        "pandas-dev__pandas-59080": [
+          "ci/code_checks.sh"
+        ],
+        "pyccel__pyccel-2019": [
+          "pyccel/codegen/printing/ccode.py"
+        ]
+      },
+      "t1_kept": {
+        "aio-libs__aiohttp-8720": [
+          1,
+          2
+        ],
+        "apiflask__apiflask-382": [
+          1
+        ],
+        "aws-cloudformation__cfn-lint-2387": [
+          1,
+          2
+        ],
+        "bashtage__arch-752": [
+          1,
+          2
+        ],
+        "codezonediitj__pydatastructs-253": [
+          1,
+          2
+        ],
+        "cs-si__eodag-1717": [
+          1,
+          2
+        ],
+        "dbt-labs__dbt-redshift-420": [
+          1
+        ],
+        "delgan__loguru-985": [
+          1
+        ],
+        "elastic__curator-1437": [
+          1,
+          2
+        ],
+        "fatiando__harmonica-478": [
+          1
+        ],
+        "getmoto__moto-8780": [
+          1,
+          2
+        ],
+        "hdmf-dev__hdmf-839": [
+          1
+        ],
+        "http-apis__hydrus-556": [
+          1,
+          2
+        ],
+        "hypothesisworks__hypothesis-2653": [
+          1,
+          2
+        ],
+        "ipython__traitlets-670": [
+          1
+        ],
+        "mpmath__mpmath-881": [
+          1,
+          2
+        ],
+        "neurodatawithoutborders__pynwb-998": [
+          1,
+          2
+        ],
+        "pallets__click-1915": [
+          1,
+          2
+        ],
+        "pandas-dev__pandas-59080": [
+          1,
+          2
+        ],
+        "pybamm-team__pybamm-4267": [
+          1
+        ],
+        "pyccel__pyccel-2019": [
+          1,
+          2
+        ],
+        "vyperlang__vyper-3264": [
+          1
+        ],
+        "xgcm__xgcm-558": [
+          1
+        ]
+      }
+    },
+    "3.0": {
+      "fixture_lookups": 492,
+      "fixture_extra_records": 761,
+      "fixture_extra_unneeded": 761,
+      "fixture_rescued": 0,
+      "t1_depth_lookups": 27,
+      "t1_lookups_with_extra": 24,
+      "t1_extra_records": 42,
+      "t1_extra_with_new_gold_file": {
+        "bashtage__arch-752": [
+          "arch/univariate/base.py"
+        ],
+        "codezonediitj__pydatastructs-253": [
+          "pydatastructs/graphs/__init__.py"
+        ],
+        "elastic__curator-1437": [
+          "curator/actions.py"
+        ],
+        "pandas-dev__pandas-59080": [
+          "ci/code_checks.sh"
+        ],
+        "pyccel__pyccel-2019": [
+          "pyccel/codegen/printing/ccode.py"
+        ]
+      },
+      "t1_kept": {
+        "aio-libs__aiohttp-8720": [
+          1,
+          2
+        ],
+        "apiflask__apiflask-382": [
+          1,
+          2
+        ],
+        "aws-cloudformation__cfn-lint-2387": [
+          1,
+          2
+        ],
+        "bashtage__arch-752": [
+          1,
+          2
+        ],
+        "codezonediitj__pydatastructs-253": [
+          1,
+          2
+        ],
+        "cs-si__eodag-1717": [
+          1,
+          2
+        ],
+        "dbt-labs__dbt-redshift-420": [
+          1,
+          2
+        ],
+        "delgan__loguru-985": [
+          1
+        ],
+        "elastic__curator-1437": [
+          1,
+          2
+        ],
+        "fatiando__harmonica-478": [
+          1
+        ],
+        "getmoto__moto-8780": [
+          1,
+          2
+        ],
+        "hdmf-dev__hdmf-839": [
+          1
+        ],
+        "http-apis__hydrus-556": [
+          1,
+          2
+        ],
+        "hypothesisworks__hypothesis-2653": [
+          1,
+          2
+        ],
+        "ipython__traitlets-670": [
+          1,
+          2
+        ],
+        "mpmath__mpmath-881": [
+          1,
+          2
+        ],
+        "neurodatawithoutborders__pynwb-998": [
+          1,
+          2
+        ],
+        "pallets__click-1915": [
+          1,
+          2
+        ],
+        "pandas-dev__pandas-59080": [
+          1,
+          2
+        ],
+        "pybamm-team__pybamm-4267": [
+          1
+        ],
+        "pyccel__pyccel-2019": [
+          1,
+          2
+        ],
+        "sdv-dev__rdt-875": [
+          1,
+          2
+        ],
+        "vyperlang__vyper-3264": [
+          1
+        ],
+        "xgcm__xgcm-558": [
+          1
+        ]
+      }
+    }
+  },
+  "t1": [
+    {
+      "case": "adamchainz__flake8-comprehensions-553",
+      "action": "skip",
+      "scores": [],
+      "gold_files_by_rank": []
+    },
+    {
+      "case": "aio-libs__aiohttp-8720",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.08125
+        ],
+        [
+          0,
+          0.052083333333333336
+        ],
+        [
+          0,
+          0.0515625
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "aiohttp/http_parser.py"
+        ],
+        [
+          "aiohttp/http_parser.py"
+        ],
+        [
+          "aiohttp/http_parser.py"
+        ]
+      ]
+    },
+    {
+      "case": "alteryx__woodwork-1557",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.10714285714285714
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "docs/source/release_notes.rst"
+        ]
+      ]
+    },
+    {
+      "case": "apiflask__apiflask-382",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.05625
+        ],
+        [
+          0,
+          0.053125
+        ],
+        [
+          0,
+          0.02708333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "CHANGES.md"
+        ],
+        [
+          "CHANGES.md"
+        ],
+        [
+          "CHANGES.md"
+        ]
+      ]
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.09210526315789473
+        ],
+        [
+          0,
+          0.07894736842105263
+        ],
+        [
+          0,
+          0.05555555555555555
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "src/cfnlint/rules/resources/properties/Properties.py"
+        ],
+        [
+          "src/cfnlint/rules/resources/properties/Properties.py"
+        ],
+        [
+          "src/cfnlint/rules/resources/properties/Properties.py"
+        ]
+      ]
+    },
+    {
+      "case": "bashtage__arch-752",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.09615384615384616
+        ],
+        [
+          0,
+          0.09294871794871795
+        ],
+        [
+          0,
+          0.06623931623931624
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "arch/univariate/mean.py"
+        ],
+        [
+          "arch/univariate/base.py",
+          "arch/univariate/mean.py"
+        ],
+        [
+          "arch/univariate/mean.py"
+        ]
+      ]
+    },
+    {
+      "case": "codezonediitj__pydatastructs-253",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.11224489795918367
+        ],
+        [
+          0,
+          0.08673469387755102
+        ],
+        [
+          0,
+          0.06462585034013606
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "pydatastructs/graphs/algorithms.py"
+        ],
+        [
+          "pydatastructs/graphs/algorithms.py"
+        ],
+        [
+          "pydatastructs/graphs/__init__.py",
+          "pydatastructs/graphs/algorithms.py"
+        ]
+      ]
+    },
+    {
+      "case": "cs-si__eodag-1717",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.06875
+        ],
+        [
+          0,
+          0.040625
+        ],
+        [
+          0,
+          0.03958333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "eodag/plugins/download/base.py"
+        ],
+        [
+          "eodag/plugins/download/base.py"
+        ],
+        [
+          "eodag/plugins/download/base.py"
+        ]
+      ]
+    },
+    {
+      "case": "dbt-labs__dbt-redshift-420",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.05625
+        ],
+        [
+          0,
+          0.040625
+        ],
+        [
+          0,
+          0.02708333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "dbt/adapters/redshift/connections.py"
+        ],
+        [
+          "dbt/adapters/redshift/connections.py"
+        ],
+        [
+          "dbt/adapters/redshift/connections.py"
+        ]
+      ]
+    },
+    {
+      "case": "delgan__loguru-985",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.08333333333333333
+        ],
+        [
+          0,
+          0.07738095238095238
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "CHANGELOG.rst",
+          "loguru/_handler.py",
+          "loguru/_logger.py"
+        ],
+        [
+          "loguru/_logger.py"
+        ]
+      ]
+    },
+    {
+      "case": "elastic__curator-1437",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.05625
+        ],
+        [
+          0,
+          0.040625
+        ],
+        [
+          0,
+          0.03958333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "docs/Changelog.rst"
+        ],
+        [
+          "curator/actions.py"
+        ],
+        [
+          "curator/actions.py"
+        ]
+      ]
+    },
+    {
+      "case": "fatiando__harmonica-478",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.029605263157894735
+        ],
+        [
+          0,
+          0.02850877192982456
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "doc/api/index.rst",
+          "harmonica/__init__.py"
+        ],
+        [
+          "doc/api/index.rst",
+          "harmonica/__init__.py"
+        ]
+      ]
+    },
+    {
+      "case": "getmoto__moto-8780",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.08125
+        ],
+        [
+          0,
+          0.053125
+        ],
+        [
+          0,
+          0.052083333333333336
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "moto/rds/models.py"
+        ],
+        [
+          "moto/rds/models.py"
+        ],
+        [
+          "moto/rds/models.py"
+        ]
+      ]
+    },
+    {
+      "case": "hdmf-dev__hdmf-839",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.05625
+        ],
+        [
+          0,
+          0.028125
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "CHANGELOG.md"
+        ],
+        [
+          "CHANGELOG.md"
+        ]
+      ]
+    },
+    {
+      "case": "http-apis__hydrus-556",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.04375
+        ],
+        [
+          0,
+          0.028125
+        ],
+        [
+          0,
+          0.02708333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "hydrus/data/db_models.py",
+          "hydrus/data/resource_based_classes.py"
+        ],
+        [
+          "hydrus/data/db_models.py"
+        ],
+        [
+          "hydrus/data/db_models.py",
+          "hydrus/data/resource_based_classes.py"
+        ]
+      ]
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.04513888888888889
+        ],
+        [
+          0,
+          0.04398148148148148
+        ],
+        [
+          0,
+          0.043402777777777776
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "hypothesis-python/RELEASE.rst"
+        ],
+        [
+          "hypothesis-python/RELEASE.rst"
+        ],
+        [
+          "hypothesis-python/RELEASE.rst"
+        ]
+      ]
+    },
+    {
+      "case": "ipython__traitlets-670",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.06132075471698113
+        ],
+        [
+          0,
+          0.04716981132075472
+        ],
+        [
+          0,
+          0.022012578616352203
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "traitlets/traitlets.py"
+        ],
+        [
+          "traitlets/traitlets.py"
+        ],
+        [
+          "traitlets/traitlets.py"
+        ]
+      ]
+    },
+    {
+      "case": "mpmath__mpmath-881",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.175
+        ],
+        [
+          0,
+          0.1125
+        ],
+        [
+          0,
+          0.10833333333333332
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "mpmath/libmp/libmpf.py"
+        ],
+        [
+          "mpmath/libmp/libmpf.py"
+        ],
+        [
+          "mpmath/libmp/libmpf.py"
+        ]
+      ]
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-998",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.04375
+        ],
+        [
+          0,
+          0.040625
+        ],
+        [
+          0,
+          0.02708333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "src/pynwb/core.py"
+        ],
+        [
+          "src/pynwb/core.py"
+        ],
+        [
+          "src/pynwb/core.py"
+        ]
+      ]
+    },
+    {
+      "case": "pallets__click-1915",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.0859375
+        ],
+        [
+          0,
+          0.06640625
+        ],
+        [
+          0,
+          0.06510416666666667
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "CHANGES.rst",
+          "src/click/core.py"
+        ],
+        [
+          "CHANGES.rst"
+        ],
+        [
+          "CHANGES.rst"
+        ]
+      ]
+    },
+    {
+      "case": "pandas-dev__pandas-59080",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.04375
+        ],
+        [
+          0,
+          0.028125
+        ],
+        [
+          0,
+          0.02708333333333333
+        ]
+      ],
+      "gold_files_by_rank": [
+        [],
+        [
+          "ci/code_checks.sh"
+        ],
+        [
+          "ci/code_checks.sh"
+        ]
+      ]
+    },
+    {
+      "case": "pybamm-team__pybamm-4267",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.1118421052631579
+        ],
+        [
+          0,
+          0.08223684210526316
+        ],
+        [
+          0,
+          0.02850877192982456
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "pybamm/util.py"
+        ],
+        [
+          "pybamm/util.py"
+        ],
+        [
+          "pybamm/util.py"
+        ]
+      ]
+    },
+    {
+      "case": "pyccel__pyccel-2019",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.203125
+        ],
+        [
+          0,
+          0.1328125
+        ],
+        [
+          0,
+          0.13020833333333334
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "CHANGELOG.md",
+          "docs/builtin-functions.md",
+          "pyccel/codegen/printing/fcode.py"
+        ],
+        [
+          "CHANGELOG.md",
+          "docs/builtin-functions.md",
+          "pyccel/codegen/printing/ccode.py",
+          "pyccel/codegen/printing/fcode.py"
+        ],
+        [
+          "CHANGELOG.md",
+          "docs/builtin-functions.md",
+          "pyccel/codegen/printing/ccode.py",
+          "pyccel/codegen/printing/fcode.py"
+        ]
+      ]
+    },
+    {
+      "case": "pyqtgraph__pyqtgraph-2648",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.04310344827586207
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "pyqtgraph/colormap.py"
+        ]
+      ]
+    },
+    {
+      "case": "s-knibbs__dataclasses-jsonschema-64",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.0625
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "dataclasses_jsonschema/__init__.py"
+        ]
+      ]
+    },
+    {
+      "case": "scikit-build__scikit-build-core-793",
+      "action": "skip",
+      "scores": [],
+      "gold_files_by_rank": []
+    },
+    {
+      "case": "sdv-dev__rdt-875",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.18548387096774194
+        ],
+        [
+          0,
+          0.0846774193548387
+        ],
+        [
+          0,
+          0.06720430107526883
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "rdt/transformers/numerical.py"
+        ],
+        [
+          "rdt/transformers/numerical.py"
+        ],
+        [
+          "rdt/transformers/numerical.py"
+        ]
+      ]
+    },
+    {
+      "case": "systemd__mkosi-3346",
+      "action": "skip",
+      "scores": [],
+      "gold_files_by_rank": []
+    },
+    {
+      "case": "vyperlang__vyper-3264",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.1
+        ],
+        [
+          0,
+          0.07222222222222222
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "vyper/semantics/types/user.py"
+        ],
+        [
+          "vyper/semantics/types/user.py"
+        ]
+      ]
+    },
+    {
+      "case": "xgcm__xgcm-558",
+      "action": "recall3",
+      "scores": [
+        [
+          0,
+          0.05625
+        ],
+        [
+          0,
+          0.028125
+        ]
+      ],
+      "gold_files_by_rank": [
+        [
+          "doc/whats-new.rst",
+          "xgcm/grid.py",
+          "xgcm/grid_ufunc.py"
+        ],
+        [
+          "doc/whats-new.rst",
+          "xgcm/grid.py"
+        ]
+      ]
+    }
+  ],
+  "fixture_score_ratios": [
+    [
+      1.2,
+      209
+    ],
+    [
+      1.5,
+      81
+    ],
+    [
+      1.6,
+      64
+    ],
+    [
+      1.4,
+      56
+    ],
+    [
+      1.3,
+      26
+    ],
+    [
+      0.8,
+      24
+    ],
+    [
+      null,
+      23
+    ],
+    [
+      2.0,
+      7
+    ],
+    [
+      1.1,
+      2
+    ]
+  ]
+}

@@ -5,6 +5,9 @@ Topics recur across domains, so a topic alone is often ambiguous. Each topic has
 paraphrases that share no informative word with its records. The fixtures label every
 retrieval query and every qualifier prompt. They contain no model output.
 
+Version 2 adds harder lookups. In a rank-two query, a note without the value outranks
+the needed rule. In a split query, the fact needs a rule and its exception.
+
 The text is synthetic. It tests ranking and labeling behavior under stated conditions.
 It does not replace live Codex runs or external benchmarks.
 """
@@ -20,6 +23,8 @@ from typing import Any
 Informative = Callable[[str], set[str]]
 
 VERSION = 1
+RANK_TWO_VERSION = 2
+VERSIONS = (VERSION, RANK_TWO_VERSION)
 SEED = 2026
 
 # Each domain has catalog fields and a paraphrase that avoids its name and aliases.
@@ -365,6 +370,13 @@ RELATED_NO_MEMORY = (
     "Move `{fn}()` from `{module}.py` into a new module without changing behavior.",
 )
 DOMAIN_STYLES = ("name", "alias", "paraphrase", "file", "none", "multi")
+# A rank-two query and its note share a context word that the needed rule does not have.
+# No context word is a domain name or alias.
+RANK_TWO_CONTEXTS = ("export", "dashboard", "nightly", "archive", "mobile")
+RANK_TWO_NOTE = "The {domain} {topic} screen moved to the {context} page after the {context} redesign."
+RANK_TWO_QUERY = "{verb} the {topic} for {Domain} on the {context} page."
+SPLIT_EXCEPTION = "During the {context} run, the {domain} {topic} doubles."
+SPLIT_QUERY = "{verb} the {topic} for {Domain} during the {context} run."
 
 
 def identifier(phrase: str) -> str:
@@ -393,12 +405,84 @@ def catalog(project: str) -> dict[str, Any]:
     return {"version": 1, "domains": domains}
 
 
-def build(informative: Informative, seed: int = SEED) -> dict[str, Any]:
+def rank_two_cases(
+    rules: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]],
+    rng: random.Random,
+    used: set[str],
+    first_id: int,
+    first_query: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return a rank-two case and a split case for each domain of one project."""
+    records: list[dict[str, Any]] = []
+    queries: list[dict[str, Any]] = []
+    by_domain: dict[
+        str, list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]
+    ] = {}
+    for rule in rules:
+        by_domain.setdefault(rule[1]["id"], []).append(rule)
+
+    for domain_rules in by_domain.values():
+        for style, (record, domain, topic) in zip(
+            ("rank_two", "split"), rng.sample(domain_rules, 2)
+        ):
+            context = rng.choice(RANK_TWO_CONTEXTS)
+            words = {
+                "verb": rng.choice(QUERY_VERBS),
+                "Domain": domain["name"],
+                "domain": domain["name"].lower(),
+                "topic": topic["phrase"],
+                "context": context,
+            }
+            note = RANK_TWO_NOTE if style == "rank_two" else SPLIT_EXCEPTION
+            # The store verifies a rule only with a concrete example.
+            ref = None if style == "rank_two" else reference(rng, used)
+            added = {
+                "id": first_id + len(records),
+                "project": record["project"],
+                "kind": "pitfall" if style == "rank_two" else "rule",
+                "scopes": list(record["scopes"]),
+                "text": note.format(**words),
+                "example": f"{ref}: the {context} run doubles it." if ref else None,
+                "topic": topic["phrase"],
+                "ref": ref,
+            }
+            records.append(added)
+            text = (RANK_TWO_QUERY if style == "rank_two" else SPLIT_QUERY).format(
+                **words
+            )
+            expected = (
+                [record["id"]]
+                if style == "rank_two"
+                else sorted([record["id"], added["id"]])
+            )
+            queries.append(
+                {
+                    "id": f"q{first_query + len(queries):04d}",
+                    "project": record["project"],
+                    "type": style,
+                    "split": split_of(f"{style}:{record['ref']}"),
+                    "text": text,
+                    "expected": expected,
+                    "shared_topic": False,
+                }
+            )
+    return records, queries
+
+
+def build(
+    informative: Informative, seed: int = SEED, version: int = VERSION
+) -> dict[str, Any]:
     """Return the fixture for the seed. informative() returns the words that count as evidence.
 
     The store defines these words, so the caller supplies the function.
+    Version 2 keeps each record and query of version 1 and adds the rank-two cases.
     """
+    if version not in VERSIONS:
+        raise ValueError(f"Unknown memory world version {version}.")
     rng = random.Random(seed)
+    project_rules: dict[
+        str, list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]
+    ] = {}
     used: set[str] = set()
     records: list[dict[str, Any]] = []
     queries: list[dict[str, Any]] = []
@@ -459,6 +543,7 @@ def build(informative: Informative, seed: int = SEED) -> dict[str, Any]:
                 )
                 next_id += 1
 
+        project_rules[project] = rules
         shared: dict[str, set[str]] = {}
         for record, domain, topic in rules:
             shared.setdefault(topic["phrase"], set()).add(domain["id"])
@@ -584,8 +669,19 @@ def build(informative: Informative, seed: int = SEED) -> dict[str, Any]:
             )
         del by_id
 
+    if version == RANK_TWO_VERSION:
+        # A separate generator keeps the version 1 part of the fixture unchanged.
+        extra_rng = random.Random(f"{seed}:rank-two")
+        for rules in project_rules.values():
+            added, extra = rank_two_cases(
+                rules, extra_rng, used, next_id, len(queries) + 1
+            )
+            records.extend(added)
+            queries.extend(extra)
+            next_id += len(added)
+
     fixture = {
-        "version": VERSION,
+        "version": version,
         "seed": seed,
         "catalogs": {p: catalog(p) for p in PROJECTS},
         "records": records,

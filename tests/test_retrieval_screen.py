@@ -2,10 +2,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from mem_construct.classification.infrastructure.catalog_files import catalog
 
 from memory_harness.retrieval.domain import screen_scoring
+from memory_harness.retrieval.domain.memory_world import RANK_TWO_VERSION
+from memory_harness.retrieval.infrastructure.screen_stores import seeded_stores
 from memory_harness.retrieval.infrastructure.world_words import (
     build_world,
     informative,
@@ -63,6 +66,52 @@ class MemoryWorldTests(unittest.TestCase):
                 (root / ".memory").mkdir()
                 (root / ".memory/domains.json").write_text(json.dumps(data))
                 self.assertEqual(len(catalog(root)), len(data["domains"]), name)
+
+
+class RankTwoWorldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base = build_world()
+        cls.world = build_world(version=RANK_TWO_VERSION)
+
+    def test_version_two_keeps_version_one_and_adds_cases(self):
+        self.assertEqual(self.base["version"], 1)
+        self.assertEqual(self.world["version"], RANK_TWO_VERSION)
+        count = len(self.base["records"])
+        self.assertEqual(self.world["records"][:count], self.base["records"])
+        self.assertEqual(
+            self.world["queries"][: len(self.base["queries"])], self.base["queries"]
+        )
+        added = self.world["queries"][len(self.base["queries"]) :]
+        domains = sum(len(c["domains"]) for c in self.world["catalogs"].values())
+        types = [q["type"] for q in added]
+        self.assertEqual(types.count("rank_two"), domains)
+        self.assertEqual(types.count("split"), domains)
+
+    def test_an_unknown_version_is_refused(self):
+        with self.assertRaises(ValueError):
+            build_world(version=3)
+
+    def test_the_store_ranks_the_needed_record_second(self):
+        # Force three records on the first lookup to see ranks 1 to 3.
+        store_module = "mem_construct.memory.application.store.FIRST_LOOKUP_ACTION"
+        added = self.world["queries"][len(self.base["queries"]) :]
+        with (
+            mock.patch(store_module, "recall3"),
+            seeded_stores(self.world) as (
+                stores,
+                mapping,
+            ),
+        ):
+            for q in added:
+                store = stores[q["project"]]
+                store.start(q["id"], q["text"])
+                result = store.recall(q["id"], q["text"], "initial")
+                ids = [mapping[(q["project"], r["id"])] for r in result["records"]]
+                if q["type"] == "rank_two":
+                    self.assertEqual(ids.index(q["expected"][0]), 1, q["text"])
+                else:
+                    self.assertEqual(set(ids[:2]), set(q["expected"]), q["text"])
 
 
 class ScreenTests(unittest.TestCase):

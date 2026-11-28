@@ -1,0 +1,473 @@
+{
+  "suite": "t1b-depth1",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 84,
+  "script": "runs/t1b-summary-2026-11-28.py",
+  "script_sha256": "6550de63a111044163f1b121f528549694ecd78b7be96a80ba6e11850fd85895",
+  "runner": "runs/t1b-run.sh: benchmarks/vibemembench.py run --arms frozen --attempts frozen=1-3 --solver-seconds 600 --uncached-limit 200000",
+  "harness_commit": "3c92416",
+  "mem_construct_commit": "7eea949",
+  "frozen_tag": "frozen/guarded-depth1-2026-11-28",
+  "codex": {
+    "t1b": "0.171.0-alpha.13.2",
+    "t1": "0.171.0-alpha.13"
+  },
+  "comparison": "T1b rows against the recorded T1 rows of runs/vibemembench-t1-2026-11-25-*. A comparison across sessions.",
+  "groups": "From results/t1-depth-replay-2026-11-28.json: fewer_records when the depth-1 lookup sends fewer records than T1.",
+  "excluded": {
+    "pandas-dev__pandas-59080": "All 3 T1b attempts are gold-blocked: the gold patch fails in the test environment."
+  },
+  "interval": "Percentile bootstrap over cases of the per-case difference in verified share, 10000 samples, seed 0.",
+  "sources": [
+    {
+      "file": "runs/vibemembench-t1b-2026-11-28-arch/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "file": "runs/vibemembench-t1b-2026-11-28-g1/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "file": "runs/vibemembench-t1b-2026-11-28-g2/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "file": "runs/vibemembench-t1b-2026-11-28-g3/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "file": "runs/vibemembench-t1b-2026-11-28-mpmath/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      }
+    }
+  ],
+  "summary": {
+    "fewer_records": {
+      "cases": 11,
+      "t1b_verified": "21/33",
+      "t1_memconstruct_verified": "24/33",
+      "t1_off_verified": "20/33",
+      "t1b_minus_t1_memconstruct": {
+        "mean": -0.091,
+        "interval": [
+          -0.182,
+          0.0
+        ]
+      },
+      "t1b_minus_t1_off": {
+        "mean": 0.03,
+        "interval": [
+          -0.091,
+          0.182
+        ]
+      }
+    },
+    "same_records": {
+      "cases": 16,
+      "t1b_verified": "41/48",
+      "t1_memconstruct_verified": "38/48",
+      "t1_off_verified": "38/48",
+      "t1b_minus_t1_memconstruct": {
+        "mean": 0.062,
+        "interval": [
+          0.0,
+          0.167
+        ]
+      },
+      "t1b_minus_t1_off": {
+        "mean": 0.062,
+        "interval": [
+          -0.042,
+          0.167
+        ]
+      }
+    }
+  },
+  "totals_all_cases": {
+    "t1b": {
+      "verified": "62/84",
+      "uncached_input_tokens_per_verified": 54054
+    },
+    "t1_memconstruct": {
+      "verified": "65/84",
+      "uncached_input_tokens_per_verified": 49508
+    },
+    "t1_off": {
+      "verified": "61/84",
+      "uncached_input_tokens_per_verified": 53511
+    }
+  },
+  "cases": [
+    {
+      "case": "adamchainz__flake8-comprehensions-553",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "aio-libs__aiohttp-8720",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "alteryx__woodwork-1557",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "apiflask__apiflask-382",
+      "group": "fewer_records",
+      "t1b": 0,
+      "t1_memconstruct": 0,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "failed-tests",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "group": "fewer_records",
+      "t1b": 0,
+      "t1_memconstruct": 0,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "failed-tests",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "bashtage__arch-752",
+      "group": "fewer_records",
+      "t1b": 0,
+      "t1_memconstruct": 1,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "failed-tests",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "codezonediitj__pydatastructs-253",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "cs-si__eodag-1717",
+      "group": "same_records",
+      "t1b": 0,
+      "t1_memconstruct": 0,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "failed-tests",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "delgan__loguru-985",
+      "group": "fewer_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "elastic__curator-1437",
+      "group": "fewer_records",
+      "t1b": 2,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "fatiando__harmonica-478",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 2,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "getmoto__moto-8780",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "hdmf-dev__hdmf-839",
+      "group": "fewer_records",
+      "t1b": 2,
+      "t1_memconstruct": 3,
+      "t1_off": 2,
+      "t1b_statuses": [
+        "verified",
+        "failed-tests",
+        "verified"
+      ]
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "group": "fewer_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "ipython__traitlets-670",
+      "group": "fewer_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "mpmath__mpmath-881",
+      "group": "fewer_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-998",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "pallets__click-1915",
+      "group": "fewer_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "pandas-dev__pandas-59080",
+      "group": "fewer_records",
+      "t1b": 0,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "gold-blocked",
+        "gold-blocked",
+        "gold-blocked"
+      ]
+    },
+    {
+      "case": "pybamm-team__pybamm-4267",
+      "group": "same_records",
+      "t1b": 2,
+      "t1_memconstruct": 1,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "pyccel__pyccel-2019",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 2,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "pyqtgraph__pyqtgraph-2648",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "s-knibbs__dataclasses-jsonschema-64",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "scikit-build__scikit-build-core-793",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 1,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "sdv-dev__rdt-875",
+      "group": "fewer_records",
+      "t1b": 2,
+      "t1_memconstruct": 2,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "systemd__mkosi-3346",
+      "group": "same_records",
+      "t1b": 0,
+      "t1_memconstruct": 0,
+      "t1_off": 0,
+      "t1b_statuses": [
+        "failed-tests",
+        "failed-tests",
+        "failed-tests"
+      ]
+    },
+    {
+      "case": "vyperlang__vyper-3264",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 3,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    },
+    {
+      "case": "xgcm__xgcm-558",
+      "group": "same_records",
+      "t1b": 3,
+      "t1_memconstruct": 1,
+      "t1_off": 3,
+      "t1b_statuses": [
+        "verified",
+        "verified",
+        "verified"
+      ]
+    }
+  ]
+}

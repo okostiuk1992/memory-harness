@@ -89,3 +89,5 @@ results/paper/**
 !results/rank-depth-2026-11-28.md
 !results/rank-depth-2026-11-28.json
 !results/t1-depth-replay-2026-11-28.json
+!results/t1b-depth1-2026-11-28.md
+!results/t1b-depth1-2026-11-28.json

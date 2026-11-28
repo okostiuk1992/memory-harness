@@ -1,0 +1,582 @@
+{
+  "suite": "t1-depth-replay",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/t1-depth-replay-2026-11-28.py",
+  "script_sha256": "cae300a31fa65381cae91bea89215dc74fe317f977c699ae1a02707a8cbd99a7",
+  "harness_commit": "e2c93fd",
+  "mem_construct_commit": "14f33c8",
+  "mem_construct_changed_files": [
+    " M README.md",
+    " M docs/install.md",
+    " M src/mem_construct/agents/infrastructure/install.py",
+    " M src/mem_construct/ui-static/app.js",
+    " M src/mem_construct/ui-static/index.html",
+    " M src/mem_construct/ui-static/ui.css",
+    " M tests/test_repository_install.py",
+    " M tests/test_ui.py",
+    " M tests/test_ui_records_history.py",
+    " M tests/test_ui_tasks_history.py"
+  ],
+  "frozen": {
+    "frozen": "2026-11-28",
+    "code_commit": "68777c43ebff23dba4f9506b41b8f3a42c2c7125",
+    "tag": "frozen/guarded-depth1-2026-11-28",
+    "settings": {
+      "MEMORY_MODE": "domain",
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty"
+    }
+  },
+  "method": {
+    "recorded": "The frozen, off, and hindsight rows of runs/vibemembench-t1-2026-11-25-*/comparison.json. Each case has 3 attempts per arm.",
+    "t1_budget": [
+      {
+        "memory_utf8_bytes": 2048,
+        "reasoning_effort": "medium",
+        "solver_seconds": 600,
+        "solver_turns": 1,
+        "solver_uncached_input_tokens": 200000,
+        "target_lookups": 1
+      }
+    ],
+    "replay": "learned_recall with the prepared history, the problem statement, and the frozen policy, in a new temporary store per case. This is the lookup of the frozen arm.",
+    "verified": "A row counts as verified when its status is verified.",
+    "interval": "Percentile bootstrap over cases of the per-case difference in verified share, 10000 samples, seed 0."
+  },
+  "summary": {
+    "fewer_records": {
+      "cases": 12,
+      "frozen_verified": "27/36",
+      "off_verified": "23/36",
+      "hindsight_verified": "26/36",
+      "memconstruct_minus_off_per_attempt": 0.111,
+      "interval": [
+        0.0,
+        0.25
+      ]
+    },
+    "same_records": {
+      "cases": 16,
+      "frozen_verified": "38/48",
+      "off_verified": "38/48",
+      "hindsight_verified": "38/48",
+      "memconstruct_minus_off_per_attempt": 0.0,
+      "interval": [
+        -0.167,
+        0.146
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case": "adamchainz__flake8-comprehensions-553",
+      "t1_action": "skip",
+      "t1_records": 0,
+      "replay_action": "skip",
+      "replay_records": 0,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "aio-libs__aiohttp-8720",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "alteryx__woodwork-1557",
+      "t1_action": "recall3",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "apiflask__apiflask-382",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 0,
+        "off": 0,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 0,
+        "off": 0,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "bashtage__arch-752",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 1,
+        "off": 0,
+        "hindsight": 2
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "codezonediitj__pydatastructs-253",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "cs-si__eodag-1717",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 0,
+        "off": 0,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "delgan__loguru-985",
+      "t1_action": "recall3",
+      "t1_records": 2,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "elastic__curator-1437",
+      "t1_action": "recall2",
+      "t1_records": 2,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "fatiando__harmonica-478",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 2,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "getmoto__moto-8780",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "hdmf-dev__hdmf-839",
+      "t1_action": "recall2",
+      "t1_records": 2,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 2,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "ipython__traitlets-670",
+      "t1_action": "recall2",
+      "t1_records": 2,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "mpmath__mpmath-881",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-998",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "pallets__click-1915",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "pandas-dev__pandas-59080",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "pybamm-team__pybamm-4267",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 1,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "pyccel__pyccel-2019",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 2,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "pyqtgraph__pyqtgraph-2648",
+      "t1_action": "recall3",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "s-knibbs__dataclasses-jsonschema-64",
+      "t1_action": "recall3",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "scikit-build__scikit-build-core-793",
+      "t1_action": "skip",
+      "t1_records": 0,
+      "replay_action": "skip",
+      "replay_records": 0,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 1,
+        "hindsight": 2
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "sdv-dev__rdt-875",
+      "t1_action": "recall3",
+      "t1_records": 3,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 2,
+        "off": 0,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "systemd__mkosi-3346",
+      "t1_action": "skip",
+      "t1_records": 0,
+      "replay_action": "skip",
+      "replay_records": 0,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 0,
+        "off": 0,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "vyperlang__vyper-3264",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    },
+    {
+      "case": "xgcm__xgcm-558",
+      "t1_action": "recall1",
+      "t1_records": 1,
+      "replay_action": "recall1",
+      "replay_records": 1,
+      "replay_is_prefix_of_t1": true,
+      "verified": {
+        "frozen": 1,
+        "off": 3,
+        "hindsight": 0
+      },
+      "attempts": {
+        "frozen": 3,
+        "off": 3,
+        "hindsight": 3
+      }
+    }
+  ]
+}

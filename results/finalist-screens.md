@@ -219,3 +219,39 @@ Decision: on 2026-11-27 the user approved the source delivery and the link for t
   - MemConstruct `3738cf6` and `7ae8ff6` came from extracts in `runs/external`. The two freezes have the same settings.
   - The two freezes delivered the same records and the same action on 28 of 28 cases. Both replays also matched the attempt-1 deliveries of the T1 run on 28 of 28 cases.
   - VibeMemBench records have no source, so the source delivery and the link do not start. The T1 results stay valid for the new freeze, and A3 needs no rerun for this change.
+
+## Refreeze: one record on the first lookup
+
+Question: should the first lookup send one record instead of a UCB choice of one, two, or three records?
+
+The evidence is offline. No agent ran for this decision.
+
+- `results/policy-learning-2026-11-27.md` read six recorded 100-task runs. The policy rotated through the three depths and did not settle. The pooled mean depth was 2.01 in the first and the last third (+0.00, −0.20 to +0.20).
+- In those runs, pass rate, repeat searches, and uncached input did not differ between depths. The expected record was first in each of the 423 policy choices.
+- `results/rank-depth-2026-11-28.md` forced a depth of 3 on the retrieval-screen splits. In 368 first lookups, ranks 2 and 3 added no needed record (95% upper bound 1.0%). Depth 3 added 1.80 to 1.95 unneeded records per lookup.
+- Each recorded sde-bench store sent one record on its first lookup, 2,051 of 2,051 policy choices. Each task has a new store, so the policy always tried `recall1` first. C1, C2, and G1 thus measured this rule.
+
+MemConstruct `68777c4` sends the best ranked record on the first lookup. Follow-up searches keep the UCB policy. `MEMORY_ADAPTIVE_INITIAL` changes from `learned` to `fixed`, the name that the code used for this rule before `afffd7e`.
+
+Checks of `68777c4`:
+
+- `make screen-built` delivers the same records on 352 of 352 queries. The scores do not change.
+- `make eval-retrieval` gives the same output as before the change.
+- `make live-deliveries` changes 3 of 16 first lookups. Each keeps its needed record. On `print/approval`, the lookup drops the unneeded banner stock rule.
+- MemConstruct `make test` passes 429 tests.
+- Before the checks, `make live-deliveries` failed, because the harness lock did not have `tomlkit`. Harness commit `e2c93fd` adds it.
+
+A replay of the 28 T1 target lookups found a risk. `results/t1-depth-replay-2026-11-28.json` gives the numbers.
+
+- T1 warmed up each store with 8 judged lookups. A warm-up passed when it delivered its record, so deeper lookups got more passes. The policy then chose 2 or 3 records on 15 of 28 target lookups.
+- With `68777c4`, 12 cases get fewer records. The new delivery is always the first record of the T1 delivery.
+- On those 12 cases, T1 verified 27 of 36 MemConstruct attempts and 23 of 36 memory-off attempts. On the other 16 cases, both arms verified 38 of 48. These counts use the wider T1 limits.
+- The per-case difference on the 12 cases is +0.111 (95% 0.000 to +0.250). The interval includes zero, so the replay does not show a loss.
+- In `bashtage__arch-752`, the dropped rank-2 record names the two files of the gold patch. The kept rank-1 record does not.
+
+Decision: on 2026-11-28 the user approved one record for the first lookup.
+
+- `src/mem_construct/frozen-config.json` in MemConstruct `14f33c8` records the date 2026-11-28, the code commit `68777c4`, and the tag `frozen/guarded-depth1-2026-11-28`.
+- The tag `frozen/guarded-sources-2026-11-27` stays. C1, C2, and G1 used it. Their sde-bench deliveries do not change with the new freeze.
+- T1 used `frozen/guarded-2026-11-24`. Its MemConstruct deliveries change on 12 of 28 cases, so T1 does not describe the new freeze. Do not pool a new T1 attempt of the `frozen` arm with the T1 attempts.
+- A live T1 run of the new freeze has not run yet. It must show whether the 12 cases lose the gain over memory-off.

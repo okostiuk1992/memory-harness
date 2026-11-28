@@ -280,4 +280,6 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - G1 tested the verification gate on 27 November 2026 with real wrong notes from memory-off runs. `results/g1-2026-11-27.md` gives the report.
 - In a replay without the gate, 3 of 46 wrong notes reached the agent. With the gate, none did, and the deliveries did not change.
 - On those 3 tasks, ungated attempts needed a correction 15 times in 15. Gated attempts needed one 5 times in 15.
-- Next decisions: the platform-admin replay, and B2 for Hindsight on sde-bench.
+- On 28 November 2026, the user approved one record for the first lookup. The tag is `frozen/guarded-depth1-2026-11-28`. `results/finalist-screens.md` gives the evidence.
+- The sde-bench deliveries of C1, C2, and G1 do not change. The T1 deliveries change on 12 of 28 cases, and those cases hold the T1 gain over memory-off.
+- Next decisions: a live T1 run of the new freeze, the platform-admin replay, and B2 for Hindsight on sde-bench.

@@ -10,18 +10,17 @@ MemCon models memory operations as a Markov decision process. A tabular contextu
 
 | Component | MemCon paper | This harness |
 |---|---|---|
-| Action selection | UCB with c = 1.4. Unvisited actions receive an infinite bonus. | `rules` mode uses the same UCB rule. `laya` and `domain` modes use a success-then-cost rule without UCB. |
+| Action selection | UCB with c = 1.4. Unvisited actions receive an infinite bonus. | Follow-up searches use the same UCB rule. Since the freeze of 2026-11-28, the first lookup sends one record with no policy choice. |
 | State | Goal type, step phase, stuck flag, held objects, visited locations, memory size, plan availability, cold or warm phase. | Task kind, search count (capped at 2), stuck flag, memory size, and, for adaptive modes, mode and multi-domain coverage. |
-| Actions | Three retrieval depths, insight-only retrieval, plan injection, re-retrieval, consolidate, forget, no-op. | One, two, or three records, procedure ranking, retry, multi-domain coverage, consolidate, forget, skip. |
-| Reward | +1 on success, −0.5 on failure, plus 0.3 × max(0, 1 − T/30), where T counts environment steps. | The same formula, but T counts memory events in the task. |
-| Credit | Each decision in the task receives the reward, discounted by 0.9 for each step back from the end. | The same rule. The harness ignores searches after the verdict. |
+| Actions | Three retrieval depths, insight-only retrieval, plan injection, re-retrieval, consolidate, forget, no-op. | First lookup: one record, one record per domain, or a skip when the ranking finds nothing. Follow-up search: one, two, or three records, procedure ranking, retry, consolidate, forget, skip. |
+| Reward | +1 on success, −0.5 on failure, plus 0.3 × max(0, 1 − T/30), where T counts environment steps. | The same formula, but T is the mean uncached input of the action. T_max is the largest mean among the compared actions. |
+| Credit | Each decision in the task receives the reward, discounted by 0.9 for each step back from the end. | Each action of the task gets the verdict once, without a discount. The store ignores searches after the verdict. |
 | Plan reuse | A successful trajectory becomes a template for its goal type. | Verified `procedure` records receive a ranking bonus. No benchmark exercises them. |
 
 ### Gaps
 
-- **Learning horizon.** The paper reports convergence in about 30 episodes per state. Each recorded harness evaluation starts with an empty store and runs 4 to 7 tasks. Thus the evaluations measure the ranking rules, not a learned policy.
-- **Adaptive selection.** The adaptive modes select the action with the best verified success rate, then the lowest mean uncached input. A single success can outrank an action with nine successes in ten trials. The harness updates Q-values for these modes, but they do not read them.
-- **Efficiency term.** Coding tasks usually make one to three memory calls. With T as the memory event count, the bonus is almost always close to 0.3. Tool calls, turns, or uncached input would measure efficiency better.
+- **Learning horizon.** The paper reports convergence in about 30 episodes per state. In six recorded 100-task runs, the depth policy did not settle. Each run had two policy states, with 34 to 59 judged tasks each. Almost every task passed at each depth, so only the cost term separated the depths. `results/policy-learning-2026-11-27.md` gives the analysis.
+- **Efficiency term.** With the same first deliveries, two simultaneous runs differed by 8.3% and 11.7% in uncached input (`results/finalist-screens.md`). In the six long runs, the value spread between depths was only 0.04 to 0.08. So the cost term measured noise more than depth.
 - **State features.** The harness omits plan availability and the cold or warm phase. Both are cheap to compute from the store.
 - **Maintenance actions.** Recall already skips superseded records, and ranking already removes duplicate evidence. Thus `forget` and `consolidate` rarely change the records that Codex receives. They still take exploration trials.
 - **Replication.** The paper runner has completed one task per cell. The pinned loader has 60 PDDL tasks, and the paper uses 100. The QA runner does not browse the web or load GAIA attachments. Thus GAIA and WebWalkerQA scores are not comparable with the paper.
@@ -89,5 +88,5 @@ The items below need live Codex runs or a design decision. They are in order of 
 2. Run each condition at least three times. Compare the reports with `benchmarks/stats.py`.
 3. Run `benchmarks/classification.py --suite heldout --compare` with the worker. Keep Laya only if it fixes more cases than it breaks.
 4. Freeze the retrieval heuristics. Then evaluate them on suites that another person writes.
-5. Replace the memory event count in the reward with tool calls or uncached input.
-6. Decide whether adaptive modes use UCB or the success-then-cost rule. Then remove the unused path.
+5. Done. The reward uses uncached input.
+6. Done. Only the UCB rule remains. Since 2026-11-28, it selects only follow-up actions.

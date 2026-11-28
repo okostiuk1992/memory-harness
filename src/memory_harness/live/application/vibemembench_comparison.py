@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from memory_harness.live.domain.vibemembench import (
     BUDGET,
+    MARGIN_ARMS,
     TIMEOUT_ERROR,
     UPSTREAM_REVISION,
     attempt_folder,
@@ -30,6 +31,7 @@ from memory_harness.live.infrastructure.checkouts import (
 from memory_harness.live.infrastructure.codex_tasks import MODEL
 from memory_harness.live.infrastructure.frozen_config import (
     frozen_policy,
+    margin_policy,
     read_frozen_config,
 )
 from memory_harness.live.infrastructure.hindsight import (
@@ -101,6 +103,11 @@ def run_vibemembench_comparison(
     check_settings(settings, endpoint)
 
     frozen = frozen_policy() if "frozen" in arms else None
+    # The settings of each MemConstruct arm. The report records them.
+    policies = {
+        **({"frozen": frozen} if frozen else {}),
+        **{arm: margin_policy(MARGIN_ARMS[arm]) for arm in arms if arm in MARGIN_ARMS},
+    }
     manifest = read_json(settings.manifest)
 
     settings.output.mkdir(parents=True)
@@ -110,7 +117,7 @@ def run_vibemembench_comparison(
     report: dict[str, Any] = {
         "arms": list(arms),
         "attempts": {arm: list(ranges.get(arm, (1, 1))) for arm in arms},
-        "frozen": read_frozen_config() if frozen else None,
+        "frozen": read_frozen_config() if policies else None,
         # Earlier runs could name generated catalogs and a notes package.
         "catalogs": None,
         "package": None,
@@ -120,6 +127,8 @@ def run_vibemembench_comparison(
         "model": MODEL,
         "hindsight": settings.hindsight_version,
         "policy": frozen,
+        # Runs before this field had only the policy of the frozen arm.
+        "arm_policies": policies,
         "upstream_revision": UPSTREAM_REVISION,
         "parallel_cases": settings.jobs,
         # Runs before this field used the user's CODEX_HOME and global instructions.
@@ -238,9 +247,8 @@ def run_vibemembench_comparison(
         row["status"] = "memory-error"
         cap = settings.budget["memory_utf8_bytes"]
 
-        if arm == "frozen":
-            assert frozen is not None
-            memory = learned_recall(base, cell / "store", history, query, frozen)
+        if arm in policies:
+            memory = learned_recall(base, cell / "store", history, query, policies[arm])
         elif arm == "off":
             memory = {"records": [], "prepare_seconds": 0, "recall_seconds": 0}
         else:

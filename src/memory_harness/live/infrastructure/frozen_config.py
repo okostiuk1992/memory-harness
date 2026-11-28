@@ -6,6 +6,10 @@ from typing import Any
 
 import mem_construct
 
+# The import fails on a MemConstruct version without the experiment setting. A margin arm
+# then cannot run as the frozen first lookup by mistake.
+from mem_construct.workspace.infrastructure.settings import FIRST_LOOKUP_MARGIN_SETTING
+
 FROZEN_CONFIG = Path(mem_construct.__file__).parent / "frozen-config.json"
 
 
@@ -25,3 +29,8 @@ def frozen_policy() -> dict[str, str]:
             frozen["defaults_in_use"]["MEMORY_RECALL_TOKEN_BUDGET"]
         ),
     }
+
+
+def margin_policy(margin: str) -> dict[str, str]:
+    """Return the frozen settings with the first-lookup score margin of an experiment."""
+    return {**frozen_policy(), FIRST_LOOKUP_MARGIN_SETTING: margin}

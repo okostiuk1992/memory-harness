@@ -1,0 +1,3655 @@
+{
+  "suite": "policy-learning",
+  "date": "2026-11-27",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/policy-learning-2026-11-27.py",
+  "python": "3.15.2",
+  "harness_commit_of_analysis": "d87c9ba",
+  "method": {
+    "windows": "Thirds hold tasks 1-33, 34-66 and 67-100. Windows of 25 hold tasks 1-25, 26-50, 51-75 and 76-100.",
+    "bootstrap": "Percentile bootstrap over tasks with 10000 samples and seed 0, one generator for each run. A difference is the last third minus the first third. Each draw resamples the tasks of the last third, then the tasks of the first third. The measures run in the order of this file.",
+    "uncached_input_per_passed_task": "The sum of uncached input tokens of all tasks in the window, divided by the passed tasks.",
+    "depth": "Depth measures use only the first lookups with the action recall1, recall2 or recall3.",
+    "policy_choice": "A first lookup with recall1, recall2 or recall3 is a policy choice. With the rule learned, a skip is a policy choice when the run with the rule empty and the same prompts did not skip that task. Each other skip and each cover lookup is forced.",
+    "final_ucb_scores": "The script repeats the credit rule of the store on the events, outcomes and costs tables at the end of the run. value = 1.5 * pass_rate - 0.5 + 0.3 * (1 - cost / largest cost). exploration_bonus = 1.4 * sqrt(ln(N) / n).",
+    "pooled": "The pooled rows join the six runs. Each draw resamples the tasks of each run and window separately, with one generator of seed 0. The four runs of seed 0 share their prompts, so the pooled tasks are not independent.",
+    "bonus_arithmetic": "bonus_at_paper_episodes_per_arm and judged_tasks_per_arm_until_bonus_below_spread are arithmetic on the UCB rule with equal judged tasks for each arm. They are not measurements.",
+    "paper_episodes_per_state": 30
+  },
+  "fields_recorded": {
+    "first_lookup_action": "report.json cases[].initial_action, and the events table of the store",
+    "policy_state": "the state column of the events table of the store. report.json does not hold it.",
+    "passed": "report.json cases[].passed, and the outcomes table",
+    "uncached_input_tokens": "report.json cases[].uncached_input_tokens, and the costs table",
+    "searches_after_start": "report.json cases[].recall_calls_after_start",
+    "policy_table": "The policy table of the store holds q values of an earlier rule. The UCB rule does not read it.",
+    "commit": "No report records a commit. Each records SHA-256 hashes of five MemConstruct modules."
+  },
+  "runs": {
+    "longrun-guarded": {
+      "folder": "runs/longrun-guarded",
+      "seed": 0,
+      "skip_rule": "learned",
+      "skip_rule_recorded": false,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3",
+        "skip"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null
+      },
+      "fixture_sha256": "cf75d58264f159d21bb3bafac6937fa8a42ca8434f5c72352a7df9e8ef20f0f2",
+      "source_sha256": {
+        "project_memory.catalog": "25c8349b0245b1a2e204959d558956404d0908511fab324c41874160b5b379c4",
+        "project_memory.cli": "1e06a67bea457247e3db5239653ffacb0fb8a8862d7ba4ec01a3ef2fbcf2689b",
+        "project_memory.codex": "53a79e75fd4605b01bc0de404d5e683aa0080e419abbc451f348212043467bec",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "d99ea4f13a0b79614b2a477e77869da5433462cd1f63a3a38ae8c1afa0dc9e4a"
+      },
+      "harness_commit_with_these_sources": "f02fce9",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 21,
+      "store_events": 113,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 23,
+          "recall1": 22,
+          "recall2": 22,
+          "recall3": 21,
+          "cover": 12
+        },
+        "first_lookup_share": {
+          "skip": 0.23,
+          "recall1": 0.22,
+          "recall2": 0.22,
+          "recall3": 0.21,
+          "cover": 0.12
+        },
+        "policy_choices": 73,
+        "policy_skips": 8,
+        "depth_lookups": 65,
+        "depth_share": {
+          "recall1": 0.3385,
+          "recall2": 0.3385,
+          "recall3": 0.3231
+        },
+        "mean_depth_records": 1.985,
+        "passed": 99,
+        "pass_rate": 0.99,
+        "uncached_input_per_passed_task": 19057.8,
+        "searches_after_start": 13,
+        "tasks_with_a_search_after_start": 11
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 8,
+            "recall1": 7,
+            "recall2": 7,
+            "recall3": 7,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.2424,
+            "recall1": 0.2121,
+            "recall2": 0.2121,
+            "recall3": 0.2121,
+            "cover": 0.1212
+          },
+          "policy_choices": 26,
+          "policy_skips": 5,
+          "depth_lookups": 21,
+          "depth_share": {
+            "recall1": 0.3333,
+            "recall2": 0.3333,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 2.0,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 17458.2,
+          "searches_after_start": 5,
+          "tasks_with_a_search_after_start": 5
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 8,
+            "recall2": 9,
+            "recall3": 9,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.1515,
+            "recall1": 0.2424,
+            "recall2": 0.2727,
+            "recall3": 0.2727,
+            "cover": 0.0606
+          },
+          "policy_choices": 28,
+          "policy_skips": 2,
+          "depth_lookups": 26,
+          "depth_share": {
+            "recall1": 0.3077,
+            "recall2": 0.3462,
+            "recall3": 0.3462
+          },
+          "mean_depth_records": 2.038,
+          "passed": 32,
+          "pass_rate": 0.9697,
+          "uncached_input_per_passed_task": 19770.8,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 10,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 5,
+            "cover": 6
+          },
+          "first_lookup_share": {
+            "skip": 0.2941,
+            "recall1": 0.2059,
+            "recall2": 0.1765,
+            "recall3": 0.1471,
+            "cover": 0.1765
+          },
+          "policy_choices": 19,
+          "policy_skips": 1,
+          "depth_lookups": 18,
+          "depth_share": {
+            "recall1": 0.3889,
+            "recall2": 0.3333,
+            "recall3": 0.2778
+          },
+          "mean_depth_records": 1.889,
+          "passed": 34,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 19939.4,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 5,
+            "recall2": 6,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.2,
+            "recall2": 0.24,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 21,
+          "policy_skips": 4,
+          "depth_lookups": 17,
+          "depth_share": {
+            "recall1": 0.2941,
+            "recall2": 0.3529,
+            "recall3": 0.3529
+          },
+          "mean_depth_records": 2.059,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 17578.9,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 4
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 8,
+            "recall1": 6,
+            "recall2": 5,
+            "recall3": 5,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.32,
+            "recall1": 0.24,
+            "recall2": 0.2,
+            "recall3": 0.2,
+            "cover": 0.04
+          },
+          "policy_choices": 19,
+          "policy_skips": 3,
+          "depth_lookups": 16,
+          "depth_share": {
+            "recall1": 0.375,
+            "recall2": 0.3125,
+            "recall3": 0.3125
+          },
+          "mean_depth_records": 1.938,
+          "passed": 24,
+          "pass_rate": 0.96,
+          "uncached_input_per_passed_task": 18908.5,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 2,
+            "recall1": 6,
+            "recall2": 8,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.08,
+            "recall1": 0.24,
+            "recall2": 0.32,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 20,
+          "policy_skips": 0,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.3,
+            "recall2": 0.4,
+            "recall3": 0.3
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 20847.2,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 8,
+            "recall1": 5,
+            "recall2": 3,
+            "recall3": 4,
+            "cover": 5
+          },
+          "first_lookup_share": {
+            "skip": 0.32,
+            "recall1": 0.2,
+            "recall2": 0.12,
+            "recall3": 0.16,
+            "cover": 0.2
+          },
+          "policy_choices": 13,
+          "policy_skips": 1,
+          "depth_lookups": 12,
+          "depth_share": {
+            "recall1": 0.4167,
+            "recall2": 0.25,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 1.917,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 18890.8,
+          "searches_after_start": 2,
+          "tasks_with_a_search_after_start": 2
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 10,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 50,
+            "first_lookup_actions": {
+              "skip": 17,
+              "recall1": 11,
+              "recall2": 11,
+              "recall3": 11
+            },
+            "policy_decides": true,
+            "sequence": "123s2s31s231ss321s2s3s123132132132ss1s3ssss21s23s1",
+            "final_ucb_scores": {
+              "judged_tasks": 50,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 19904.5,
+                  "value": 1.0,
+                  "exploration_bonus": 0.8349,
+                  "score": 1.8349
+                },
+                "recall2": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 17181.6,
+                  "value": 1.041,
+                  "exploration_bonus": 0.8349,
+                  "score": 1.8759
+                },
+                "recall3": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 17142.0,
+                  "value": 1.0416,
+                  "exploration_bonus": 0.8349,
+                  "score": 1.8765
+                },
+                "skip": {
+                  "judged_tasks": 17,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 18905.1,
+                  "value": 1.0151,
+                  "exploration_bonus": 0.6716,
+                  "score": 1.6867
+                }
+              },
+              "value_spread": 0.0416,
+              "smallest_exploration_bonus": 0.6716,
+              "best_value_arm": "recall3",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 12230
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 38,
+            "first_lookup_actions": {
+              "skip": 6,
+              "recall1": 11,
+              "recall2": 11,
+              "recall3": 10
+            },
+            "policy_decides": true,
+            "sequence": "123s321s321s231s23s123123123212132s131",
+            "final_ucb_scores": {
+              "judged_tasks": 38,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 19337.2,
+                  "value": 1.029,
+                  "exploration_bonus": 0.8051,
+                  "score": 1.834
+                },
+                "recall2": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 17037.7,
+                  "value": 1.0612,
+                  "exploration_bonus": 0.8051,
+                  "score": 1.8663
+                },
+                "recall3": {
+                  "judged_tasks": 10,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 21403.4,
+                  "value": 1.0,
+                  "exploration_bonus": 0.8444,
+                  "score": 1.8444
+                },
+                "skip": {
+                  "judged_tasks": 6,
+                  "pass_rate": 0.8333,
+                  "mean_uncached_input_tokens": 21154.5,
+                  "value": 0.7535,
+                  "exploration_bonus": 1.0901,
+                  "score": 1.8436
+                }
+              },
+              "value_spread": 0.3077,
+              "smallest_exploration_bonus": 0.8051,
+              "best_value_arm": "recall2",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 130
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 8,
+            "first_lookup_actions": {
+              "cover": 8
+            },
+            "policy_decides": false,
+            "sequence": "cccccccc"
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 4,
+            "first_lookup_actions": {
+              "cover": 4
+            },
+            "policy_decides": false,
+            "sequence": "cccc"
+          }
+        ],
+        "later_lookup_states": [
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 7
+          },
+          {
+            "state": "[\"feature\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 2
+          },
+          {
+            "state": "[\"fix\", 2, true, 3, \"domain\", false]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", true]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 2, false, 3, \"domain\", false]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 1, true, 3, \"domain\", false]",
+            "judged_tasks": 1
+          }
+        ]
+      },
+      "round_robin": {
+        "policy_choices": 73,
+        "least_tried_arm_chosen": 59,
+        "share": 0.8082
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 2.0,
+          "last_third": 1.889,
+          "difference": -0.111,
+          "ci95": [
+            -0.616,
+            0.404
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 1.0,
+          "last_third": 1.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.1515,
+          "last_third": 0.1176,
+          "difference": -0.0339,
+          "ci95": [
+            -0.213,
+            0.1462
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.3333,
+          "last_third": 0.3889,
+          "difference": 0.0556,
+          "ci95": [
+            -0.2485,
+            0.3614
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3333,
+          "last_third": 0.3333,
+          "difference": 0.0,
+          "ci95": [
+            -0.3,
+            0.305
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.3333,
+          "last_third": 0.2778,
+          "difference": -0.0556,
+          "ci95": [
+            -0.3462,
+            0.2409
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.2424,
+          "last_third": 0.2941,
+          "difference": 0.0517,
+          "ci95": [
+            -0.1578,
+            0.2611
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2121,
+          "last_third": 0.2059,
+          "difference": -0.0062,
+          "ci95": [
+            -0.2121,
+            0.1747
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.2121,
+          "last_third": 0.1765,
+          "difference": -0.0357,
+          "ci95": [
+            -0.2175,
+            0.1453
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2121,
+          "last_third": 0.1471,
+          "difference": -0.0651,
+          "ci95": [
+            -0.2451,
+            0.115
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.1765,
+          "difference": 0.0553,
+          "ci95": [
+            -0.123,
+            0.2326
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 17458.2,
+          "last_third": 19939.4,
+          "relative_change": 0.1421,
+          "ci95": [
+            -0.0208,
+            0.3237
+          ],
+          "ci_excludes_zero": false
+        }
+      },
+      "first_lookup_sequence": "1123sc23s2cs32311cs2s33121ss2s31cs3223s1s12s233s112231332c121c32133c2s2s121csc3s13sss2scc21311sc23s1"
+    },
+    "longrun-guarded-noskip": {
+      "folder": "runs/longrun-guarded-noskip",
+      "seed": 0,
+      "skip_rule": "empty",
+      "skip_rule_recorded": true,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null,
+        "MEMORY_INITIAL_SKIP": "empty"
+      },
+      "fixture_sha256": "2e9fa7a4daacd15c1c8f7d8c8bbbc0c537c283367b6afafbdc6c1af896cd054d",
+      "source_sha256": {
+        "project_memory.catalog": "25c8349b0245b1a2e204959d558956404d0908511fab324c41874160b5b379c4",
+        "project_memory.cli": "29c3755e630fe7218e187bbe2092f4134109de238acd5e0abb13834247960858",
+        "project_memory.codex": "430a973fff7bbcb82dbd1d94042f9bf6ad2252909ce0be29d870aeadd6796c35",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "3ffed78873ebd9202028df8c0c4df406cc5d95e1a2065e6150a794c88291d4ea"
+      },
+      "harness_commit_with_these_sources": "d0966dd",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 13,
+      "store_events": 104,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 15,
+          "recall1": 25,
+          "recall2": 24,
+          "recall3": 24,
+          "cover": 12
+        },
+        "first_lookup_share": {
+          "skip": 0.15,
+          "recall1": 0.25,
+          "recall2": 0.24,
+          "recall3": 0.24,
+          "cover": 0.12
+        },
+        "policy_choices": 73,
+        "policy_skips": 0,
+        "depth_lookups": 73,
+        "depth_share": {
+          "recall1": 0.3425,
+          "recall2": 0.3288,
+          "recall3": 0.3288
+        },
+        "mean_depth_records": 1.986,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "uncached_input_per_passed_task": 25354.6,
+        "searches_after_start": 4,
+        "tasks_with_a_search_after_start": 3
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 9,
+            "recall2": 8,
+            "recall3": 9,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.0909,
+            "recall1": 0.2727,
+            "recall2": 0.2424,
+            "recall3": 0.2727,
+            "cover": 0.1212
+          },
+          "policy_choices": 26,
+          "policy_skips": 0,
+          "depth_lookups": 26,
+          "depth_share": {
+            "recall1": 0.3462,
+            "recall2": 0.3077,
+            "recall3": 0.3462
+          },
+          "mean_depth_records": 2.0,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 25624.7,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 10,
+            "recall2": 10,
+            "recall3": 8,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.0909,
+            "recall1": 0.303,
+            "recall2": 0.303,
+            "recall3": 0.2424,
+            "cover": 0.0606
+          },
+          "policy_choices": 28,
+          "policy_skips": 0,
+          "depth_lookups": 28,
+          "depth_share": {
+            "recall1": 0.3571,
+            "recall2": 0.3571,
+            "recall3": 0.2857
+          },
+          "mean_depth_records": 1.929,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26698.6,
+          "searches_after_start": 1,
+          "tasks_with_a_search_after_start": 1
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 9,
+            "recall1": 6,
+            "recall2": 6,
+            "recall3": 7,
+            "cover": 6
+          },
+          "first_lookup_share": {
+            "skip": 0.2647,
+            "recall1": 0.1765,
+            "recall2": 0.1765,
+            "recall3": 0.2059,
+            "cover": 0.1765
+          },
+          "policy_choices": 19,
+          "policy_skips": 0,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.3158,
+            "recall2": 0.3158,
+            "recall3": 0.3684
+          },
+          "mean_depth_records": 2.053,
+          "passed": 34,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 23788.0,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 1,
+            "recall1": 7,
+            "recall2": 7,
+            "recall3": 7,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.04,
+            "recall1": 0.28,
+            "recall2": 0.28,
+            "recall3": 0.28,
+            "cover": 0.12
+          },
+          "policy_choices": 21,
+          "policy_skips": 0,
+          "depth_lookups": 21,
+          "depth_share": {
+            "recall1": 0.3333,
+            "recall2": 0.3333,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 25212.1,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 6,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.28,
+            "recall2": 0.24,
+            "recall3": 0.24,
+            "cover": 0.04
+          },
+          "policy_choices": 19,
+          "policy_skips": 0,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.3684,
+            "recall2": 0.3158,
+            "recall3": 0.3158
+          },
+          "mean_depth_records": 1.947,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 27352.0,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 2,
+            "recall1": 7,
+            "recall2": 7,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.08,
+            "recall1": 0.28,
+            "recall2": 0.28,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 20,
+          "policy_skips": 0,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.35,
+            "recall2": 0.35,
+            "recall3": 0.3
+          },
+          "mean_depth_records": 1.95,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26039.3,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 7,
+            "recall1": 4,
+            "recall2": 4,
+            "recall3": 5,
+            "cover": 5
+          },
+          "first_lookup_share": {
+            "skip": 0.28,
+            "recall1": 0.16,
+            "recall2": 0.16,
+            "recall3": 0.2,
+            "cover": 0.2
+          },
+          "policy_choices": 13,
+          "policy_skips": 0,
+          "depth_lookups": 13,
+          "depth_share": {
+            "recall1": 0.3077,
+            "recall2": 0.3077,
+            "recall3": 0.3846
+          },
+          "mean_depth_records": 2.077,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 22815.1,
+          "searches_after_start": 1,
+          "tasks_with_a_search_after_start": 1
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 7,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 50,
+            "first_lookup_actions": {
+              "skip": 15,
+              "recall1": 12,
+              "recall2": 11,
+              "recall3": 12
+            },
+            "policy_decides": true,
+            "sequence": "12312313s213ss213s2s3s132312132132ss1s3ssss12s32s1",
+            "final_ucb_scores": {
+              "judged_tasks": 35,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 12,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 23983.8,
+                  "value": 1.0219,
+                  "exploration_bonus": 0.762,
+                  "score": 1.7839
+                },
+                "recall2": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 25871.5,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7959,
+                  "score": 1.7959
+                },
+                "recall3": {
+                  "judged_tasks": 12,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22013.3,
+                  "value": 1.0447,
+                  "exploration_bonus": 0.762,
+                  "score": 1.8068
+                }
+              },
+              "value_spread": 0.0447,
+              "smallest_exploration_bonus": 0.762,
+              "best_value_arm": "recall3",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 10125
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 38,
+            "first_lookup_actions": {
+              "recall1": 13,
+              "recall2": 13,
+              "recall3": 12
+            },
+            "policy_decides": true,
+            "sequence": "12321321323121321231231213123123213213",
+            "final_ucb_scores": {
+              "judged_tasks": 38,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 24464.4,
+                  "value": 1.0622,
+                  "exploration_bonus": 0.7406,
+                  "score": 1.8027
+                },
+                "recall2": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 23992.7,
+                  "value": 1.0668,
+                  "exploration_bonus": 0.7406,
+                  "score": 1.8073
+                },
+                "recall3": {
+                  "judged_tasks": 12,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 30859.2,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7708,
+                  "score": 1.7708
+                }
+              },
+              "value_spread": 0.0668,
+              "smallest_exploration_bonus": 0.7406,
+              "best_value_arm": "recall2",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 4141
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 8,
+            "first_lookup_actions": {
+              "cover": 8
+            },
+            "policy_decides": false,
+            "sequence": "cccccccc"
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 4,
+            "first_lookup_actions": {
+              "cover": 4
+            },
+            "policy_decides": false,
+            "sequence": "cccc"
+          }
+        ],
+        "later_lookup_states": [
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 2
+          },
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", true]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 2, true, 3, \"domain\", false]",
+            "judged_tasks": 1
+          }
+        ]
+      },
+      "round_robin": {
+        "policy_choices": 73,
+        "least_tried_arm_chosen": 54,
+        "share": 0.7397
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 2.0,
+          "last_third": 2.053,
+          "difference": 0.053,
+          "ci95": [
+            -0.447,
+            0.541
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 1.0,
+          "last_third": 1.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.0,
+          "last_third": 0.0882,
+          "difference": 0.0882,
+          "ci95": [
+            0.0,
+            0.2353
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.3462,
+          "last_third": 0.3158,
+          "difference": -0.0304,
+          "ci95": [
+            -0.3083,
+            0.2521
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3077,
+          "last_third": 0.3158,
+          "difference": 0.0081,
+          "ci95": [
+            -0.2635,
+            0.2906
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.3462,
+          "last_third": 0.3684,
+          "difference": 0.0223,
+          "ci95": [
+            -0.2605,
+            0.3122
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.0909,
+          "last_third": 0.2647,
+          "difference": 0.1738,
+          "ci95": [
+            -0.0045,
+            0.352
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2727,
+          "last_third": 0.1765,
+          "difference": -0.0963,
+          "ci95": [
+            -0.3048,
+            0.1123
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.2424,
+          "last_third": 0.1765,
+          "difference": -0.066,
+          "ci95": [
+            -0.2745,
+            0.1399
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2727,
+          "last_third": 0.2059,
+          "difference": -0.0668,
+          "ci95": [
+            -0.2754,
+            0.1408
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.1765,
+          "difference": 0.0553,
+          "ci95": [
+            -0.123,
+            0.2326
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 25624.7,
+          "last_third": 23788.0,
+          "relative_change": -0.0717,
+          "ci95": [
+            -0.2324,
+            0.1193
+          ],
+          "ci_excludes_zero": false
+        }
+      },
+      "first_lookup_sequence": "11232c2312c313123cs2113323s12s13c2211233s12s233s112323112c311c32123c2s3s121csc3s32sss13cc12132sc32s1"
+    },
+    "screen3-skip-learned": {
+      "folder": "runs/screen3-skip-learned",
+      "seed": 0,
+      "skip_rule": "learned",
+      "skip_rule_recorded": true,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3",
+        "skip"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null,
+        "MEMORY_INITIAL_SKIP": "learned",
+        "MEMORY_LEARNED_WORDING": null
+      },
+      "fixture_sha256": "7406c406c6d6583a2a0ef9e2852a02b54ae8ac5263793b477d0feb740220e1a6",
+      "source_sha256": {
+        "project_memory.catalog": "422666a7737bbf7049eb7b3e7e7ec365918e0147c86e6fdb54f53d7f4ef00908",
+        "project_memory.cli": "c24eecf9f72c116ad3ab319a64d902883beec58e191dc975134b1163bb797e3d",
+        "project_memory.codex": "eeba5faddd23e4b700ef854dfb6d5f398246aa1051d39ab1360dc280cc75fb3e",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "60f05a2038a33326ecb477bc0a2b4a5ede1cd9ed1410a51a2917537f4352fd83"
+      },
+      "harness_commit_with_these_sources": "a71e1b3",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 20,
+      "store_events": 114,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 24,
+          "recall1": 22,
+          "recall2": 22,
+          "recall3": 20,
+          "cover": 12
+        },
+        "first_lookup_share": {
+          "skip": 0.24,
+          "recall1": 0.22,
+          "recall2": 0.22,
+          "recall3": 0.2,
+          "cover": 0.12
+        },
+        "policy_choices": 73,
+        "policy_skips": 9,
+        "depth_lookups": 64,
+        "depth_share": {
+          "recall1": 0.3438,
+          "recall2": 0.3438,
+          "recall3": 0.3125
+        },
+        "mean_depth_records": 1.969,
+        "passed": 98,
+        "pass_rate": 0.98,
+        "uncached_input_per_passed_task": 24276.0,
+        "searches_after_start": 14,
+        "tasks_with_a_search_after_start": 12
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 9,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 7,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.2727,
+            "recall1": 0.2121,
+            "recall2": 0.1818,
+            "recall3": 0.2121,
+            "cover": 0.1212
+          },
+          "policy_choices": 26,
+          "policy_skips": 6,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.35,
+            "recall2": 0.3,
+            "recall3": 0.35
+          },
+          "mean_depth_records": 2.0,
+          "passed": 32,
+          "pass_rate": 0.9697,
+          "uncached_input_per_passed_task": 26445.0,
+          "searches_after_start": 7,
+          "tasks_with_a_search_after_start": 6
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 9,
+            "recall2": 10,
+            "recall3": 9,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.0909,
+            "recall1": 0.2727,
+            "recall2": 0.303,
+            "recall3": 0.2727,
+            "cover": 0.0606
+          },
+          "policy_choices": 28,
+          "policy_skips": 0,
+          "depth_lookups": 28,
+          "depth_share": {
+            "recall1": 0.3214,
+            "recall2": 0.3571,
+            "recall3": 0.3214
+          },
+          "mean_depth_records": 2.0,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 24909.8,
+          "searches_after_start": 1,
+          "tasks_with_a_search_after_start": 1
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 12,
+            "recall1": 6,
+            "recall2": 6,
+            "recall3": 4,
+            "cover": 6
+          },
+          "first_lookup_share": {
+            "skip": 0.3529,
+            "recall1": 0.1765,
+            "recall2": 0.1765,
+            "recall3": 0.1176,
+            "cover": 0.1765
+          },
+          "policy_choices": 19,
+          "policy_skips": 3,
+          "depth_lookups": 16,
+          "depth_share": {
+            "recall1": 0.375,
+            "recall2": 0.375,
+            "recall3": 0.25
+          },
+          "mean_depth_records": 1.875,
+          "passed": 33,
+          "pass_rate": 0.9706,
+          "uncached_input_per_passed_task": 21539.0,
+          "searches_after_start": 6,
+          "tasks_with_a_search_after_start": 5
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 5,
+            "recall2": 6,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.2,
+            "recall2": 0.24,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 21,
+          "policy_skips": 4,
+          "depth_lookups": 17,
+          "depth_share": {
+            "recall1": 0.2941,
+            "recall2": 0.3529,
+            "recall3": 0.3529
+          },
+          "mean_depth_records": 2.059,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26107.6,
+          "searches_after_start": 5,
+          "tasks_with_a_search_after_start": 4
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 7,
+            "recall1": 7,
+            "recall2": 5,
+            "recall3": 5,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.28,
+            "recall1": 0.28,
+            "recall2": 0.2,
+            "recall3": 0.2,
+            "cover": 0.04
+          },
+          "policy_choices": 19,
+          "policy_skips": 2,
+          "depth_lookups": 17,
+          "depth_share": {
+            "recall1": 0.4118,
+            "recall2": 0.2941,
+            "recall3": 0.2941
+          },
+          "mean_depth_records": 1.882,
+          "passed": 24,
+          "pass_rate": 0.96,
+          "uncached_input_per_passed_task": 26577.0,
+          "searches_after_start": 2,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.12,
+            "recall1": 0.28,
+            "recall2": 0.24,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 20,
+          "policy_skips": 1,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.3684,
+            "recall2": 0.3158,
+            "recall3": 0.3158
+          },
+          "mean_depth_records": 1.947,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 22785.7,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 9,
+            "recall1": 3,
+            "recall2": 5,
+            "recall3": 3,
+            "cover": 5
+          },
+          "first_lookup_share": {
+            "skip": 0.36,
+            "recall1": 0.12,
+            "recall2": 0.2,
+            "recall3": 0.12,
+            "cover": 0.2
+          },
+          "policy_choices": 13,
+          "policy_skips": 2,
+          "depth_lookups": 11,
+          "depth_share": {
+            "recall1": 0.2727,
+            "recall2": 0.4545,
+            "recall3": 0.2727
+          },
+          "mean_depth_records": 2.0,
+          "passed": 24,
+          "pass_rate": 0.96,
+          "uncached_input_per_passed_task": 21619.5,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 3
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 9,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 50,
+            "first_lookup_actions": {
+              "skip": 17,
+              "recall1": 11,
+              "recall2": 12,
+              "recall3": 10
+            },
+            "policy_decides": true,
+            "sequence": "123s213ss231ss213s2s3s121321321321ss1s2ssss31s23s2",
+            "final_ucb_scores": {
+              "judged_tasks": 50,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 21605.5,
+                  "value": 1.0446,
+                  "exploration_bonus": 0.8349,
+                  "score": 1.8795
+                },
+                "recall2": {
+                  "judged_tasks": 12,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 20750.2,
+                  "value": 1.0547,
+                  "exploration_bonus": 0.7994,
+                  "score": 1.854
+                },
+                "recall3": {
+                  "judged_tasks": 10,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 25376.7,
+                  "value": 1.0,
+                  "exploration_bonus": 0.8756,
+                  "score": 1.8756
+                },
+                "skip": {
+                  "judged_tasks": 17,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22909.9,
+                  "value": 1.0292,
+                  "exploration_bonus": 0.6716,
+                  "score": 1.7008
+                }
+              },
+              "value_spread": 0.0547,
+              "smallest_exploration_bonus": 0.6716,
+              "best_value_arm": "recall2",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 6677
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 38,
+            "first_lookup_actions": {
+              "skip": 7,
+              "recall1": 11,
+              "recall2": 10,
+              "recall3": 10
+            },
+            "policy_decides": true,
+            "sequence": "123s321s231s13s2132123121323s13212s31s",
+            "final_ucb_scores": {
+              "judged_tasks": 38,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 25178.3,
+                  "value": 1.0359,
+                  "exploration_bonus": 0.8051,
+                  "score": 1.841
+                },
+                "recall2": {
+                  "judged_tasks": 10,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 27161.7,
+                  "value": 1.0151,
+                  "exploration_bonus": 0.8444,
+                  "score": 1.8595
+                },
+                "recall3": {
+                  "judged_tasks": 10,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 26907.7,
+                  "value": 1.0177,
+                  "exploration_bonus": 0.8444,
+                  "score": 1.8621
+                },
+                "skip": {
+                  "judged_tasks": 7,
+                  "pass_rate": 0.8571,
+                  "mean_uncached_input_tokens": 28599.7,
+                  "value": 0.7857,
+                  "exploration_bonus": 1.0092,
+                  "score": 1.7949
+                }
+              },
+              "value_spread": 0.2502,
+              "smallest_exploration_bonus": 0.8051,
+              "best_value_arm": "recall1",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 211
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 8,
+            "first_lookup_actions": {
+              "cover": 8
+            },
+            "policy_decides": false,
+            "sequence": "cccccccc"
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 4,
+            "first_lookup_actions": {
+              "cover": 4
+            },
+            "policy_decides": false,
+            "sequence": "cccc"
+          }
+        ],
+        "later_lookup_states": [
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 9
+          },
+          {
+            "state": "[\"feature\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 2
+          },
+          {
+            "state": "[\"feature\", 2, true, 3, \"domain\", false]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", true]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 2, false, 3, \"domain\", false]",
+            "judged_tasks": 1
+          }
+        ]
+      },
+      "round_robin": {
+        "policy_choices": 73,
+        "least_tried_arm_chosen": 52,
+        "share": 0.7123
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 2.0,
+          "last_third": 1.875,
+          "difference": -0.125,
+          "ci95": [
+            -0.653,
+            0.4
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 0.9697,
+          "last_third": 0.9706,
+          "difference": 0.0009,
+          "ci95": [
+            -0.0882,
+            0.0909
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.2121,
+          "last_third": 0.1765,
+          "difference": -0.0357,
+          "ci95": [
+            -0.2727,
+            0.1756
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.35,
+          "last_third": 0.375,
+          "difference": 0.025,
+          "ci95": [
+            -0.3,
+            0.3455
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3,
+          "last_third": 0.375,
+          "difference": 0.075,
+          "ci95": [
+            -0.244,
+            0.386
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.35,
+          "last_third": 0.25,
+          "difference": -0.1,
+          "ci95": [
+            -0.3897,
+            0.2083
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.2727,
+          "last_third": 0.3529,
+          "difference": 0.0802,
+          "ci95": [
+            -0.1319,
+            0.2914
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2121,
+          "last_third": 0.1765,
+          "difference": -0.0357,
+          "ci95": [
+            -0.2166,
+            0.1453
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.1818,
+          "last_third": 0.1765,
+          "difference": -0.0053,
+          "ci95": [
+            -0.1863,
+            0.1738
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2121,
+          "last_third": 0.1176,
+          "difference": -0.0945,
+          "ci95": [
+            -0.2736,
+            0.0847
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.1765,
+          "difference": 0.0553,
+          "ci95": [
+            -0.123,
+            0.2326
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 26445.0,
+          "last_third": 21539.0,
+          "relative_change": -0.1855,
+          "ci95": [
+            -0.3367,
+            0.005
+          ],
+          "ci_excludes_zero": false
+        }
+      },
+      "first_lookup_sequence": "1123sc23s2c13231scs2s32131ss1s3sc2211323s12s233s112213211c323c21332c1sss131csc2s21sss2scc331s1sc23s2"
+    },
+    "screen3-skip-empty": {
+      "folder": "runs/screen3-skip-empty",
+      "seed": 0,
+      "skip_rule": "empty",
+      "skip_rule_recorded": true,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null,
+        "MEMORY_INITIAL_SKIP": "empty",
+        "MEMORY_LEARNED_WORDING": null
+      },
+      "fixture_sha256": "7406c406c6d6583a2a0ef9e2852a02b54ae8ac5263793b477d0feb740220e1a6",
+      "source_sha256": {
+        "project_memory.catalog": "422666a7737bbf7049eb7b3e7e7ec365918e0147c86e6fdb54f53d7f4ef00908",
+        "project_memory.cli": "c24eecf9f72c116ad3ab319a64d902883beec58e191dc975134b1163bb797e3d",
+        "project_memory.codex": "eeba5faddd23e4b700ef854dfb6d5f398246aa1051d39ab1360dc280cc75fb3e",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "60f05a2038a33326ecb477bc0a2b4a5ede1cd9ed1410a51a2917537f4352fd83"
+      },
+      "harness_commit_with_these_sources": "a71e1b3",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 13,
+      "store_events": 104,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 15,
+          "recall1": 23,
+          "recall2": 26,
+          "recall3": 24,
+          "cover": 12
+        },
+        "first_lookup_share": {
+          "skip": 0.15,
+          "recall1": 0.23,
+          "recall2": 0.26,
+          "recall3": 0.24,
+          "cover": 0.12
+        },
+        "policy_choices": 73,
+        "policy_skips": 0,
+        "depth_lookups": 73,
+        "depth_share": {
+          "recall1": 0.3151,
+          "recall2": 0.3562,
+          "recall3": 0.3288
+        },
+        "mean_depth_records": 2.014,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "uncached_input_per_passed_task": 24192.4,
+        "searches_after_start": 4,
+        "tasks_with_a_search_after_start": 3
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 9,
+            "recall2": 9,
+            "recall3": 8,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.0909,
+            "recall1": 0.2727,
+            "recall2": 0.2727,
+            "recall3": 0.2424,
+            "cover": 0.1212
+          },
+          "policy_choices": 26,
+          "policy_skips": 0,
+          "depth_lookups": 26,
+          "depth_share": {
+            "recall1": 0.3462,
+            "recall2": 0.3462,
+            "recall3": 0.3077
+          },
+          "mean_depth_records": 1.962,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26461.5,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 7,
+            "recall2": 11,
+            "recall3": 10,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.0909,
+            "recall1": 0.2121,
+            "recall2": 0.3333,
+            "recall3": 0.303,
+            "cover": 0.0606
+          },
+          "policy_choices": 28,
+          "policy_skips": 0,
+          "depth_lookups": 28,
+          "depth_share": {
+            "recall1": 0.25,
+            "recall2": 0.3929,
+            "recall3": 0.3571
+          },
+          "mean_depth_records": 2.107,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 24078.9,
+          "searches_after_start": 1,
+          "tasks_with_a_search_after_start": 1
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 9,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 6,
+            "cover": 6
+          },
+          "first_lookup_share": {
+            "skip": 0.2647,
+            "recall1": 0.2059,
+            "recall2": 0.1765,
+            "recall3": 0.1765,
+            "cover": 0.1765
+          },
+          "policy_choices": 19,
+          "policy_skips": 0,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.3684,
+            "recall2": 0.3158,
+            "recall3": 0.3158
+          },
+          "mean_depth_records": 1.947,
+          "passed": 34,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 22100.1,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 1,
+            "recall1": 7,
+            "recall2": 7,
+            "recall3": 7,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.04,
+            "recall1": 0.28,
+            "recall2": 0.28,
+            "recall3": 0.28,
+            "cover": 0.12
+          },
+          "policy_choices": 21,
+          "policy_skips": 0,
+          "depth_lookups": 21,
+          "depth_share": {
+            "recall1": 0.3333,
+            "recall2": 0.3333,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26155.0,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 5,
+            "recall2": 7,
+            "recall3": 7,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.2,
+            "recall2": 0.28,
+            "recall3": 0.28,
+            "cover": 0.04
+          },
+          "policy_choices": 19,
+          "policy_skips": 0,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.2632,
+            "recall2": 0.3684,
+            "recall3": 0.3684
+          },
+          "mean_depth_records": 2.105,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 24403.6,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 2,
+            "recall1": 6,
+            "recall2": 8,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.08,
+            "recall1": 0.24,
+            "recall2": 0.32,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 20,
+          "policy_skips": 0,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.3,
+            "recall2": 0.4,
+            "recall3": 0.3
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 23703.4,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 7,
+            "recall1": 5,
+            "recall2": 4,
+            "recall3": 4,
+            "cover": 5
+          },
+          "first_lookup_share": {
+            "skip": 0.28,
+            "recall1": 0.2,
+            "recall2": 0.16,
+            "recall3": 0.16,
+            "cover": 0.2
+          },
+          "policy_choices": 13,
+          "policy_skips": 0,
+          "depth_lookups": 13,
+          "depth_share": {
+            "recall1": 0.3846,
+            "recall2": 0.3077,
+            "recall3": 0.3077
+          },
+          "mean_depth_records": 1.923,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 22507.5,
+          "searches_after_start": 1,
+          "tasks_with_a_search_after_start": 1
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 7,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 50,
+            "first_lookup_actions": {
+              "skip": 15,
+              "recall1": 11,
+              "recall2": 13,
+              "recall3": 11
+            },
+            "policy_decides": true,
+            "sequence": "12321312s312ss323s1s2s312132321231ss2s1ssss32s13s2",
+            "final_ucb_scores": {
+              "judged_tasks": 35,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 27611.5,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7959,
+                  "score": 1.7959
+                },
+                "recall2": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22740.4,
+                  "value": 1.0529,
+                  "exploration_bonus": 0.7321,
+                  "score": 1.7851
+                },
+                "recall3": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 27359.3,
+                  "value": 1.0027,
+                  "exploration_bonus": 0.7959,
+                  "score": 1.7987
+                }
+              },
+              "value_spread": 0.0529,
+              "smallest_exploration_bonus": 0.7321,
+              "best_value_arm": "recall2",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 6968
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 38,
+            "first_lookup_actions": {
+              "recall1": 12,
+              "recall2": 13,
+              "recall3": 13
+            },
+            "policy_decides": true,
+            "sequence": "12332132132132132132132123321231321321",
+            "final_ucb_scores": {
+              "judged_tasks": 38,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 12,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 26555.3,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7708,
+                  "score": 1.7708
+                },
+                "recall2": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22874.6,
+                  "value": 1.0416,
+                  "exploration_bonus": 0.7406,
+                  "score": 1.7821
+                },
+                "recall3": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22947.3,
+                  "value": 1.0408,
+                  "exploration_bonus": 0.7406,
+                  "score": 1.7813
+                }
+              },
+              "value_spread": 0.0416,
+              "smallest_exploration_bonus": 0.7406,
+              "best_value_arm": "recall2",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 11870
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 8,
+            "first_lookup_actions": {
+              "cover": 8
+            },
+            "policy_decides": false,
+            "sequence": "cccccccc"
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 4,
+            "first_lookup_actions": {
+              "cover": 4
+            },
+            "policy_decides": false,
+            "sequence": "cccc"
+          }
+        ],
+        "later_lookup_states": [
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 2
+          },
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", true]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 2, false, 3, \"domain\", false]",
+            "judged_tasks": 1
+          }
+        ]
+      },
+      "round_robin": {
+        "policy_choices": 73,
+        "least_tried_arm_chosen": 60,
+        "share": 0.8219
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 1.962,
+          "last_third": 1.947,
+          "difference": -0.014,
+          "ci95": [
+            -0.499,
+            0.466
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 1.0,
+          "last_third": 1.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.0,
+          "last_third": 0.0882,
+          "difference": 0.0882,
+          "ci95": [
+            0.0,
+            0.2353
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.3462,
+          "last_third": 0.3684,
+          "difference": 0.0223,
+          "ci95": [
+            -0.2692,
+            0.3106
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3462,
+          "last_third": 0.3158,
+          "difference": -0.0304,
+          "ci95": [
+            -0.3064,
+            0.2538
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.3077,
+          "last_third": 0.3158,
+          "difference": 0.0081,
+          "ci95": [
+            -0.2596,
+            0.2839
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.0909,
+          "last_third": 0.2647,
+          "difference": 0.1738,
+          "ci95": [
+            -0.0045,
+            0.352
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2727,
+          "last_third": 0.2059,
+          "difference": -0.0668,
+          "ci95": [
+            -0.2754,
+            0.1417
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.2727,
+          "last_third": 0.1765,
+          "difference": -0.0963,
+          "ci95": [
+            -0.3039,
+            0.1105
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2424,
+          "last_third": 0.1765,
+          "difference": -0.066,
+          "ci95": [
+            -0.2469,
+            0.1399
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.1765,
+          "difference": 0.0553,
+          "ci95": [
+            -0.123,
+            0.2326
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 26461.5,
+          "last_third": 22100.1,
+          "relative_change": -0.1648,
+          "ci95": [
+            -0.3044,
+            0.0057
+          ],
+          "ci_excludes_zero": false
+        }
+      },
+      "first_lookup_sequence": "11233c2321c321132cs3211232s13s21c3322133s21s132s231121322c333c21223c1s1s232csc1s13sss21cc33212sc13s2"
+    },
+    "screen3b-skip-learned": {
+      "folder": "runs/screen3b-skip-learned",
+      "seed": 1,
+      "skip_rule": "learned",
+      "skip_rule_recorded": true,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3",
+        "skip"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null,
+        "MEMORY_INITIAL_SKIP": "learned",
+        "MEMORY_LEARNED_WORDING": null
+      },
+      "fixture_sha256": "7406c406c6d6583a2a0ef9e2852a02b54ae8ac5263793b477d0feb740220e1a6",
+      "source_sha256": {
+        "project_memory.catalog": "422666a7737bbf7049eb7b3e7e7ec365918e0147c86e6fdb54f53d7f4ef00908",
+        "project_memory.cli": "c24eecf9f72c116ad3ab319a64d902883beec58e191dc975134b1163bb797e3d",
+        "project_memory.codex": "eeba5faddd23e4b700ef854dfb6d5f398246aa1051d39ab1360dc280cc75fb3e",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "60f05a2038a33326ecb477bc0a2b4a5ede1cd9ed1410a51a2917537f4352fd83"
+      },
+      "harness_commit_with_these_sources": "a71e1b3",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 17,
+      "store_events": 110,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 23,
+          "recall1": 24,
+          "recall2": 21,
+          "recall3": 25,
+          "cover": 7
+        },
+        "first_lookup_share": {
+          "skip": 0.23,
+          "recall1": 0.24,
+          "recall2": 0.21,
+          "recall3": 0.25,
+          "cover": 0.07
+        },
+        "policy_choices": 78,
+        "policy_skips": 8,
+        "depth_lookups": 70,
+        "depth_share": {
+          "recall1": 0.3429,
+          "recall2": 0.3,
+          "recall3": 0.3571
+        },
+        "mean_depth_records": 2.014,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "uncached_input_per_passed_task": 20489.0,
+        "searches_after_start": 10,
+        "tasks_with_a_search_after_start": 8
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 8,
+            "recall1": 7,
+            "recall2": 7,
+            "recall3": 7,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.2424,
+            "recall1": 0.2121,
+            "recall2": 0.2121,
+            "recall3": 0.2121,
+            "cover": 0.1212
+          },
+          "policy_choices": 24,
+          "policy_skips": 3,
+          "depth_lookups": 21,
+          "depth_share": {
+            "recall1": 0.3333,
+            "recall2": 0.3333,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 2.0,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 24352.7,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 8,
+            "recall1": 9,
+            "recall2": 7,
+            "recall3": 8,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.2424,
+            "recall1": 0.2727,
+            "recall2": 0.2121,
+            "recall3": 0.2424,
+            "cover": 0.0303
+          },
+          "policy_choices": 27,
+          "policy_skips": 3,
+          "depth_lookups": 24,
+          "depth_share": {
+            "recall1": 0.375,
+            "recall2": 0.2917,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 1.958,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 17098.4,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 7,
+            "recall1": 8,
+            "recall2": 7,
+            "recall3": 10,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.2059,
+            "recall1": 0.2353,
+            "recall2": 0.2059,
+            "recall3": 0.2941,
+            "cover": 0.0588
+          },
+          "policy_choices": 27,
+          "policy_skips": 2,
+          "depth_lookups": 25,
+          "depth_share": {
+            "recall1": 0.32,
+            "recall2": 0.28,
+            "recall3": 0.4
+          },
+          "mean_depth_records": 2.08,
+          "passed": 34,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 20029.9,
+          "searches_after_start": 3,
+          "tasks_with_a_search_after_start": 2
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 6,
+            "recall2": 5,
+            "recall3": 6,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.24,
+            "recall2": 0.2,
+            "recall3": 0.24,
+            "cover": 0.12
+          },
+          "policy_choices": 19,
+          "policy_skips": 2,
+          "depth_lookups": 17,
+          "depth_share": {
+            "recall1": 0.3529,
+            "recall2": 0.2941,
+            "recall3": 0.3529
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 23356.4,
+          "searches_after_start": 2,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 7,
+            "recall1": 6,
+            "recall2": 6,
+            "recall3": 5,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.28,
+            "recall1": 0.24,
+            "recall2": 0.24,
+            "recall3": 0.2,
+            "cover": 0.04
+          },
+          "policy_choices": 20,
+          "policy_skips": 3,
+          "depth_lookups": 17,
+          "depth_share": {
+            "recall1": 0.3529,
+            "recall2": 0.3529,
+            "recall3": 0.2941
+          },
+          "mean_depth_records": 1.941,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 21075.0,
+          "searches_after_start": 4,
+          "tasks_with_a_search_after_start": 3
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 6,
+            "recall1": 6,
+            "recall2": 5,
+            "recall3": 5,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.24,
+            "recall1": 0.24,
+            "recall2": 0.2,
+            "recall3": 0.2,
+            "cover": 0.12
+          },
+          "policy_choices": 18,
+          "policy_skips": 2,
+          "depth_lookups": 16,
+          "depth_share": {
+            "recall1": 0.375,
+            "recall2": 0.3125,
+            "recall3": 0.3125
+          },
+          "mean_depth_records": 1.938,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 17828.1,
+          "searches_after_start": 2,
+          "tasks_with_a_search_after_start": 2
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 6,
+            "recall2": 5,
+            "recall3": 9,
+            "cover": 0
+          },
+          "first_lookup_share": {
+            "skip": 0.2,
+            "recall1": 0.24,
+            "recall2": 0.2,
+            "recall3": 0.36,
+            "cover": 0.0
+          },
+          "policy_choices": 21,
+          "policy_skips": 1,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.3,
+            "recall2": 0.25,
+            "recall3": 0.45
+          },
+          "mean_depth_records": 2.15,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 19696.7,
+          "searches_after_start": 2,
+          "tasks_with_a_search_after_start": 1
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 7,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 59,
+            "first_lookup_actions": {
+              "skip": 15,
+              "recall1": 15,
+              "recall2": 13,
+              "recall3": 16
+            },
+            "policy_decides": true,
+            "sequence": "s1s23s1231231ss231s2313s21ss312s3123s1231s32s13s1232s312313",
+            "final_ucb_scores": {
+              "judged_tasks": 59,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 15,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 18703.3,
+                  "value": 1.0593,
+                  "exploration_bonus": 0.7299,
+                  "score": 1.7893
+                },
+                "recall2": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 23314.2,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7841,
+                  "score": 1.7841
+                },
+                "recall3": {
+                  "judged_tasks": 16,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 18264.4,
+                  "value": 1.065,
+                  "exploration_bonus": 0.7068,
+                  "score": 1.7717
+                },
+                "skip": {
+                  "judged_tasks": 15,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 21134.0,
+                  "value": 1.0281,
+                  "exploration_bonus": 0.7299,
+                  "score": 1.758
+                }
+              },
+              "value_spread": 0.065,
+              "smallest_exploration_bonus": 0.7068,
+              "best_value_arm": "recall3",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 4551
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 34,
+            "first_lookup_actions": {
+              "skip": 8,
+              "recall1": 9,
+              "recall2": 8,
+              "recall3": 9
+            },
+            "policy_decides": true,
+            "sequence": "123ss3213s12312s312s3121s321s231s3",
+            "final_ucb_scores": {
+              "judged_tasks": 34,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 9,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 17396.8,
+                  "value": 1.0809,
+                  "exploration_bonus": 0.8763,
+                  "score": 1.9572
+                },
+                "recall2": {
+                  "judged_tasks": 8,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 21031.9,
+                  "value": 1.0351,
+                  "exploration_bonus": 0.9295,
+                  "score": 1.9646
+                },
+                "recall3": {
+                  "judged_tasks": 9,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 20607.4,
+                  "value": 1.0404,
+                  "exploration_bonus": 0.8763,
+                  "score": 1.9168
+                },
+                "skip": {
+                  "judged_tasks": 8,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 23817.6,
+                  "value": 1.0,
+                  "exploration_bonus": 0.9295,
+                  "score": 1.9295
+                }
+              },
+              "value_spread": 0.0809,
+              "smallest_exploration_bonus": 0.8763,
+              "best_value_arm": "recall1",
+              "bonus_at_paper_episodes_per_arm": 0.5593,
+              "judged_tasks_per_arm_until_bonus_below_spread": 2792
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 5,
+            "first_lookup_actions": {
+              "cover": 5
+            },
+            "policy_decides": false,
+            "sequence": "ccccc"
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 2,
+            "first_lookup_actions": {
+              "cover": 2
+            },
+            "policy_decides": false,
+            "sequence": "cc"
+          }
+        ],
+        "later_lookup_states": [
+          {
+            "state": "[\"fix\", 1, false, 3, \"domain\", false]",
+            "judged_tasks": 8
+          },
+          {
+            "state": "[\"fix\", 2, true, 3, \"domain\", false]",
+            "judged_tasks": 1
+          },
+          {
+            "state": "[\"fix\", 2, false, 3, \"domain\", false]",
+            "judged_tasks": 1
+          }
+        ]
+      },
+      "round_robin": {
+        "policy_choices": 78,
+        "least_tried_arm_chosen": 61,
+        "share": 0.7821
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 2.0,
+          "last_third": 2.08,
+          "difference": 0.08,
+          "ci95": [
+            -0.403,
+            0.56
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 1.0,
+          "last_third": 1.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.0909,
+          "last_third": 0.0882,
+          "difference": -0.0027,
+          "ci95": [
+            -0.1524,
+            0.1747
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.3333,
+          "last_third": 0.32,
+          "difference": -0.0133,
+          "ci95": [
+            -0.2846,
+            0.2647
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3333,
+          "last_third": 0.28,
+          "difference": -0.0533,
+          "ci95": [
+            -0.3263,
+            0.2142
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.3333,
+          "last_third": 0.4,
+          "difference": 0.0667,
+          "ci95": [
+            -0.2206,
+            0.345
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.2424,
+          "last_third": 0.2059,
+          "difference": -0.0365,
+          "ci95": [
+            -0.2451,
+            0.1711
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2121,
+          "last_third": 0.2353,
+          "difference": 0.0232,
+          "ci95": [
+            -0.1854,
+            0.2299
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.2121,
+          "last_third": 0.2059,
+          "difference": -0.0062,
+          "ci95": [
+            -0.2139,
+            0.1747
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2121,
+          "last_third": 0.2941,
+          "difference": 0.082,
+          "ci95": [
+            -0.1266,
+            0.2897
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.0588,
+          "difference": -0.0624,
+          "ci95": [
+            -0.2121,
+            0.0588
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 24352.7,
+          "last_third": 20029.9,
+          "relative_change": -0.1775,
+          "ci95": [
+            -0.3081,
+            -0.0181
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "first_lookup_sequence": "1s213sss322c3cs1123c12313s1s2sc23311s223s313s2112sss31312s312213cs32cs11sc231s32s1323s1232s13123s133"
+    },
+    "screen3b-skip-empty": {
+      "folder": "runs/screen3b-skip-empty",
+      "seed": 1,
+      "skip_rule": "empty",
+      "skip_rule_recorded": true,
+      "policy_arms_first_lookup": [
+        "recall1",
+        "recall2",
+        "recall3"
+      ],
+      "model": "gpt-6.2-sol",
+      "codex": "codex-cli 0.171.0-alpha.13",
+      "settings": {
+        "MEMORY_ADAPTIVE_POLICY": "ucb",
+        "MEMORY_ADAPTIVE_INITIAL": "learned",
+        "MEMORY_CLASSIFIER": "rules-modules",
+        "MEMORY_RECALL_TOKEN_BUDGET": null,
+        "MEMORY_LAYA_MIN_KIND_CONFIDENCE": null,
+        "MEMORY_CLASSIFY_TIMEOUT": null,
+        "MEMORY_SOCKET": null,
+        "MEMORY_RETRIEVAL": "hybrid",
+        "MEMORY_VECTOR_GUARD": "on",
+        "MEMORY_VECTOR_MIN_SIMILARITY": null,
+        "MEMORY_INITIAL_SKIP": "empty",
+        "MEMORY_LEARNED_WORDING": null
+      },
+      "fixture_sha256": "7406c406c6d6583a2a0ef9e2852a02b54ae8ac5263793b477d0feb740220e1a6",
+      "source_sha256": {
+        "project_memory.catalog": "422666a7737bbf7049eb7b3e7e7ec365918e0147c86e6fdb54f53d7f4ef00908",
+        "project_memory.cli": "c24eecf9f72c116ad3ab319a64d902883beec58e191dc975134b1163bb797e3d",
+        "project_memory.codex": "eeba5faddd23e4b700ef854dfb6d5f398246aa1051d39ab1360dc280cc75fb3e",
+        "project_memory.policy": "9448069641b547986c15b14a169123fd2046c7a7c83642481e125eeb40a12134",
+        "project_memory.store": "60f05a2038a33326ecb477bc0a2b4a5ede1cd9ed1410a51a2917537f4352fd83"
+      },
+      "harness_commit_with_these_sources": "a71e1b3",
+      "contract_change_before_task": 50,
+      "store_policy_table_rows": 9,
+      "store_events": 100,
+      "whole_run": {
+        "tasks": "1-100",
+        "count": 100,
+        "first_lookup_actions": {
+          "skip": 15,
+          "recall1": 25,
+          "recall2": 24,
+          "recall3": 29,
+          "cover": 7
+        },
+        "first_lookup_share": {
+          "skip": 0.15,
+          "recall1": 0.25,
+          "recall2": 0.24,
+          "recall3": 0.29,
+          "cover": 0.07
+        },
+        "policy_choices": 78,
+        "policy_skips": 0,
+        "depth_lookups": 78,
+        "depth_share": {
+          "recall1": 0.3205,
+          "recall2": 0.3077,
+          "recall3": 0.3718
+        },
+        "mean_depth_records": 2.051,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "uncached_input_per_passed_task": 22482.1,
+        "searches_after_start": 0,
+        "tasks_with_a_search_after_start": 0
+      },
+      "thirds": [
+        {
+          "tasks": "1-33",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 7,
+            "recall2": 8,
+            "recall3": 9,
+            "cover": 4
+          },
+          "first_lookup_share": {
+            "skip": 0.1515,
+            "recall1": 0.2121,
+            "recall2": 0.2424,
+            "recall3": 0.2727,
+            "cover": 0.1212
+          },
+          "policy_choices": 24,
+          "policy_skips": 0,
+          "depth_lookups": 24,
+          "depth_share": {
+            "recall1": 0.2917,
+            "recall2": 0.3333,
+            "recall3": 0.375
+          },
+          "mean_depth_records": 2.083,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 23915.1,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "34-66",
+          "count": 33,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 10,
+            "recall2": 8,
+            "recall3": 9,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.1515,
+            "recall1": 0.303,
+            "recall2": 0.2424,
+            "recall3": 0.2727,
+            "cover": 0.0303
+          },
+          "policy_choices": 27,
+          "policy_skips": 0,
+          "depth_lookups": 27,
+          "depth_share": {
+            "recall1": 0.3704,
+            "recall2": 0.2963,
+            "recall3": 0.3333
+          },
+          "mean_depth_records": 1.963,
+          "passed": 33,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 21803.1,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "67-100",
+          "count": 34,
+          "first_lookup_actions": {
+            "skip": 5,
+            "recall1": 8,
+            "recall2": 8,
+            "recall3": 11,
+            "cover": 2
+          },
+          "first_lookup_share": {
+            "skip": 0.1471,
+            "recall1": 0.2353,
+            "recall2": 0.2353,
+            "recall3": 0.3235,
+            "cover": 0.0588
+          },
+          "policy_choices": 27,
+          "policy_skips": 0,
+          "depth_lookups": 27,
+          "depth_share": {
+            "recall1": 0.2963,
+            "recall2": 0.2963,
+            "recall3": 0.4074
+          },
+          "mean_depth_records": 2.111,
+          "passed": 34,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 21750.3,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        }
+      ],
+      "windows_of_25": [
+        {
+          "tasks": "1-25",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 3,
+            "recall1": 6,
+            "recall2": 6,
+            "recall3": 7,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.12,
+            "recall1": 0.24,
+            "recall2": 0.24,
+            "recall3": 0.28,
+            "cover": 0.12
+          },
+          "policy_choices": 19,
+          "policy_skips": 0,
+          "depth_lookups": 19,
+          "depth_share": {
+            "recall1": 0.3158,
+            "recall2": 0.3158,
+            "recall3": 0.3684
+          },
+          "mean_depth_records": 2.053,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 26253.7,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "26-50",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 4,
+            "recall1": 7,
+            "recall2": 6,
+            "recall3": 7,
+            "cover": 1
+          },
+          "first_lookup_share": {
+            "skip": 0.16,
+            "recall1": 0.28,
+            "recall2": 0.24,
+            "recall3": 0.28,
+            "cover": 0.04
+          },
+          "policy_choices": 20,
+          "policy_skips": 0,
+          "depth_lookups": 20,
+          "depth_share": {
+            "recall1": 0.35,
+            "recall2": 0.3,
+            "recall3": 0.35
+          },
+          "mean_depth_records": 2.0,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 22201.9,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "51-75",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 4,
+            "recall1": 6,
+            "recall2": 5,
+            "recall3": 7,
+            "cover": 3
+          },
+          "first_lookup_share": {
+            "skip": 0.16,
+            "recall1": 0.24,
+            "recall2": 0.2,
+            "recall3": 0.28,
+            "cover": 0.12
+          },
+          "policy_choices": 18,
+          "policy_skips": 0,
+          "depth_lookups": 18,
+          "depth_share": {
+            "recall1": 0.3333,
+            "recall2": 0.2778,
+            "recall3": 0.3889
+          },
+          "mean_depth_records": 2.056,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 20493.3,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        },
+        {
+          "tasks": "76-100",
+          "count": 25,
+          "first_lookup_actions": {
+            "skip": 4,
+            "recall1": 6,
+            "recall2": 7,
+            "recall3": 8,
+            "cover": 0
+          },
+          "first_lookup_share": {
+            "skip": 0.16,
+            "recall1": 0.24,
+            "recall2": 0.28,
+            "recall3": 0.32,
+            "cover": 0.0
+          },
+          "policy_choices": 21,
+          "policy_skips": 0,
+          "depth_lookups": 21,
+          "depth_share": {
+            "recall1": 0.2857,
+            "recall2": 0.3333,
+            "recall3": 0.381
+          },
+          "mean_depth_records": 2.095,
+          "passed": 25,
+          "pass_rate": 1.0,
+          "uncached_input_per_passed_task": 20979.4,
+          "searches_after_start": 0,
+          "tasks_with_a_search_after_start": 0
+        }
+      ],
+      "states": {
+        "distinct_first_lookup_states": 4,
+        "distinct_states_all_lookups": 4,
+        "store_size_steps_seen": [
+          3
+        ],
+        "first_lookup_states": [
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", false]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 59,
+            "first_lookup_actions": {
+              "skip": 15,
+              "recall1": 14,
+              "recall2": 14,
+              "recall3": 16
+            },
+            "policy_decides": true,
+            "sequence": "s1s23s3213123ss213s2132s13ss213s2132s1323s13s21s3123s132132",
+            "final_ucb_scores": {
+              "judged_tasks": 44,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 14,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 22000.4,
+                  "value": 1.0354,
+                  "exploration_bonus": 0.7279,
+                  "score": 1.7633
+                },
+                "recall2": {
+                  "judged_tasks": 14,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 24945.0,
+                  "value": 1.0,
+                  "exploration_bonus": 0.7279,
+                  "score": 1.7279
+                },
+                "recall3": {
+                  "judged_tasks": 16,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 18788.5,
+                  "value": 1.074,
+                  "exploration_bonus": 0.6809,
+                  "score": 1.7549
+                }
+              },
+              "value_spread": 0.074,
+              "smallest_exploration_bonus": 0.6809,
+              "best_value_arm": "recall3",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 3293
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", false]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": false,
+            "judged_tasks": 34,
+            "first_lookup_actions": {
+              "recall1": 11,
+              "recall2": 10,
+              "recall3": 13
+            },
+            "policy_decides": true,
+            "sequence": "1233213213123123132132131233123213",
+            "final_ucb_scores": {
+              "judged_tasks": 34,
+              "arms": {
+                "recall1": {
+                  "judged_tasks": 11,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 23825.4,
+                  "value": 1.0315,
+                  "exploration_bonus": 0.7927,
+                  "score": 1.8242
+                },
+                "recall2": {
+                  "judged_tasks": 10,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 26624.1,
+                  "value": 1.0,
+                  "exploration_bonus": 0.8314,
+                  "score": 1.8314
+                },
+                "recall3": {
+                  "judged_tasks": 13,
+                  "pass_rate": 1.0,
+                  "mean_uncached_input_tokens": 19760.2,
+                  "value": 1.0773,
+                  "exploration_bonus": 0.7292,
+                  "score": 1.8065
+                }
+              },
+              "value_spread": 0.0773,
+              "smallest_exploration_bonus": 0.7292,
+              "best_value_arm": "recall3",
+              "bonus_at_paper_episodes_per_arm": 0.5422,
+              "judged_tasks_per_arm_until_bonus_below_spread": 2985
+            },
+            "judged_tasks_per_arm_for_paper_figure": 30
+          },
+          {
+            "state": "[\"feature\", 0, false, 3, \"domain\", true]",
+            "kind": "feature",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 5,
+            "first_lookup_actions": {
+              "cover": 5
+            },
+            "policy_decides": false,
+            "sequence": "ccccc"
+          },
+          {
+            "state": "[\"fix\", 0, false, 3, \"domain\", true]",
+            "kind": "fix",
+            "store_size_step": 3,
+            "several_domains": true,
+            "judged_tasks": 2,
+            "first_lookup_actions": {
+              "cover": 2
+            },
+            "policy_decides": false,
+            "sequence": "cc"
+          }
+        ],
+        "later_lookup_states": []
+      },
+      "round_robin": {
+        "policy_choices": 78,
+        "least_tried_arm_chosen": 63,
+        "share": 0.8077
+      },
+      "first_third_against_last_third": {
+        "mean_depth_records": {
+          "first_third": 2.083,
+          "last_third": 2.111,
+          "difference": 0.028,
+          "ci95": [
+            -0.427,
+            0.488
+          ],
+          "ci_excludes_zero": false
+        },
+        "pass_rate": {
+          "first_third": 1.0,
+          "last_third": 1.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "searches_after_start_per_task": {
+          "first_third": 0.0,
+          "last_third": 0.0,
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall1": {
+          "first_third": 0.2917,
+          "last_third": 0.2963,
+          "difference": 0.0046,
+          "ci95": [
+            -0.2486,
+            0.2563
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall2": {
+          "first_third": 0.3333,
+          "last_third": 0.2963,
+          "difference": -0.037,
+          "ci95": [
+            -0.292,
+            0.2175
+          ],
+          "ci_excludes_zero": false
+        },
+        "depth_share_recall3": {
+          "first_third": 0.375,
+          "last_third": 0.4074,
+          "difference": 0.0324,
+          "ci95": [
+            -0.2383,
+            0.2997
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_skip": {
+          "first_third": 0.1515,
+          "last_third": 0.1471,
+          "difference": -0.0045,
+          "ci95": [
+            -0.1836,
+            0.1738
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall1": {
+          "first_third": 0.2121,
+          "last_third": 0.2353,
+          "difference": 0.0232,
+          "ci95": [
+            -0.1845,
+            0.2299
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall2": {
+          "first_third": 0.2424,
+          "last_third": 0.2353,
+          "difference": -0.0071,
+          "ci95": [
+            -0.2166,
+            0.2014
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_recall3": {
+          "first_third": 0.2727,
+          "last_third": 0.3235,
+          "difference": 0.0508,
+          "ci95": [
+            -0.1595,
+            0.2602
+          ],
+          "ci_excludes_zero": false
+        },
+        "share_cover": {
+          "first_third": 0.1212,
+          "last_third": 0.0588,
+          "difference": -0.0624,
+          "ci95": [
+            -0.2121,
+            0.0588
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_passed_task": {
+          "first_third": 23915.1,
+          "last_third": 21750.3,
+          "relative_change": -0.0905,
+          "ci95": [
+            -0.2576,
+            0.1106
+          ],
+          "ci_excludes_zero": false
+        }
+      },
+      "first_lookup_sequence": "1s21332s123c3cs2321c3123131s2sc23113s2213132s13321ss21323s211332c123cs311c323s13s2123s3123s213211323"
+    }
+  },
+  "pooled_first_third_against_last_third": {
+    "mean_depth_records": {
+      "first_third": 2.007,
+      "last_third": 2.008,
+      "difference": 0.001,
+      "ci95": [
+        -0.198,
+        0.202
+      ],
+      "ci_excludes_zero": false
+    },
+    "pass_rate": {
+      "first_third": 0.9949,
+      "last_third": 0.9951,
+      "difference": 0.0001,
+      "ci95": [
+        -0.0147,
+        0.0152
+      ],
+      "ci_excludes_zero": false
+    },
+    "searches_after_start_per_task": {
+      "first_third": 0.0758,
+      "last_third": 0.0931,
+      "difference": 0.0174,
+      "ci95": [
+        -0.0426,
+        0.0813
+      ],
+      "ci_excludes_zero": false
+    },
+    "depth_share_recall1": {
+      "first_third": 0.3333,
+      "last_third": 0.3387,
+      "difference": 0.0054,
+      "ci95": [
+        -0.1078,
+        0.1218
+      ],
+      "ci_excludes_zero": false
+    },
+    "depth_share_recall2": {
+      "first_third": 0.3261,
+      "last_third": 0.3145,
+      "difference": -0.0116,
+      "ci95": [
+        -0.1258,
+        0.102
+      ],
+      "ci_excludes_zero": false
+    },
+    "depth_share_recall3": {
+      "first_third": 0.3406,
+      "last_third": 0.3468,
+      "difference": 0.0062,
+      "ci95": [
+        -0.1086,
+        0.1219
+      ],
+      "ci_excludes_zero": false
+    },
+    "share_skip": {
+      "first_third": 0.1818,
+      "last_third": 0.2549,
+      "difference": 0.0731,
+      "ci95": [
+        -0.0065,
+        0.153
+      ],
+      "ci_excludes_zero": false
+    },
+    "share_recall1": {
+      "first_third": 0.2323,
+      "last_third": 0.2059,
+      "difference": -0.0264,
+      "ci95": [
+        -0.1064,
+        0.0539
+      ],
+      "ci_excludes_zero": false
+    },
+    "share_recall2": {
+      "first_third": 0.2273,
+      "last_third": 0.1912,
+      "difference": -0.0361,
+      "ci95": [
+        -0.1159,
+        0.0434
+      ],
+      "ci_excludes_zero": false
+    },
+    "share_recall3": {
+      "first_third": 0.2374,
+      "last_third": 0.2108,
+      "difference": -0.0266,
+      "ci95": [
+        -0.1062,
+        0.0536
+      ],
+      "ci_excludes_zero": false
+    },
+    "share_cover": {
+      "first_third": 0.1212,
+      "last_third": 0.1373,
+      "difference": 0.016,
+      "ci95": [
+        -0.0486,
+        0.0807
+      ],
+      "ci_excludes_zero": false
+    },
+    "uncached_input_per_passed_task": {
+      "first_third": 24030.7,
+      "last_third": 21524.4,
+      "relative_change": -0.1043,
+      "ci95": [
+        -0.1689,
+        -0.0334
+      ],
+      "ci_excludes_zero": true
+    }
+  },
+  "intervals_per_run": {
+    "computed": 72,
+    "excluding_zero": [
+      "screen3b-skip-learned: uncached_input_per_passed_task"
+    ]
+  }
+}

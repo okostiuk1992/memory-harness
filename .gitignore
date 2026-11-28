@@ -93,3 +93,5 @@ results/paper/**
 !results/t1b-depth1-2026-11-28.json
 !results/margin-replay-2026-11-28.md
 !results/margin-replay-2026-11-28.json
+!results/world-v2-replay-2026-11-28.md
+!results/world-v2-replay-2026-11-28.json

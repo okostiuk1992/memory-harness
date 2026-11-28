@@ -1,0 +1,112 @@
+{
+  "suite": "world-v2-replay",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/world-v2-replay-2026-11-28.py",
+  "script_sha256": "7bf56a1a750a09295df9c82f9b0f93f6014882a648984d5be674e4d72633ae69",
+  "capture_script_sha256": "232a810502179d87d7425bdae3337fb27e07e7a72cff4e6b0579d9108a9c6aa2",
+  "harness_commit": "0e25744",
+  "mem_construct_commit": "65628c9",
+  "mem_construct_changed_files": [],
+  "python": "3.15.2",
+  "sqlite": "3.54.1",
+  "host": [
+    "Darwin",
+    "arm64"
+  ],
+  "world_version": 2,
+  "fixture_sha256": {
+    "2026": "8ec804f7554d1ce1334ea3d1090ca5daed87dbc3514c2b9ec6933512826546bd",
+    "2027": "284fd78e83c58a07a565eb101c5658831d7b50b0d6d6a48b90007c1d4ee8526a"
+  },
+  "method": {
+    "lookup": "The first lookup is forced to recall3. Depth k keeps the first k records.",
+    "margin": "Keep record k > 1 when it matches at least as many references as record 1 and score 1 <= margin * score k.",
+    "counted": "Lookups with the action recall3 and at least one expected record.",
+    "complete": "All expected records are delivered."
+  },
+  "summary": {
+    "rank_two": {
+      "lookups": 38,
+      "depth_1": {
+        "complete": 0,
+        "unneeded_per_lookup": 1.0
+      },
+      "depth_2": {
+        "complete": 38,
+        "unneeded_per_lookup": 1.0
+      },
+      "depth_3": {
+        "complete": 38,
+        "unneeded_per_lookup": 2.0
+      },
+      "margin_1.25": {
+        "complete": 28,
+        "unneeded_per_lookup": 1.0
+      },
+      "margin_1.5": {
+        "complete": 38,
+        "unneeded_per_lookup": 2.0
+      },
+      "margin_2.0": {
+        "complete": 38,
+        "unneeded_per_lookup": 2.0
+      }
+    },
+    "split": {
+      "lookups": 38,
+      "depth_1": {
+        "complete": 0,
+        "unneeded_per_lookup": 0.0
+      },
+      "depth_2": {
+        "complete": 38,
+        "unneeded_per_lookup": 0.0
+      },
+      "depth_3": {
+        "complete": 38,
+        "unneeded_per_lookup": 1.0
+      },
+      "margin_1.25": {
+        "complete": 17,
+        "unneeded_per_lookup": 0.0
+      },
+      "margin_1.5": {
+        "complete": 38,
+        "unneeded_per_lookup": 1.0
+      },
+      "margin_2.0": {
+        "complete": 38,
+        "unneeded_per_lookup": 1.0
+      }
+    },
+    "version_1_queries": {
+      "lookups": 492,
+      "depth_1": {
+        "complete": 452,
+        "unneeded_per_lookup": 0.081
+      },
+      "depth_2": {
+        "complete": 462,
+        "unneeded_per_lookup": 1.016
+      },
+      "depth_3": {
+        "complete": 462,
+        "unneeded_per_lookup": 1.967
+      },
+      "margin_1.25": {
+        "complete": 462,
+        "unneeded_per_lookup": 0.681
+      },
+      "margin_1.5": {
+        "complete": 462,
+        "unneeded_per_lookup": 1.238
+      },
+      "margin_2.0": {
+        "complete": 462,
+        "unneeded_per_lookup": 1.614
+      }
+    }
+  }
+}

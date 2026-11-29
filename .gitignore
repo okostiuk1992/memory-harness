@@ -105,3 +105,5 @@ results/paper/**
 !results/m2-margin-2026-11-29.json
 !results/sdebench-freeze-replay-2026-11-29.md
 !results/sdebench-freeze-replay-2026-11-29.json
+!results/repo-replay-2026-11-29.md
+!results/repo-replay-2026-11-29.json

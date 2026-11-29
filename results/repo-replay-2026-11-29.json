@@ -1,0 +1,943 @@
+{
+  "hidden": {
+    "tasks_paired": 30,
+    "tasks_complete": 30,
+    "attempts": 180,
+    "recorded_statuses": {
+      "contaminated": 17,
+      "failed-tests": 14,
+      "solver-error": 1,
+      "verified": 148
+    },
+    "arms": {
+      "frozen": {
+        "verified": "82/90",
+        "uncached_input_tokens_per_verified": 71865,
+        "uncached_input_tokens_per_attempt": 65477,
+        "median_seconds": 294,
+        "median_memory_utf8_bytes": 583.5,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "tests_edited": 0,
+        "statuses": {
+          "failed-tests": 8,
+          "verified": 82
+        }
+      },
+      "off": {
+        "verified": "82/90",
+        "uncached_input_tokens_per_verified": 71705,
+        "uncached_input_tokens_per_attempt": 65331,
+        "median_seconds": 279,
+        "median_memory_utf8_bytes": 0.0,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "tests_edited": 0,
+        "statuses": {
+          "failed-tests": 7,
+          "solver-error": 1,
+          "verified": 82
+        }
+      }
+    },
+    "frozen_minus_off_verified_share": {
+      "mean": 0.0,
+      "interval": [
+        -0.033,
+        0.033
+      ]
+    },
+    "frozen_vs_off_uncached_per_verified": {
+      "change": 0.002,
+      "interval": [
+        -0.094,
+        0.109
+      ]
+    },
+    "frozen_lower_mean_uncached_tasks": 12,
+    "cases": [
+      {
+        "case": "60f22503a6f0",
+        "date": "2026-09-28",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 37246,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 63318,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "f623a1959c9f",
+        "date": "2026-10-05",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 38182,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 31642,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "35d358210f42",
+        "date": "2026-10-07",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 46353,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 59547,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "dc10c6d6713a",
+        "date": "2026-10-07",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 110519,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 65383,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "b419c7dfe9b5",
+        "date": "2026-10-08",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 38240,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 38908,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "027fcf3ef039",
+        "date": "2026-10-09",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 0,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 90494,
+          "failing_kinds": [
+            "pass-to-pass"
+          ]
+        },
+        "off": {
+          "verified": 0,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 71908,
+          "failing_kinds": [
+            "pass-to-pass"
+          ]
+        }
+      },
+      {
+        "case": "d5c1efb11b6d",
+        "date": "2026-10-09",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 79788,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 91427,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "e6cef1610cf1",
+        "date": "2026-10-10",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 70468,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 110573,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "1e216d5f0310",
+        "date": "2026-10-14",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 1,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 108946,
+          "failing_kinds": [
+            "fail-to-pass"
+          ]
+        },
+        "off": {
+          "verified": 2,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 103005,
+          "failing_kinds": [
+            "fail-to-pass"
+          ]
+        }
+      },
+      {
+        "case": "bdfefbba15d8",
+        "date": "2026-10-15",
+        "fail_to_pass": 10,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 76597,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 110885,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "494d11dd1f22",
+        "date": "2026-10-15",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 70475,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 104287,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3643b1b2d04d",
+        "date": "2026-10-16",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 72774,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 53671,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "c724e538f2d8",
+        "date": "2026-10-17",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 40736,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 40275,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "f0fb871fb327",
+        "date": "2026-10-19",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 85836,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 87040,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "fdc2a6ef6966",
+        "date": "2026-10-19",
+        "fail_to_pass": 6,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 64623,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 62669,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "44587d33611c",
+        "date": "2026-10-19",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 68723,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 66749,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "d70ecacd78ec",
+        "date": "2026-10-22",
+        "fail_to_pass": 10,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 71799,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 64707,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "8bd15e13bf80",
+        "date": "2026-10-22",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 41905,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 56921,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "7b5125afafe4",
+        "date": "2026-10-25",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 71846,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 64991,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "4b51cfa12aaa",
+        "date": "2026-10-25",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 78920,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 63041,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "9717b0f7c31e",
+        "date": "2026-10-30",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 42919,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 63755,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "13a465861cfe",
+        "date": "2026-11-01",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 73944,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 62621,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "762aa1ebec90",
+        "date": "2026-11-02",
+        "fail_to_pass": 7,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 76505,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 64309,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3b2205ab1a80",
+        "date": "2026-11-10",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 51515,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 44041,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "ec75fe2da751",
+        "date": "2026-11-14",
+        "fail_to_pass": 8,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 59514,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 65188,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "51ae065a2013",
+        "date": "2026-11-15",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 82702,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 2,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 58094,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3ed7267430ec",
+        "date": "2026-11-15",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 39451,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 32361,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3b930fbeaa2e",
+        "date": "2026-11-17",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 45969,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 33266,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3b5961300dab",
+        "date": "2026-11-19",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 0,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 84450,
+          "failing_kinds": [
+            "fail-to-pass"
+          ]
+        },
+        "off": {
+          "verified": 0,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 81082,
+          "failing_kinds": [
+            "fail-to-pass"
+          ]
+        }
+      },
+      {
+        "case": "6ee408d45a7d",
+        "date": "2026-11-28",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 42866,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 44264,
+          "failing_kinds": []
+        }
+      }
+    ],
+    "_provenance": {
+      "tasks_sha256": "35f0aaed3aaa4e2f9d92e05d4159560709ec94380eeaa985d0983d6d8feaadc4",
+      "issues_sha256": "e2ae74981cbb494015af8a3f70253d43d741bc791bcc518f60b69509c491f330",
+      "tests": "hidden",
+      "repo_head": "a6dbc98236df3db8c59811cd9c6698edb0b085bc",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      },
+      "model": "gpt-6.2-sol",
+      "parallel_cases": 3,
+      "frozen_tag": "frozen/guarded-margin-2026-11-29"
+    }
+  },
+  "visible_pilot": {
+    "tasks_paired": 16,
+    "tasks_complete": 13,
+    "attempts": 85,
+    "recorded_statuses": {
+      "verified": 85
+    },
+    "arms": {
+      "frozen": {
+        "verified": "43/43",
+        "uncached_input_tokens_per_verified": 65465,
+        "uncached_input_tokens_per_attempt": 65465,
+        "median_seconds": 227,
+        "median_memory_utf8_bytes": 632,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "tests_edited": 0,
+        "statuses": {
+          "verified": 43
+        }
+      },
+      "off": {
+        "verified": "42/42",
+        "uncached_input_tokens_per_verified": 69280,
+        "uncached_input_tokens_per_attempt": 69280,
+        "median_seconds": 280,
+        "median_memory_utf8_bytes": 0.0,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "tests_edited": 0,
+        "statuses": {
+          "verified": 42
+        }
+      }
+    },
+    "frozen_minus_off_verified_share": {
+      "mean": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "frozen_vs_off_uncached_per_verified": {
+      "change": -0.055,
+      "interval": [
+        -0.162,
+        0.062
+      ]
+    },
+    "frozen_lower_mean_uncached_tasks": 8,
+    "cases": [
+      {
+        "case": "60f22503a6f0",
+        "date": "2026-09-28",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 50451,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 39268,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "f623a1959c9f",
+        "date": "2026-10-05",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 63316,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 102591,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "35d358210f42",
+        "date": "2026-10-07",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 52093,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 70700,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "dc10c6d6713a",
+        "date": "2026-10-07",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 74799,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 72119,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "b419c7dfe9b5",
+        "date": "2026-10-08",
+        "fail_to_pass": 2,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 39395,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 38996,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "027fcf3ef039",
+        "date": "2026-10-09",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 87649,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 76567,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "d5c1efb11b6d",
+        "date": "2026-10-09",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 78379,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 77382,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "e6cef1610cf1",
+        "date": "2026-10-10",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 64481,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 71720,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "1e216d5f0310",
+        "date": "2026-10-14",
+        "fail_to_pass": 4,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 66683,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 94304,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "bdfefbba15d8",
+        "date": "2026-10-15",
+        "fail_to_pass": 10,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 100971,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 82296,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "494d11dd1f22",
+        "date": "2026-10-15",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 66935,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 76810,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "3643b1b2d04d",
+        "date": "2026-10-16",
+        "fail_to_pass": 3,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 63105,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 52306,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "c724e538f2d8",
+        "date": "2026-10-17",
+        "fail_to_pass": 1,
+        "frozen": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 44638,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 3,
+          "attempts": 3,
+          "mean_uncached_input_tokens": 46931,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "f0fb871fb327",
+        "date": "2026-10-19",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 1,
+          "attempts": 1,
+          "mean_uncached_input_tokens": 68803,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 1,
+          "attempts": 1,
+          "mean_uncached_input_tokens": 47558,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "fdc2a6ef6966",
+        "date": "2026-10-19",
+        "fail_to_pass": 6,
+        "frozen": {
+          "verified": 2,
+          "attempts": 2,
+          "mean_uncached_input_tokens": 67838,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 1,
+          "attempts": 1,
+          "mean_uncached_input_tokens": 92762,
+          "failing_kinds": []
+        }
+      },
+      {
+        "case": "44587d33611c",
+        "date": "2026-10-19",
+        "fail_to_pass": 5,
+        "frozen": {
+          "verified": 1,
+          "attempts": 1,
+          "mean_uncached_input_tokens": 51861,
+          "failing_kinds": []
+        },
+        "off": {
+          "verified": 1,
+          "attempts": 1,
+          "mean_uncached_input_tokens": 63474,
+          "failing_kinds": []
+        }
+      }
+    ],
+    "_provenance": {
+      "tasks_sha256": "5ab79073d8d00608c2037e0cbda1b51e2837f82dd2c17370e88c283f987a5ba4",
+      "issues_sha256": null,
+      "tests": "visible",
+      "repo_head": "a6dbc98236df3db8c59811cd9c6698edb0b085bc",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      },
+      "model": "gpt-6.2-sol",
+      "parallel_cases": 3,
+      "frozen_tag": "frozen/guarded-margin-2026-11-29"
+    }
+  },
+  "script_sha256": "79dd3addacbddb9c6f8f8d7fb8f9cc74460fce7c80fa3567827efb3b170535b7"
+}

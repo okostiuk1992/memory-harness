@@ -292,4 +292,6 @@ Decision: on 2026-11-29 the user approved margin 1.25 for the first lookup.
 - `src/mem_construct/frozen-config.json` in MemConstruct `a75879f` records the date 2026-11-29, the code commit `b7a3b15`, and the tag `frozen/guarded-margin-2026-11-29`.
 - The tag `frozen/guarded-depth1-2026-11-28` stays. T1b and the `frozen` arm of M1 and M2 used it.
 - The margin arms of the VibeMemBench runner go, because the store now refuses another margin. M1 and M2 keep their recorded arm names.
-- The sde-bench deliveries of C1, C2, and G1 change in about 2% of first lookups. A live sde-bench run of the new freeze has not run yet.
+- `results/sdebench-freeze-replay-2026-11-29.md` replays the 275 kept sde-bench stores with the new freeze.
+- C1, C2, and the gated arm of G1 deliver the same records, so they describe the new freeze.
+- Only the 5 ungated G1 stores of `boltons-sched-history-001` change. The margin adds the correct decision next to the wrong note.

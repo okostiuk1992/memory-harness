@@ -1,0 +1,435 @@
+{
+  "suite": "m2-margin",
+  "date": "2026-11-29",
+  "simulated": false,
+  "new_agent_runs": 160,
+  "script": "runs/m2-summary-2026-11-29.py",
+  "script_sha256": "e990f1fca7842a1d4e4b98fa89d6443fb504599edbec89ba471adeccce5a970e",
+  "runner": "runs/m2-run.sh: benchmarks/vibemembench.py run --manifest runs/vmb/batches/m2-candidates.json --arms frozen frozen-margin-1.25 --attempts <arm>=1-10 --jobs 3 --solver-seconds 600 --uncached-limit 200000",
+  "started": "2026-11-29T06:48:54Z",
+  "ended": "2026-11-29T09:14:09Z",
+  "harness_commit": "67bae14",
+  "mem_construct_commit": "d084213",
+  "mem_construct_changed_files": [
+    "src/mem_construct/ui-static/app.js",
+    "tests/test_retrieval.py",
+    "tests/test_task_lifecycle.py",
+    "tests/test_ui_records_history.py",
+    ".memory/ (untracked)"
+  ],
+  "frozen_tag": "frozen/guarded-depth1-2026-11-28",
+  "codex": "0.171.0-alpha.13.2",
+  "design": "The 8 cases of results/m2-candidates-2026-11-29.json without M1 attempts and with a verified gold patch. aiohttp-8026 is left out: its gold patch fails two tests that need the network, which the verifier disables.",
+  "pooled_design": "The M2 rows and the M1 rows of the 5 other candidate cases, with the same two arms. M1 ran on 2026-11-28 with the same Codex and limits. A comparison across two sessions.",
+  "arm_policies": {
+    "frozen": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048"
+    },
+    "frozen-margin-1.25": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048",
+      "MEMORY_FIRST_LOOKUP_MARGIN": "1.25"
+    }
+  },
+  "budget": {
+    "memory_utf8_bytes": 2048,
+    "target_lookups": 1,
+    "solver_turns": 1,
+    "solver_seconds": 600,
+    "solver_uncached_input_tokens": 200000,
+    "reasoning_effort": "medium"
+  },
+  "interval": "Percentile bootstrap over cases of the per-case difference in verified share, 10000 samples, seed 0.",
+  "m2": {
+    "arms": {
+      "frozen": {
+        "verified": "57/80",
+        "uncached_input_tokens_per_verified": 55769,
+        "uncached_input_tokens_per_attempt": 39735,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "statuses": {
+          "failed-tests": 23,
+          "verified": 57
+        }
+      },
+      "frozen-margin-1.25": {
+        "verified": "57/80",
+        "uncached_input_tokens_per_verified": 51216,
+        "uncached_input_tokens_per_attempt": 36492,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "statuses": {
+          "failed-tests": 23,
+          "verified": 57
+        },
+        "minus_frozen": {
+          "mean": 0.0,
+          "interval": [
+            -0.062,
+            0.05
+          ]
+        }
+      }
+    }
+  },
+  "pooled_13": {
+    "cases": 13,
+    "arms": {
+      "frozen": {
+        "verified": "80/130",
+        "uncached_input_tokens_per_verified": 65878,
+        "uncached_input_tokens_per_attempt": 40540,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "statuses": {
+          "failed-tests": 50,
+          "verified": 80
+        }
+      },
+      "frozen-margin-1.25": {
+        "verified": "85/130",
+        "uncached_input_tokens_per_verified": 57181,
+        "uncached_input_tokens_per_attempt": 37387,
+        "target_lookups_per_attempt": 1.0,
+        "budget_exceeded": 0,
+        "statuses": {
+          "failed-tests": 45,
+          "verified": 85
+        },
+        "minus_frozen": {
+          "mean": 0.038,
+          "interval": [
+            -0.031,
+            0.131
+          ]
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "apiflask__apiflask-382",
+      "run": "m1",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          266
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          415
+        ]
+      }
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "run": "m1",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          203
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          330
+        ]
+      }
+    },
+    {
+      "case": "bashtage__arch-752",
+      "run": "m1",
+      "frozen": {
+        "verified": 3,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          417
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 8,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          632
+        ]
+      }
+    },
+    {
+      "case": "delgan__loguru-985",
+      "run": "m1",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          296
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          388
+        ]
+      }
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "run": "m1",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          555
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          993
+        ]
+      }
+    },
+    {
+      "case": "aio-libs__aiohttp-7907",
+      "run": "m2",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          163
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 1,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          610
+        ]
+      }
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-3875",
+      "run": "m2",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          190
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          397
+        ]
+      }
+    },
+    {
+      "case": "fatiando__harmonica-478",
+      "run": "m2",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          240
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 8,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          438
+        ]
+      }
+    },
+    {
+      "case": "getmoto__moto-9005",
+      "run": "m2",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          432
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          626
+        ]
+      }
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-998",
+      "run": "m2",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          160
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          393
+        ]
+      }
+    },
+    {
+      "case": "pypa__setuptools-1847",
+      "run": "m2",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          313
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          457
+        ]
+      }
+    },
+    {
+      "case": "python-attrs__attrs-1372",
+      "run": "m2",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          211
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          638
+        ]
+      }
+    },
+    {
+      "case": "sdv-dev__rdt-963",
+      "run": "m2",
+      "frozen": {
+        "verified": 7,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          228
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 8,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          561
+        ]
+      }
+    }
+  ]
+}

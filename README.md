@@ -135,6 +135,24 @@ All attempts of a case share one Hindsight bank, so only the first attempt extra
 After the last attempt of a case, the run waits for the background operations of the bank. Then `hindsight_usage` records every chat-model call of the bank, consolidation included.
 One trial per task measures the smoke suite only.
 
+### Repository replay
+
+The replay turns non-merge commits of a local repository into tasks with visible failing tests.
+A task commit changes `src/` and a `tests/unit` or `tests/integration` test file.
+The task base is the parent tree with the commit's test files, and the agent must make them pass.
+The base drops `.codex`, `.claude`, and `.memory`, so no hook of the repository runs.
+The `frozen` arm loads the 60 latest earlier commits as memory records and recalls once.
+It reads the repository's `.memory/domains.json` from outside the workspace. The `off` arm gets no memory.
+The verifier restores the test files, runs them, and needs each fail-to-pass and pass-to-pass test.
+
+```bash
+poetry run python benchmarks/repo_replay.py prepare /path/to/repo runs/replay/app --cache runs/replay/node-cache
+poetry run python benchmarks/repo_replay.py run runs/replay/app runs/replay/app-run-01 --jobs 3 --attempts frozen=1-3 off=1-3
+```
+
+`prepare` installs `node_modules` once for each lockfile. It reads the repository with `git log`, `git archive`, and `git show` only.
+`screen.json` holds the screen of each candidate commit. `tasks.json` holds a seeded sample of usable tasks with at most 10 fail-to-pass tests.
+
 ### External sde-bench comparison
 
 sde-bench has 61 bug-fix tasks. Each task needs one project decision from the Git history or from a past developer conversation. The [agent-memory-benchmark](https://github.com/vectorize-io/agent-memory-benchmark) runner builds each task, runs Codex in Docker, and counts the corrections that the agent needs. See [the plan](docs/sde-bench-plan.md) for the arms and the fairness rules.

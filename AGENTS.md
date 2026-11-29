@@ -30,7 +30,7 @@ Keep `benchmarks/*.py` and `checks/readiness.py` as thin entry scripts. The Make
 Bounded contexts in `src/memory_harness`:
 
 - `retrieval`: offline retrieval evaluations, fixture worlds, delivery replays, and selector bounds.
-- `live`: live agent comparisons that run Codex, the VibeMemBench cases, and the readiness check.
+- `live`: live agent comparisons that run Codex, the VibeMemBench cases, the repository replay, and the readiness check.
 - `sdebench`: the store helper that the SDE-bench provider runs. The provider and the retrieval screen stay in `benchmarks/` and run in the runner's Python.
 - `catalog`: domain catalog drafts for target repositories.
 - `reporting`: statistics, summaries, the leaderboard, and the final report.

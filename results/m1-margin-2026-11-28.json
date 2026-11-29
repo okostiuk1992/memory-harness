@@ -1,0 +1,504 @@
+{
+  "suite": "m1-margin",
+  "date": "2026-11-28",
+  "simulated": false,
+  "new_agent_runs": 330,
+  "script": "runs/m1-summary-2026-11-28.py",
+  "script_sha256": "9d39bce8fc72402d31dd2ac1cf9a0bda09ac588c32eee936ccb23642c9356901",
+  "runner": "runs/m1-run.sh: benchmarks/vibemembench.py run --arms frozen frozen-margin-1.25 frozen-margin-1.5 --attempts <arm>=1-10 --solver-seconds 600 --uncached-limit 200000",
+  "started": "2026-11-28T14:46:18Z",
+  "ended": "2026-11-28T23:11:42Z",
+  "harness_commit": "5d36e90",
+  "mem_construct_commit": "1c7d4e2",
+  "mem_construct_changed_files": [
+    "tests/test_retrieval.py",
+    "tests/test_task_lifecycle.py"
+  ],
+  "frozen_tag": "frozen/guarded-depth1-2026-11-28",
+  "codex": "0.171.0-alpha.13.2",
+  "design": "One session. All arms run the same 11 cases with 10 attempts each: the 9 T1 cases that depth 1 changed in m1-changed.json, plus arch-752 and mpmath-881 in their own batches.",
+  "arm_policies": {
+    "frozen": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048"
+    },
+    "frozen-margin-1.25": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048",
+      "MEMORY_FIRST_LOOKUP_MARGIN": "1.25"
+    },
+    "frozen-margin-1.5": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048",
+      "MEMORY_FIRST_LOOKUP_MARGIN": "1.5"
+    }
+  },
+  "interval": "Percentile bootstrap over cases of the per-case difference in verified share, 10000 samples, seed 0.",
+  "sources": [
+    {
+      "file": "runs/vibemembench-m1-2026-11-28-changed/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      },
+      "parallel_cases": 3
+    },
+    {
+      "file": "runs/vibemembench-m1-2026-11-28-arch/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      },
+      "parallel_cases": 1
+    },
+    {
+      "file": "runs/vibemembench-m1-2026-11-28-mpmath/comparison.json",
+      "budget": {
+        "memory_utf8_bytes": 2048,
+        "target_lookups": 1,
+        "solver_turns": 1,
+        "solver_seconds": 600,
+        "solver_uncached_input_tokens": 200000,
+        "reasoning_effort": "medium"
+      },
+      "parallel_cases": 1
+    }
+  ],
+  "arms": {
+    "frozen": {
+      "verified": "72/110",
+      "uncached_input_tokens_per_verified": 61108,
+      "uncached_input_tokens_per_attempt": 39998,
+      "target_lookups_per_attempt": 1.0,
+      "budget_exceeded": 0,
+      "statuses": {
+        "failed-tests": 38,
+        "verified": 72
+      }
+    },
+    "frozen-margin-1.25": {
+      "verified": "76/110",
+      "uncached_input_tokens_per_verified": 55140,
+      "uncached_input_tokens_per_attempt": 38097,
+      "target_lookups_per_attempt": 1.0,
+      "budget_exceeded": 0,
+      "statuses": {
+        "failed-tests": 34,
+        "verified": 76
+      },
+      "minus_frozen": {
+        "mean": 0.036,
+        "interval": [
+          -0.036,
+          0.136
+        ]
+      }
+    },
+    "frozen-margin-1.5": {
+      "verified": "64/110",
+      "uncached_input_tokens_per_verified": 67403,
+      "uncached_input_tokens_per_attempt": 39216,
+      "target_lookups_per_attempt": 1.0,
+      "budget_exceeded": 0,
+      "statuses": {
+        "failed-tests": 46,
+        "verified": 64
+      },
+      "minus_frozen": {
+        "mean": -0.073,
+        "interval": [
+          -0.155,
+          0.0
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "apiflask__apiflask-382",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          266
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          415
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          415
+        ]
+      }
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "frozen": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          203
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          330
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 0,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          330
+        ]
+      }
+    },
+    {
+      "case": "bashtage__arch-752",
+      "frozen": {
+        "verified": 3,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          417
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 8,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          632
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 3,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          749
+        ]
+      }
+    },
+    {
+      "case": "delgan__loguru-985",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          296
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          388
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          388
+        ]
+      }
+    },
+    {
+      "case": "elastic__curator-1437",
+      "frozen": {
+        "verified": 8,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          177
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 9,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          177
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 6,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          394
+        ]
+      }
+    },
+    {
+      "case": "hdmf-dev__hdmf-839",
+      "frozen": {
+        "verified": 7,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          182
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 6,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          182
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 4,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          182
+        ]
+      }
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          555
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          993
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          993
+        ]
+      }
+    },
+    {
+      "case": "ipython__traitlets-670",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          275
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          275
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          2
+        ],
+        "memory_utf8_bytes": [
+          386
+        ]
+      }
+    },
+    {
+      "case": "mpmath__mpmath-881",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          133
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          133
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          133
+        ]
+      }
+    },
+    {
+      "case": "pallets__click-1915",
+      "frozen": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          135
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          135
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 10,
+        "attempts": 10,
+        "records": [
+          3
+        ],
+        "memory_utf8_bytes": [
+          428
+        ]
+      }
+    },
+    {
+      "case": "sdv-dev__rdt-875",
+      "frozen": {
+        "verified": 4,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          231
+        ]
+      },
+      "frozen-margin-1.25": {
+        "verified": 3,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          231
+        ]
+      },
+      "frozen-margin-1.5": {
+        "verified": 1,
+        "attempts": 10,
+        "records": [
+          1
+        ],
+        "memory_utf8_bytes": [
+          231
+        ]
+      }
+    }
+  ]
+}

@@ -505,7 +505,7 @@ Gate: fails. `harness-notes` has 60 verified fixes, and `learned-keywords` has 6
 
 ## Phase 10. Measure the git-notes-memory package
 
-The notes generator is now a separate package, [git-notes-memory](https://github.com/okostiuk1992/git-notes-memory). The package is only this memory system: the notes, and a `project-notes` skill that delivers them. Phase 10 measures the package against the Phase 9 notes, against no memory, and against other memory systems. Start it after the Phase 9 gate.
+The notes generator is now a separate package, git-notes-memory, in a private repository. The package is only this memory system: the notes, and a `project-notes` skill that delivers them. Phase 10 measures the package against the Phase 9 notes, against no memory, and against other memory systems. Start it after the Phase 9 gate.
 
 Version 0.3.0 of the package differs from `project-memory notes` in three ways:
 

@@ -101,7 +101,7 @@
       "task": "boltons-rounding-001",
       "arm": "project-memory",
       "attempt": 2,
-      "error": "^^^^^^^^^\n  File \"/Users/oleksandrkostiuk/personal-projects/memory-harness/runs/sdebench/agent-memory-benchmark/sdebench/harness/run.py\", line 591, in _parse_codex\n    raise RuntimeError(f\"codex agent error: {msg}\")\nRuntimeError: codex agent error: Reconnecting... 2/5 (unexpected status 403 Forbidden: Unknown error, url: wss://chatgpt.com/backend-api/codex/responses, cf-ray: a611ef590ec8f298-BCN)\n",
+      "error": "^^^^^^^^^\n  File \"runs/sdebench/agent-memory-benchmark/sdebench/harness/run.py\", line 591, in _parse_codex\n    raise RuntimeError(f\"codex agent error: {msg}\")\nRuntimeError: codex agent error: Reconnecting... 2/5 (unexpected status 403 Forbidden: Unknown error, url: wss://chatgpt.com/backend-api/codex/responses, cf-ray: a611ef590ec8f298-BCN)\n",
       "failed_source": "runs/sdebench/c2/sdebench/c2-a2-project-memory/coding/boltons.json",
       "retry_source": "runs/sdebench/c2/sdebench/c2-a2-project-memory-retry/coding/boltons.json"
     }

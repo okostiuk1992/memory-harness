@@ -13,7 +13,6 @@ from urllib.parse import urlsplit
 
 from memory_harness.live.domain.vibemembench import (
     BUDGET,
-    MARGIN_ARMS,
     TIMEOUT_ERROR,
     UPSTREAM_REVISION,
     attempt_folder,
@@ -31,7 +30,6 @@ from memory_harness.live.infrastructure.checkouts import (
 from memory_harness.live.infrastructure.codex_tasks import MODEL
 from memory_harness.live.infrastructure.frozen_config import (
     frozen_policy,
-    margin_policy,
     read_frozen_config,
 )
 from memory_harness.live.infrastructure.hindsight import (
@@ -104,10 +102,7 @@ def run_vibemembench_comparison(
 
     frozen = frozen_policy() if "frozen" in arms else None
     # The settings of each MemConstruct arm. The report records them.
-    policies = {
-        **({"frozen": frozen} if frozen else {}),
-        **{arm: margin_policy(MARGIN_ARMS[arm]) for arm in arms if arm in MARGIN_ARMS},
-    }
+    policies = {"frozen": frozen} if frozen else {}
     manifest = read_json(settings.manifest)
 
     settings.output.mkdir(parents=True)

@@ -7,8 +7,6 @@ from unittest.mock import patch
 
 from memory_harness.live.domain.vibemembench import (
     BUDGET,
-    MARGIN_ARMS,
-    parse_attempt_range,
     collect_context,
     history_records,
     limited_row,
@@ -18,10 +16,7 @@ from memory_harness.live.domain.vibemembench import (
 )
 from memory_harness.live.application.vibemembench_comparison import official_outcomes
 from memory_harness.live.infrastructure import hindsight
-from memory_harness.live.infrastructure.frozen_config import (
-    frozen_policy,
-    margin_policy,
-)
+from memory_harness.live.infrastructure.frozen_config import frozen_policy
 from memory_harness.live.infrastructure.learned_recall import learned_recall
 from memory_harness.live.infrastructure.verifier import score
 from memory_harness.live.interface.vibemembench import (
@@ -45,14 +40,7 @@ class VibeMemBenchTests(unittest.TestCase):
         self.assertEqual(policy["MEMORY_RECALL_TOKEN_BUDGET"], "2048")
         self.assertNotIn("MEMORY_MODE", policy)
 
-    def test_a_margin_arm_adds_only_its_margin_to_the_frozen_settings(self):
-        for arm, margin in MARGIN_ARMS.items():
-            policy = margin_policy(margin)
-            self.assertEqual(policy.pop("MEMORY_FIRST_LOOKUP_MARGIN"), margin)
-            self.assertEqual(policy, frozen_policy())
-            self.assertEqual(parse_attempt_range(f"{arm}=1-10"), (arm, 1, 10))
-
-    def test_a_margin_arm_keeps_a_close_second_record(self):
+    def test_the_frozen_arm_keeps_a_close_second_record(self):
         import subprocess
 
         records = [
@@ -70,22 +58,14 @@ class VibeMemBenchTests(unittest.TestCase):
             base.mkdir()
             subprocess.run(["git", "init", "-q", str(base)], check=True)
             absent = {"MEMORY_SOCKET": str(Path(folder) / "absent.sock")}
-            deliveries = {}
-            for name, policy in (
-                ("frozen", frozen_policy()),
-                ("margin", margin_policy("1000")),
-            ):
-                memory = learned_recall(
-                    base,
-                    Path(folder) / name,
-                    records,
-                    "Fix the parser in src/parser.py",
-                    {**policy, **absent},
-                )
-                deliveries[name] = (memory["action"], len(memory["records"]))
-        self.assertEqual(
-            deliveries, {"frozen": ("recall1", 1), "margin": ("recall3", 2)}
-        )
+            memory = learned_recall(
+                base,
+                Path(folder) / "store",
+                records,
+                "Fix the parser in src/parser.py",
+                {**frozen_policy(), **absent},
+            )
+        self.assertEqual((memory["action"], len(memory["records"])), ("recall3", 2))
 
     def test_the_hindsight_arm_needs_a_version_and_other_arms_do_not(self):
         import subprocess

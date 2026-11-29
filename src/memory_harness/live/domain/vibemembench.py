@@ -6,11 +6,9 @@ from typing import Any
 
 from memory_harness.live.domain.vibemembench_selection import pull_request_url
 
-# Experiment arms: the frozen configuration with a first-lookup score margin.
-MARGIN_ARMS: dict[str, str] = {"frozen-margin-1.25": "1.25", "frozen-margin-1.5": "1.5"}
 # The frozen configuration of MemConstruct, Hindsight, and no memory. Reports of earlier
 # runs also name arms that MemConstruct no longer supports.
-ARMS = ("hindsight", "frozen", "off", *MARGIN_ARMS)
+ARMS = ("hindsight", "frozen", "off")
 DEFAULT_ARMS = ("frozen", "hindsight")
 BUDGET: dict[str, Any] = {
     "memory_utf8_bytes": 2048,

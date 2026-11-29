@@ -1,4 +1,5 @@
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -93,11 +94,11 @@ class RankTwoWorldTests(unittest.TestCase):
             build_world(version=3)
 
     def test_the_store_ranks_the_needed_record_second(self):
-        # Force three records on the first lookup to see ranks 1 to 3.
-        store_module = "mem_construct.memory.application.store.FIRST_LOOKUP_ACTION"
+        # Turn off the score margin of the first lookup to see ranks 1 to 3.
+        store_module = "mem_construct.memory.application.store.FIRST_LOOKUP_MARGIN"
         added = self.world["queries"][len(self.base["queries"]) :]
         with (
-            mock.patch(store_module, "recall3"),
+            mock.patch(store_module, math.inf),
             seeded_stores(self.world) as (
                 stores,
                 mapping,

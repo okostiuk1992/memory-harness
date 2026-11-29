@@ -137,18 +137,33 @@ One trial per task measures the smoke suite only.
 
 ### Repository replay
 
-The replay turns non-merge commits of a local repository into tasks with visible failing tests.
+The replay turns non-merge commits of a local repository into tasks with failing tests.
 A task commit changes `src/` and a `tests/unit` or `tests/integration` test file.
-The task base is the parent tree with the commit's test files, and the agent must make them pass.
+With visible tests, the task base is the parent tree with the commit's test files, and the agent must make them pass.
+With hidden tests, the task base is the parent tree, and the agent gets an issue that Codex wrote.
+The issue writer runs read-only in the base. It gets the commit message, the test diff, and the failing test names, not the source change.
+The run leaves out an issue that has a code block, a test file name, a test name, or a copied test line.
 The base drops `.codex`, `.claude`, and `.memory`, so no hook of the repository runs.
 The `frozen` arm loads the 60 latest earlier commits as memory records and recalls once.
 It reads the repository's `.memory/domains.json` from outside the workspace. The `off` arm gets no memory.
-The verifier restores the test files, runs them, and needs each fail-to-pass and pass-to-pass test.
+The verifier puts the commit's test files in place, runs them, and needs each fail-to-pass and pass-to-pass test.
+`prepare` grades the commit's own source change on each base, and stops when it fails.
+An attempt whose Codex trace names the source repository or the prepared folder gets the status `contaminated`.
 
 ```bash
 poetry run python benchmarks/repo_replay.py prepare /path/to/repo runs/replay/app --cache runs/replay/node-cache
 poetry run python benchmarks/repo_replay.py run runs/replay/app runs/replay/app-run-01 --jobs 3 --attempts frozen=1-3 off=1-3
 ```
+
+For hidden tests, prepare with `--tests hidden`, and write the issues before the run:
+
+```bash
+poetry run python benchmarks/repo_replay.py prepare /path/to/repo runs/replay/app-hidden --cache runs/replay/node-cache --tests hidden
+poetry run python benchmarks/repo_replay.py issues runs/replay/app-hidden --jobs 4
+poetry run python benchmarks/repo_replay.py run runs/replay/app-hidden runs/replay/app-hidden-run-01 --jobs 3 --attempts frozen=1-3 off=1-3
+```
+
+The `issues` step writes `issues.json` after each issue. Run it again to write the missing ones.
 
 `prepare` installs `node_modules` once for each lockfile. It reads the repository with `git log`, `git archive`, and `git show` only.
 `screen.json` holds the screen of each candidate commit. `tasks.json` holds a seeded sample of usable tasks with at most 10 fail-to-pass tests.

@@ -3,11 +3,22 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from memory_harness.live.application.repo_replay import grade, screen_commit
+from memory_harness.live.application.repo_replay import (
+    check_gold,
+    grade,
+    runnable_tasks,
+    screen_commit,
+    write_repo_issues,
+)
 from memory_harness.live.domain.repo_replay import (
+    HIDDEN_TESTS_NOTE,
+    hidden_problem,
     history_records,
     is_candidate,
+    issue_leaks,
+    outside_reads,
     pilot_tasks,
     screen_row,
     task_problem,
@@ -17,6 +28,7 @@ from memory_harness.live.infrastructure.repo_checkout import (
     build_base,
     install_dependencies,
     non_merge_commits,
+    overlay,
 )
 
 ALIAS = "import { registerHooks } from 'node:module';\nregisterHooks({});\n"
@@ -125,6 +137,120 @@ class RepoReplayRuleTests(unittest.TestCase):
             "verifier-error",
         )
 
+    def test_an_issue_leaks_test_code_test_names_and_test_files(self):
+        diff = "+test('adds', () => assert.equal(add(1, 2), 3));\n+});\n"
+        files = ["tests/unit/add.test.mts"]
+        names = ["add.test.mts::adds two numbers and keeps the order of them"]
+        self.assertEqual(
+            issue_leaks("Make add return the sum.", diff, files, names), []
+        )
+        self.assertEqual(
+            issue_leaks("Fix it:\n```ts\nadd()\n```", diff, files, names),
+            ["code block"],
+        )
+        self.assertEqual(
+            issue_leaks("See add.test.mts.", diff, files, names),
+            ["test file tests/unit/add.test.mts"],
+        )
+        reflowed = "Run `test('adds', () =>\n  assert.equal(add(1, 2), 3));`"
+        leaks = issue_leaks(reflowed, diff, files, names)
+        self.assertEqual(len(leaks), 1)
+        self.assertTrue(leaks[0].startswith("copied test line"))
+        named = "It adds two numbers and keeps the order of them."
+        self.assertEqual(
+            issue_leaks(named, diff, files, names),
+            ["test name adds two numbers and keeps the order of them"],
+        )
+
+    def test_outside_reads_match_whole_path_names(self):
+        markers = ["/r/app", "/r/prepared"]
+        trace = '{"cmd": "cd /r/prepared-run/a/source"} {"cmd": "git -C /r/app show x"}'
+        self.assertEqual(outside_reads(trace, markers), ["/r/app"])
+        self.assertEqual(
+            outside_reads("ls /r/prepared/hidden", markers), ["/r/prepared"]
+        )
+        self.assertEqual(outside_reads("ls /r/apps", markers), [])
+
+    def test_the_hidden_problem_is_the_issue_with_the_note(self):
+        self.assertEqual(
+            hidden_problem("Sum the numbers.\n"),
+            f"Sum the numbers.\n\n{HIDDEN_TESTS_NOTE}",
+        )
+
+    def test_a_hidden_run_needs_issues_and_drops_leaky_ones(self):
+        with tempfile.TemporaryDirectory() as folder:
+            prepared = Path(folder)
+            (prepared / "hidden").mkdir()
+            for case in ("a", "b"):
+                (prepared / "hidden" / f"{case}.diff").write_text("+x\n")
+            names = {"fail_to_pass": [], "test_files": ["tests/unit/x.test.mts"]}
+            plan = {
+                "tests": "hidden",
+                "tasks": [{"case": "a", **names}, {"case": "b", **names}],
+            }
+            (prepared / "issues.json").write_text(
+                json.dumps({"a": {"text": "Do a.", "leaks": []}})
+            )
+            with self.assertRaises(ValueError):
+                runnable_tasks(prepared, plan)
+            (prepared / "issues.json").write_text(
+                json.dumps(
+                    {
+                        "a": {"text": "Do a.", "leaks": []},
+                        "b": {"text": "```\nb\n```", "leaks": []},
+                    }
+                )
+            )
+            tasks, excluded = runnable_tasks(prepared, plan)
+        self.assertEqual([t["case"] for t in tasks], ["a"])
+        self.assertTrue(tasks[0]["problem"].startswith("Do a."))
+        self.assertEqual(excluded, ["b"])
+        visible = {"tasks": [{"case": "a", "problem": "p"}]}
+        self.assertEqual(runnable_tasks(prepared, visible), (visible["tasks"], []))
+
+    def test_the_issue_step_keeps_written_issues_and_skips_failures(self):
+        with tempfile.TemporaryDirectory() as folder:
+            prepared = Path(folder)
+            (prepared / "hidden").mkdir()
+            tasks = []
+            for case in ("a", "b", "c"):
+                (prepared / "hidden" / f"{case}.diff").write_text("+x\n")
+                tasks.append(
+                    {
+                        "case": case,
+                        "message": "m",
+                        "fail_to_pass": [],
+                        "test_files": ["tests/unit/x.test.mts"],
+                    }
+                )
+            (prepared / "tasks.json").write_text(
+                json.dumps({"tests": "hidden", "tasks": tasks})
+            )
+
+            def writer(checkout, prompt, trace):
+                if checkout.name == "b":
+                    raise RuntimeError("Codex turn failed.")
+                text = "" if checkout.name == "c" else "Do it."
+                return {"text": text, "usage": {}, "seconds": 1}
+
+            target = "memory_harness.live.application.repo_replay.write_issue"
+            with mock.patch(target, writer), self.assertRaises(RuntimeError):
+                write_repo_issues(prepared, 2, lambda line: None)
+            written = json.loads((prepared / "issues.json").read_text())
+            self.assertEqual(list(written), ["a"])
+            self.assertEqual(written["a"]["leaks"], [])
+
+            calls = []
+            with mock.patch(
+                target,
+                lambda *args: (
+                    calls.append(args[0].name)
+                    or {"text": "Do it.", "usage": {}, "seconds": 1}
+                ),
+            ):
+                self.assertEqual(write_repo_issues(prepared, 1, lambda line: None), [])
+            self.assertEqual(sorted(calls), ["b", "c"])
+
 
 class RepoReplayCheckoutTests(unittest.TestCase):
     def setUp(self):
@@ -171,13 +297,14 @@ class RepoReplayCheckoutTests(unittest.TestCase):
         self.assertFalse((base / ".codex").exists())
         self.assertTrue((base / "tests/unit/add.test.mts").exists())
         self.assertEqual(git(base, "status", "--porcelain"), "")
-        self.assertEqual(grade(base, row)["status"], "failed-tests")
+        self.assertEqual(grade(base, row, None)["status"], "failed-tests")
+        check_gold(self.repo, commits[0], base, row, None)
 
         (base / "src/add.ts").write_text(
             "export const add = (a: number, b: number) => a + b;\n"
         )
         self.assertEqual(
-            grade(base, row),
+            grade(base, row, None),
             {
                 "status": "verified",
                 "not_passing": [],
@@ -197,10 +324,32 @@ class RepoReplayCheckoutTests(unittest.TestCase):
         (base / "tests/unit/add.test.mts").write_text(
             "import test from 'node:test';\ntest('adds', () => {});\n"
         )
-        result = grade(base, row)
+        result = grade(base, row, None)
         self.assertEqual(
             (result["status"], result["tests_edited"]), ("failed-tests", True)
         )
+
+    def test_hidden_tests_stay_out_of_the_base_until_grading(self):
+        commits = non_merge_commits(self.repo)
+        row = screen_commit(self.repo, commits[0], self.root / "cache")
+        modules = install_dependencies(
+            self.repo, f"{commits[0]['sha']}^", self.root / "cache"
+        )
+        base, hidden = self.root / "base", self.root / "hidden"
+        build_base(self.repo, commits[0]["sha"], [], modules, base)
+        overlay(self.repo, commits[0]["sha"], row["test_files"], hidden)
+        self.assertFalse((base / "tests/unit/add.test.mts").exists())
+        check_gold(self.repo, commits[0], base, row, hidden)
+
+        (base / "tests/unit").mkdir(parents=True)
+        (base / "tests/unit/add.test.mts").write_text(
+            "import test from 'node:test';\ntest('adds', () => {});\n"
+        )
+        self.assertEqual(grade(base, row, hidden)["status"], "failed-tests")
+        (base / "src/add.ts").write_text(
+            "export const add = (a: number, b: number) => a + b;\n"
+        )
+        self.assertEqual(grade(base, row, hidden)["status"], "verified")
 
 
 if __name__ == "__main__":

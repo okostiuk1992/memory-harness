@@ -80,6 +80,10 @@ def overlay(repo: Path, rev: str, paths: list[str], tree: Path) -> None:
         target.write_bytes(data)
 
 
+def commit_diff(repo: Path, commit: str, paths: list[str]) -> str:
+    return git(repo, "diff", f"{commit}^", commit, "--", *paths)
+
+
 def lockfile_sha256(repo: Path, rev: str) -> str:
     return hashlib.sha256(file_at(repo, rev, "package-lock.json") or b"").hexdigest()
 
@@ -112,11 +116,11 @@ def install_dependencies(repo: Path, rev: str, cache: Path) -> Path:
 
 
 def build_base(
-    repo: Path, commit: str, test_files: list[str], modules: Path, base: Path
+    repo: Path, commit: str, shown_tests: list[str], modules: Path, base: Path
 ) -> None:
-    """Write the parent tree with the commit's test files as a one-commit repository."""
+    """Write the parent tree with the shown test files as a one-commit repository."""
     export_tree(repo, f"{commit}^", base)
-    overlay(repo, commit, test_files, base)
+    overlay(repo, commit, shown_tests, base)
     for name in REMOVED_FROM_BASE:
         shutil.rmtree(base / name, ignore_errors=True)
     (base / "node_modules").symlink_to(modules)

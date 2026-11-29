@@ -6,8 +6,9 @@ from pathlib import Path
 from memory_harness.live.application.repo_replay import (
     prepare_repo_replay,
     run_repo_replay,
+    write_repo_issues,
 )
-from memory_harness.live.domain.repo_replay import ARMS
+from memory_harness.live.domain.repo_replay import ARMS, TEST_VISIBILITY
 from memory_harness.live.interface.console import print_progress
 from memory_harness.live.interface.vibemembench import attempt_range, positive_limit
 
@@ -31,6 +32,18 @@ def main() -> None:
     )
     prepare.add_argument("--count", type=positive_limit, default=DEFAULT_COUNT)
     prepare.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    prepare.add_argument(
+        "--tests",
+        choices=TEST_VISIBILITY,
+        default="visible",
+        help="Show the commit's tests to the agent, or hide them until grading.",
+    )
+
+    issues = commands.add_parser(
+        "issues", help="Write the issue of each task that has hidden tests."
+    )
+    issues.add_argument("prepared", type=lambda value: Path(value).resolve())
+    issues.add_argument("--jobs", type=positive_limit, default=1)
 
     run = commands.add_parser("run", help="Run the prepared tasks with each arm.")
     run.add_argument("prepared", type=lambda value: Path(value).resolve())
@@ -49,9 +62,18 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "prepare":
         written = prepare_repo_replay(
-            args.repo, args.output, args.cache, args.count, args.seed, print_progress
+            args.repo,
+            args.output,
+            args.cache,
+            args.count,
+            args.seed,
+            args.tests,
+            print_progress,
         )
         print(f"{written} tasks written to {args.output / 'tasks.json'}")
+    elif args.command == "issues":
+        leaky = write_repo_issues(args.prepared, args.jobs, print_progress)
+        print(f"Leaky issues, excluded from the run: {', '.join(leaky) or 'none'}")
     else:
         ranges = {arm: (low, high) for arm, low, high in args.attempts}
         run_repo_replay(

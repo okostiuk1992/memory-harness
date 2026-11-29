@@ -1,14 +1,18 @@
-"""Rules of a replay of real repository commits as tasks with visible failing tests.
+"""Rules of a replay of real repository commits as tasks with failing tests.
 
-A task is a non-merge commit that changes source files and unit tests. Its base is the
-parent tree with the commit's test files. The agent must make the failing tests pass.
+A task is a non-merge commit that changes source files and unit tests. With visible
+tests, its base is the parent tree with the commit's test files. With hidden tests, its
+base is the parent tree, and a written issue describes the change. The grader adds the
+commit's tests after the agent finishes.
 """
 
 import random
+import re
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
 ARMS = ("frozen", "off")
+TEST_VISIBILITY = ("visible", "hidden")
 # Folders of the tests that a task can show. End-to-end tests need a browser.
 TEST_FOLDERS = ("tests/unit/", "tests/integration/")
 TEST_SUFFIX = ".test.mts"
@@ -28,6 +32,26 @@ BUDGET: dict[str, Any] = {
     "solver_uncached_input_tokens": 200_000,
     "reasoning_effort": "medium",
 }
+
+
+# A copied test line of this length or more in an issue leaks the hidden tests.
+COPIED_LINE_CHARS = 30
+ISSUE_RULES = """You write the issue for a coding task in this checkout. The checkout holds the code
+before the change. Hidden tests will check the change. Their diff and the names of the
+tests that must start to pass follow. The commit message can also describe other work.
+Describe only what the tests check.
+
+Write an issue that lets a developer make the change without the tests:
+- Describe each behavior that the failing tests expect, as observable behavior.
+- Name each module, exported function, type, or field that the tests use and the
+  checkout does not have. Give its signature.
+- Do not show test code, test names, or test file paths. Do not mention tests.
+- Do not show code of the fix, and do not say how to implement it.
+Answer with the issue text only, in Markdown, without code blocks."""
+HIDDEN_TESTS_NOTE = (
+    "Hidden tests check this change after you finish. Change the production code. "
+    "Do not edit the files in tests/."
+)
 
 
 class Commit(TypedDict):
@@ -119,14 +143,68 @@ def history_records(earlier: list[Commit]) -> list[dict[str, Any]]:
 
 def task_problem(commit: Commit) -> str:
     """The request of a task: the commit message and the tests to make pass."""
-    message = commit["subject"]
-    if commit["body"].strip():
-        message += "\n\n" + commit["body"].strip()
+    message = commit_message(commit)
     tests = "\n".join(f"- {path}" for path in task_test_files(commit))
     return (
         f"{message}\n\nThe checkout already holds the updated tests. Some of them fail. "
         f"Change the production code so that these test files pass:\n{tests}"
     )
+
+
+def commit_message(commit: Commit) -> str:
+    message = commit["subject"]
+    if commit["body"].strip():
+        message += "\n\n" + commit["body"].strip()
+    return message
+
+
+def issue_prompt(message: str, test_diff: str, fail_to_pass: list[str]) -> str:
+    """The request to the issue writer. It shows the tests, not the source change."""
+    names = "\n".join(f"- {name}" for name in fail_to_pass)
+    return (
+        f"{ISSUE_RULES}\n\nCommit message:\n{message}\n\n"
+        f"Tests that must start to pass:\n{names}\n\nTest diff:\n{test_diff}"
+    )
+
+
+def plain_text(text: str) -> str:
+    """Remove backticks and join whitespace, so a reflowed copy still matches."""
+    return " ".join(text.replace("`", "").split())
+
+
+def issue_leaks(
+    issue: str, test_diff: str, test_files: list[str], test_names: list[str]
+) -> list[str]:
+    """Return the reasons why an issue shows the hidden tests. Empty when it does not."""
+    leaks = []
+    if "```" in issue:
+        leaks.append("code block")
+    for path in test_files:
+        if path.rsplit("/", 1)[-1] in issue:
+            leaks.append(f"test file {path}")
+    plain = plain_text(issue)
+    for name in test_names:
+        title = plain_text(name.split("::", 1)[-1])
+        if len(title) >= COPIED_LINE_CHARS and title in plain:
+            leaks.append(f"test name {title[:60]}")
+    for line in test_diff.splitlines():
+        added = plain_text(line[1:])
+        if line.startswith("+") and len(added) >= COPIED_LINE_CHARS and added in plain:
+            leaks.append(f"copied test line {added[:60]}")
+    return leaks
+
+
+def outside_reads(trace: str, markers: list[str]) -> list[str]:
+    """Return the markers of the source repository or prepared tasks in a solver trace.
+
+    A marker counts only as a whole path name, so a sibling folder with a longer name
+    does not match.
+    """
+    return [m for m in markers if re.search(re.escape(m) + r"(?![\w.-])", trace)]
+
+
+def hidden_problem(issue: str) -> str:
+    return f"{issue.strip()}\n\n{HIDDEN_TESTS_NOTE}"
 
 
 def verdict(task: Mapping[str, Any], run: TestRun) -> dict[str, Any]:

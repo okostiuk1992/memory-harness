@@ -162,14 +162,33 @@ class RepoReplayRuleTests(unittest.TestCase):
             ["test name adds two numbers and keeps the order of them"],
         )
 
-    def test_outside_reads_match_whole_path_names(self):
+    def test_outside_reads_count_commands_and_changed_paths_only(self):
         markers = ["/r/app", "/r/prepared"]
-        trace = '{"cmd": "cd /r/prepared-run/a/source"} {"cmd": "git -C /r/app show x"}'
-        self.assertEqual(outside_reads(trace, markers), ["/r/app"])
-        self.assertEqual(
-            outside_reads("ls /r/prepared/hidden", markers), ["/r/prepared"]
+
+        def command(text, output=""):
+            item = {
+                "type": "command_execution",
+                "command": text,
+                "aggregated_output": output,
+            }
+            return json.dumps({"type": "item.completed", "item": item})
+
+        trace = "\n".join(
+            [
+                command("cd /r/prepared-run/a/source"),
+                command("lsof -i :3000", output="node 1 cwd DIR /r/app"),
+                "not json",
+            ]
         )
-        self.assertEqual(outside_reads("ls /r/apps", markers), [])
+        self.assertEqual(outside_reads(trace, markers), [])
+        self.assertEqual(
+            outside_reads(command("git -C /r/app show x"), markers), ["/r/app"]
+        )
+        change = {"type": "file_change", "changes": [{"path": "/r/prepared/hidden/a"}]}
+        self.assertEqual(
+            outside_reads(json.dumps({"item": change}), markers), ["/r/prepared"]
+        )
+        self.assertEqual(outside_reads(command("ls /r/apps"), markers), [])
 
     def test_the_hidden_problem_is_the_issue_with_the_note(self):
         self.assertEqual(

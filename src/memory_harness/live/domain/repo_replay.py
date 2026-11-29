@@ -6,6 +6,7 @@ base is the parent tree, and a written issue describes the change. The grader ad
 commit's tests after the agent finishes.
 """
 
+import json
 import random
 import re
 from collections.abc import Mapping
@@ -194,13 +195,40 @@ def issue_leaks(
     return leaks
 
 
-def outside_reads(trace: str, markers: list[str]) -> list[str]:
-    """Return the markers of the source repository or prepared tasks in a solver trace.
+def trace_actions(trace: str) -> list[str]:
+    """Return the shell commands and the changed file paths of a Codex trace."""
+    actions = []
+    for line in trace.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        item = event.get("item") if isinstance(event, dict) else None
+        if not isinstance(item, dict):
+            continue
+        if item.get("type") == "command_execution" and isinstance(
+            item.get("command"), str
+        ):
+            actions.append(item["command"])
+        for change in item.get("changes") or []:
+            if isinstance(change, dict) and isinstance(change.get("path"), str):
+                actions.append(change["path"])
+    return actions
 
-    A marker counts only as a whole path name, so a sibling folder with a longer name
-    does not match.
+
+def outside_reads(trace: str, markers: list[str]) -> list[str]:
+    """Return the markers of the source repository or prepared tasks that the agent used.
+
+    Only the agent's commands and changed paths count. Command output does not count,
+    because a process list can show the path of a process that runs from that folder.
+    A marker counts only as a whole path name, so a longer sibling name does not match.
     """
-    return [m for m in markers if re.search(re.escape(m) + r"(?![\w.-])", trace)]
+    actions = trace_actions(trace)
+    return [
+        m
+        for m in markers
+        if any(re.search(re.escape(m) + r"(?![\w.-])", a) for a in actions)
+    ]
 
 
 def hidden_problem(issue: str) -> str:

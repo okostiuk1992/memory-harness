@@ -148,7 +148,7 @@ The `frozen` arm loads the 60 latest earlier commits as memory records and recal
 It reads the repository's `.memory/domains.json` from outside the workspace. The `off` arm gets no memory.
 The verifier puts the commit's test files in place, runs them, and needs each fail-to-pass and pass-to-pass test.
 `prepare` grades the commit's own source change on each base, and stops when it fails.
-An attempt whose Codex trace names the source repository or the prepared folder gets the status `contaminated`.
+An attempt whose commands or changed files name the source repository or the prepared folder gets the status `contaminated`. Command output does not count.
 
 ```bash
 poetry run python benchmarks/repo_replay.py prepare /path/to/repo runs/replay/app --cache runs/replay/node-cache

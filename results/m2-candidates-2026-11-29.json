@@ -1,0 +1,1672 @@
+{
+  "suite": "m2-margin-candidates",
+  "date": "2026-11-29",
+  "simulated": false,
+  "new_agent_runs": 0,
+  "script": "runs/m2-replay-2026-11-29.py",
+  "script_sha256": "9f8f515262f5bf248ba2c9d08d9cb7ef2ea645ec4d0cc1a0925cd77e06e3a407",
+  "selection_script": "runs/m2-select-2026-11-29.py",
+  "manifest": "runs/vmb/m2-manifest.json",
+  "manifest_sha256": "ed327c0bb080e349985463495433fff6da18f8d14941225109929fa0a6d9672f",
+  "harness_commit": "93247aa",
+  "mem_construct_commit": "d084213",
+  "mem_construct_changed_files": [
+    "M  tests/test_retrieval.py",
+    "M  tests/test_task_lifecycle.py"
+  ],
+  "policies": {
+    "frozen": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048"
+    },
+    "frozen-margin-1.25": {
+      "MEMORY_CLASSIFIER": "rules-modules",
+      "MEMORY_RETRIEVAL": "hybrid",
+      "MEMORY_VECTOR_GUARD": "on",
+      "MEMORY_ADAPTIVE_INITIAL": "fixed",
+      "MEMORY_ADAPTIVE_POLICY": "ucb",
+      "MEMORY_INITIAL_SKIP": "empty",
+      "MEMORY_RECALL_TOKEN_BUDGET": "2048",
+      "MEMORY_FIRST_LOOKUP_MARGIN": "1.25"
+    }
+  },
+  "method": {
+    "pools": "stage-a: the 30 cases of benchmarks/vibemembench-stage-a.json. m2: the Python cases outside stage-a, all repositories, with the stage-a history rule. 4 of 26 are left out because GitHub reports the repository under another name.",
+    "replay": "learned_recall with the prepared history, the problem statement, and each policy, in a new temporary store per case and arm.",
+    "gold": "The files of the gold patch. A record names a file when the file path occurs in its text.",
+    "new_gold": "Gold files that a record after the first names and the first record does not."
+  },
+  "summary": {
+    "stage-a": {
+      "cases": 30,
+      "margin_adds_record": 7,
+      "extra_names_new_gold_file": 1
+    },
+    "m2": {
+      "cases": 22,
+      "margin_adds_record": 7,
+      "extra_names_new_gold_file": 1
+    }
+  },
+  "candidates": [
+    "aio-libs__aiohttp-7907",
+    "aio-libs__aiohttp-8026",
+    "apiflask__apiflask-382",
+    "aws-cloudformation__cfn-lint-2387",
+    "aws-cloudformation__cfn-lint-3875",
+    "bashtage__arch-752",
+    "delgan__loguru-985",
+    "fatiando__harmonica-478",
+    "getmoto__moto-9005",
+    "hypothesisworks__hypothesis-2653",
+    "neurodatawithoutborders__pynwb-998",
+    "pypa__setuptools-1847",
+    "python-attrs__attrs-1372",
+    "sdv-dev__rdt-963"
+  ],
+  "cases": [
+    {
+      "case": "adamchainz__flake8-comprehensions-553",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGELOG.rst",
+        "README.rst",
+        "src/flake8_comprehensions/__init__.py"
+      ],
+      "frozen": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "frozen-margin-1.25": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "aio-libs__aiohttp-10951",
+      "pool": "m2",
+      "gold_files": [
+        "CHANGES/10951.bugfix.rst",
+        "aiohttp/resolver.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 198,
+        "gold_by_rank": [
+          [
+            "aiohttp/resolver.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 198,
+        "gold_by_rank": [
+          [
+            "aiohttp/resolver.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "aio-libs__aiohttp-11054",
+      "pool": "m2",
+      "gold_files": [
+        "CHANGES/11052.bugfix.rst",
+        "CHANGES/11054.bugfix.rst",
+        "aiohttp/cookiejar.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 248,
+        "gold_by_rank": [
+          [
+            "aiohttp/cookiejar.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 248,
+        "gold_by_rank": [
+          [
+            "aiohttp/cookiejar.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "aio-libs__aiohttp-7907",
+      "pool": "m2",
+      "gold_files": [
+        "CHANGES/7879.bugfix",
+        "aiohttp/client_reqrep.py",
+        "aiohttp/connector.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 161,
+        "gold_by_rank": [
+          [
+            "aiohttp/client_reqrep.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 3,
+        "utf8_bytes": 602,
+        "gold_by_rank": [
+          [
+            "aiohttp/client_reqrep.py"
+          ],
+          [
+            "aiohttp/client_reqrep.py"
+          ],
+          [
+            "aiohttp/client_reqrep.py",
+            "aiohttp/connector.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": [
+        "aiohttp/connector.py"
+      ]
+    },
+    {
+      "case": "aio-libs__aiohttp-8026",
+      "pool": "m2",
+      "gold_files": [
+        "CHANGES/8021.bugfix",
+        "CONTRIBUTORS.txt",
+        "aiohttp/client.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 126,
+        "gold_by_rank": [
+          [
+            "aiohttp/client.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 395,
+        "gold_by_rank": [
+          [
+            "aiohttp/client.py"
+          ],
+          [
+            "aiohttp/client.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "aio-libs__aiohttp-8720",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGES/8720.bugfix.rst",
+        "aiohttp/http_parser.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 270,
+        "gold_by_rank": [
+          [
+            "aiohttp/http_parser.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 270,
+        "gold_by_rank": [
+          [
+            "aiohttp/http_parser.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "alteryx__woodwork-1557",
+      "pool": "stage-a",
+      "gold_files": [
+        "docs/source/release_notes.rst",
+        "woodwork/column_accessor.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 455,
+        "gold_by_rank": [
+          [
+            "docs/source/release_notes.rst"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 455,
+        "gold_by_rank": [
+          [
+            "docs/source/release_notes.rst"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "alteryx__woodwork-640",
+      "pool": "m2",
+      "gold_files": [
+        "docs/source/api_reference.rst",
+        "docs/source/release_notes.rst",
+        "woodwork/table_accessor.py"
+      ],
+      "frozen": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "frozen-margin-1.25": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "apiflask__apiflask-382",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGES.md",
+        "src/apiflask/route.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 264,
+        "gold_by_rank": [
+          [
+            "CHANGES.md"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 410,
+        "gold_by_rank": [
+          [
+            "CHANGES.md"
+          ],
+          [
+            "CHANGES.md"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-2387",
+      "pool": "stage-a",
+      "gold_files": [
+        "src/cfnlint/rules/resources/properties/Properties.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 201,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/resources/properties/Properties.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 325,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/resources/properties/Properties.py"
+          ],
+          [
+            "src/cfnlint/rules/resources/properties/Properties.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-3342",
+      "pool": "m2",
+      "gold_files": [
+        "src/cfnlint/rules/functions/Sub.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 379,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/functions/Sub.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 379,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/functions/Sub.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-3875",
+      "pool": "m2",
+      "gold_files": [
+        "src/cfnlint/template/transforms/_language_extensions.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 188,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/template/transforms/_language_extensions.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 392,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/template/transforms/_language_extensions.py"
+          ],
+          [
+            "src/cfnlint/template/transforms/_language_extensions.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-3965",
+      "pool": "m2",
+      "gold_files": [
+        "src/cfnlint/rules/functions/RefFormat.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 546,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 546,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "aws-cloudformation__cfn-lint-3972",
+      "pool": "m2",
+      "gold_files": [
+        "src/cfnlint/rules/resources/PrimaryIdentifiers.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 263,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/resources/PrimaryIdentifiers.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 263,
+        "gold_by_rank": [
+          [
+            "src/cfnlint/rules/resources/PrimaryIdentifiers.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "bashtage__arch-752",
+      "pool": "stage-a",
+      "gold_files": [
+        "arch/univariate/base.py",
+        "arch/univariate/mean.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 415,
+        "gold_by_rank": [
+          [
+            "arch/univariate/mean.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 627,
+        "gold_by_rank": [
+          [
+            "arch/univariate/mean.py"
+          ],
+          [
+            "arch/univariate/base.py",
+            "arch/univariate/mean.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": [
+        "arch/univariate/base.py"
+      ]
+    },
+    {
+      "case": "codezonediitj__pydatastructs-253",
+      "pool": "stage-a",
+      "gold_files": [
+        "pydatastructs/graphs/__init__.py",
+        "pydatastructs/graphs/algorithms.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 264,
+        "gold_by_rank": [
+          [
+            "pydatastructs/graphs/algorithms.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 264,
+        "gold_by_rank": [
+          [
+            "pydatastructs/graphs/algorithms.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "cs-si__eodag-1717",
+      "pool": "stage-a",
+      "gold_files": [
+        "eodag/plugins/download/base.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 171,
+        "gold_by_rank": [
+          [
+            "eodag/plugins/download/base.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 171,
+        "gold_by_rank": [
+          [
+            "eodag/plugins/download/base.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "dbt-labs__dbt-redshift-420",
+      "pool": "stage-a",
+      "gold_files": [
+        ".changes/unreleased/Fixes-20230428-142321.yaml",
+        "dbt/adapters/redshift/connections.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 364,
+        "gold_by_rank": [
+          [
+            "dbt/adapters/redshift/connections.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 364,
+        "gold_by_rank": [
+          [
+            "dbt/adapters/redshift/connections.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "delgan__loguru-985",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGELOG.rst",
+        "loguru/_handler.py",
+        "loguru/_logger.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 294,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.rst",
+            "loguru/_handler.py",
+            "loguru/_logger.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 383,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.rst",
+            "loguru/_handler.py",
+            "loguru/_logger.py"
+          ],
+          [
+            "loguru/_logger.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "elastic__curator-1437",
+      "pool": "stage-a",
+      "gold_files": [
+        "curator/actions.py",
+        "curator/cli_singletons/close.py",
+        "curator/defaults/option_defaults.py",
+        "curator/validators/options.py",
+        "docs/Changelog.rst",
+        "docs/asciidoc/actions.asciidoc",
+        "docs/asciidoc/examples.asciidoc",
+        "docs/asciidoc/options.asciidoc"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 175,
+        "gold_by_rank": [
+          [
+            "docs/Changelog.rst"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 175,
+        "gold_by_rank": [
+          [
+            "docs/Changelog.rst"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "fatiando__harmonica-478",
+      "pool": "stage-a",
+      "gold_files": [
+        "doc/api/index.rst",
+        "doc/user_guide/transformations.rst",
+        "examples/transformations/tga.py",
+        "harmonica/__init__.py",
+        "harmonica/_transformations.py",
+        "harmonica/filters/_utils.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 238,
+        "gold_by_rank": [
+          [
+            "doc/api/index.rst",
+            "harmonica/__init__.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 433,
+        "gold_by_rank": [
+          [
+            "doc/api/index.rst",
+            "harmonica/__init__.py"
+          ],
+          [
+            "doc/api/index.rst",
+            "harmonica/__init__.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "getmoto__moto-7035",
+      "pool": "m2",
+      "gold_files": [
+        "IMPLEMENTATION_COVERAGE.md",
+        "docs/docs/services/s3.rst",
+        "moto/s3/models.py",
+        "moto/s3/responses.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 204,
+        "gold_by_rank": [
+          [
+            "moto/s3/models.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 204,
+        "gold_by_rank": [
+          [
+            "moto/s3/models.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "getmoto__moto-7795",
+      "pool": "m2",
+      "gold_files": [
+        "moto/dynamodb/models/table.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 162,
+        "gold_by_rank": [
+          [
+            "moto/dynamodb/models/table.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 162,
+        "gold_by_rank": [
+          [
+            "moto/dynamodb/models/table.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "getmoto__moto-8780",
+      "pool": "stage-a",
+      "gold_files": [
+        "moto/rds/models.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 200,
+        "gold_by_rank": [
+          [
+            "moto/rds/models.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 200,
+        "gold_by_rank": [
+          [
+            "moto/rds/models.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "getmoto__moto-9005",
+      "pool": "m2",
+      "gold_files": [
+        "moto/dynamodb/parsing/key_condition_expression.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 430,
+        "gold_by_rank": [
+          [
+            "moto/dynamodb/parsing/key_condition_expression.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 621,
+        "gold_by_rank": [
+          [
+            "moto/dynamodb/parsing/key_condition_expression.py"
+          ],
+          [
+            "moto/dynamodb/parsing/key_condition_expression.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "hdmf-dev__hdmf-839",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGELOG.md",
+        "src/hdmf/build/classgenerator.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 180,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 180,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "http-apis__hydrus-556",
+      "pool": "stage-a",
+      "gold_files": [
+        ".travis.yml",
+        "hydrus/data/db_models.py",
+        "hydrus/data/resource_based_classes.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 270,
+        "gold_by_rank": [
+          [
+            "hydrus/data/db_models.py",
+            "hydrus/data/resource_based_classes.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 270,
+        "gold_by_rank": [
+          [
+            "hydrus/data/db_models.py",
+            "hydrus/data/resource_based_classes.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "http-apis__hydrus-591",
+      "pool": "m2",
+      "gold_files": [
+        "hydrus/data/helpers/items_helpers.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 215,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 215,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "hypothesisworks__hypothesis-2653",
+      "pool": "stage-a",
+      "gold_files": [
+        "hypothesis-python/RELEASE.rst",
+        "hypothesis-python/src/hypothesis/strategies/_internal/core.py",
+        "hypothesis-python/src/hypothesis/strategies/_internal/types.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 553,
+        "gold_by_rank": [
+          [
+            "hypothesis-python/RELEASE.rst"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 3,
+        "utf8_bytes": 985,
+        "gold_by_rank": [
+          [
+            "hypothesis-python/RELEASE.rst"
+          ],
+          [
+            "hypothesis-python/RELEASE.rst"
+          ],
+          [
+            "hypothesis-python/RELEASE.rst"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "hypothesisworks__hypothesis-3785",
+      "pool": "m2",
+      "gold_files": [
+        "hypothesis-python/RELEASE.rst",
+        "hypothesis-python/src/hypothesis/strategies/_internal/types.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 225,
+        "gold_by_rank": [
+          [
+            "hypothesis-python/RELEASE.rst"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 225,
+        "gold_by_rank": [
+          [
+            "hypothesis-python/RELEASE.rst"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "ipython__traitlets-670",
+      "pool": "stage-a",
+      "gold_files": [
+        "traitlets/traitlets.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 273,
+        "gold_by_rank": [
+          [
+            "traitlets/traitlets.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 273,
+        "gold_by_rank": [
+          [
+            "traitlets/traitlets.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "mpmath__mpmath-881",
+      "pool": "stage-a",
+      "gold_files": [
+        "mpmath/libmp/libmpf.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 131,
+        "gold_by_rank": [
+          [
+            "mpmath/libmp/libmpf.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 131,
+        "gold_by_rank": [
+          [
+            "mpmath/libmp/libmpf.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-846",
+      "pool": "m2",
+      "gold_files": [
+        "src/pynwb/file.py",
+        "src/pynwb/io/file.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 227,
+        "gold_by_rank": [
+          [
+            "src/pynwb/file.py",
+            "src/pynwb/io/file.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 227,
+        "gold_by_rank": [
+          [
+            "src/pynwb/file.py",
+            "src/pynwb/io/file.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "neurodatawithoutborders__pynwb-998",
+      "pool": "stage-a",
+      "gold_files": [
+        "src/pynwb/core.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 158,
+        "gold_by_rank": [
+          [
+            "src/pynwb/core.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 388,
+        "gold_by_rank": [
+          [
+            "src/pynwb/core.py"
+          ],
+          [
+            "src/pynwb/core.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "pallets__click-1915",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGES.rst",
+        "docs/advanced.rst",
+        "examples/aliases/aliases.py",
+        "src/click/core.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 133,
+        "gold_by_rank": [
+          [
+            "CHANGES.rst",
+            "src/click/core.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 133,
+        "gold_by_rank": [
+          [
+            "CHANGES.rst",
+            "src/click/core.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pandas-dev__pandas-59080",
+      "pool": "stage-a",
+      "gold_files": [
+        "ci/code_checks.sh",
+        "doc/source/whatsnew/v3.0.0.rst",
+        "pandas/_libs/tslibs/nattype.pyx",
+        "pandas/_libs/tslibs/timestamps.pyx",
+        "pandas/io/parsers/readers.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 324,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 324,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pennylaneai__pennylane-5439",
+      "pool": "m2",
+      "gold_files": [
+        "doc/releases/changelog-dev.md",
+        "pennylane/optimize/adaptive.py",
+        "pennylane/optimize/qnspsa.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 352,
+        "gold_by_rank": [
+          [
+            "doc/releases/changelog-dev.md"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 352,
+        "gold_by_rank": [
+          [
+            "doc/releases/changelog-dev.md"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pybamm-team__pybamm-4267",
+      "pool": "stage-a",
+      "gold_files": [
+        "pybamm/util.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 232,
+        "gold_by_rank": [
+          [
+            "pybamm/util.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 232,
+        "gold_by_rank": [
+          [
+            "pybamm/util.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pyccel__pyccel-2019",
+      "pool": "stage-a",
+      "gold_files": [
+        "CHANGELOG.md",
+        "docs/builtin-functions.md",
+        "pyccel/codegen/printing/ccode.py",
+        "pyccel/codegen/printing/fcode.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 307,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md",
+            "docs/builtin-functions.md",
+            "pyccel/codegen/printing/fcode.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 307,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md",
+            "docs/builtin-functions.md",
+            "pyccel/codegen/printing/fcode.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pypa__setuptools-1847",
+      "pool": "m2",
+      "gold_files": [
+        "changelog.d/1847.change.rst",
+        "setuptools/config.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 311,
+        "gold_by_rank": [
+          [
+            "setuptools/config.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 452,
+        "gold_by_rank": [
+          [
+            "setuptools/config.py"
+          ],
+          [
+            "setuptools/config.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "pypa__setuptools-1921",
+      "pool": "m2",
+      "gold_files": [
+        "changelog.d/1921.change.txt",
+        "setuptools/installer.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 269,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 269,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "pyqtgraph__pyqtgraph-2648",
+      "pool": "stage-a",
+      "gold_files": [
+        ".github/workflows/etc/requirements.txt",
+        "pyqtgraph/colormap.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 85,
+        "gold_by_rank": [
+          [
+            "pyqtgraph/colormap.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 85,
+        "gold_by_rank": [
+          [
+            "pyqtgraph/colormap.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "python-attrs__attrs-1372",
+      "pool": "m2",
+      "gold_files": [
+        "changelog.d/1372.change.md",
+        "src/attr/converters.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 209,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 3,
+        "utf8_bytes": 630,
+        "gold_by_rank": [
+          [],
+          [],
+          []
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "s-knibbs__dataclasses-jsonschema-64",
+      "pool": "stage-a",
+      "gold_files": [
+        "dataclasses_jsonschema/__init__.py",
+        "dataclasses_jsonschema/type_defs.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 184,
+        "gold_by_rank": [
+          [
+            "dataclasses_jsonschema/__init__.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 184,
+        "gold_by_rank": [
+          [
+            "dataclasses_jsonschema/__init__.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "scikit-build__scikit-build-core-793",
+      "pool": "stage-a",
+      "gold_files": [
+        "README.md",
+        "docs/projects.md",
+        "src/scikit_build_core/builder/builder.py",
+        "src/scikit_build_core/resources/scikit-build.schema.json",
+        "src/scikit_build_core/settings/skbuild_model.py",
+        "src/scikit_build_core/settings/skbuild_read_settings.py"
+      ],
+      "frozen": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "frozen-margin-1.25": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "scille__umongo-245",
+      "pool": "m2",
+      "gold_files": [
+        "umongo/builder.py",
+        "umongo/data_objects.py",
+        "umongo/fields.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 121,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 121,
+        "gold_by_rank": [
+          []
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "sdv-dev__rdt-875",
+      "pool": "stage-a",
+      "gold_files": [
+        "rdt/transformers/numerical.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 229,
+        "gold_by_rank": [
+          [
+            "rdt/transformers/numerical.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 229,
+        "gold_by_rank": [
+          [
+            "rdt/transformers/numerical.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "sdv-dev__rdt-963",
+      "pool": "m2",
+      "gold_files": [
+        "rdt/transformers/base.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 226,
+        "gold_by_rank": [
+          [
+            "rdt/transformers/base.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 2,
+        "utf8_bytes": 556,
+        "gold_by_rank": [
+          [
+            "rdt/transformers/base.py"
+          ],
+          [
+            "rdt/transformers/base.py"
+          ]
+        ]
+      },
+      "adds": true,
+      "new_gold": []
+    },
+    {
+      "case": "stac-utils__pystac-607",
+      "pool": "m2",
+      "gold_files": [
+        "CHANGELOG.md",
+        "pystac/link.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 215,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 215,
+        "gold_by_rank": [
+          [
+            "CHANGELOG.md"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "systemd__mkosi-3346",
+      "pool": "stage-a",
+      "gold_files": [
+        "mkosi/__init__.py",
+        "mkosi/config.py",
+        "mkosi/qemu.py",
+        "mkosi/resources/man/mkosi.1.md"
+      ],
+      "frozen": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "frozen-margin-1.25": {
+        "action": "skip",
+        "records": 0,
+        "utf8_bytes": 0,
+        "gold_by_rank": []
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "vyperlang__vyper-3264",
+      "pool": "stage-a",
+      "gold_files": [
+        "vyper/semantics/types/user.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 152,
+        "gold_by_rank": [
+          [
+            "vyper/semantics/types/user.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 152,
+        "gold_by_rank": [
+          [
+            "vyper/semantics/types/user.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    },
+    {
+      "case": "xgcm__xgcm-558",
+      "pool": "stage-a",
+      "gold_files": [
+        "doc/whats-new.rst",
+        "xgcm/grid.py",
+        "xgcm/grid_ufunc.py",
+        "xgcm/padding.py"
+      ],
+      "frozen": {
+        "action": "recall1",
+        "records": 1,
+        "utf8_bytes": 132,
+        "gold_by_rank": [
+          [
+            "doc/whats-new.rst",
+            "xgcm/grid.py",
+            "xgcm/grid_ufunc.py"
+          ]
+        ]
+      },
+      "frozen-margin-1.25": {
+        "action": "recall3",
+        "records": 1,
+        "utf8_bytes": 132,
+        "gold_by_rank": [
+          [
+            "doc/whats-new.rst",
+            "xgcm/grid.py",
+            "xgcm/grid_ufunc.py"
+          ]
+        ]
+      },
+      "adds": false,
+      "new_gold": []
+    }
+  ]
+}

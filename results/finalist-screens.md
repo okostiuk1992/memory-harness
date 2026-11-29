@@ -255,3 +255,41 @@ Decision: on 2026-11-28 the user approved one record for the first lookup.
 - The tag `frozen/guarded-sources-2026-11-27` stays. C1, C2, and G1 used it. Their sde-bench deliveries do not change with the new freeze.
 - T1 used `frozen/guarded-2026-11-24`. Its MemConstruct deliveries change on 12 of 28 cases, so T1 does not describe the new freeze. Do not pool a new T1 attempt of the `frozen` arm with the T1 attempts.
 - A live T1 run of the new freeze has not run yet. It must show whether the 12 cases lose the gain over memory-off.
+
+## Refreeze: the score margin on the first lookup
+
+Question: should the first lookup add the records within a score margin of the best record?
+
+The rule keeps record k after the first when it matches at least as many references as the first record. Its score times the margin must reach the first score.
+
+Offline evidence:
+
+- `results/margin-replay-2026-11-28.md` replayed the rule on the T1 lookups and the memory world. Margin 1.25 added a needed record only in `bashtage__arch-752`.
+- `results/world-v2-replay-2026-11-28.md` added rank-two and split queries. Margin 1.25 completed 28 of 38 and 17 of 38 of them, against 0 of 38 for one record.
+- `results/sdebench-margin-2026-11-28.md` replayed 223 sde-bench first lookups. Margin 1.25 added records in 5 of them, 13 bytes per lookup.
+- `results/m2-candidates-2026-11-29.md` replayed 52 VibeMemBench cases. Margin 1.25 added a record in 14, and the extra record named a new gold file in 2.
+
+Live evidence:
+
+- M1, `results/m1-margin-2026-11-28.md`, ran 11 cases with 10 attempts per arm. Margin 1.25 verified 76 of 110, one record 72, and margin 1.5 64.
+- M2, `results/m2-margin-2026-11-29.md`, ran the 8 other usable candidates. Both arms verified 57 of 80 (0.000, −0.062 to +0.050).
+- On the 13 candidates of M1 and M2, margin 1.25 verified 85 of 130 against 80 of 130 (+0.038, −0.031 to +0.131).
+- The gain is in `bashtage__arch-752`, 8 of 10 against 3 of 10. No case lost more than 2 of 10 attempts.
+- Uncached input per verified fix on the 13 cases was 57,181 for margin 1.25 and 65,878 for one record.
+
+MemConstruct `b7a3b15` applies margin 1.25 on the first lookup. `MEMORY_FIRST_LOOKUP_MARGIN` becomes a frozen setting with the value `1.25`. Follow-up searches keep the UCB policy.
+
+Checks of `b7a3b15`:
+
+- `make screen-built` keeps each needed record. 97 of 352 deliveries change, and each keeps the earlier delivery as its first records.
+- On the screen, completeness stays at 0.845. Exact deliveries fall from 0.796 to 0.610, because unneeded records rise from 61 to 180.
+- `make live-deliveries` changes 3 of 16 first lookups: `print/approval`, `dispatch/handoff`, and `library/handoff`. Each keeps its first record.
+- `make eval-retrieval` delivers the same records. The first context of `handoff` grows from 1,110 to 1,318 bytes.
+- MemConstruct `make test` passes 452 tests. The harness `make test` passes 112 tests.
+
+Decision: on 2026-11-29 the user approved margin 1.25 for the first lookup.
+
+- `src/mem_construct/frozen-config.json` in MemConstruct `a75879f` records the date 2026-11-29, the code commit `b7a3b15`, and the tag `frozen/guarded-margin-2026-11-29`.
+- The tag `frozen/guarded-depth1-2026-11-28` stays. T1b and the `frozen` arm of M1 and M2 used it.
+- The margin arms of the VibeMemBench runner go, because the store now refuses another margin. M1 and M2 keep their recorded arm names.
+- The sde-bench deliveries of C1, C2, and G1 change in about 2% of first lookups. A live sde-bench run of the new freeze has not run yet.

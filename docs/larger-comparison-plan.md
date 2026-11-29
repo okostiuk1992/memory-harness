@@ -282,4 +282,7 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - On those 3 tasks, ungated attempts needed a correction 15 times in 15. Gated attempts needed one 5 times in 15.
 - On 28 November 2026, the user approved one record for the first lookup. The tag is `frozen/guarded-depth1-2026-11-28`. `results/finalist-screens.md` gives the evidence.
 - The sde-bench deliveries of C1, C2, and G1 do not change. The T1 deliveries change on 12 of 28 cases, and those cases hold the T1 gain over memory-off.
-- Next decisions: a live T1 run of the new freeze, the platform-admin replay, and B2 for Hindsight on sde-bench.
+- T1b ran the new freeze on 28 November 2026. The T1 cases with fewer records lost a part of their gain. `results/t1b-depth1-2026-11-28.md` gives the report.
+- On 29 November 2026, the user approved a score margin of 1.25 for the first lookup. The tag is `frozen/guarded-margin-2026-11-29`. `results/finalist-screens.md` gives the evidence.
+- M1 and M2 measured the margin on 13 VibeMemBench cases: 85 of 130 verified against 80 of 130 for one record. The sde-bench deliveries change in about 2% of first lookups.
+- Next decisions: a live sde-bench run of the new freeze, the platform-admin replay, and B2 for Hindsight on sde-bench.

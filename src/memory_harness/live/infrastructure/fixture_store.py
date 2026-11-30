@@ -10,7 +10,16 @@ from typing import Any, cast
 from mem_construct import cli, codex
 from mem_construct.agents.interface import hooks
 from mem_construct.classification.domain import catalog
-from mem_construct.memory.application import store
+from mem_construct.memory.application import (
+    store,
+    store_catalog,
+    store_connection,
+    store_records,
+    store_reports,
+    store_summaries,
+    store_tasks,
+    store_verdicts,
+)
 from mem_construct.memory.application.store import RecallResult, Store
 from mem_construct.memory.domain import policy
 from mem_construct.workspace.infrastructure.project import git
@@ -18,7 +27,22 @@ from mem_construct.workspace.infrastructure.project import git
 from memory_harness.shared.files import modules_sha256
 
 # The MemConstruct modules whose hashes identify the version in a live report.
-MEMORY_SOURCE_MODULES = (catalog, cli, codex, hooks, policy, store)
+# Store is split across the store_* modules. They follow the modules of older reports.
+MEMORY_SOURCE_MODULES = (
+    catalog,
+    cli,
+    codex,
+    hooks,
+    policy,
+    store,
+    store_catalog,
+    store_connection,
+    store_records,
+    store_reports,
+    store_summaries,
+    store_tasks,
+    store_verdicts,
+)
 FIXTURE_AUTHOR = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid")
 ORACLE_SECONDS = 10
 

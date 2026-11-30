@@ -9,7 +9,16 @@ from typing import Any, cast
 
 from mem_construct.agents.interface.hooks import context
 from mem_construct.classification.domain import catalog
-from mem_construct.memory.application import store
+from mem_construct.memory.application import (
+    store,
+    store_catalog,
+    store_connection,
+    store_records,
+    store_reports,
+    store_summaries,
+    store_tasks,
+    store_verdicts,
+)
 from mem_construct.memory.application.store import MODE, RecallResult, Store
 from mem_construct.memory.domain import policy
 from mem_construct.workspace.infrastructure.project import git
@@ -19,7 +28,19 @@ from memory_harness.shared.environment import environment
 __all__ = ["MODE", "MuseumStore", "SOURCE_MODULES", "without_worker"]
 
 # The MemConstruct modules whose source the report hashes, in report order.
-SOURCE_MODULES: tuple[ModuleType, ...] = (store, catalog, policy)
+# Store is split across the store_* modules. They follow the modules of older reports.
+SOURCE_MODULES: tuple[ModuleType, ...] = (
+    store,
+    catalog,
+    policy,
+    store_catalog,
+    store_connection,
+    store_records,
+    store_reports,
+    store_summaries,
+    store_tasks,
+    store_verdicts,
+)
 # A socket path where no worker listens, so the vector fallback cannot run.
 NO_WORKER_SOCKET = "no-worker.sock"
 

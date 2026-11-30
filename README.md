@@ -2,6 +2,8 @@
 
 This repository holds the benchmarks, the evaluations, and the recorded results of [MemConstruct](https://github.com/okostiuk1992/mem-construct). MemConstruct is verified project memory for coding agents. Its code, install steps, and usage are in the MemConstruct repository. [Related work](docs/related-work.md) describes which parts of the published methods the package uses.
 
+The name is from the history of the project. The memory system started in this repository and then moved to MemConstruct. This repository is now a benchmark suite, not a memory system.
+
 ## Setup
 
 Use Python 3.15.2 from `.python-version` and Poetry 2.5.1. On macOS, use Homebrew Python, because the sqlite-vec index needs a Python that loads SQLite extensions.

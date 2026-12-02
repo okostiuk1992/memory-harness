@@ -533,3 +533,120 @@ def external_section(runs: list[ExternalRun]) -> str:
             else ""
         )
     )
+
+
+# Each sde-bench session, the freeze of its project-memory arm, and its report.
+SDEBENCH_SESSIONS = {
+    "t2": ("T2", "freeze of 2026-11-24", "results/t1-t2-2026-11-26.md"),
+    "e1": ("E1", "freeze of 2026-11-24", "results/e1-2026-11-26.md"),
+    "e2": ("E2", "", "results/e2-2026-11-26.md"),
+    "c1": ("C1", "freeze of 2026-11-27", "results/c1-2026-11-27.md"),
+    "c2": ("C2", "freeze of 2026-11-27", "results/c2-2026-11-27.md"),
+    "b2": ("B2", "freeze of 2026-11-29, 8 KB ceiling", "results/b2-2026-12-01.md"),
+}
+SDEBENCH_ARMS = {
+    "vanilla": "Memory off",
+    "bm25": "BM25",
+    "hindsight-http": "Hindsight 1.3.0",
+    "project-memory": "MemConstruct",
+    "project-memory-expanded": "MemConstruct prototype, expanded conversation",
+    "project-memory-linked": "MemConstruct prototype, linked sources",
+}
+SDEBENCH_SCOPES = {
+    "all": "All tasks",
+    "conversation": "Conversation tasks",
+    "history": "Git-history tasks",
+}
+B2_PAIR = ("hindsight-http", "project-memory")
+
+
+def sdebench_board_row(row: dict) -> list[str]:
+    session, setting, report = SDEBENCH_SESSIONS.get(
+        row["source"], (row["source"], "", "")
+    )
+    run = row["sdebench"]
+    low, high = run["corrections_per_task_ci95"]
+    arm = SDEBENCH_ARMS.get(row["arm"], row["arm"])
+    if row["arm"] == "project-memory" and setting:
+        arm = f"{arm}, {setting}"
+    return [
+        f"<code>{esc(report)}</code>" if report else esc(session),
+        esc(arm),
+        f"{run['solved']}/{run['attempts']}",
+        f"<strong>{run['corrections_per_task']:.3f}</strong> ({low:.3f} to {high:.3f})",
+        f"{run['uncached_input_per_task']:,.0f}",
+        f"{run['seconds_per_task']:.1f}",
+    ]
+
+
+def b2_pair_rows(summary: dict) -> list[list[str]]:
+    """Return one row per task scope: MemConstruct minus Hindsight."""
+    rows = []
+    for scope, name in SDEBENCH_SCOPES.items():
+        pair = next(
+            (
+                p
+                for p in summary["pairs"].get(scope, [])
+                if (p["baseline"], p["candidate"]) == B2_PAIR
+            ),
+            None,
+        )
+        if pair is None:
+            continue
+        corrections = pair["corrections_per_task"]
+        cost = pair["uncached_input_per_solved"]
+        low, high = corrections["ci95"]
+        cost_low, cost_high = cost["ci95"]
+        rows.append(
+            [
+                f"{esc(name)}, {pair['tasks']}",
+                f"{corrections['difference']:+.3f} ({low:+.3f} to {high:+.3f})",
+                f"{pair['fewer_corrections']} / {pair['more_corrections']}",
+                f"{cost['relative_change']:+.1%} ({cost_low:+.1%} to {cost_high:+.1%})",
+            ]
+        )
+    return rows
+
+
+def sdebench_section(rows: list[dict], b2: dict | None) -> str:
+    """Show the sde-bench board of the ledger and the B2 comparison with Hindsight."""
+    if not rows:
+        return pending(
+            "sde-bench", "No sde-bench summary is on the board yet.", "make leaderboard"
+        )
+
+    board = table(
+        [
+            "Session",
+            "Arm",
+            "Solved",
+            "Corrections per task (95% interval)",
+            "Uncached input per task",
+            "Seconds per task",
+        ],
+        [sdebench_board_row(r) for r in rows],
+        "Show every sde-bench arm",
+    )
+    intro = """<p>sde-bench gives the agent a bug report for the boltons library. The fix depends on a decision in the
+task's Git history or in a team conversation. Each arm sends its memory once, in the prompt. The runner counts a
+correction when the agent's fix fails and the runner gives it a hint. Each session ran its arms on the same 61 tasks.
+Rows of different sessions are not same-session comparisons. The board ranks the arms by corrections per task.
+Source: the sde-bench board of <code>results/leaderboard.json</code>, from <code>make leaderboard</code>.</p>"""
+    if not b2:
+        return intro + board
+
+    pairs = table(
+        [
+            "Tasks",
+            "Corrections per task, MemConstruct − Hindsight (95% interval)",
+            "Fewer / more corrections, tasks",
+            "Uncached input per solved task",
+        ],
+        b2_pair_rows(b2),
+        "Show the B2 comparison",
+    )
+    b2_text = """<p>B2 ran MemConstruct and Hindsight 1.3.0 in one session, with the same solver model and an
+8,192-byte memory ceiling for each arm. Hindsight extracted each corpus with <code>gpt-6.2-sol</code>. Hindsight limits
+recall in tokens, and it sent more bytes than MemConstruct on every task. <code>results/b2-2026-12-01.md</code> gives the
+bytes and the limits of the run. Source: <code>results/b2-summary.json</code>.</p>"""
+    return intro + board + b2_text + pairs

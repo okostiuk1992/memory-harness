@@ -58,6 +58,7 @@ def collect_report_inputs(results: Path, models: Path, runs: Path) -> ReportInpu
         phase7=load_optional(results / "phase7-summary.json"),
         phase9=load_optional(results / "phase9-summary.json"),
         phase10=load_optional(results / "phase10-summary.json"),
+        b2=load_optional(results / "b2-summary.json"),
         coding_present=(results / "coding").exists(),
         impact=impact_numbers(read_coding_tasks(results)),
         live=paired_live_runs(runs),

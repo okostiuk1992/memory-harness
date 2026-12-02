@@ -11,6 +11,7 @@ from memory_harness.reporting.domain.leaderboard import (
     policy_entries,
     qualifier_entries,
     retrieval_entries,
+    sdebench_entries,
 )
 from memory_harness.reporting.infrastructure.ledger_file import (
     load_ledger,
@@ -22,6 +23,9 @@ from memory_harness.reporting.infrastructure.run_provenance import (
     utc_stamp,
 )
 
+# An sde-bench summary file is <session>-summary.json. The session names its entries.
+SUMMARY_SUFFIX = "-summary"
+
 
 def record_leaderboard_entries(
     retrieval: Sequence[Path],
@@ -29,6 +33,7 @@ def record_leaderboard_entries(
     live: Sequence[Path],
     index: Sequence[Path],
     policy: Sequence[Path],
+    sdebench: Sequence[Path],
 ) -> tuple[int, int]:
     """Merge each report into the ledger and save it. Return the new and total entries."""
     ledger = load_ledger()
@@ -53,6 +58,10 @@ def record_leaderboard_entries(
         added += merge(ledger, entries, run_commit, utc_stamp())
     for path in policy:
         entries = policy_entries(read_json_object(path))
+        added += merge(ledger, entries, run_commit, utc_stamp())
+    for path in sdebench:
+        source = path.stem.removesuffix(SUMMARY_SUFFIX)
+        entries = sdebench_entries(read_json_object(path), source)
         added += merge(ledger, entries, run_commit, utc_stamp())
 
     save_ledger(ledger)

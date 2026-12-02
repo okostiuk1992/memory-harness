@@ -95,12 +95,16 @@ live-deliveries: | runs
 screen-built: | runs
 	$(POETRY) run python benchmarks/screen_retrieval.py "$(SCREEN_OUTPUT)/built.json"
 
+# One sde-bench session each, on all 61 tasks. The pooled summaries repeat these runs.
+SDEBENCH_SUMMARIES := $(foreach s,t2 e1 e2 c1 c2 b2,results/$(s)-summary.json)
+
 leaderboard:
 	$(POETRY) run python benchmarks/leaderboard.py add --retrieval results/screen-retrieval.json --qualifier results/screen-qualifier.json \
 	  --index results/screen-indexes.json --policy results/policy-simulation.json \
 	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/retrieval-screen.json),--retrieval $(f)) \
 	  $(foreach f,$(wildcard $(SCREEN_OUTPUT)/models/qualifier-screen.json),--qualifier $(f)) \
-	  $(foreach f,$(wildcard runs/*/comparison.json),$(if $(findstring vibemembench,$(f)),,--live $(f)))
+	  $(foreach f,$(wildcard runs/*/comparison.json),$(if $(findstring vibemembench,$(f)),,--live $(f))) \
+	  $(foreach f,$(SDEBENCH_SUMMARIES),--sdebench $(f))
 	$(POETRY) run python benchmarks/leaderboard.py show retrieval
 
 # Propose a domain catalog for a repository. The script only reads REPO.

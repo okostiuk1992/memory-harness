@@ -1,7 +1,7 @@
 """Keep a leaderboard of every memory configuration that the screens and live runs try.
 
-Each `add` reads screen reports, index and policy screens, and live comparisons, and
-records one entry per configuration in a tracked ledger. An entry keeps its first and last
+Each `add` reads screen reports, index and policy screens, live comparisons, and sde-bench
+summaries. It records one entry per configuration in a tracked ledger. An entry keeps its first and last
 run, its commit, its fixture, and a history with one line per changed result, so every
 attempt stays visible. Retrieval and qualifier entries also keep one 0/1 outcome per query,
 so `compare` can test any two arms query by query: with a tool against without it, or one
@@ -28,7 +28,7 @@ from memory_harness.reporting.domain.leaderboard import (
 )
 from memory_harness.reporting.infrastructure.ledger_file import load_ledger
 
-BOARDS = ("retrieval", "qualifier", "live", "index", "policy")
+BOARDS = ("retrieval", "qualifier", "live", "index", "policy", "sdebench")
 DEFAULT_TOP = 15
 
 
@@ -44,6 +44,13 @@ def parser_for_leaderboard() -> argparse.ArgumentParser:
     add.add_argument("--live", type=Path, action="append", default=[])
     add.add_argument("--index", type=Path, action="append", default=[])
     add.add_argument("--policy", type=Path, action="append", default=[])
+    add.add_argument(
+        "--sdebench",
+        type=Path,
+        action="append",
+        default=[],
+        help="An sde-bench summary, <session>-summary.json.",
+    )
 
     show = sub.add_parser("show", help="Print a board.")
     show.add_argument("board", choices=BOARDS)
@@ -101,6 +108,9 @@ def board_line(n: int, row: dict[str, Any], board: str) -> str:
     if board == "policy":
         policy = row["policy"]
         return f"{n:2} {row['configuration']:52} pass {policy['pass_rate']:.3f}  uncached/success {policy['uncached_per_success']}"
+    if board == "sdebench":
+        run = row["sdebench"]
+        return f"{n:2} {row['configuration']:34} solved {run['solved']}/{run['attempts']}  corrections/task {run['corrections_per_task']:.3f}  uncached/task {run['uncached_input_per_task']:,.0f}"
     if board == "live":
         live = row["live"]
         return f"{n:2} {row['arm']:20} passed {live['passed']}/{live['trials']}  uncached/success {live['uncached_input_per_success']}"
@@ -122,7 +132,12 @@ def main() -> None:
 
     if args.op == "add":
         added, total = record_leaderboard_entries(
-            args.retrieval, args.qualifier, args.live, args.index, args.policy
+            args.retrieval,
+            args.qualifier,
+            args.live,
+            args.index,
+            args.policy,
+            args.sdebench,
         )
         print(f"{added} new entries; {total} in the ledger.")
         return

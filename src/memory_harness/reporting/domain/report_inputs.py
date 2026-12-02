@@ -36,6 +36,7 @@ class ReportInputs:
     phase7: dict[str, Any] | None
     phase9: dict[str, Any] | None
     phase10: dict[str, Any] | None
+    b2: dict[str, Any] | None
     coding_present: bool
     impact: list[tuple[str, dict[str, Any]]]
     live: list[RunReport]

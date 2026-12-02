@@ -146,6 +146,30 @@ class LeaderboardTests(unittest.TestCase):
         qrows = leaderboard.ranked(ledger, "qualifier")
         self.assertEqual(qrows[0]["arm"], "keywords-filenames")
 
+    def test_sdebench_entries_keep_each_session_apart_and_rank_by_corrections(self):
+        root = REPOSITORY_ROOT / "results"
+        ledger = {"entries": []}
+        for session in ("c1", "b2"):
+            summary = json.loads((root / f"{session}-summary.json").read_text())
+            entries = leaderboard.sdebench_entries(summary, session)
+            leaderboard.merge(ledger, entries, "abc", STAMP)
+        # The same arm in two sessions makes two entries.
+        names = sorted(e["configuration"] for e in ledger["entries"])
+        self.assertIn("project-memory in b2", names)
+        self.assertIn("project-memory in c1", names)
+        self.assertEqual(len(names), 4)
+
+        rows = leaderboard.ranked(ledger, "sdebench")
+        corrections = [r["sdebench"]["corrections_per_task"] for r in rows]
+        self.assertEqual(corrections, sorted(corrections))
+        self.assertEqual(rows[-1]["arm"], "vanilla")
+        # A second merge of the same summaries is not a new run.
+        summary = json.loads((root / "b2-summary.json").read_text())
+        leaderboard.merge(
+            ledger, leaderboard.sdebench_entries(summary, "b2"), "abc", STAMP
+        )
+        self.assertTrue(all(e["runs"] == 1 for e in ledger["entries"]))
+
     def test_live_entries_come_from_paired_comparisons(self):
         root = REPOSITORY_ROOT / "runs"
         paths = [

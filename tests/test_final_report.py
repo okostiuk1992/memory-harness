@@ -454,6 +454,30 @@ class LiveSummaryTests(unittest.TestCase):
         ranked = [r["arm"] for r in leaderboard.ranked(ledger, "live")]
         self.assertEqual(ranked, ["b", "c", "a"])
 
+    def test_the_sdebench_section_shows_the_board_and_the_b2_pair(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runs = Path(folder)
+            inputs = collect_report_inputs(
+                REPOSITORY_ROOT / "results", runs / "models", runs
+            )
+        section = render(inputs).split("<h3>sde-bench:")[1]
+        self.assertIn("Show every sde-bench arm", section)
+        self.assertIn("results/b2-2026-12-01.md", section)
+        self.assertIn("Hindsight 1.3.0", section)
+        self.assertIn("MemConstruct, freeze of 2026-11-29, 8 KB ceiling", section)
+        # The B2 pair has one row for each task scope.
+        b2 = section.split("Show the B2 comparison")[1]
+        for scope in (
+            "All tasks, 61",
+            "Conversation tasks, 33",
+            "Git-history tasks, 28",
+        ):
+            self.assertIn(scope, b2)
+
+    def test_the_sdebench_section_is_pending_without_board_rows(self):
+        html = external_sections.sdebench_section([], None)
+        self.assertIn("badge pending", html)
+
 
 if __name__ == "__main__":
     unittest.main()

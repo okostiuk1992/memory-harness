@@ -7,8 +7,11 @@ board ranks retrieval configurations by dev exact packets. Guardrails from the s
 rules decide which entries are eligible.
 """
 
+import hashlib
 import random
 from typing import Any
+
+from memory_harness.reporting.domain.sdebench_pooling import ALL_TASKS
 
 # The first paragraph of the leaderboard script's description. A new ledger records it.
 LEDGER_DESCRIPTION = "Keep a leaderboard of every memory configuration that the screens and live runs try."
@@ -250,6 +253,41 @@ def live_entries(comparison: dict, source: str) -> list[dict]:
     return entries
 
 
+# The values that an sde-bench entry keeps from the all-tasks row of its summary.
+SDEBENCH_KEYS = (
+    "tasks",
+    "attempts",
+    "solved",
+    "corrections_per_task",
+    "corrections_per_task_ci95",
+    "uncached_input_per_task",
+    "seconds_per_task",
+)
+
+
+def sdebench_entries(summary: dict, source: str) -> list[dict]:
+    """Return one entry per arm of an sde-bench summary. The source names its session.
+
+    The task set is the fixture, so only summaries of the same tasks rank together.
+    """
+    tasks = "\n".join(sorted(summary["common_tasks"]))
+    fixture = hashlib.sha256(tasks.encode()).hexdigest()
+    entries = []
+    for arm in summary["arms"]:
+        row = summary["summary"][ALL_TASKS][arm]
+        entries.append(
+            {
+                "board": "sdebench",
+                "arm": arm,
+                "configuration": f"{arm} in {source}",
+                "fixture_sha256": fixture,
+                "source": source,
+                "sdebench": {k: row.get(k) for k in SDEBENCH_KEYS},
+            }
+        )
+    return entries
+
+
 def live_suite(entry: dict) -> str:
     """Return the suites of a live entry. Its configuration ends with them."""
     return entry["configuration"].rpartition(" on ")[2]
@@ -297,6 +335,14 @@ def headline(entry: dict) -> dict:
             "trials": live["trials"],
             "uncached_per_success": live.get("uncached_input_per_success"),
             "seconds_per_success": live.get("seconds_per_success"),
+        }
+    if board == "sdebench":
+        run = entry["sdebench"]
+        return {
+            "solved": run["solved"],
+            "attempts": run["attempts"],
+            "corrections_per_task": run["corrections_per_task"],
+            "uncached_per_task": run["uncached_input_per_task"],
         }
     if board == "index":
         largest = max(entry["index"], key=int)
@@ -417,6 +463,16 @@ def ranked(ledger: dict, board: str) -> list[dict]:
                 e["fixture_sha256"],
                 -(e["policy"]["pass_rate"] or 0),
                 e["policy"]["uncached_per_success"] or float("inf"),
+            ),
+        )
+    if board == "sdebench":
+        # Fewer corrections first. Summaries of other task sets rank on their own.
+        return sorted(
+            (e for e in ledger["entries"] if e["board"] == "sdebench"),
+            key=lambda e: (
+                e["fixture_sha256"],
+                e["sdebench"]["corrections_per_task"],
+                e["sdebench"]["uncached_input_per_task"],
             ),
         )
     if board == "live":

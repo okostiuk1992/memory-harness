@@ -6,6 +6,7 @@ from memory_harness.reporting.interface.external_sections import (
     phase7_section,
     phase9_section,
     phase10_section,
+    sdebench_section,
     stage_a_section,
 )
 from memory_harness.reporting.interface.leaderboard_sections import (
@@ -130,6 +131,7 @@ finalists, vector indexes, and the policy simulation.</p>
 <h3>Phase 7: the notes with the frozen recall</h3>{phase7_section(inputs.phase7)}
 <h3>Phase 9: notes from the git history</h3>{phase9_section(inputs.phase9)}
 <h3>Phase 10: the git-notes-memory package</h3>{phase10_section(inputs.phase10)}
+<h3>sde-bench: memory-off, BM25, Hindsight, and MemConstruct</h3>{sdebench_section(boards.sdebench if boards else [], inputs.b2)}
 {f"<details><summary>Show the early VibeMemBench runs with Hindsight</summary>{external_section(external)}</details>" if external else ""}
 <h2 id="limits">Method and limits</h2><ul>
 <li>The live coding evaluation ran each task once per configuration. Paired intervals come from <code>results/coding/bootstrap.json</code>.</li>

@@ -19365,6 +19365,435 @@
           "chars_per_query": 102.1
         }
       ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "bm25",
+      "configuration": "bm25 in t2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "t2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.066,
+        "corrections_per_task_ci95": [
+          0.016,
+          0.131
+        ],
+        "uncached_input_per_task": 21052.3,
+        "seconds_per_task": 38.7
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.066,
+          "uncached_per_task": 21052.3
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "bm25",
+      "configuration": "bm25 in c2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "c2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.066,
+        "corrections_per_task_ci95": [
+          0.016,
+          0.131
+        ],
+        "uncached_input_per_task": 18098.7,
+        "seconds_per_task": 37.3
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.066,
+          "uncached_per_task": 18098.7
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "hindsight-http",
+      "configuration": "hindsight-http in b2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "b2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 183,
+        "solved": 183,
+        "corrections_per_task": 0.109,
+        "corrections_per_task_ci95": [
+          0.038,
+          0.191
+        ],
+        "uncached_input_per_task": 15161.6,
+        "seconds_per_task": 34.5
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 183,
+          "attempts": 183,
+          "corrections_per_task": 0.109,
+          "uncached_per_task": 15161.6
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory",
+      "configuration": "project-memory in t2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "t2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.32,
+        "corrections_per_task_ci95": [
+          0.205,
+          0.443
+        ],
+        "uncached_input_per_task": 18832.9,
+        "seconds_per_task": 44.5
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.32,
+          "uncached_per_task": 18832.9
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory",
+      "configuration": "project-memory in e1",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "e1",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.32,
+        "corrections_per_task_ci95": [
+          0.197,
+          0.451
+        ],
+        "uncached_input_per_task": 18982.6,
+        "seconds_per_task": 43.9
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.32,
+          "uncached_per_task": 18982.6
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory",
+      "configuration": "project-memory in c1",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "c1",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.041,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.09
+        ],
+        "uncached_input_per_task": 12205.0,
+        "seconds_per_task": 36.0
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.041,
+          "uncached_per_task": 12205.0
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory",
+      "configuration": "project-memory in c2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "c2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.041,
+        "corrections_per_task_ci95": [
+          0.008,
+          0.09
+        ],
+        "uncached_input_per_task": 12738.8,
+        "seconds_per_task": 37.1
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.041,
+          "uncached_per_task": 12738.8
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory",
+      "configuration": "project-memory in b2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "b2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 183,
+        "solved": 183,
+        "corrections_per_task": 0.066,
+        "corrections_per_task_ci95": [
+          0.016,
+          0.126
+        ],
+        "uncached_input_per_task": 14193.8,
+        "seconds_per_task": 36.2
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 183,
+          "attempts": 183,
+          "corrections_per_task": 0.066,
+          "uncached_per_task": 14193.8
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory-expanded",
+      "configuration": "project-memory-expanded in e1",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "e1",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.123,
+        "corrections_per_task_ci95": [
+          0.041,
+          0.221
+        ],
+        "uncached_input_per_task": 13917.8,
+        "seconds_per_task": 39.3
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.123,
+          "uncached_per_task": 13917.8
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory-expanded",
+      "configuration": "project-memory-expanded in e2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "e2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.131,
+        "corrections_per_task_ci95": [
+          0.049,
+          0.221
+        ],
+        "uncached_input_per_task": 11601.8,
+        "seconds_per_task": 36.3
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.131,
+          "uncached_per_task": 11601.8
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "project-memory-linked",
+      "configuration": "project-memory-linked in e2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "e2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.049,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.115
+        ],
+        "uncached_input_per_task": 10633.2,
+        "seconds_per_task": 35.5
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.049,
+          "uncached_per_task": 10633.2
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "vanilla",
+      "configuration": "vanilla in t2",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "t2",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.762,
+        "corrections_per_task_ci95": [
+          0.615,
+          0.91
+        ],
+        "uncached_input_per_task": 26131.9,
+        "seconds_per_task": 51.9
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.762,
+          "uncached_per_task": 26131.9
+        }
+      ]
+    },
+    {
+      "board": "sdebench",
+      "arm": "vanilla",
+      "configuration": "vanilla in c1",
+      "fixture_sha256": "bb6caec5aef84e626c614f4c86414b77fd54a77fec584ed5793baa387c9c2ec7",
+      "source": "c1",
+      "sdebench": {
+        "tasks": 61,
+        "attempts": 122,
+        "solved": 122,
+        "corrections_per_task": 0.82,
+        "corrections_per_task_ci95": [
+          0.672,
+          0.975
+        ],
+        "uncached_input_per_task": 25871.4,
+        "seconds_per_task": 52.4
+      },
+      "first_seen": "2026-12-02T06:10:53Z",
+      "last_seen": "2026-12-02T06:10:53Z",
+      "commit": "c31d44a+dirty",
+      "runs": 1,
+      "history": [
+        {
+          "seen": "2026-12-02T06:10:53Z",
+          "commit": "c31d44a+dirty",
+          "solved": 122,
+          "attempts": 122,
+          "corrections_per_task": 0.82,
+          "uncached_per_task": 25871.4
+        }
+      ]
     }
   ]
 }

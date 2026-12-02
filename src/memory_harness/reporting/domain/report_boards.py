@@ -95,6 +95,7 @@ class ReportBoards:
     retrieval: list[dict[str, Any]]
     qualifier: list[dict[str, Any]]
     live: list[LiveBoardRow]
+    sdebench: list[dict[str, Any]]
     live_outcomes: dict[str, dict[str, Any]]
     retrieval_attempts: int
     retrieval_versus_shipped: list[Versus]
@@ -426,6 +427,7 @@ def report_boards(
         retrieval=retrieval,
         qualifier=qualifier,
         live=live_board(ledger),
+        sdebench=leaderboard.ranked(ledger, "sdebench"),
         live_outcomes=leaderboard.live_outcomes(ledger),
         retrieval_attempts=sum(
             1 for e in ledger["entries"] if e["board"] == "retrieval"

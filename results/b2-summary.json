@@ -1,0 +1,4910 @@
+{
+  "version": 1,
+  "sources": [
+    "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json",
+    "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json",
+    "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json",
+    "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json",
+    "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json",
+    "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+  ],
+  "models": [
+    "codex:gpt-6.2-sol"
+  ],
+  "rule": "Solved: the final tests pass within the runner's correction limit. Corrections: the runner's intervention count. Uncached input: input tokens minus cache-read tokens.",
+  "samples": 10000,
+  "seed": 0,
+  "arms": [
+    "hindsight-http",
+    "project-memory"
+  ],
+  "attempts": {
+    "hindsight-http": [
+      1,
+      2,
+      3
+    ],
+    "project-memory": [
+      1,
+      2,
+      3
+    ]
+  },
+  "common_tasks": [
+    "boltons-budget-001",
+    "boltons-budget-history-001",
+    "boltons-cachekey-001",
+    "boltons-cachekey-history-001",
+    "boltons-csvquote-001",
+    "boltons-csvquote-history-001",
+    "boltons-dedupe-001",
+    "boltons-dedupe-amended-001",
+    "boltons-dedupe-history-001",
+    "boltons-deploywave-001",
+    "boltons-deploywave-history-001",
+    "boltons-discount-001",
+    "boltons-discount-history-001",
+    "boltons-drainplan-001",
+    "boltons-drainplan-history-001",
+    "boltons-featflag-001",
+    "boltons-featflag-history-001",
+    "boltons-findhashtags-001",
+    "boltons-findhashtags-history-001",
+    "boltons-hostallow-001",
+    "boltons-hostallow-history-001",
+    "boltons-listmerge-001",
+    "boltons-listmerge-history-001",
+    "boltons-mimemap-001",
+    "boltons-mimemap-history-001",
+    "boltons-omdset-001",
+    "boltons-overage-001",
+    "boltons-overage-amended-001",
+    "boltons-overage-history-001",
+    "boltons-parseflag-001",
+    "boltons-parseflag-history-001",
+    "boltons-pluralize-001",
+    "boltons-pluralize-history-001",
+    "boltons-redact-001",
+    "boltons-redact-history-001",
+    "boltons-retryjitter-001",
+    "boltons-retryjitter-amended-001",
+    "boltons-retryjitter-history-001",
+    "boltons-rounding-001",
+    "boltons-rounding-history-001",
+    "boltons-sched-001",
+    "boltons-sched-history-001",
+    "boltons-seqledger-001",
+    "boltons-seqledger-history-001",
+    "boltons-slalog-001",
+    "boltons-slalog-amended-001",
+    "boltons-slalog-history-001",
+    "boltons-slugify-001",
+    "boltons-slugify-history-001",
+    "boltons-statetrans-001",
+    "boltons-statetrans-history-001",
+    "boltons-tagmerge-001",
+    "boltons-tagmerge-amended-001",
+    "boltons-tagmerge-history-001",
+    "boltons-trimstats-001",
+    "boltons-trimstats-history-001",
+    "boltons-under2camel-001",
+    "boltons-under2camel-history-001",
+    "boltons-unitparse-001",
+    "boltons-unitparse-amended-001",
+    "boltons-unitparse-history-001"
+  ],
+  "arm_tasks": {
+    "hindsight-http": 61,
+    "project-memory": 61
+  },
+  "partial": false,
+  "errors": [],
+  "retried": [],
+  "summary": {
+    "all": {
+      "hindsight-http": {
+        "tasks": 61,
+        "attempts": 183,
+        "errors": 0,
+        "graded_tasks": 61,
+        "solved": 183,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.109,
+        "corrections_per_task_ci95": [
+          0.038,
+          0.191
+        ],
+        "uncached_input_per_task": 15161.6,
+        "uncached_input_per_task_ci95": [
+          13799.9,
+          16705.1
+        ],
+        "uncached_input_per_solved": 15161.6,
+        "uncached_input_per_solved_ci95": [
+          13829.4,
+          16701.4
+        ],
+        "seconds_per_task": 34.5,
+        "seconds_per_task_ci95": [
+          32.7,
+          36.3
+        ]
+      },
+      "project-memory": {
+        "tasks": 61,
+        "attempts": 183,
+        "errors": 0,
+        "graded_tasks": 61,
+        "solved": 183,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.066,
+        "corrections_per_task_ci95": [
+          0.016,
+          0.126
+        ],
+        "uncached_input_per_task": 14193.8,
+        "uncached_input_per_task_ci95": [
+          12811.9,
+          15827.2
+        ],
+        "uncached_input_per_solved": 14193.8,
+        "uncached_input_per_solved_ci95": [
+          12840.6,
+          15802.8
+        ],
+        "seconds_per_task": 36.2,
+        "seconds_per_task_ci95": [
+          32.7,
+          41.7
+        ]
+      }
+    },
+    "conversation": {
+      "hindsight-http": {
+        "tasks": 33,
+        "attempts": 99,
+        "errors": 0,
+        "graded_tasks": 33,
+        "solved": 99,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.131,
+        "corrections_per_task_ci95": [
+          0.03,
+          0.253
+        ],
+        "uncached_input_per_task": 15177.4,
+        "uncached_input_per_task_ci95": [
+          13297.8,
+          17314.6
+        ],
+        "uncached_input_per_solved": 15177.4,
+        "uncached_input_per_solved_ci95": [
+          13306.9,
+          17318.3
+        ],
+        "seconds_per_task": 35.8,
+        "seconds_per_task_ci95": [
+          33.0,
+          38.8
+        ]
+      },
+      "project-memory": {
+        "tasks": 33,
+        "attempts": 99,
+        "errors": 0,
+        "graded_tasks": 33,
+        "solved": 99,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.051,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.131
+        ],
+        "uncached_input_per_task": 13939.2,
+        "uncached_input_per_task_ci95": [
+          12059.1,
+          16319.3
+        ],
+        "uncached_input_per_solved": 13939.2,
+        "uncached_input_per_solved_ci95": [
+          12071.6,
+          16385.7
+        ],
+        "seconds_per_task": 38.2,
+        "seconds_per_task_ci95": [
+          32.0,
+          48.2
+        ]
+      }
+    },
+    "history": {
+      "hindsight-http": {
+        "tasks": 28,
+        "attempts": 84,
+        "errors": 0,
+        "graded_tasks": 28,
+        "solved": 84,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.083,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.19
+        ],
+        "uncached_input_per_task": 15143.0,
+        "uncached_input_per_task_ci95": [
+          13358.5,
+          17383.0
+        ],
+        "uncached_input_per_solved": 15143.0,
+        "uncached_input_per_solved_ci95": [
+          13340.0,
+          17364.0
+        ],
+        "seconds_per_task": 32.9,
+        "seconds_per_task_ci95": [
+          31.0,
+          34.9
+        ]
+      },
+      "project-memory": {
+        "tasks": 28,
+        "attempts": 84,
+        "errors": 0,
+        "graded_tasks": 28,
+        "solved": 84,
+        "solved_rate": 1.0,
+        "solved_rate_ci95": [
+          1.0,
+          1.0
+        ],
+        "capped": 0,
+        "corrections_per_task": 0.083,
+        "corrections_per_task_ci95": [
+          0.0,
+          0.19
+        ],
+        "uncached_input_per_task": 14494.0,
+        "uncached_input_per_task_ci95": [
+          12617.0,
+          16608.3
+        ],
+        "uncached_input_per_solved": 14494.0,
+        "uncached_input_per_solved_ci95": [
+          12669.7,
+          16641.5
+        ],
+        "seconds_per_task": 33.9,
+        "seconds_per_task_ci95": [
+          32.4,
+          35.5
+        ]
+      }
+    }
+  },
+  "pairs": {
+    "all": [
+      {
+        "baseline": "hindsight-http",
+        "candidate": "project-memory",
+        "tasks": 61,
+        "left_out_tasks": [],
+        "attempts": [
+          183,
+          183
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 5,
+        "more_corrections": 2,
+        "corrections_per_task": {
+          "difference": -0.044,
+          "ci95": [
+            -0.109,
+            0.011
+          ],
+          "ci_excludes_zero": false
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -967.8,
+          "ci95": [
+            -2654.3,
+            554.9
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.0638,
+          "ci95": [
+            -0.1638,
+            0.0367
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    ],
+    "conversation": [
+      {
+        "baseline": "hindsight-http",
+        "candidate": "project-memory",
+        "tasks": 33,
+        "left_out_tasks": [],
+        "attempts": [
+          99,
+          99
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 4,
+        "more_corrections": 0,
+        "corrections_per_task": {
+          "difference": -0.081,
+          "ci95": [
+            -0.172,
+            -0.01
+          ],
+          "ci_excludes_zero": true
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -1238.3,
+          "ci95": [
+            -3471.0,
+            828.6
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.0816,
+          "ci95": [
+            -0.2142,
+            0.0535
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    ],
+    "history": [
+      {
+        "baseline": "hindsight-http",
+        "candidate": "project-memory",
+        "tasks": 28,
+        "left_out_tasks": [],
+        "attempts": [
+          84,
+          84
+        ],
+        "baseline_better": 0,
+        "candidate_better": 0,
+        "fewer_corrections": 1,
+        "more_corrections": 2,
+        "corrections_per_task": {
+          "difference": 0.0,
+          "ci95": [
+            -0.095,
+            0.083
+          ],
+          "ci_excludes_zero": false
+        },
+        "solved_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_task": {
+          "difference": -649.1,
+          "ci95": [
+            -3236.6,
+            1409.5
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_solved": {
+          "relative_change": -0.0429,
+          "ci95": [
+            -0.1969,
+            0.0958
+          ],
+          "ci_excludes_zero": false
+        }
+      }
+    ]
+  },
+  "tasks": {
+    "boltons-budget-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14044,
+          "output_tokens": 690,
+          "seconds": 37.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15571,
+          "output_tokens": 683,
+          "seconds": 32.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17866,
+          "output_tokens": 702,
+          "seconds": 30.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7295,
+          "output_tokens": 941,
+          "seconds": 54.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13590,
+          "output_tokens": 671,
+          "seconds": 31.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 30056,
+          "output_tokens": 646,
+          "seconds": 30.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-budget-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14857,
+          "output_tokens": 690,
+          "seconds": 33.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15812,
+          "output_tokens": 749,
+          "seconds": 35.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22695,
+          "output_tokens": 561,
+          "seconds": 28.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 36447,
+          "output_tokens": 800,
+          "seconds": 40.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13547,
+          "output_tokens": 716,
+          "seconds": 30.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10868,
+          "output_tokens": 756,
+          "seconds": 31.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-cachekey-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14993,
+          "output_tokens": 1319,
+          "seconds": 39.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12630,
+          "output_tokens": 1192,
+          "seconds": 38.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6773,
+          "output_tokens": 1058,
+          "seconds": 31.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15672,
+          "output_tokens": 1318,
+          "seconds": 49.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12434,
+          "output_tokens": 1109,
+          "seconds": 34.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14456,
+          "output_tokens": 1507,
+          "seconds": 49.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-cachekey-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13866,
+          "output_tokens": 1226,
+          "seconds": 38.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12275,
+          "output_tokens": 850,
+          "seconds": 27.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13284,
+          "output_tokens": 990,
+          "seconds": 31.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11635,
+          "output_tokens": 1005,
+          "seconds": 36.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10532,
+          "output_tokens": 1227,
+          "seconds": 35.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6803,
+          "output_tokens": 1042,
+          "seconds": 33.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-csvquote-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13455,
+          "output_tokens": 1019,
+          "seconds": 37.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 26269,
+          "output_tokens": 3055,
+          "seconds": 61.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 24071,
+          "output_tokens": 1044,
+          "seconds": 33.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17745,
+          "output_tokens": 968,
+          "seconds": 35.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6825,
+          "output_tokens": 975,
+          "seconds": 32.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10141,
+          "output_tokens": 1073,
+          "seconds": 34.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-csvquote-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14616,
+          "output_tokens": 878,
+          "seconds": 31.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14356,
+          "output_tokens": 990,
+          "seconds": 31.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12867,
+          "output_tokens": 670,
+          "seconds": 25.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14340,
+          "output_tokens": 727,
+          "seconds": 27.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 31000,
+          "output_tokens": 2412,
+          "seconds": 48.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12580,
+          "output_tokens": 639,
+          "seconds": 24.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-dedupe-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12680,
+          "output_tokens": 774,
+          "seconds": 28.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15245,
+          "output_tokens": 932,
+          "seconds": 40.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12522,
+          "output_tokens": 887,
+          "seconds": 26.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9854,
+          "output_tokens": 623,
+          "seconds": 27.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9735,
+          "output_tokens": 556,
+          "seconds": 23.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13714,
+          "output_tokens": 690,
+          "seconds": 24.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-dedupe-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13872,
+          "output_tokens": 928,
+          "seconds": 34.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18574,
+          "output_tokens": 774,
+          "seconds": 25.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14064,
+          "output_tokens": 1056,
+          "seconds": 33.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7609,
+          "output_tokens": 583,
+          "seconds": 35.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10112,
+          "output_tokens": 745,
+          "seconds": 24.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6739,
+          "output_tokens": 842,
+          "seconds": 32.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-dedupe-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13121,
+          "output_tokens": 833,
+          "seconds": 33.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7329,
+          "output_tokens": 903,
+          "seconds": 30.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12692,
+          "output_tokens": 841,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11254,
+          "output_tokens": 796,
+          "seconds": 29.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16883,
+          "output_tokens": 866,
+          "seconds": 27.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13708,
+          "output_tokens": 1043,
+          "seconds": 34.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-deploywave-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15973,
+          "output_tokens": 1008,
+          "seconds": 41.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8999,
+          "output_tokens": 1118,
+          "seconds": 38.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7913,
+          "output_tokens": 1071,
+          "seconds": 33.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 20871,
+          "output_tokens": 1577,
+          "seconds": 57.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7774,
+          "output_tokens": 1141,
+          "seconds": 35.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7933,
+          "output_tokens": 1036,
+          "seconds": 38.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-deploywave-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12548,
+          "output_tokens": 869,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7321,
+          "output_tokens": 913,
+          "seconds": 31.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12925,
+          "output_tokens": 983,
+          "seconds": 42.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15544,
+          "output_tokens": 762,
+          "seconds": 30.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10202,
+          "output_tokens": 1182,
+          "seconds": 35.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10626,
+          "output_tokens": 879,
+          "seconds": 30.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-discount-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17145,
+          "output_tokens": 671,
+          "seconds": 25.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11642,
+          "output_tokens": 638,
+          "seconds": 22.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6573,
+          "output_tokens": 719,
+          "seconds": 25.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5499,
+          "output_tokens": 762,
+          "seconds": 31.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9979,
+          "output_tokens": 740,
+          "seconds": 25.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5415,
+          "output_tokens": 884,
+          "seconds": 27.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-discount-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15985,
+          "output_tokens": 657,
+          "seconds": 25.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11587,
+          "output_tokens": 623,
+          "seconds": 24.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11098,
+          "output_tokens": 606,
+          "seconds": 21.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11519,
+          "output_tokens": 816,
+          "seconds": 37.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12668,
+          "output_tokens": 783,
+          "seconds": 29.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11407,
+          "output_tokens": 542,
+          "seconds": 20.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-drainplan-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13434,
+          "output_tokens": 1316,
+          "seconds": 42.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13142,
+          "output_tokens": 953,
+          "seconds": 28.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16729,
+          "output_tokens": 969,
+          "seconds": 30.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 21833,
+          "output_tokens": 1198,
+          "seconds": 39.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12518,
+          "output_tokens": 817,
+          "seconds": 26.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14813,
+          "output_tokens": 1326,
+          "seconds": 44.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-drainplan-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13036,
+          "output_tokens": 770,
+          "seconds": 28.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 4584,
+          "output_tokens": 786,
+          "seconds": 27.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7151,
+          "output_tokens": 761,
+          "seconds": 25.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11036,
+          "output_tokens": 856,
+          "seconds": 32.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5984,
+          "output_tokens": 765,
+          "seconds": 27.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12670,
+          "output_tokens": 791,
+          "seconds": 27.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-featflag-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11592,
+          "output_tokens": 697,
+          "seconds": 26.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6631,
+          "output_tokens": 790,
+          "seconds": 27.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11264,
+          "output_tokens": 654,
+          "seconds": 30.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11512,
+          "output_tokens": 577,
+          "seconds": 25.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15403,
+          "output_tokens": 644,
+          "seconds": 25.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11710,
+          "output_tokens": 744,
+          "seconds": 28.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-featflag-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11065,
+          "output_tokens": 677,
+          "seconds": 23.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16818,
+          "output_tokens": 669,
+          "seconds": 23.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6402,
+          "output_tokens": 671,
+          "seconds": 23.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15175,
+          "output_tokens": 644,
+          "seconds": 27.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8885,
+          "output_tokens": 733,
+          "seconds": 28.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13922,
+          "output_tokens": 899,
+          "seconds": 37.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-findhashtags-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7755,
+          "output_tokens": 819,
+          "seconds": 27.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14399,
+          "output_tokens": 949,
+          "seconds": 31.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14849,
+          "output_tokens": 956,
+          "seconds": 102.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12408,
+          "output_tokens": 1030,
+          "seconds": 34.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11736,
+          "output_tokens": 1057,
+          "seconds": 37.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14982,
+          "output_tokens": 882,
+          "seconds": 30.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-findhashtags-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14885,
+          "output_tokens": 903,
+          "seconds": 30.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7096,
+          "output_tokens": 798,
+          "seconds": 28.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15259,
+          "output_tokens": 892,
+          "seconds": 30.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10427,
+          "output_tokens": 1156,
+          "seconds": 41.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 4850,
+          "output_tokens": 678,
+          "seconds": 24.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14439,
+          "output_tokens": 1346,
+          "seconds": 47.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-hostallow-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8449,
+          "output_tokens": 1241,
+          "seconds": 40.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7455,
+          "output_tokens": 1149,
+          "seconds": 36.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19156,
+          "output_tokens": 1192,
+          "seconds": 40.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16286,
+          "output_tokens": 1139,
+          "seconds": 42.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13463,
+          "output_tokens": 999,
+          "seconds": 37.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17137,
+          "output_tokens": 999,
+          "seconds": 34.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-hostallow-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14429,
+          "output_tokens": 1168,
+          "seconds": 39.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6983,
+          "output_tokens": 944,
+          "seconds": 31.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14429,
+          "output_tokens": 1184,
+          "seconds": 38.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9715,
+          "output_tokens": 1151,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11856,
+          "output_tokens": 1055,
+          "seconds": 43.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13241,
+          "output_tokens": 1038,
+          "seconds": 31.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-listmerge-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 29975,
+          "output_tokens": 1613,
+          "seconds": 38.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 18441,
+          "output_tokens": 1653,
+          "seconds": 39.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 31579,
+          "output_tokens": 1644,
+          "seconds": 37.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16712,
+          "output_tokens": 769,
+          "seconds": 29.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 26927,
+          "output_tokens": 1685,
+          "seconds": 42.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 22027,
+          "output_tokens": 1555,
+          "seconds": 39.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-listmerge-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12012,
+          "output_tokens": 700,
+          "seconds": 28.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12534,
+          "output_tokens": 716,
+          "seconds": 25.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15568,
+          "output_tokens": 938,
+          "seconds": 31.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11701,
+          "output_tokens": 611,
+          "seconds": 24.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5066,
+          "output_tokens": 824,
+          "seconds": 27.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7032,
+          "output_tokens": 883,
+          "seconds": 29.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-mimemap-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7146,
+          "output_tokens": 893,
+          "seconds": 35.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11153,
+          "output_tokens": 910,
+          "seconds": 30.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 20040,
+          "output_tokens": 1303,
+          "seconds": 38.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12079,
+          "output_tokens": 1015,
+          "seconds": 39.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15427,
+          "output_tokens": 926,
+          "seconds": 29.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11415,
+          "output_tokens": 882,
+          "seconds": 29.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-mimemap-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 38334,
+          "output_tokens": 1863,
+          "seconds": 40.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 31880,
+          "output_tokens": 2158,
+          "seconds": 43.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 41312,
+          "output_tokens": 1971,
+          "seconds": 38.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9802,
+          "output_tokens": 876,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9408,
+          "output_tokens": 901,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9585,
+          "output_tokens": 906,
+          "seconds": 31.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-omdset-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19462,
+          "output_tokens": 1000,
+          "seconds": 43.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22253,
+          "output_tokens": 1050,
+          "seconds": 44.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17851,
+          "output_tokens": 1039,
+          "seconds": 37.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 21535,
+          "output_tokens": 1007,
+          "seconds": 40.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18781,
+          "output_tokens": 1087,
+          "seconds": 40.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 24598,
+          "output_tokens": 1108,
+          "seconds": 40.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-overage-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14266,
+          "output_tokens": 1142,
+          "seconds": 44.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13059,
+          "output_tokens": 931,
+          "seconds": 43.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13401,
+          "output_tokens": 1015,
+          "seconds": 36.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12638,
+          "output_tokens": 768,
+          "seconds": 36.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12538,
+          "output_tokens": 930,
+          "seconds": 34.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7521,
+          "output_tokens": 944,
+          "seconds": 35.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-overage-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14535,
+          "output_tokens": 919,
+          "seconds": 37.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13910,
+          "output_tokens": 793,
+          "seconds": 30.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13206,
+          "output_tokens": 812,
+          "seconds": 31.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11190,
+          "output_tokens": 827,
+          "seconds": 36.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16768,
+          "output_tokens": 725,
+          "seconds": 31.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16105,
+          "output_tokens": 809,
+          "seconds": 31.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-overage-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15416,
+          "output_tokens": 1048,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13914,
+          "output_tokens": 1071,
+          "seconds": 39.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16052,
+          "output_tokens": 867,
+          "seconds": 44.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19923,
+          "output_tokens": 933,
+          "seconds": 41.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22126,
+          "output_tokens": 1042,
+          "seconds": 37.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12726,
+          "output_tokens": 868,
+          "seconds": 35.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-parseflag-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11334,
+          "output_tokens": 639,
+          "seconds": 24.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5955,
+          "output_tokens": 504,
+          "seconds": 20.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5729,
+          "output_tokens": 467,
+          "seconds": 23.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11480,
+          "output_tokens": 497,
+          "seconds": 22.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8290,
+          "output_tokens": 646,
+          "seconds": 21.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8182,
+          "output_tokens": 584,
+          "seconds": 20.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-parseflag-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 12787,
+          "output_tokens": 1438,
+          "seconds": 35.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 25541,
+          "output_tokens": 1551,
+          "seconds": 34.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 26025,
+          "output_tokens": 1646,
+          "seconds": 35.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 15839,
+          "output_tokens": 1581,
+          "seconds": 36.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 25076,
+          "output_tokens": 1369,
+          "seconds": 33.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 24913,
+          "output_tokens": 1472,
+          "seconds": 33.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-pluralize-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8741,
+          "output_tokens": 903,
+          "seconds": 31.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13555,
+          "output_tokens": 873,
+          "seconds": 29.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14694,
+          "output_tokens": 997,
+          "seconds": 32.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16103,
+          "output_tokens": 939,
+          "seconds": 36.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 24602,
+          "output_tokens": 1134,
+          "seconds": 35.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 28558,
+          "output_tokens": 912,
+          "seconds": 38.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-pluralize-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17139,
+          "output_tokens": 828,
+          "seconds": 28.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17517,
+          "output_tokens": 802,
+          "seconds": 32.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15672,
+          "output_tokens": 818,
+          "seconds": 28.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17789,
+          "output_tokens": 980,
+          "seconds": 36.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10475,
+          "output_tokens": 876,
+          "seconds": 31.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6532,
+          "output_tokens": 888,
+          "seconds": 34.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-redact-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 39952,
+          "output_tokens": 2742,
+          "seconds": 58.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 28133,
+          "output_tokens": 2487,
+          "seconds": 47.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 19611,
+          "output_tokens": 2779,
+          "seconds": 54.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12330,
+          "output_tokens": 886,
+          "seconds": 30.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10690,
+          "output_tokens": 957,
+          "seconds": 29.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9276,
+          "output_tokens": 843,
+          "seconds": 26.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-redact-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11942,
+          "output_tokens": 898,
+          "seconds": 32.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7358,
+          "output_tokens": 1089,
+          "seconds": 36.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 21710,
+          "output_tokens": 1087,
+          "seconds": 32.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9657,
+          "output_tokens": 628,
+          "seconds": 27.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8552,
+          "output_tokens": 1160,
+          "seconds": 34.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9885,
+          "output_tokens": 1130,
+          "seconds": 35.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-retryjitter-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12059,
+          "output_tokens": 578,
+          "seconds": 23.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12942,
+          "output_tokens": 671,
+          "seconds": 28.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12721,
+          "output_tokens": 678,
+          "seconds": 36.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9827,
+          "output_tokens": 694,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 5468,
+          "output_tokens": 582,
+          "seconds": 21.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9237,
+          "output_tokens": 549,
+          "seconds": 21.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-retryjitter-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13334,
+          "output_tokens": 751,
+          "seconds": 31.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12110,
+          "output_tokens": 600,
+          "seconds": 27.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11729,
+          "output_tokens": 584,
+          "seconds": 22.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9714,
+          "output_tokens": 627,
+          "seconds": 23.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14843,
+          "output_tokens": 681,
+          "seconds": 24.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10526,
+          "output_tokens": 556,
+          "seconds": 21.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-retryjitter-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12785,
+          "output_tokens": 693,
+          "seconds": 26.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7103,
+          "output_tokens": 672,
+          "seconds": 28.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6743,
+          "output_tokens": 613,
+          "seconds": 23.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14355,
+          "output_tokens": 784,
+          "seconds": 37.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9278,
+          "output_tokens": 779,
+          "seconds": 32.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11931,
+          "output_tokens": 673,
+          "seconds": 26.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-rounding-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15507,
+          "output_tokens": 1003,
+          "seconds": 39.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12865,
+          "output_tokens": 855,
+          "seconds": 35.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11006,
+          "output_tokens": 592,
+          "seconds": 27.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11224,
+          "output_tokens": 428,
+          "seconds": 20.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6228,
+          "output_tokens": 455,
+          "seconds": 18.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11198,
+          "output_tokens": 324,
+          "seconds": 15.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-rounding-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14264,
+          "output_tokens": 697,
+          "seconds": 36.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6405,
+          "output_tokens": 545,
+          "seconds": 22.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11812,
+          "output_tokens": 516,
+          "seconds": 21.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10036,
+          "output_tokens": 749,
+          "seconds": 40.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9986,
+          "output_tokens": 720,
+          "seconds": 28.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7920,
+          "output_tokens": 521,
+          "seconds": 21.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-sched-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11843,
+          "output_tokens": 698,
+          "seconds": 26.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12308,
+          "output_tokens": 713,
+          "seconds": 24.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12814,
+          "output_tokens": 813,
+          "seconds": 27.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13844,
+          "output_tokens": 828,
+          "seconds": 40.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9533,
+          "output_tokens": 747,
+          "seconds": 25.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6049,
+          "output_tokens": 750,
+          "seconds": 27.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-sched-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19983,
+          "output_tokens": 876,
+          "seconds": 34.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 2870,
+          "output_tokens": 726,
+          "seconds": 25.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 42807,
+          "output_tokens": 2538,
+          "seconds": 57.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 18141,
+          "output_tokens": 1926,
+          "seconds": 46.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 49205,
+          "output_tokens": 1715,
+          "seconds": 41.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 34481,
+          "output_tokens": 1969,
+          "seconds": 42.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-seqledger-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15294,
+          "output_tokens": 948,
+          "seconds": 38.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7996,
+          "output_tokens": 1003,
+          "seconds": 35.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16292,
+          "output_tokens": 1025,
+          "seconds": 35.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14908,
+          "output_tokens": 1073,
+          "seconds": 42.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11307,
+          "output_tokens": 1109,
+          "seconds": 37.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15157,
+          "output_tokens": 1071,
+          "seconds": 38.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-seqledger-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13163,
+          "output_tokens": 1021,
+          "seconds": 39.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14203,
+          "output_tokens": 1239,
+          "seconds": 38.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22901,
+          "output_tokens": 1030,
+          "seconds": 38.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11192,
+          "output_tokens": 925,
+          "seconds": 38.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11193,
+          "output_tokens": 968,
+          "seconds": 36.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19940,
+          "output_tokens": 1179,
+          "seconds": 41.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-slalog-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19161,
+          "output_tokens": 1221,
+          "seconds": 36.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14448,
+          "output_tokens": 1240,
+          "seconds": 39.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19512,
+          "output_tokens": 1036,
+          "seconds": 31.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12047,
+          "output_tokens": 871,
+          "seconds": 32.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7370,
+          "output_tokens": 1158,
+          "seconds": 34.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10281,
+          "output_tokens": 1578,
+          "seconds": 42.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-slalog-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13991,
+          "output_tokens": 1199,
+          "seconds": 35.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9630,
+          "output_tokens": 1176,
+          "seconds": 42.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13927,
+          "output_tokens": 1202,
+          "seconds": 36.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12741,
+          "output_tokens": 1233,
+          "seconds": 41.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7153,
+          "output_tokens": 1240,
+          "seconds": 36.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16716,
+          "output_tokens": 1100,
+          "seconds": 33.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-slalog-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12189,
+          "output_tokens": 1093,
+          "seconds": 32.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13911,
+          "output_tokens": 1157,
+          "seconds": 35.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 23452,
+          "output_tokens": 1396,
+          "seconds": 49.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 28103,
+          "output_tokens": 1253,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14688,
+          "output_tokens": 1201,
+          "seconds": 33.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17609,
+          "output_tokens": 1194,
+          "seconds": 35.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-slugify-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7641,
+          "output_tokens": 1046,
+          "seconds": 34.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7843,
+          "output_tokens": 856,
+          "seconds": 31.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 21740,
+          "output_tokens": 919,
+          "seconds": 34.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11745,
+          "output_tokens": 819,
+          "seconds": 34.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16508,
+          "output_tokens": 953,
+          "seconds": 32.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14618,
+          "output_tokens": 810,
+          "seconds": 33.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-slugify-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19007,
+          "output_tokens": 832,
+          "seconds": 29.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12161,
+          "output_tokens": 726,
+          "seconds": 24.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 20037,
+          "output_tokens": 1094,
+          "seconds": 36.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13846,
+          "output_tokens": 1097,
+          "seconds": 45.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16484,
+          "output_tokens": 1059,
+          "seconds": 39.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15856,
+          "output_tokens": 1207,
+          "seconds": 40.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-statetrans-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 20818,
+          "output_tokens": 2573,
+          "seconds": 55.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 35527,
+          "output_tokens": 2896,
+          "seconds": 63.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 33639,
+          "output_tokens": 2674,
+          "seconds": 56.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7444,
+          "output_tokens": 980,
+          "seconds": 38.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11854,
+          "output_tokens": 1078,
+          "seconds": 42.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11457,
+          "output_tokens": 1127,
+          "seconds": 440.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-statetrans-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16945,
+          "output_tokens": 1031,
+          "seconds": 39.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6773,
+          "output_tokens": 1037,
+          "seconds": 38.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 28638,
+          "output_tokens": 1122,
+          "seconds": 43.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10180,
+          "output_tokens": 1007,
+          "seconds": 39.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14306,
+          "output_tokens": 556,
+          "seconds": 27.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14922,
+          "output_tokens": 727,
+          "seconds": 32.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-tagmerge-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11695,
+          "output_tokens": 712,
+          "seconds": 26.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11908,
+          "output_tokens": 764,
+          "seconds": 25.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13238,
+          "output_tokens": 752,
+          "seconds": 29.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12710,
+          "output_tokens": 1008,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18706,
+          "output_tokens": 1079,
+          "seconds": 41.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11326,
+          "output_tokens": 722,
+          "seconds": 25.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-tagmerge-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11714,
+          "output_tokens": 733,
+          "seconds": 26.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11788,
+          "output_tokens": 643,
+          "seconds": 24.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16353,
+          "output_tokens": 867,
+          "seconds": 27.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18294,
+          "output_tokens": 844,
+          "seconds": 36.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16423,
+          "output_tokens": 979,
+          "seconds": 36.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15476,
+          "output_tokens": 779,
+          "seconds": 26.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-tagmerge-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12858,
+          "output_tokens": 822,
+          "seconds": 29.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6431,
+          "output_tokens": 837,
+          "seconds": 25.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11132,
+          "output_tokens": 648,
+          "seconds": 21.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10218,
+          "output_tokens": 709,
+          "seconds": 27.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17739,
+          "output_tokens": 841,
+          "seconds": 29.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10174,
+          "output_tokens": 656,
+          "seconds": 25.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-trimstats-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13927,
+          "output_tokens": 842,
+          "seconds": 36.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15474,
+          "output_tokens": 758,
+          "seconds": 32.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18864,
+          "output_tokens": 715,
+          "seconds": 30.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16161,
+          "output_tokens": 795,
+          "seconds": 35.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16188,
+          "output_tokens": 762,
+          "seconds": 31.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15865,
+          "output_tokens": 727,
+          "seconds": 32.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-trimstats-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8517,
+          "output_tokens": 825,
+          "seconds": 42.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9091,
+          "output_tokens": 749,
+          "seconds": 33.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 18847,
+          "output_tokens": 714,
+          "seconds": 33.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12723,
+          "output_tokens": 774,
+          "seconds": 33.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14563,
+          "output_tokens": 787,
+          "seconds": 30.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17076,
+          "output_tokens": 836,
+          "seconds": 31.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-under2camel-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 9268,
+          "output_tokens": 1025,
+          "seconds": 34.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14866,
+          "output_tokens": 1209,
+          "seconds": 39.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14397,
+          "output_tokens": 854,
+          "seconds": 29.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 10474,
+          "output_tokens": 956,
+          "seconds": 37.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13567,
+          "output_tokens": 1125,
+          "seconds": 35.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12917,
+          "output_tokens": 885,
+          "seconds": 35.9,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-under2camel-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13886,
+          "output_tokens": 914,
+          "seconds": 32.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 7543,
+          "output_tokens": 821,
+          "seconds": 33.6,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 17590,
+          "output_tokens": 847,
+          "seconds": 29.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 6343,
+          "output_tokens": 1062,
+          "seconds": 39.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14572,
+          "output_tokens": 728,
+          "seconds": 25.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13695,
+          "output_tokens": 931,
+          "seconds": 31.2,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-unitparse-001": {
+      "decision_source": "conversation",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 14604,
+          "output_tokens": 908,
+          "seconds": 36.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 12327,
+          "output_tokens": 1089,
+          "seconds": 36.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 8284,
+          "output_tokens": 1294,
+          "seconds": 41.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 19676,
+          "output_tokens": 1032,
+          "seconds": 44.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11997,
+          "output_tokens": 987,
+          "seconds": 39.4,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 11625,
+          "output_tokens": 1031,
+          "seconds": 39.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-unitparse-amended-001": {
+      "decision_source": "conversation-amended",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 31976,
+          "output_tokens": 2744,
+          "seconds": 53.1,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 33235,
+          "output_tokens": 2572,
+          "seconds": 52.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 35808,
+          "output_tokens": 2846,
+          "seconds": 55.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 36074,
+          "output_tokens": 3463,
+          "seconds": 69.8,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 46074,
+          "output_tokens": 2642,
+          "seconds": 54.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 1,
+          "capped": false,
+          "uncached_input_tokens": 49320,
+          "output_tokens": 2924,
+          "seconds": 60.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    },
+    "boltons-unitparse-history-001": {
+      "decision_source": "history",
+      "hindsight-http": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15817,
+          "output_tokens": 674,
+          "seconds": 30.3,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 16013,
+          "output_tokens": 767,
+          "seconds": 33.5,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-hindsight-http/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22486,
+          "output_tokens": 1110,
+          "seconds": 41.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-hindsight-http/coding/boltons.json"
+        }
+      ],
+      "project-memory": [
+        {
+          "attempt": 1,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 15544,
+          "output_tokens": 854,
+          "seconds": 39.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a1-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 2,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 13917,
+          "output_tokens": 755,
+          "seconds": 31.7,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a2-project-memory/coding/boltons.json"
+        },
+        {
+          "attempt": 3,
+          "solved": true,
+          "corrections": 0,
+          "capped": false,
+          "uncached_input_tokens": 22512,
+          "output_tokens": 909,
+          "seconds": 35.0,
+          "error": null,
+          "source": "runs/sdebench/b2/sdebench/b2-a3-project-memory/coding/boltons.json"
+        }
+      ]
+    }
+  }
+}

@@ -107,3 +107,5 @@ results/paper/**
 !results/sdebench-freeze-replay-2026-11-29.json
 !results/repo-replay-2026-11-29.md
 !results/repo-replay-2026-11-29.json
+!results/b2-2026-12-01.md
+!results/b2-summary.json

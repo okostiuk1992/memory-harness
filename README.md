@@ -218,6 +218,18 @@ uv run python ../../../benchmarks/sdebench_retrieval.py ../screen/retrieval.json
   --arm frozen=2000:2048 --arm small=1000:2048 --provider bm25
 ```
 
+To replay the verification gate with many wrong notes in each task store, write the task corpora from the runner checkout. Then start the embedding worker and run the replay from this repository. No agent runs.
+
+```sh
+uv run python ../../../benchmarks/sdebench_corpus.py ../corpus.json
+```
+
+```sh
+make gate-doses CORPUS=runs/sdebench/corpus.json
+```
+
+The replay stores 1, 5, 15, and 46 wrong notes of `results/gate-notes-2026-11-27.json` in each store. It writes the deliveries with the gate and without it to `runs/gate-doses-*.json`. `results/g1-polluted-2026-11-27.md` gives the recorded result.
+
 For the generic Hindsight arm, use `--memory hindsight-http` with `HINDSIGHT_HTTP_URL`. Set `AMB_RECALL_MAX_TOKENS=300` and `AMB_RECALL_MAX_CHUNK_TOKENS=0` to return about 2,048 bytes. Hindsight extracts each 241-document task corpus with its model. In the pilot, one task used about 1.1 million input tokens and 143,000 output tokens.
 
 ### Repeated runs

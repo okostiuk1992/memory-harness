@@ -51,9 +51,13 @@ EXTERNAL_PRODUCT = "mem_construct"
 # The helper that sets process environment variables. Only infrastructure uses it.
 ENVIRONMENT_MODULE = "shared.environment"
 ENTRY_FOLDERS = ("benchmarks", "checks")
-# These two files run in the Python of the agent-memory-benchmark runner. That interpreter
+# These files run in the Python of the agent-memory-benchmark runner. That interpreter
 # does not have this package, so the files cannot be thin entry scripts.
-RUNNER_FILES = {"benchmarks/sdebench_provider.py", "benchmarks/sdebench_retrieval.py"}
+RUNNER_FILES = {
+    "benchmarks/sdebench_corpus.py",
+    "benchmarks/sdebench_provider.py",
+    "benchmarks/sdebench_retrieval.py",
+}
 
 
 def modules() -> list[str]:

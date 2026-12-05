@@ -25,13 +25,13 @@ Confirm each finding against the source. Rerun affected checks after a fix.
 
 Put evaluation code in the `src/memory_harness` package. Enforce each checkable rule in `tests/test_architecture.py`.
 Keep `benchmarks/*.py` and `checks/readiness.py` as thin entry scripts. The Make targets, the docs, and recorded commands run them by path.
-`benchmarks/sdebench_provider.py` and `benchmarks/sdebench_retrieval.py` are the exceptions. They run in the Python of the agent-memory-benchmark runner, which does not have this package.
+`benchmarks/sdebench_provider.py`, `benchmarks/sdebench_retrieval.py`, and `benchmarks/sdebench_corpus.py` are the exceptions. They run in the Python of the agent-memory-benchmark runner, which does not have this package.
 
 Bounded contexts in `src/memory_harness`:
 
 - `retrieval`: offline retrieval evaluations, fixture worlds, delivery replays, and selector bounds.
 - `live`: live agent comparisons that run Codex, the VibeMemBench cases, the repository replay, and the readiness check.
-- `sdebench`: the store helper that the SDE-bench provider runs. The provider and the retrieval screen stay in `benchmarks/` and run in the runner's Python.
+- `sdebench`: the store helper that the SDE-bench provider runs, and the gate replays on task stores. The provider, the retrieval screen, and the corpus export stay in `benchmarks/` and run in the runner's Python.
 - `catalog`: domain catalog drafts for target repositories.
 - `reporting`: statistics, summaries, the leaderboard, and the final report.
 - `shared`: the run environment record and file helpers without an evaluation rule. It has no layer folders.

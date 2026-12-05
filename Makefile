@@ -107,6 +107,16 @@ leaderboard:
 	  $(foreach f,$(SDEBENCH_SUMMARIES),--sdebench $(f))
 	$(POETRY) run python benchmarks/leaderboard.py show retrieval
 
+# Replay the gate on the sde-bench task stores with 1, 5, 15, and 46 wrong notes. Start the worker first.
+# CORPUS is a file from benchmarks/sdebench_corpus.py.
+GATE_NOTES ?= results/gate-notes-2026-11-27.json
+GATE_FIRST_TEST ?= results/gate-replay-2026-11-27.json
+.PHONY: gate-doses
+gate-doses: | runs
+	@test -n "$(CORPUS)" || (echo "Set CORPUS=/path/to/corpus.json." && exit 2)
+	$(POETRY) run python benchmarks/sdebench_gate_doses.py "$(CORPUS)" "$(GATE_NOTES)" runs/gate-doses-$$(date +%Y%m%d-%H%M%S).json \
+	  --first-test "$(GATE_FIRST_TEST)"
+
 # Propose a domain catalog for a repository. The script only reads REPO.
 catalog:
 	@test -n "$(REPO)" || (echo "Set REPO=/path/to/repository." && exit 2)

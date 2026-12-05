@@ -54,10 +54,15 @@ def gate_notes() -> tuple[dict[str, str], bool] | None:
             f"Set {GATE_NOTES_SETTING} to a notes file and {GATE_SETTING} to "
             f"{' or '.join(GATE_VALUES)}, or set neither."
         )
-    notes = read_json_object(Path(path)).get("notes")
+    return read_gate_notes(Path(path)), gate == GATE_OFF
+
+
+def read_gate_notes(path: Path) -> dict[str, str]:
+    """Return the wrong notes by task from a file of `benchmarks/sdebench_gate_notes.py`."""
+    notes = read_json_object(path).get("notes")
     if not isinstance(notes, dict) or not all(
         isinstance(k, str) and isinstance(v, str) and v.strip()
         for k, v in notes.items()
     ):
         raise ValueError(f"{path} holds no notes object of task names and texts.")
-    return notes, gate == GATE_OFF
+    return notes

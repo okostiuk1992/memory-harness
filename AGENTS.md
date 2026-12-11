@@ -13,12 +13,18 @@ Check the branch and working tree before editing. Preserve existing work.
 Check the branch and working tree of `../mem-construct` before a benchmark run. Record its commit with the results.
 For a substantial change, trace the affected entry points and their callers before choosing where to edit.
 Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
+Codex loads `explorer` from `.codex/agents/explorer.toml`. Claude Code loads it from `.claude/agents/explorer.md`.
 Use the Python version in `.python-version` and the Poetry version specified in `pyproject.toml`.
 Run `make setup` to install the locked development environment.
 Install and start the worker in `../mem-construct` for checks that need embeddings.
 Run `make lock` after changing dependency requirements. Review and include the resulting `poetry.lock` changes.
 Keep each change single-purpose. Do not mix a behavior change and a refactor in one commit.
 After validation, use the read-only `reviewer` role when delegation is authorized.
+Codex loads `reviewer` from `.codex/agents/reviewer.toml`. Claude Code loads it from `.claude/agents/reviewer.md`.
+The Claude Code `reviewer` has no shell.
+For this reviewer, include the full diff against the comparison baseline in the invocation message.
+Also include the list of untracked files and the validation results.
+Run the focused checks that the reviewer instructions require, and include their results.
 Confirm each finding against the source. Rerun affected checks after a fix.
 
 ## Architecture

@@ -15,7 +15,6 @@ from memory_harness.live.domain.followup_suites import (
     CONTRACT_TASK,
     CONTRACT_VERDICT,
     INITIAL_COMMIT,
-    ORACLE_PROOF,
     REPOSITORY_FOLDER,
     RETIRED_RULE_INDEX,
     REVISION_CASE,
@@ -102,7 +101,6 @@ def run_followup_suite(
         passed = check_oracle(cwd, oracle_source(name, expression))
 
         cost = uncached_tokens(result["usage"])
-        db.record_outcome(key, passed, ORACLE_PROOF, cost)
         events = db.events(key)
         expected = ids[expected_number - 1] if expected_number else None
         event_ids = [[r["id"] for r in event["records"]] for event in events]

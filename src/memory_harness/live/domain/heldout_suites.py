@@ -15,7 +15,6 @@ INITIAL_COMMIT = "Seed fixture"
 CONTRACT_PROMPT = "Load the supplied project contracts."
 CONTRACT_EVIDENCE = "Fixture owner contract."
 CONTRACT_VERDICT = "Fixture owner confirmed the contract and its boundary case."
-ORACLE_PROOF = "Independent verifier evaluated 211 inputs."
 
 
 class HeldoutCase(NamedTuple):

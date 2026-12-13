@@ -2,8 +2,7 @@
 
 Each suite runs its own evaluate() with the seeded rules, worktrees, and case order. The
 replayed task does what codex.task does before Codex starts: Store.start and the initial
-recall. It then returns zero usage. Each independent check counts as passed, as in the
-earlier live runs, so the learned first lookup sees the same outcomes. No Codex task runs.
+recall. It returns zero usage. The replay simulates a pass for each independent check.
 
 It replays the frozen configuration, the only configuration of MemConstruct. Compare the
 deliveries of two MemConstruct versions to find the cases that a change affects.

@@ -11,7 +11,6 @@ from memory_harness.live.domain.readiness import (
     INITIAL_COMMIT,
     PREVIEW_FUNCTION,
     PREVIEW_PROMPT,
-    PREVIEW_PROOF,
     PREVIEW_TASK,
     REFUNDS_SCOPE,
     REVISED_QUANTUM_RULE,
@@ -35,7 +34,6 @@ from memory_harness.live.infrastructure.codex_tasks import (
     MODE,
     MODEL,
     task,
-    uncached_tokens,
 )
 from memory_harness.live.infrastructure.fixture_store import (
     FixtureStore,
@@ -67,9 +65,6 @@ def run_readiness_check(output: Path, quantum: int = DEFAULT_QUANTUM) -> dict[st
     )
     store = FixtureStore(a)
     ok = oracle_passes(a, oracle_source(SETTLEMENT_FUNCTION, quantum))
-    store.record_outcome(
-        SETTLEMENT_TASK, ok, SETTLEMENT_PROOF, uncached_tokens(first["usage"])
-    )
     ids = []
     if ok:
         for text, proposed in store.candidate_claims(SETTLEMENT_TASK):
@@ -92,9 +87,6 @@ def run_readiness_check(output: Path, quantum: int = DEFAULT_QUANTUM) -> dict[st
 
     for item, trace in [(first, "A.jsonl"), (second, "B.jsonl")]:
         item["trace_sha256"] = file_sha256(output / trace)
-    store.record_outcome(
-        PREVIEW_TASK, good, PREVIEW_PROOF, uncached_tokens(second["usage"])
-    )
 
     correction = None
     if ids:

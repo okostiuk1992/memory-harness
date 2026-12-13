@@ -17,7 +17,6 @@ CONTRACT_TASK = "contracts"
 CONTRACT_PROMPT = "Fixture owner supplied the contracts."
 CONTRACT_EVIDENCE = "Published fixture contract."
 CONTRACT_VERDICT = "The fixture owner confirmed the claim and example."
-ORACLE_PROOF = "Independent oracle checked 213 inputs."
 REVISION_CASE = "revision"
 # The revision case retires the fifth seeded rule.
 RETIRED_RULE_INDEX = 4

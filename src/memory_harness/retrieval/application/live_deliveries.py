@@ -2,8 +2,7 @@
 
 Each suite runs its own suite function with the seeded rules, worktrees, and case order.
 The replayed task does what codex.task does before Codex starts: Store.start and the
-initial recall. It then returns zero usage. Each independent check counts as passed, as in
-the earlier live runs, so the learned first lookup sees the same outcomes.
+initial recall. It returns zero usage. The replay simulates a pass for each independent check.
 """
 
 from collections.abc import Callable

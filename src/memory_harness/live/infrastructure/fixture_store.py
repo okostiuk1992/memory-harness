@@ -18,7 +18,7 @@ from mem_construct.memory.application import (
     store_reports,
     store_summaries,
     store_tasks,
-    store_verdicts,
+    store_evidence,
 )
 from mem_construct.memory.application.store import RecallResult, Store
 from mem_construct.memory.domain import policy
@@ -41,7 +41,7 @@ MEMORY_SOURCE_MODULES = (
     store_reports,
     store_summaries,
     store_tasks,
-    store_verdicts,
+    store_evidence,
 )
 FIXTURE_AUTHOR = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid")
 ORACLE_SECONDS = 10
@@ -118,11 +118,6 @@ class FixtureStore:
             record["id"], "verify", verdict, replaces=replaces, example=example
         )
         return int(record["id"])
-
-    def record_outcome(
-        self, task: str, passed: bool, proof: str, cost: int | None
-    ) -> None:
-        self._store.outcome(task, passed, proof, cost)
 
     def events(self, task: str) -> list[dict[str, Any]]:
         """Return the recall results of a task in order."""

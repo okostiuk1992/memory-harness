@@ -14,7 +14,6 @@ from memory_harness.live.domain.heldout_suites import (
     DEFAULT_SUITE,
     INITIAL_COMMIT,
     LEGACY_SOURCE,
-    ORACLE_PROOF,
     REPOSITORY_FOLDER,
     domain_catalog,
     heldout_suite,
@@ -95,7 +94,6 @@ def run_heldout_suite(
 
         usage = r["usage"]
         cost = uncached_input(usage)
-        db.record_outcome(key, passed, ORACLE_PROOF, cost)
         events = db.events(key)
         initial_context = context_text(events[0])
 

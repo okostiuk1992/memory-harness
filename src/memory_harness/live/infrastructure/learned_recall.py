@@ -27,13 +27,11 @@ def learned_recall(
     with POLICY_LOCK, environment(policy):
         store = Store(base, state)
     with POLICY_LOCK, environment(policy), closing(store.db):
-        ids = {}
         for record in records:
             task = f"history-{record['id']}"
             store.start(task, record["title"])
             memory = store.submit(task, record["text"], record["proof"])
             store.edit(memory["id"], "verify", record["proof"])
-            ids[record["id"]] = memory["id"]
 
         warmups = 0
         for record in records:
@@ -44,11 +42,7 @@ def learned_recall(
             for index, example in enumerate(example_queries):
                 task = f"warmup-{record['id']}-{index}"
                 store.start(task, example)
-                found = store.recall(task, example, "initial")
-                success = any(
-                    item["id"] == ids[record["id"]] for item in found["records"]
-                )
-                store.outcome(task, success, record["proof"])
+                store.recall(task, example, "initial")
                 warmups += 1
 
         prep_time = time.monotonic() - start

@@ -17,7 +17,7 @@ from mem_construct.memory.application import (
     store_reports,
     store_summaries,
     store_tasks,
-    store_verdicts,
+    store_evidence,
 )
 from mem_construct.memory.application.store import MODE, RecallResult, Store
 from mem_construct.memory.domain import policy
@@ -39,7 +39,7 @@ SOURCE_MODULES: tuple[ModuleType, ...] = (
     store_reports,
     store_summaries,
     store_tasks,
-    store_verdicts,
+    store_evidence,
 )
 # A socket path where no worker listens, so the vector fallback cannot run.
 NO_WORKER_SOCKET = "no-worker.sock"

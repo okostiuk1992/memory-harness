@@ -29,9 +29,14 @@ SCRIPT = REPOSITORY_ROOT / "benchmarks" / "vibemembench.py"
 
 
 class VibeMemBenchTests(unittest.TestCase):
-    def test_the_frozen_arm_reads_its_initial_skip_rule(self):
-        # The 2026-11-24 freeze records the rule.
-        self.assertEqual(frozen_policy()["MEMORY_INITIAL_SKIP"], "empty")
+    def test_the_frozen_arm_sets_no_retired_setting(self):
+        # MemConstruct reads no initial skip or adaptive setting. The frozen arm sets none.
+        retired = (
+            "MEMORY_INITIAL_SKIP",
+            "MEMORY_ADAPTIVE_INITIAL",
+            "MEMORY_ADAPTIVE_POLICY",
+        )
+        self.assertFalse(set(retired) & set(frozen_policy()))
 
     def test_the_frozen_arm_reads_the_frozen_settings(self):
         policy = frozen_policy()

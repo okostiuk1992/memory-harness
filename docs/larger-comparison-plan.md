@@ -285,4 +285,6 @@ T1 and T2 ran on 25 and 26 November 2026. `results/t1-t2-2026-11-26.md` gives th
 - T1b ran the new freeze on 28 November 2026. The T1 cases with fewer records lost a part of their gain. `results/t1b-depth1-2026-11-28.md` gives the report.
 - On 29 November 2026, the user approved a score margin of 1.25 for the first lookup. The tag is `frozen/guarded-margin-2026-11-29`. `results/finalist-screens.md` gives the evidence.
 - M1 and M2 measured the margin on 13 VibeMemBench cases: 85 of 130 verified against 80 of 130 for one record. A replay of the sde-bench stores shows that C1, C2, and the gated arm of G1 deliver the same records with the new freeze.
+- On 13 December 2026, the user approved the margin rule for follow-up searches, in place of the UCB policy. The tag is `frozen/guarded-fixed-followup-2026-12-13`. `results/finalist-screens.md` gives the evidence.
+- The kept sde-bench stores hold first lookups only, so their reports do not change. No live run measures follow-up searches with the new rule.
 - Next decisions: the platform-admin replay, and B2 for Hindsight on sde-bench.

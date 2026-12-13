@@ -295,3 +295,30 @@ Decision: on 2026-11-29 the user approved margin 1.25 for the first lookup.
 - `results/sdebench-freeze-replay-2026-11-29.md` replays the 275 kept sde-bench stores with the new freeze.
 - C1, C2, and the gated arm of G1 deliver the same records, so they describe the new freeze.
 - Only the 5 ungated G1 stores of `boltons-sched-history-001` change. The margin adds the correct decision next to the wrong note.
+
+## Refreeze: the margin rule on follow-up searches
+
+Question: should a follow-up search keep the UCB policy that learns from task verdicts?
+
+Until this freeze, the policy chose one, two, or three records, procedure ranking, a retry, consolidation, forgetting, or a skip for each follow-up search.
+
+Evidence, from `results/followup-fixed-2026-12-13.md`:
+
+- Three interactive stores hold 91 pass verdicts and 1 fail verdict in 140 tasks. The policy had no signal and rotated through its actions.
+- The stores hold no stuck lookup, and 8 tasks have an agent recall. The prompt hook made each other later lookup.
+- On the sde-bench results, a solved reward gave the policy no preference. A zero-corrections reward took the better arm in 61% to 100% of 2,000 seeds.
+- An interactive chat has no test oracle for corrections. On 100 labelled later turns, 2 to 7 of the 64 user turns were corrections, and a judge run on 10 transcripts counted corrections in 1.
+
+MemConstruct `159e4de` uses the rule of the first lookup on each follow-up search. A stuck search retries with up to two records. `MEMORY_ADAPTIVE_POLICY` changes to `fixed`, and the retired value `ucb` still loads.
+
+Checks of `159e4de`:
+
+- `make live-deliveries`, `make screen-built`, and `make eval-retrieval` deliver the same records.
+- The 1,068 kept sde-bench project-memory stores hold one lookup for each task, so T2, C1, C2, E1, E2, G1, and B2 describe the new freeze.
+- MemConstruct `make test` passes 725 tests. The harness unit tests pass 145 tests.
+- No live run measures follow-up searches with the margin rule.
+
+Decision: on 2026-12-13 the user approved the margin rule for follow-up searches.
+
+- `src/mem_construct/frozen-config.json` in MemConstruct `8a5542e` records the date 2026-12-13, the code commit `159e4de`, and the tag `frozen/guarded-fixed-followup-2026-12-13`.
+- The tag `frozen/guarded-margin-2026-11-29` stays. Reports that name it used the UCB policy on follow-up searches.

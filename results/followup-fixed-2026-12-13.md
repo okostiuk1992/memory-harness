@@ -70,7 +70,7 @@ Each arm solved every attempt. A solved reward thus gave the policy no preferenc
 - The checks exercise first lookups. No live run measures follow-up searches with the margin rule.
 - One reader made the labels, on 100 turns and 10 transcripts.
 - The replay uses delivery arms as actions. sde-bench has no follow-up search, so the replay does not exercise the actions of the removed policy.
-- The original decision did not count VibeMemBench or the repository replay. The audit below covers both.
+- The original decision did not count VibeMemBench or the repository replay. The audit below covers VibeMemBench T1 and the repository replay.
 
 ## Decision
 

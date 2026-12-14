@@ -1,11 +1,18 @@
 # Memory harness
 
+Keep project memory scoped to its Git repository. Linked worktrees share the same store.
+Keep a memory out of retrieval until a verifier or the user confirms it.
+
+## Personal agent harness
+
+Read `~/personal-projects/agent-harness/instructions/AGENTS.md`.
+Read `~/personal-projects/agent-harness/profiles/memory.md`.
+Apply the shared instructions before work. The rules in this repository take precedence.
+If a file is unavailable, report the gap and follow the available project rules.
+
 This repository holds the benchmarks, evaluations, and results of [MemConstruct](https://github.com/okostiuk1992/mem-construct).
 Make product changes in the MemConstruct repository, and follow its `AGENTS.md`.
 `pyproject.toml` installs MemConstruct from `../mem-construct` in develop mode.
-
-Keep project memory scoped to its Git repository. Linked worktrees share the same store.
-Keep a memory out of retrieval until a verifier or the user confirms it.
 
 ## Development
 
@@ -14,11 +21,7 @@ Check the branch and working tree of `../mem-construct` before a benchmark run. 
 For a substantial change, trace the affected entry points and their callers before choosing where to edit.
 Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
 Codex loads `explorer` from `.codex/agents/explorer.toml`. Claude Code loads it from `.claude/agents/explorer.md`.
-Use the Python version in `.python-version` and the Poetry version specified in `pyproject.toml`.
-Run `make setup` to install the locked development environment.
 Install and start the worker in `../mem-construct` for checks that need embeddings.
-Run `make lock` after changing dependency requirements. Review and include the resulting `poetry.lock` changes.
-Keep each change single-purpose. Do not mix a behavior change and a refactor in one commit.
 After validation, use the read-only `reviewer` role when delegation is authorized.
 Codex loads `reviewer` from `.codex/agents/reviewer.toml`. Claude Code loads it from `.claude/agents/reviewer.md`.
 The Claude Code `reviewer` has no shell.
@@ -79,8 +82,6 @@ Evaluations and results:
 - Reuse existing configuration, contracts, and helpers. Prefer the standard library before adding a dependency.
 - Name constants and configuration fields for the project concept they represent. Trace producers and consumers before changing a field.
 - Keep verification and persistence rules in `Store`. Keep CLI, hook, and MCP input validation at their existing boundaries.
-- Use one authoritative source for each stored fact. Preserve compatibility with existing SQLite stores, tool payloads, and benchmark reports.
-- Keep SQLite transactions short. Run classifier, model, and external command calls outside write transactions. Make retryable writes idempotent.
 - Annotate the parameters and the return type of each function in `src/memory_harness`. Include the package in the mypy check.
 - Validate external data before narrowing its type. Use a `TypedDict` or a dataclass for a structured value that crosses a module boundary.
 - Write small functions with one purpose. Split a function when it has more than one reason to change, not only because it is long.

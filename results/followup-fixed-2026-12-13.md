@@ -70,7 +70,7 @@ Each arm solved every attempt. A solved reward thus gave the policy no preferenc
 - The checks exercise first lookups. No live run measures follow-up searches with the margin rule.
 - One reader made the labels, on 100 turns and 10 transcripts.
 - The replay uses delivery arms as actions. sde-bench has no follow-up search, so the replay does not exercise the actions of the removed policy.
-- The stores of VibeMemBench and of the repository replay were not counted. Their agents can make a follow-up search.
+- The original decision did not count VibeMemBench or the repository replay. The audit below covers both.
 
 ## Decision
 
@@ -81,3 +81,26 @@ On 2026-12-13 the user approved these rules:
 - No lookup runs `consolidate`, `forget`, or procedure ranking. A task verdict changes no lookup.
 
 MemConstruct `159e4de` applies the rules. MemConstruct `8a5542e` records the freeze with the tag `frozen/guarded-fixed-followup-2026-12-13`.
+
+## Check after the freeze (2026-12-14)
+
+The audit used memory-harness `0338033` and MemConstruct `a68d923`.
+It opened the retained SQLite stores in immutable, read-only mode.
+It counted rows in `events` for `task='target'` in each store and excluded warmup tasks.
+
+| MemConstruct attempts | Stores | Initial lookups | Follow-up lookups |
+| --- | ---: | ---: | ---: |
+| VibeMemBench T1 (2026-11-25) | 84 | 84 | 0 |
+| Repository replay (30 commits, 2026-11-29) | 90 | 90 | 0 |
+| sde-bench T2, C1, C2, E1, E2, G1 and B2 | 1,068 | 1,068 | 0 |
+
+Every store had exactly one target event with `event='initial'`.
+No target query contained an explicit `@domain(ID)` tag.
+For T1 and the repository replay, the audit compared each saved query with the first 2,000 characters of the prepared input.
+It checked the full T1 problem statements and replay issues after `hidden_problem` formatting for tags.
+All sde-bench target queries fit in the saved field.
+
+MemConstruct `7af6028` changed searches with one explicit domain tag after the freeze.
+At `a68d923`, the tests in `tests/test_retrieval.py` cover tied records on initial and later searches and unseen records on a stuck retry.
+These controlled checks do not measure live agent performance.
+The historical scores still describe the versions that ran. Neither the follow-up change nor the single-tag change requires repeating these runs.

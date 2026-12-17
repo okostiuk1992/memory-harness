@@ -3,7 +3,7 @@
 name: reviewer
 description: This agent reviews code changes independently and does not change files. Use it after validation of a change.
 tools: Read, Grep, Glob
-model: opus
+model: inherit
 effort: high
 ---
 

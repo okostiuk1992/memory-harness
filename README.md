@@ -30,7 +30,7 @@ The environment has the `mem-construct` command and its short name, `memc`. The 
 Run `make test` for lint, type checking, and automated tests. Use `make typecheck` to check the types of the MemConstruct package in `../mem-construct`. Run `make lock` after changes to dependency requirements.
 These checks run the frozen configuration and need no Codex task:
 
-- `make eval-retrieval` checks eight retrieval scenarios of the museum fixture without the worker. It writes `runs/retrieval-local.json`.
+- `make eval-retrieval` checks eleven retrieval cases of the museum fixture without the worker. It writes `runs/retrieval-local.json`.
 - `make live-deliveries` replays the four live suites and records the first deliveries. Start the worker first.
 - `make screen-built` screens the frozen configuration on the labeled fixture of `src/memory_harness/retrieval/domain/memory_world.py`. `benchmarks/memory_world.py` writes that fixture to a file. Start the worker first.
 
@@ -82,7 +82,7 @@ The comparison has three arms: `frozen`, `hindsight`, and `off`. The default arm
 
 The [public smoke manifest](benchmarks/vibemembench-smoke.json) pins three Python cases, their base commits, and four earlier pull requests per case.
 The memory arms receive the same merged pull request titles and changed files.
-The `frozen` arm uses the frozen configuration of MemConstruct. Eight labeled retrieval examples per case train UCB on the preceding history.
+The `frozen` arm uses the frozen configuration of MemConstruct. Runs before 13 December 2026 also trained a UCB policy on eight labeled examples per case. MemConstruct no longer has that policy.
 Hindsight extracts facts from the same text and uses the verified merge dates. It searches as of the target issue date.
 The `off` arm sends no memory.
 Run Hindsight on a loopback address.
@@ -250,6 +250,10 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 
 The frozen configuration ships with MemConstruct, in `src/mem_construct/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
 
+- C1, C2 and B2 are the most recent live comparisons. Each one ran 61 sde-bench tasks twice for each arm. They used configurations from 27 November to 1 December 2026, before MemConstruct 0.6.0.
+  - Against no memory, uncached input for each solved task fell by 52.8%. [C1](results/c1-2026-11-27.md)
+  - Against BM25 search, it fell by 29.6%. [C2](results/c2-2026-11-27.md)
+  - Against Hindsight, the difference includes zero. [B2](results/b2-2026-12-01.md)
 - The fixed retrieval investigation compares two rounds of paired tasks and traces the earlier increase in uncached input. [Fixed retrieval consistency](results/fixed-consistency.md)
 - The fixed retrieval and Laya comparison measures uncached input, verified rule delivery, and repeat searches over two rounds. [Fixed retrieval and Laya results](results/fixed-laya-cache.md)
 - The four-mode comparison measures verified rule reuse, coding accuracy, and uncached input. [Four-mode benchmark](results/all-modes.md)
@@ -264,4 +268,4 @@ The frozen configuration ships with MemConstruct, in `src/mem_construct/frozen-c
 - In a bootstrap comparison of the coding trials, fixed retrieval raised the pass rate from 8 of 14 to 14 of 14. No memory mode differed from fixed retrieval in uncached input. Domain ranking used more total input per trial than fixed retrieval. [Coding statistics](results/coding/bootstrap.json)
 - All 18 paper workload configurations completed a one-task smoke check. [Paper smoke scores](results/paper/smoke.md)
 - The offline component screens compare retrieval arms, qualifiers, and vector indexes on the labeled fixture. No lexical arm completes a paraphrase query, and no arm abstains on a related task that needs no memory. Module names as weak domain evidence raise the shipped `domain` mode to the true-domain bound on this fixture. [Component screens](results/screen.md)
-- A simulation of 400 tasks per store favors domain ranking with a learned first lookup under four sets of agent assumptions. [Policy simulation](results/policy-simulation.json)
+- A simulation of 400 tasks per store favors domain ranking with a learned first lookup under four sets of agent assumptions. MemConstruct removed the learned policy on 13 December 2026. [Policy simulation](results/policy-simulation.json)

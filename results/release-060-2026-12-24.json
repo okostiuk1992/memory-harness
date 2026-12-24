@@ -1,0 +1,2489 @@
+{
+  "date": "2026-12-24",
+  "codex": "codex-cli 0.180.0-alpha.5.1",
+  "model": "gpt-6.2-sol",
+  "baseline": "v0.5.0",
+  "comparison": {
+    "method": "Percentile bootstrap with 10000 samples and seed 0. Uncached input per success resamples whole trials. Paired differences resample tasks and average repeats within each task.",
+    "groups": {
+      "v0.5.0": {
+        "trials": 60,
+        "tasks": 12,
+        "passed": 60,
+        "pass_rate": 1.0,
+        "uncached_input_per_success": 3782.6,
+        "uncached_input_per_success_ci95": [
+          3671.5666666666666,
+          3914.4166666666665
+        ],
+        "uncached_input_tokens": {
+          "mean": 3782.6,
+          "ci95": [
+            3670.8,
+            3918.5
+          ]
+        },
+        "input_tokens": {
+          "mean": 55587.9,
+          "ci95": [
+            52611.1,
+            58804.9
+          ]
+        },
+        "output_tokens": {
+          "mean": 334.0,
+          "ci95": [
+            319.3,
+            348.6
+          ]
+        },
+        "repeat_spread": {
+          "library/example": {
+            "repeats": 5,
+            "min": 3610,
+            "max": 3648
+          },
+          "library/handoff": {
+            "repeats": 5,
+            "min": 5291,
+            "max": 5469
+          },
+          "library/identity": {
+            "repeats": 5,
+            "min": 3495,
+            "max": 3509
+          },
+          "library/revision": {
+            "repeats": 5,
+            "min": 3591,
+            "max": 3722
+          },
+          "print/approval": {
+            "repeats": 5,
+            "min": 3720,
+            "max": 3787
+          },
+          "print/audit": {
+            "repeats": 5,
+            "min": 3410,
+            "max": 3434
+          },
+          "print/job": {
+            "repeats": 5,
+            "min": 3758,
+            "max": 3847
+          },
+          "print/stock": {
+            "repeats": 5,
+            "min": 3594,
+            "max": 3709
+          },
+          "transfer/module": {
+            "repeats": 5,
+            "min": 3583,
+            "max": 3726
+          },
+          "transfer/parcel": {
+            "repeats": 5,
+            "min": 3759,
+            "max": 3858
+          },
+          "transfer/refund": {
+            "repeats": 5,
+            "min": 3595,
+            "max": 3777
+          },
+          "transfer/tally": {
+            "repeats": 5,
+            "min": 3398,
+            "max": 3527
+          }
+        }
+      },
+      "v0.6.0": {
+        "trials": 60,
+        "tasks": 12,
+        "passed": 60,
+        "pass_rate": 1.0,
+        "uncached_input_per_success": 4567.3,
+        "uncached_input_per_success_ci95": [
+          4448.9,
+          4709.7
+        ],
+        "uncached_input_tokens": {
+          "mean": 4567.3,
+          "ci95": [
+            4447.1,
+            4712.9
+          ]
+        },
+        "input_tokens": {
+          "mean": 68814.0,
+          "ci95": [
+            66631.7,
+            71034.4
+          ]
+        },
+        "output_tokens": {
+          "mean": 452.0,
+          "ci95": [
+            431.8,
+            473.3
+          ]
+        },
+        "repeat_spread": {
+          "library/example": {
+            "repeats": 5,
+            "min": 4442,
+            "max": 4622
+          },
+          "library/handoff": {
+            "repeats": 5,
+            "min": 4899,
+            "max": 6629
+          },
+          "library/identity": {
+            "repeats": 5,
+            "min": 4105,
+            "max": 4230
+          },
+          "library/revision": {
+            "repeats": 5,
+            "min": 4471,
+            "max": 4661
+          },
+          "print/approval": {
+            "repeats": 5,
+            "min": 4202,
+            "max": 4413
+          },
+          "print/audit": {
+            "repeats": 5,
+            "min": 4152,
+            "max": 5053
+          },
+          "print/job": {
+            "repeats": 5,
+            "min": 4285,
+            "max": 4449
+          },
+          "print/stock": {
+            "repeats": 5,
+            "min": 4123,
+            "max": 4353
+          },
+          "transfer/module": {
+            "repeats": 5,
+            "min": 4260,
+            "max": 5006
+          },
+          "transfer/parcel": {
+            "repeats": 5,
+            "min": 4614,
+            "max": 4962
+          },
+          "transfer/refund": {
+            "repeats": 5,
+            "min": 4570,
+            "max": 4673
+          },
+          "transfer/tally": {
+            "repeats": 5,
+            "min": 4291,
+            "max": 4461
+          }
+        }
+      }
+    },
+    "differences": {
+      "v0.6.0": {
+        "paired_by_task": true,
+        "uncached_input_tokens": {
+          "difference": 784.7,
+          "ci95": [
+            685.2,
+            880.8
+          ],
+          "ci_excludes_zero": true
+        },
+        "input_tokens": {
+          "difference": 13226.1,
+          "ci95": [
+            10035.7,
+            16302.5
+          ],
+          "ci_excludes_zero": true
+        },
+        "output_tokens": {
+          "difference": 118.0,
+          "ci95": [
+            96.1,
+            141.7
+          ],
+          "ci_excludes_zero": true
+        },
+        "pass_rate": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_excludes_zero": false
+        },
+        "uncached_input_per_success": {
+          "relative_change": 0.2074,
+          "ci95": [
+            0.1726,
+            0.2413
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "version": "0.5.0",
+      "task": "library/example",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 11.82,
+      "uncached_input_tokens": 3648,
+      "input_tokens": 43717,
+      "output_tokens": 282,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/example",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 12.86,
+      "uncached_input_tokens": 3612,
+      "input_tokens": 43689,
+      "output_tokens": 319,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/example",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 23.33,
+      "uncached_input_tokens": 3610,
+      "input_tokens": 43685,
+      "output_tokens": 276,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/example",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 13.36,
+      "uncached_input_tokens": 3611,
+      "input_tokens": 43682,
+      "output_tokens": 323,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/example",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 13.23,
+      "uncached_input_tokens": 3641,
+      "input_tokens": 43748,
+      "output_tokens": 322,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/handoff",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 17.94,
+      "uncached_input_tokens": 5291,
+      "input_tokens": 77395,
+      "output_tokens": 417,
+      "mcp_calls": {
+        "recall": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/handoff",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 18.58,
+      "uncached_input_tokens": 5469,
+      "input_tokens": 93893,
+      "output_tokens": 452,
+      "mcp_calls": {
+        "recall": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/handoff",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 19.84,
+      "uncached_input_tokens": 5369,
+      "input_tokens": 93824,
+      "output_tokens": 446,
+      "mcp_calls": {
+        "recall": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/handoff",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 16.46,
+      "uncached_input_tokens": 5310,
+      "input_tokens": 77414,
+      "output_tokens": 421,
+      "mcp_calls": {
+        "recall": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/handoff",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 16.06,
+      "uncached_input_tokens": 5294,
+      "input_tokens": 62778,
+      "output_tokens": 426,
+      "mcp_calls": {
+        "recall": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/identity",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 13.54,
+      "uncached_input_tokens": 3504,
+      "input_tokens": 58013,
+      "output_tokens": 302,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/identity",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 21.52,
+      "uncached_input_tokens": 3496,
+      "input_tokens": 58007,
+      "output_tokens": 302,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/identity",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 15.6,
+      "uncached_input_tokens": 3509,
+      "input_tokens": 58042,
+      "output_tokens": 301,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/identity",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 13.54,
+      "uncached_input_tokens": 3495,
+      "input_tokens": 57998,
+      "output_tokens": 298,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/identity",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 14.69,
+      "uncached_input_tokens": 3508,
+      "input_tokens": 58025,
+      "output_tokens": 296,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/revision",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 12.51,
+      "uncached_input_tokens": 3597,
+      "input_tokens": 43682,
+      "output_tokens": 296,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/revision",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 12.52,
+      "uncached_input_tokens": 3591,
+      "input_tokens": 43668,
+      "output_tokens": 281,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/revision",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 14.43,
+      "uncached_input_tokens": 3722,
+      "input_tokens": 58475,
+      "output_tokens": 324,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/revision",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 11.63,
+      "uncached_input_tokens": 3684,
+      "input_tokens": 43774,
+      "output_tokens": 283,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.5.0",
+      "task": "library/revision",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 12.71,
+      "uncached_input_tokens": 3627,
+      "input_tokens": 43739,
+      "output_tokens": 313,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/approval",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 12.98,
+      "uncached_input_tokens": 3720,
+      "input_tokens": 58444,
+      "output_tokens": 291,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/approval",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 14.26,
+      "uncached_input_tokens": 3742,
+      "input_tokens": 58471,
+      "output_tokens": 284,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/approval",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 16.45,
+      "uncached_input_tokens": 3764,
+      "input_tokens": 73239,
+      "output_tokens": 321,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/approval",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 14.87,
+      "uncached_input_tokens": 3787,
+      "input_tokens": 73312,
+      "output_tokens": 338,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/approval",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 13.81,
+      "uncached_input_tokens": 3769,
+      "input_tokens": 58563,
+      "output_tokens": 334,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/audit",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 10.9,
+      "uncached_input_tokens": 3410,
+      "input_tokens": 43389,
+      "output_tokens": 232,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/audit",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 12.26,
+      "uncached_input_tokens": 3434,
+      "input_tokens": 43428,
+      "output_tokens": 285,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/audit",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 11.96,
+      "uncached_input_tokens": 3414,
+      "input_tokens": 43395,
+      "output_tokens": 260,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/audit",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 11.26,
+      "uncached_input_tokens": 3412,
+      "input_tokens": 43388,
+      "output_tokens": 226,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/audit",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 11.94,
+      "uncached_input_tokens": 3420,
+      "input_tokens": 43408,
+      "output_tokens": 260,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/job",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 15.22,
+      "uncached_input_tokens": 3847,
+      "input_tokens": 58594,
+      "output_tokens": 381,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/job",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 14.95,
+      "uncached_input_tokens": 3758,
+      "input_tokens": 43891,
+      "output_tokens": 337,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/job",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 14.35,
+      "uncached_input_tokens": 3761,
+      "input_tokens": 43880,
+      "output_tokens": 352,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/job",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 14.66,
+      "uncached_input_tokens": 3781,
+      "input_tokens": 43905,
+      "output_tokens": 389,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/job",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 14.77,
+      "uncached_input_tokens": 3797,
+      "input_tokens": 43926,
+      "output_tokens": 408,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/stock",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 15.46,
+      "uncached_input_tokens": 3671,
+      "input_tokens": 58334,
+      "output_tokens": 318,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/stock",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 15.29,
+      "uncached_input_tokens": 3677,
+      "input_tokens": 58361,
+      "output_tokens": 338,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/stock",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 16.58,
+      "uncached_input_tokens": 3709,
+      "input_tokens": 73081,
+      "output_tokens": 334,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/stock",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 13.65,
+      "uncached_input_tokens": 3594,
+      "input_tokens": 43663,
+      "output_tokens": 282,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "print/stock",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 13.64,
+      "uncached_input_tokens": 3605,
+      "input_tokens": 43688,
+      "output_tokens": 321,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/module",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 16.11,
+      "uncached_input_tokens": 3726,
+      "input_tokens": 58510,
+      "output_tokens": 369,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/module",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 14.93,
+      "uncached_input_tokens": 3583,
+      "input_tokens": 43654,
+      "output_tokens": 335,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/module",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 14.61,
+      "uncached_input_tokens": 3681,
+      "input_tokens": 58372,
+      "output_tokens": 321,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/module",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 15.78,
+      "uncached_input_tokens": 3712,
+      "input_tokens": 58442,
+      "output_tokens": 382,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/module",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 15.04,
+      "uncached_input_tokens": 3686,
+      "input_tokens": 58419,
+      "output_tokens": 351,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/parcel",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 15.28,
+      "uncached_input_tokens": 3769,
+      "input_tokens": 58453,
+      "output_tokens": 377,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/parcel",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 16.89,
+      "uncached_input_tokens": 3759,
+      "input_tokens": 58449,
+      "output_tokens": 416,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/parcel",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 19.23,
+      "uncached_input_tokens": 3781,
+      "input_tokens": 58452,
+      "output_tokens": 437,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/parcel",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 17.01,
+      "uncached_input_tokens": 3826,
+      "input_tokens": 58512,
+      "output_tokens": 449,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/parcel",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 17.68,
+      "uncached_input_tokens": 3858,
+      "input_tokens": 73357,
+      "output_tokens": 467,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/refund",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 15.37,
+      "uncached_input_tokens": 3775,
+      "input_tokens": 58503,
+      "output_tokens": 382,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/refund",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 18.73,
+      "uncached_input_tokens": 3595,
+      "input_tokens": 43641,
+      "output_tokens": 328,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/refund",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 17.19,
+      "uncached_input_tokens": 3769,
+      "input_tokens": 73187,
+      "output_tokens": 367,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/refund",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 14.26,
+      "uncached_input_tokens": 3654,
+      "input_tokens": 58345,
+      "output_tokens": 344,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/refund",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 14.59,
+      "uncached_input_tokens": 3777,
+      "input_tokens": 58519,
+      "output_tokens": 371,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/tally",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 26.91,
+      "uncached_input_tokens": 3408,
+      "input_tokens": 43384,
+      "output_tokens": 256,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/tally",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 14.19,
+      "uncached_input_tokens": 3527,
+      "input_tokens": 58056,
+      "output_tokens": 310,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/tally",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 15.26,
+      "uncached_input_tokens": 3508,
+      "input_tokens": 58027,
+      "output_tokens": 293,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/tally",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 20.1,
+      "uncached_input_tokens": 3398,
+      "input_tokens": 43368,
+      "output_tokens": 224,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.5.0",
+      "task": "transfer/tally",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 13.37,
+      "uncached_input_tokens": 3504,
+      "input_tokens": 58018,
+      "output_tokens": 290,
+      "mcp_calls": {},
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/example",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 18.33,
+      "uncached_input_tokens": 4555,
+      "input_tokens": 60237,
+      "output_tokens": 510,
+      "mcp_calls": {
+        "skip_memory": 1,
+        "propose_aliases": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/example",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 17.35,
+      "uncached_input_tokens": 4524,
+      "input_tokens": 75366,
+      "output_tokens": 427,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/example",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 23.44,
+      "uncached_input_tokens": 4442,
+      "input_tokens": 60135,
+      "output_tokens": 428,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/example",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 16.37,
+      "uncached_input_tokens": 4622,
+      "input_tokens": 60631,
+      "output_tokens": 465,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/example",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 16.52,
+      "uncached_input_tokens": 4583,
+      "input_tokens": 75556,
+      "output_tokens": 444,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/handoff",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 20.69,
+      "uncached_input_tokens": 6629,
+      "input_tokens": 83496,
+      "output_tokens": 532,
+      "mcp_calls": {
+        "recall": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/handoff",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 19.49,
+      "uncached_input_tokens": 6513,
+      "input_tokens": 83122,
+      "output_tokens": 473,
+      "mcp_calls": {
+        "recall": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/handoff",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 22.56,
+      "uncached_input_tokens": 4902,
+      "input_tokens": 91541,
+      "output_tokens": 542,
+      "mcp_calls": {
+        "recall": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/handoff",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 19.22,
+      "uncached_input_tokens": 4899,
+      "input_tokens": 76563,
+      "output_tokens": 503,
+      "mcp_calls": {
+        "recall": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/handoff",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 25.1,
+      "uncached_input_tokens": 6626,
+      "input_tokens": 83384,
+      "output_tokens": 523,
+      "mcp_calls": {
+        "recall": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1,
+        8
+      ],
+      "expected_ids": 3
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/identity",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 16.8,
+      "uncached_input_tokens": 4230,
+      "input_tokens": 74482,
+      "output_tokens": 385,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/identity",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 20.38,
+      "uncached_input_tokens": 4105,
+      "input_tokens": 59409,
+      "output_tokens": 356,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/identity",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 17.74,
+      "uncached_input_tokens": 4222,
+      "input_tokens": 74479,
+      "output_tokens": 379,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/identity",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 14.83,
+      "uncached_input_tokens": 4133,
+      "input_tokens": 59402,
+      "output_tokens": 353,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/identity",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 16.8,
+      "uncached_input_tokens": 4229,
+      "input_tokens": 74452,
+      "output_tokens": 381,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/revision",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 22.45,
+      "uncached_input_tokens": 4656,
+      "input_tokens": 75838,
+      "output_tokens": 429,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/revision",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 15.06,
+      "uncached_input_tokens": 4612,
+      "input_tokens": 60648,
+      "output_tokens": 383,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/revision",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 16.93,
+      "uncached_input_tokens": 4593,
+      "input_tokens": 60277,
+      "output_tokens": 459,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/revision",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 17.48,
+      "uncached_input_tokens": 4661,
+      "input_tokens": 60371,
+      "output_tokens": 500,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.6.0",
+      "task": "library/revision",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 17.92,
+      "uncached_input_tokens": 4471,
+      "input_tokens": 60222,
+      "output_tokens": 457,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        9
+      ],
+      "expected_ids": 9
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/approval",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 16.63,
+      "uncached_input_tokens": 4298,
+      "input_tokens": 74636,
+      "output_tokens": 418,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/approval",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 16.33,
+      "uncached_input_tokens": 4413,
+      "input_tokens": 74970,
+      "output_tokens": 370,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/approval",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 14.53,
+      "uncached_input_tokens": 4202,
+      "input_tokens": 59551,
+      "output_tokens": 335,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/approval",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 19.14,
+      "uncached_input_tokens": 4379,
+      "input_tokens": 74877,
+      "output_tokens": 395,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/approval",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 15.86,
+      "uncached_input_tokens": 4311,
+      "input_tokens": 74666,
+      "output_tokens": 367,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        4
+      ],
+      "expected_ids": [
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/audit",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 25.86,
+      "uncached_input_tokens": 4337,
+      "input_tokens": 74800,
+      "output_tokens": 426,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/audit",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 15.1,
+      "uncached_input_tokens": 4152,
+      "input_tokens": 59468,
+      "output_tokens": 369,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/audit",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 18.04,
+      "uncached_input_tokens": 4204,
+      "input_tokens": 59562,
+      "output_tokens": 337,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/audit",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 15.29,
+      "uncached_input_tokens": 4168,
+      "input_tokens": 59472,
+      "output_tokens": 326,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/audit",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 13.67,
+      "uncached_input_tokens": 5053,
+      "input_tokens": 62164,
+      "output_tokens": 321,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/job",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 18.72,
+      "uncached_input_tokens": 4394,
+      "input_tokens": 59955,
+      "output_tokens": 552,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/job",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 18.01,
+      "uncached_input_tokens": 4388,
+      "input_tokens": 59938,
+      "output_tokens": 509,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/job",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 17.26,
+      "uncached_input_tokens": 4344,
+      "input_tokens": 59837,
+      "output_tokens": 501,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/job",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 19.55,
+      "uncached_input_tokens": 4449,
+      "input_tokens": 74961,
+      "output_tokens": 548,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/job",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 21.86,
+      "uncached_input_tokens": 4285,
+      "input_tokens": 59726,
+      "output_tokens": 443,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2,
+        1
+      ],
+      "expected_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/stock",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 17.15,
+      "uncached_input_tokens": 4203,
+      "input_tokens": 59480,
+      "output_tokens": 407,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/stock",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 18.52,
+      "uncached_input_tokens": 4163,
+      "input_tokens": 59476,
+      "output_tokens": 389,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/stock",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 15.65,
+      "uncached_input_tokens": 4123,
+      "input_tokens": 59406,
+      "output_tokens": 379,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/stock",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 17.06,
+      "uncached_input_tokens": 4142,
+      "input_tokens": 59428,
+      "output_tokens": 387,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "print/stock",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 17.54,
+      "uncached_input_tokens": 4353,
+      "input_tokens": 74795,
+      "output_tokens": 413,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": [
+        1
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/module",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 19.3,
+      "uncached_input_tokens": 4484,
+      "input_tokens": 75283,
+      "output_tokens": 488,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/module",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 19.11,
+      "uncached_input_tokens": 4281,
+      "input_tokens": 74545,
+      "output_tokens": 460,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/module",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 19.48,
+      "uncached_input_tokens": 4267,
+      "input_tokens": 74564,
+      "output_tokens": 459,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/module",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 24.69,
+      "uncached_input_tokens": 4260,
+      "input_tokens": 74561,
+      "output_tokens": 461,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/module",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 15.95,
+      "uncached_input_tokens": 5006,
+      "input_tokens": 62055,
+      "output_tokens": 401,
+      "mcp_calls": {
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        1
+      ],
+      "expected_ids": 1
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/parcel",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 21.04,
+      "uncached_input_tokens": 4840,
+      "input_tokens": 76131,
+      "output_tokens": 634,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/parcel",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 23.86,
+      "uncached_input_tokens": 4962,
+      "input_tokens": 76407,
+      "output_tokens": 766,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/parcel",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 20.9,
+      "uncached_input_tokens": 4737,
+      "input_tokens": 75887,
+      "output_tokens": 561,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/parcel",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 18.98,
+      "uncached_input_tokens": 4614,
+      "input_tokens": 60269,
+      "output_tokens": 573,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/parcel",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 22.62,
+      "uncached_input_tokens": 4858,
+      "input_tokens": 76028,
+      "output_tokens": 666,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        2
+      ],
+      "expected_ids": 2
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/refund",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 17.55,
+      "uncached_input_tokens": 4610,
+      "input_tokens": 60238,
+      "output_tokens": 477,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/refund",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 18.31,
+      "uncached_input_tokens": 4645,
+      "input_tokens": 75610,
+      "output_tokens": 504,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/refund",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 19.61,
+      "uncached_input_tokens": 4652,
+      "input_tokens": 75609,
+      "output_tokens": 501,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/refund",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 16.97,
+      "uncached_input_tokens": 4570,
+      "input_tokens": 60256,
+      "output_tokens": 494,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/refund",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 18.48,
+      "uncached_input_tokens": 4673,
+      "input_tokens": 75788,
+      "output_tokens": 492,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [
+        4
+      ],
+      "expected_ids": 4
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/tally",
+      "repeat": "1",
+      "passed": true,
+      "seconds": 19.54,
+      "uncached_input_tokens": 4435,
+      "input_tokens": 74978,
+      "output_tokens": 413,
+      "mcp_calls": {
+        "skip_memory": 1,
+        "propose_aliases": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/tally",
+      "repeat": "2",
+      "passed": true,
+      "seconds": 17.39,
+      "uncached_input_tokens": 4461,
+      "input_tokens": 75050,
+      "output_tokens": 444,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/tally",
+      "repeat": "3",
+      "passed": true,
+      "seconds": 17.64,
+      "uncached_input_tokens": 4421,
+      "input_tokens": 75014,
+      "output_tokens": 399,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 3,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/tally",
+      "repeat": "4",
+      "passed": true,
+      "seconds": 21.43,
+      "uncached_input_tokens": 4291,
+      "input_tokens": 59731,
+      "output_tokens": 378,
+      "mcp_calls": {
+        "skip_memory": 1,
+        "propose_aliases": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    },
+    {
+      "version": "0.6.0",
+      "task": "transfer/tally",
+      "repeat": "5",
+      "passed": true,
+      "seconds": 16.48,
+      "uncached_input_tokens": 4402,
+      "input_tokens": 60058,
+      "output_tokens": 428,
+      "mcp_calls": {
+        "propose_aliases": 1,
+        "skip_memory": 1
+      },
+      "failed_mcp_calls": 0,
+      "commands": 2,
+      "initial_ids": [],
+      "expected_ids": null
+    }
+  ]
+}

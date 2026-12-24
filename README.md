@@ -250,7 +250,8 @@ The implementation adapts the [MemCon policy](https://github.com/ericjiang18/Mem
 
 The frozen configuration ships with MemConstruct, in `src/mem_construct/frozen-config.json`. The benchmarks read it from the installed package. Older records name `results/frozen-config.json`, its earlier location.
 
-- C1, C2 and B2 are the most recent live comparisons. Each one ran 61 sde-bench tasks twice for each arm. They used configurations from 27 November to 1 December 2026, before MemConstruct 0.6.0.
+- The release comparison ran 12 small tasks five times on MemConstruct 0.5.0 and 0.6.0, through the installed Codex hooks. Each version solved all tasks. Uncached input for each solved task rose by 20.7% in 0.6.0. [Release 0.6.0](results/release-060-2026-12-24.md)
+- C1, C2 and B2 are the most recent sde-bench comparisons. Each one ran 61 sde-bench tasks twice for each arm. They used configurations from 27 November to 1 December 2026, before MemConstruct 0.6.0.
   - Against no memory, uncached input for each solved task fell by 52.8%. [C1](results/c1-2026-11-27.md)
   - Against BM25 search, it fell by 29.6%. [C2](results/c2-2026-11-27.md)
   - Against Hindsight, the difference includes zero. [B2](results/b2-2026-12-01.md)

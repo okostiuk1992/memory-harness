@@ -16,19 +16,9 @@ Make product changes in the MemConstruct repository, and follow its `AGENTS.md`.
 
 ## Development
 
-Check the branch and working tree before editing. Preserve existing work.
+Keep transcripts out of Git.
 Check the branch and working tree of `../mem-construct` before a benchmark run. Record its commit with the results.
-For a substantial change, trace the affected entry points and their callers before choosing where to edit.
-Use the read-only `explorer` role for a bounded investigation when delegation is authorized.
-Codex loads `explorer` from `.codex/agents/explorer.toml`. Claude Code loads it from `.claude/agents/explorer.md`.
 Install and start the worker in `../mem-construct` for checks that need embeddings.
-After validation, use the read-only `reviewer` role when delegation is authorized.
-Codex loads `reviewer` from `.codex/agents/reviewer.toml`. Claude Code loads it from `.claude/agents/reviewer.md`.
-The Claude Code `reviewer` has no shell.
-For this reviewer, include the full diff against the comparison baseline in the invocation message.
-Also include the list of untracked files and the validation results.
-Run the focused checks that the reviewer instructions require, and include their results.
-Confirm each finding against the source. Rerun affected checks after a fix.
 
 ## Architecture
 
@@ -79,7 +69,6 @@ Evaluations and results:
 
 ## Coding
 
-- Reuse existing configuration, contracts, and helpers. Prefer the standard library before adding a dependency.
 - Name constants and configuration fields for the project concept they represent. Trace producers and consumers before changing a field.
 - Keep verification and persistence rules in `Store`. Keep CLI, hook, and MCP input validation at their existing boundaries.
 - Annotate the parameters and the return type of each function in `src/memory_harness`. Include the package in the mypy check.
@@ -104,17 +93,8 @@ Evaluations and results:
 - Run `make test` for code changes. Use `make docker-test` for the Linux environment.
 - Exercise changed behavior through its normal entry point. Use raw inputs when testing CLI, hook, or MCP parsing.
 - For changed persistence or state transitions, cover relevant older stores, retries, partial failures, and project isolation.
-- Keep new checks reachable through an existing Make target or a documented evaluation command.
 - For retrieval changes, run `make eval-retrieval` and compare missing and extra records. Use `make docker-eval` for the Linux check.
 - For a MemConstruct change, run `make live-deliveries` and `make screen-built` before and after the change. Compare the delivered records.
 - For benchmark changes, run the affected evaluation with temporary stores. Use matching fixtures and budgets when comparing versions.
 - Report accuracy, uncached input per verified success, and repeat searches when comparing live runs. Identify simulated results as simulations.
 - For live verification of the Codex integration, run `checks/readiness.py` with a fresh output directory.
-- Diagnose failures and rerun the original check after a fix. Report baseline failures and checks that could not run.
-
-## Writing
-
-Use ASD-STE100 guidance for technical English. On this Mac, read `~/.codex/skills/asd-ste100/SKILL.md` before writing.
-Use active voice, complete sentences, and one instruction per sentence.
-Limit procedural sentences to 20 words and descriptive sentences to 25 words when meaning permits.
-Keep temporary investigation notes and transcripts out of Git.

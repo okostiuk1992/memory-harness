@@ -7,3 +7,6 @@ config_file = "agents/explorer.toml"
 [agents.reviewer]
 description = "Independent read-only reviewer of code and contracts"
 config_file = "agents/reviewer.toml"
+
+[shell_environment_policy.set]
+APOLO_REVIEW_HISTORY = "off"

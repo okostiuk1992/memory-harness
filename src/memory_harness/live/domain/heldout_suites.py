@@ -166,7 +166,7 @@ PRINT_CASES: list[HeldoutCase] = [
         ),
         (
             "job",
-            "Implement job_checks(width_cm, copies) in press.py. Return the poster stock code and the banner proof approval boolean, in that order, as a tuple.",
+            "Implement job_checks(width_cm, copies) in press.py. Return the poster stock code and whether the banner proof requires manual approval, in that order, as a tuple.",
             [0, 1],
         ),
         (
